@@ -1,0 +1,65 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "language-assessment",
+  "version": "1.0.0",
+  "name": "Language assessment",
+  "summary": "Measuring and rehearsing what a learner can do in the language: the arrival and departure assessments and the proficiency they record, research instruments, periodic speaking encounters, the proficiency dashboard, choosing a CEFR level instead of the assessment, NPC exams and mentors, spaced-repetition review, the quiz widget, activity observation, UI text and ambient audio that move into the target language, and the language guilds. All fourteen systems are port-later (after NX.A1a): the pack names them so that no engine ships its own as core's, and its core layer is the corpora that state what core decides about them today.",
+  "kind": "optional",
+  "phase": "P9h",
+  "catalog": [
+    "language-assessment-arrival-departure",
+    "language-research-instruments",
+    "language-periodic-speaking-encounters",
+    "language-proficiency-dashboard",
+    "language-cefr-self-select",
+    "language-npc-exams",
+    "language-npc-mentors",
+    "language-srs-review",
+    "language-quiz-widget",
+    "language-activity-observation",
+    "language-cefr-localized-ui-text",
+    "settings-ui-language-immersion",
+    "audio-environmental-target-language",
+    "progression-guilds"
+  ],
+  "core": {
+    "corpus": [
+      "conformance/progression/modules.json",
+      "conformance/modules/enabled-modules.json",
+      "conformance/genres/registry.json",
+      "conformance/quests/tutorial.json",
+      "conformance/quests/conversion-cases.json",
+      "conformance/progression/gamification.json",
+      "conformance/prolog/quest-count-goals.json"
+    ]
+  },
+  "requires": [{ "id": "language-learning" }],
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Every system in this pack is port-later, so core gives an engine nothing of it to bind yet. What core does decide about these systems today is in the pack's corpora: the assessment and npc-exams feature modules and the features.assessment and features.npcExams flags are refused port_later; the language tutorial ends on the arrival assessment, which a skip never passes; an assessment quest's phases convert to assessment_phase objectives; an assessment phase and a whole assessment award XP; and an observe_activity objective counts activity_observed facts. The language itself (the book, its CEFR band, the learning profile) is the language-learning pack's.",
+    "notes": [
+      "Port-later, all fourteen (after NX.A1a, U50; not counted toward parity). No extension point names core code for them and no engine binds them as core's, as the language-learning pack's notes already say. The pack declares no variant, parameter, style, panel or event: SPEC Appendix A and the index row give none, and no system here is ported.",
+      "The pack requires language-learning (the index row's dependsOn), bare because language-learning is 0.1.0. An assessment's result reaches the learner through that pack: an assessment sets the language book's band (setCefr; conformance/language/progress.json, 'an assessment sets the band'), and the learning profile reads the latest assessed band (conformance/language/bank.json). Those corpora are language-learning's, so this pack does not list them.",
+      "Nothing gates this pack, and it claims no feature module. resolveFeatureModules and readEnabledModules refuse the feature modules assessment and npc-exams port_later, naming this pack (conformance/progression/modules.json, conformance/modules/enabled-modules.json), so the pause menu's Assessment tab never shows. Genre resolution refuses features.assessment and features.npcExams port_later and resolves both off (conformance/genres/registry.json).",
+      "Arrival and departure assessments (language-assessment-arrival-departure, core P): src/game-engine/logic/AssessmentEngine.ts runs a session over an instrument's authored phases, scores free text with scoreObjectively when no grader is given (UNGRADED_ESTIMATE 0.6), and raises assessment_started, assessment_phase_started, assessment_phase_completed and assessment_completed. It has a unit test (AssessmentEngine.test.ts) and no corpus. A finished session is an entry of the save's evaluations extension (src/save-file-assessments.ts), and the arrival snapshot is the save's languageProgress.arrivalAssessment (src/save-file.ts). The parts core already pins are: the language tutorial ends on the arrival assessment, completed only by assessment_completed (conformance/quests/tutorial.json); an assessment quest's customData.assessment.phases convert to assessment_phase objectives (conformance/quests/conversion-cases.json); and assessment_phase_complete and assessment_complete award XP (conformance/progression/gamification.json).",
+      "The XP an assessment awards is the progression pack's: GamificationTuning.assessmentPhaseComplete (15) and assessmentComplete (40). This pack offers no parameter for it. Where the arrival assessment is offered is the reading pack's notice board: a notice with an assessmentHook is posted first (conformance/props/notice-board.json, which the reading pack lists and this pack does not).",
+      "Research instruments (language-research-instruments, core D): core holds the shapes only, AssessmentInstrument (an id, an assessmentType such as arrival or departure, and its phases) and an evaluations entry's instrument name. No ACTFL OPI, SUS, SSQ or IPQ instrument, Likert item or pre, post or delayed phase is in core.",
+      "Periodic speaking encounters (language-periodic-speaking-encounters, core D): the event catalogue holds periodic_assessment_triggered and departure_assessment_triggered, but nothing in core raises either, and the gamification tracker raises no milestone assessment (port-later).",
+      "Proficiency dashboard (language-proficiency-dashboard, core P): src/language/proficiency-model.ts holds the dimensions (PROFICIENCY_DIMENSIONS), snapshots (buildSnapshot) and arrival-to-departure deltas (diffSnapshots), and the save keeps languageProgress.proficiencyHistory. Core has no corpus for it and no panel key for a dashboard.",
+      "CEFR self-select (language-cefr-self-select, core D): when the player picks a level instead of doing the tutorial, TutorialQuestSystem.skipNonAssessmentObjectives skips every lesson but the assessment, and a game that forbids skipping still allows it (conformance/quests/tutorial.json, 'the CEFR self-select path still skips'). The chosen band goes to the language book through language-learning's setCefr. Core has no self-select screen model and no retake.",
+      "NPC exams (language-npc-exams, core D) and NPC mentors (language-npc-mentors, core -): the exam and mentor services were deleted (platform abf9b4d5; G.cat-dead-refs). The exam's XP, the examsPassed counter and the Exam Ace achievement come back with NPC exams, not before (src/progression/gamification.ts).",
+      "Spaced-repetition review (language-srs-review, core P): src/language/spaced-repetition.ts schedules items SM-2 style over game sessions (recordOutcome, isDue, getDueItems, getWeakAreas), and the save keeps languageProgress.srsState. Core has no corpus or test of its own for it, and no review session or mini-game model.",
+      "Activity observation (language-activity-observation, core P): src/game-engine/logic/ActivityObservationRewards.ts raises activity_observed, but nothing in core constructs it or tests it. The quest side is pinned: an observe_activity(N) objective holds once N activity_observed facts name the player (conformance/prolog/quest-count-goals.json).",
+      "Guilds (progression-guilds, core D): core holds the five guild building types (GuildMarchands, GuildArtisans, GuildConteurs, GuildExplorateurs, GuildDiplomates in src/world-types.ts), the IQuestGuildSource contract for membership tiers and their quest ladder (src/quests/quest-seed-source.ts), and the converter's placing of a guild-tagged quest's objectives at its guild's building. No corpus case sorts quests by guild. The guild ladder in src/skills/domain-trees.ts is skill-tree content, which is the progression pack's.",
+      "Quiz widget (language-quiz-widget, core -), CEFR-localised UI text (language-cefr-localized-ui-text, core -), the immersion setting (settings-ui-language-immersion, core -) and ambient target-language audio (audio-environmental-target-language, core -): core holds nothing for them. The fluency gain's 'Full immersion bonus!' is the language book's share of target language in a conversation, which is language-learning's, not the immersion setting."
+    ],
+    "doNot": [
+      "Generate any of these fourteen systems from this pack, or bind AssessmentEngine, ActivityObservationRewards or spaced-repetition.ts as core's: they are port-later.",
+      "List assessment or npc-exams as a feature module, or gate a pack on features.assessment or features.npcExams: core refuses all four.",
+      "Revive the deleted NPC exam or mentor services."
+    ]
+  }
+}

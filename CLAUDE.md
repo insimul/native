@@ -295,7 +295,7 @@
   submodule. Re-sync it with the recorder (`tests/prolog_mirror_digest.cmake`
   `MODE=record`, from core's git objects at `corebridge/core-pin.json`'s
   `coreCommit`), never a hand copy; see `conformance/VENDORED.md`. It holds **all 37
-  of core's files** at 45409ed (728 cases; the row is complete) (PL.native-prolog-mirror-full slice 1 added `geo-map`,
+  of core's files** at ea57ec4 (728 cases, unchanged since 45409ed; the row is complete) (PL.native-prolog-mirror-full slice 1 added `geo-map`,
   `mechanic-farming` and `mechanic-strategy`; slice 2 `mechanic-puzzle`,
   `mechanic-platformer`, `mechanic-business`, `mechanic-crafting` and
   `mechanic-equipment`; slice 3 `mechanic-combat`, `mechanic-dialogue`,
@@ -360,7 +360,8 @@
   15 files and 261 cases after slice 1;
   12 files and 181 cases before it; 10 files
   and 76 cases until PL.native-bundle-core re-copied the mirror at core d88b6f0;
-  PL.native-bundle-core-r2 re-copied the same 12 at core 45409ed). The
+  PL.native-bundle-core-r2 re-copied the same 12 at core 45409ed;
+  PL.native-bundle-core-r3 re-recorded all 37 at core ea57ec4, no file changed). The
   legs compare a binding's JSON numbers as NUMBERS (C `jv_equal`, wasm `deepEqual`,
   Rust `terms_match`): core states `83` where Trealla's `Total / Count` binds `83.0`.
 - **Cross-leg parity is a diff, not three green checkmarks.** Every leg supports
@@ -567,7 +568,7 @@
 - **`core_vendor` also pins `save.rules`' `extensionKeys`** (PL.native-save-extension-keys,
   U110): it evaluates the vendored bundle and fails unless every `save.rules` step under
   `corebridge/tests/cases/` naming `extensionKeys` states exactly the sorted registry
-  keys (22 at 45409ed, unchanged since 6cd4b4e); `--check --core` also holds them to core's `extensionRegistry`
+  keys (22 at ea57ec4, unchanged since 6cd4b4e); `--check --core` also holds them to core's `extensionRegistry`
   source at the pin. A re-pin that registers an extension must update those cases on
   purpose. `core_vendor_extension_keys_negative` (`tests/save-extension-keys-negative/`)
   must see five wrong statements named.
@@ -579,7 +580,15 @@
   never the checkout's working tree — with the checkout's `node_modules` as
   `nodePaths`, and refuses any other installed esbuild. VENDORED.json's
   `coreCommit` is the RECORD (still what CMake reads); `--check` fails when record
-  and pin disagree. The pin today is core `main` 45409ed (2026-11-19,
+  and pin disagree. The pin today is core `main` ea57ec4 (2026-11-28,
+  PL.native-bundle-core-r3, U150(1): the 13 packs core landed after 45409ed
+  (composition.json 44 -> 79 cases over 39 manifests, 39 earlier answers changed only in
+  `authored` and `version`; a manifest's `variants` may be a LIST, one axis per set, which
+  `packs.compose` hands to core unread) and PL.core-recipe-level-villagers (U132(2), U133(2);
+  build-plan.json 56 -> 84 cases with the ops `villagers` and `confine`, run by the new
+  `genrePieces.levelVillagers` and `.levelConfine` rows). Core's `packs/cases.json` (the manifest
+  validator) and `camera/modes.json` also grew; neither is vendored and no row answers either).
+  Before that, core `main` 45409ed (2026-11-19,
   PL.native-bundle-core-r2, U124/U126: every core item landed after d88b6f0, among them
   run 22's four — PL.core-interact-pick-precedence's `press` op (8 interactables
   cases, run through the new `props.interactables.examinePick` and `.press` rows),
@@ -1039,7 +1048,8 @@
   re-derives it byte for byte. `core_vendor` refuses a generated file that names another
   commit than the pin (and a spec with no file), so a re-pin is red until you regenerate. A spec
   computes every `expect` by calling core; only the rows' own `[invalid-input]` errors are
-  literal. Today: `hand-cases/runtime-save.mjs` → `bridge-runtime-save.json`. The older hand
+  literal. Today: `build-redact`, `ground-seat-frame`, `hillside`, `level-villagers`, `pack-axes` and
+  `runtime-save`, each `hand-cases/<name>.mjs` → `bridge-<name>.json`. The older hand
   files (e.g. `bridge-village-save.json`) were generated outside the repo and are not covered.
 - **The language rows (PL.native-language-rows, U118, U128; landed in SLICES) run core's
   `conformance/language/*.json` UNCHANGED**, copied as the language set
@@ -1116,11 +1126,13 @@
   whole `TurnReport`, its `orders` included. The guard holds each strategy answer as its step
   row's WHOLE expectation (`{ victory }`, `{ settlements }`), never a bare scalar any step could
   state, and a campaign's books, prices and control in place. Slice 4, the row's last, adds the
-  genre pieces (`genre-pieces/{kinds,build-plan}.json`, 79 + 56 cases, transcribed as
+  genre pieces (`genre-pieces/{kinds,build-plan}.json`, 79 + 84 cases, 56 in build-plan until
+  PL.native-bundle-core-r3, transcribed as
   `core-genre-genre-pieces-<file>.json`; `core_vendor_genre_negative` then names thirty-four
-  perturbations): the `genrePieces.*` rows are all stateless (the taxonomy's piece kinds, a
+  perturbations, thirty-six since r3): the `genrePieces.*` rows are all stateless (the taxonomy's piece kinds, a
   genre's pieces, the binding walk's genre piece leg, the build plan, its ground and the
-  writer), the corpora carry their OWN schemas (`insimul.conformance.genre-pieces/1`,
+  writer, and since PL.native-bundle-core-r3 the villagers a grounded level brings in
+  and where one goes next: `.levelVillagers`, `.levelConfine`), the corpora carry their OWN schemas (`insimul.conformance.genre-pieces/1`,
   `.genre-build-plan/1`), a build-plan input's `{"$fixture": name}` is resolved by the runner
   (and named by `$file` in the transcription, never copied), and the file's `placement`,
   `settle` and `ground` tables are held to `genrePieces.contract`. The guard holds every genre

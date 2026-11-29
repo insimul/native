@@ -1,0 +1,71 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "controls",
+  "version": "1.0.0",
+  "name": "Controls",
+  "summary": "How the player drives the body the camera frames, as data: which control does what in play and in photo mode (keys, pointer and the gamepad's standard layout), where the move input takes the body in each camera mode's frame and plane and how fast the run is, and which slopes and steps it takes.",
+  "kind": "base",
+  "phase": "P7",
+  "catalog": ["traversal-player-controller", "input-gamepad-controller", "input-point-click-touch", "traversal-movement-styles"],
+  "core": {
+    "corpus": [
+      "conformance/camera/movement.json",
+      "conformance/camera/modes.json",
+      "conformance/genres/registry.json",
+      "conformance/genres/recipes.json"
+    ]
+  },
+  "requires": [{ "id": "camera", "version": "^1" }],
+  "variants": [
+    {
+      "axis": "controlScheme",
+      "default": "wasd_mouse",
+      "options": [
+        { "id": "wasd_mouse", "name": "Keyboard and mouse", "status": "ready", "genreOverrides": [{ "path": "controlScheme", "value": "wasd_mouse" }], "doc": "CONTROL_BINDINGS' keys (KeyboardEvent.code, chords such as Shift+KeyV) and pointer columns, asked through actionForControl: W A S D and the arrows move, the pointer looks, Shift runs, Space jumps, E talks." },
+        { "id": "point_click", "name": "Point and click", "status": "port-later", "genreOverrides": [{ "path": "controlScheme", "value": "point_click" }], "doc": "Not ready: core has no click-to-move or click-to-act logic (input-point-click-touch is port-later; nothing anywhere implements it). The strategy and city-building genres' settings still compose it; a game cannot pick it yet." },
+        { "id": "controller", "name": "Gamepad", "status": "ready", "genreOverrides": [{ "path": "controlScheme", "value": "controller" }], "doc": "CONTROL_BINDINGS' gamepad column, by the W3C standard layout's positions (GAMEPAD_CONTROLS: south is Xbox A, Unreal Gamepad_FaceButton_Bottom, Godot JOY_BUTTON_A): the left stick moves, the right stick looks, south jumps, west talks, start pauses. The quick bar and the radial wheel have no gamepad binding yet (docs/camera-modes.md §4)." },
+        { "id": "touch", "name": "Touch", "status": "port-later", "genreOverrides": [{ "path": "controlScheme", "value": "touch" }], "doc": "Not ready: core has no touch binding, on-screen stick or gesture logic (input-point-click-touch, port-later). No genre's settings say touch." }
+      ]
+    },
+    {
+      "axis": "movementStyle",
+      "default": "free",
+      "options": [
+        { "id": "free", "name": "Free", "status": "ready", "genreOverrides": [{ "path": "movementStyle", "value": "free" }], "doc": "The move input moves the body in the camera mode's frame and plane (a view-frame mode by the view's yaw, the overhead modes in the world frame, a side view on the xy plane) at the engine's walk, times PLAYER_GAIT.runOverWalk while run is held (playerMove), over the ground slopeResponse and stepResponse allow." },
+        { "id": "grid", "name": "Grid", "status": "port-later", "genreOverrides": [{ "path": "movementStyle", "value": "grid" }], "doc": "Not ready: core has no tile-by-tile step logic (traversal-movement-styles is port-later; nothing in core reads movementStyle). The strategy and roguelike genres' settings still compose it." },
+        { "id": "platformer", "name": "Platformer", "status": "port-later", "genreOverrides": [{ "path": "movementStyle", "value": "platformer" }], "doc": "Not ready as a style: nothing in core reads movementStyle. A side view's strip is the camera mode's (side_scroll and fighting move on the xy plane, playerMove), and the run, the jump arc and the landing are the engine's (the platformer pack's movement host slot). The platformer genre's settings still compose it." },
+        { "id": "vehicle", "name": "Vehicle", "status": "port-later", "genreOverrides": [{ "path": "movementStyle", "value": "vehicle" }], "doc": "Not ready: core steers no player as a vehicle. Riding a bicycle or a horse in a free-moving game is the vehicles pack's (personal vehicle paces, PersonalVehicleTuning). No genre's settings say vehicle." }
+      ]
+    }
+  ],
+  "parameters": [
+    { "id": "playerSpeed", "type": "number", "maps": "genre:defaultPlayerSpeed", "source": "game", "doc": "The genre's multiplier on the engine's walk (GenreConfig.defaultPlayerSpeed: 1, action 1.2, shooter 1.1). Written as a GenreOverride; core's override rule asks only that it is a number, so the pack states no bound." },
+    { "id": "jumpHeight", "type": "number", "maps": "genre:defaultJumpHeight", "source": "game", "doc": "The genre's multiplier on the engine's jump (GenreConfig.defaultJumpHeight: 1, fighting 1.2, platformer 1.5, and 0 in strategy, city-building and roguelike, which do not jump). Written as a GenreOverride; core's override rule asks only that it is a number, so the pack states no bound." }
+  ],
+  "extensionPoints": [
+    { "id": "input-binding", "kind": "binding-hook", "signature": "actionForControl({ device, control, context }, bindings) and controlBindingConflicts(bindings) over CONTROL_BINDINGS (src/game-engine/logic/KeyboardMap.ts)", "doc": "What a key, pointer or gamepad control does in play or with the viewfinder up. A game rebinds by passing its own table to both; controlBindingConflicts names any control two actions claim in one context, and a chord and its plain key never conflict." },
+    { "id": "movement-step", "kind": "binding-hook", "signature": "playerMove({ mode, move, viewYawDeg, walkMps, running }), then slopeResponse(slopeDeg) and stepResponse(riseM) (src/camera/movement-rules.ts)", "doc": "Each frame: the move input, clamped to length 1, turned into the camera mode's frame, its plane's component dropped, scaled by the engine's walk and the run; then whether the ground it moves onto is walked, slid or blocked, and whether a rise is stepped up. A view-frame mode with no view yaw is refused (missing-view-yaw)." },
+    { "id": "on-game-loaded", "kind": "event-handler", "signature": "game_loaded", "doc": "A load puts the player at rest where it was saved: slopeAtRest answers the ground it is put on, so a player put on a slope steeper than PLAYER_GROUND.standMaxDeg (15°) slides back, whatever the climb limit (PL.movement-followups)." }
+  ],
+  "events": { "consumes": ["game_loaded"] },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides what the player's controls mean and how the body answers them, never the physics: the control table and its conflicts (src/game-engine/logic/KeyboardMap.ts), and where the move input goes, how fast the run is and which slopes and steps the body takes (src/camera/movement-rules.ts). The engine's input system, character movement, collision, jump and walk speed read those rules.",
+    "notes": [
+      "Change the game's controls with the controlScheme and movementStyle variants, not code: each writes its one GenreOverride. Only wasd_mouse, controller and free are ready; the others are port-later and a game cannot pick them yet.",
+      "Bind input from CONTROL_BINDINGS through actionForControl, by context (play, photo); to rebind, pass the game's own table to actionForControl and controlBindingConflicts, and fix every conflict it reports.",
+      "Move the body with playerMove for the camera mode in use, passing the engine's own walk (walkMps) and the view yaw for a follow mode; holding run doubles the walk (PLAYER_GAIT.runOverWalk 2, pinned).",
+      "Take the ground with slopeResponse and stepResponse while moving and slopeAtRest when still (PLAYER_GROUND: stand to 15°, climb below 75°, step up 0.75 m); an engine with one walkable-floor angle sets it to the climb limit and adds the slide.",
+      "The genre's playerSpeed and jumpHeight multiply the engine's own walk and jump; set them through the parameters, which write the GenreOverride.",
+      "The camera mode, its frame and its plane are the camera pack's (cameraMode); the photo capture is photo-mode's; riding a vehicle is the vehicles pack's."
+    ],
+    "doNot": [
+      "Tune PLAYER_GROUND per game: the slope and step limits are pinned so every engine walks the same ground (U94(4)).",
+      "Add a character controller, a physics step or a walk speed to core: they read the engine's collision world and frame clock.",
+      "Tune the run ratio per game: PLAYER_GAIT.runOverWalk (2) is pinned in the movement contract every engine replays (docs/camera-modes.md §7.3), and playerMove scales by it; a tunable run needs that contract unpinned first."
+    ]
+  }
+}

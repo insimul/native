@@ -665,7 +665,7 @@ add_test(NAME core_vendor COMMAND
        ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/tools/vendor-core-bundle.mjs)
 # core_vendor also holds save.rules' extensionKeys (PL.native-save-extension-keys,
 # U110): every save.rules case under corebridge/tests/cases/ must state exactly the
-# sorted keys of the vendored bundle's extensionRegistry (22 at core 45409ed, as at d88b6f0 and 6cd4b4e), so a
+# sorted keys of the vendored bundle's extensionRegistry (22 at core ea57ec4, as at 45409ed, d88b6f0 and 6cd4b4e), so a
 # core pin that registers a new extension is red until the cases change on purpose.
 # Its negative control runs that check alone over tests/save-extension-keys-negative/
 # (a dropped key, a reordered list, an unregistered key, a list loosened to any array,
@@ -715,14 +715,15 @@ set_tests_properties(core_vendor_language_negative PROPERTIES
 # cases/core-genre-genre-pieces-{kinds,build-plan}.json and seven more (a key call asked without
 # its variant, a binding walk weakened to a subset, a pieces case put on the C leg only, a
 # build-plan fixture named at another path, a write's ground call dropped, a settle offset stated
-# under another key, a written world's ground stated empty). It passes only when all thirty-four
-# are named.
+# under another key, a written world's ground stated empty); PL.native-bundle-core-r3 adds two
+# over the build plan's villagers (a level's villagers asked over no ground, a held villager's
+# answer weakened to a subset). It passes only when all thirty-six are named.
 add_test(NAME core_vendor_genre_negative COMMAND
   bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_core_vendor.sh
        ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/tools/vendor-core-bundle.mjs
        --check-genre-transcription-negative)
 set_tests_properties(core_vendor_genre_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "genre transcription negative [^ ]* 34 of 34 perturbed transcription[(]s[)] named|\\[SKIP\\] core_vendor_genre_negative")
+  PASS_REGULAR_EXPRESSION "genre transcription negative [^ ]* 36 of 36 perturbed transcription[(]s[)] named|\\[SKIP\\] core_vendor_genre_negative")
 
 # And for the pass-by transcription (PL.native-pass-by-rows): the guard that holds
 # cases/core-villagers-pass-by.json to the vendored conformance/villagers/pass-by.json (one
@@ -910,14 +911,15 @@ target_link_libraries(insimulcore_packs PRIVATE insimulcore)
 add_test(NAME packs_corpus COMMAND insimulcore_packs
   ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/vendor/core
   ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/vendor/core/conformance/packs/composition.json)
-# The negative control: the same runner over two deliberately wrong cases
-# (tests/packs-negative/), one wrong answer and one wrong refusal code. It passes
-# only when the runner reports BOTH as failing and the run as failed.
+# The negative control: the same runner over three deliberately wrong cases
+# (tests/packs-negative/): a wrong answer, a wrong refusal code and a two-axis pack
+# with its second axis left out. It passes only when the runner reports all three as
+# failing and the run as failed.
 add_test(NAME packs_corpus_negative COMMAND insimulcore_packs
   ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/vendor/core
   ${CMAKE_CURRENT_SOURCE_DIR}/tests/packs-negative/wrong-answer.json)
 set_tests_properties(packs_corpus_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "expected WRONGLY to compose to an empty object [^\n]*unexpected key.*refused WRONGLY as an unknown recipe [^\n]*CompositionError: \\[unknown-engine\\].*packs_corpus: FAIL")
+  PASS_REGULAR_EXPRESSION "expected WRONGLY to compose to an empty object [^\n]*unexpected key.*refused WRONGLY as an unknown recipe [^\n]*CompositionError: \\[unknown-engine\\].*expected WRONGLY to leave out the controls pack's second axis [^\n]*unexpected key 'movementStyle'.*packs_corpus: FAIL")
 
 # p9a corpora (P9a.native, rulings U84 and U79(4)): core's genre HUD, world rules
 # panel and mechanic runtime as libinsimulcore's `ui.genreHud`, `ui.rulesPanel`
@@ -1551,7 +1553,9 @@ set_tests_properties(language_corpus_negative PROPERTIES
 # src/genre-systems/genre-pieces.ts (which kinds a genre places, the key of one, a definition's
 # pieces), the kinds they are keyed by (src/archetypes/taxonomy.ts), the binding walk's genre piece
 # leg (src/editor/binding/archetypes.ts) and src/genre-systems/build-plan.ts (the anchors, the
-# placement, the settle offset, the plan, its ground and the writer) as the `genrePieces.*` rows,
+# placement, the settle offset, the plan, its ground, the writer and, since
+# PL.native-bundle-core-r3, the villagers a grounded level brings in and where one goes next:
+# PL.core-recipe-level-villagers, U132(2), U133(2)) as the `genrePieces.*` rows,
 # held to conformance/genre-pieces/{kinds,build-plan}.json (core's runners
 # src/editor/binding/genre-pieces-corpus.ts and src/genre-systems/build-plan-corpus.ts; the build
 # plan's `$fixture` inputs resolved as core resolves them, and its placement, settle and ground
@@ -1578,11 +1582,11 @@ set(INSIMUL_GENRE_SYSTEMS_CORPORA
   ${INSIMUL_PROPS_CORPUS}/genre-pieces/build-plan.json)
 add_test(NAME genre_systems_corpus COMMAND insimulcore_genre_systems_corpus ${INSIMUL_GENRE_SYSTEMS_CORPORA})
 set_tests_properties(genre_systems_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: 54 of 54 probe[(]s[)] as core answers[^\n]*\n.*puzzle/definition: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, authored [1-9][0-9]*, choices [1-9][0-9]*. 0 undriven\n.*puzzle/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, clue [1-9][0-9]*, answer [1-9][0-9]*, unlock [1-9][0-9]*, take [1-9][0-9]*, view [1-9][0-9]*, progress [1-9][0-9]*, complete [1-9][0-9]*, state [1-9][0-9]*\n.*puzzle/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*platformer/course: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, route [1-9][0-9]*, stars [1-9][0-9]*. 0 undriven\n.*platformer/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, enter [1-9][0-9]*, step [1-9][0-9]*, respawn [1-9][0-9]*, hint [1-9][0-9]*, unlocked [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*platformer/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*strategy/campaign: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, books [1-9][0-9]*, claimCost [1-9][0-9]*, controlled [1-9][0-9]*, adjacency [1-9][0-9]*. 0 undriven\n.*strategy/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps start [1-9][0-9]*, restore [1-9][0-9]*, claim [1-9][0-9]*, assign [1-9][0-9]*, release [1-9][0-9]*, endTurn [1-9][0-9]*, stockpile [1-9][0-9]*, holder [1-9][0-9]*, controls [1-9][0-9]*, victory [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*strategy/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*genre-pieces/kinds: [1-9][0-9]* case[(]s[)], driven kinds [1-9][0-9]*, key [1-9][0-9]*, pieces [1-9][0-9]*, collect [1-9][0-9]*, stamp [1-9][0-9]*. 0 undriven\n.*genre-pieces/build-plan: placement, settle and ground tables as genrePieces.contract states them\n.*genre-pieces/build-plan: [1-9][0-9]* case[(]s[)], driven anchors [1-9][0-9]*, place [1-9][0-9]*, plan [1-9][0-9]*, settle [1-9][0-9]*, ground [1-9][0-9]*, write [1-9][0-9]*. 0 undriven\n.*rows: 73 of 73 called by the corpora's cases\ngenre_systems_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\ngenre_systems_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: 61 of 61 probe[(]s[)] as core answers[^\n]*\n.*puzzle/definition: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, authored [1-9][0-9]*, choices [1-9][0-9]*. 0 undriven\n.*puzzle/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, clue [1-9][0-9]*, answer [1-9][0-9]*, unlock [1-9][0-9]*, take [1-9][0-9]*, view [1-9][0-9]*, progress [1-9][0-9]*, complete [1-9][0-9]*, state [1-9][0-9]*\n.*puzzle/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*platformer/course: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, route [1-9][0-9]*, stars [1-9][0-9]*. 0 undriven\n.*platformer/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, enter [1-9][0-9]*, step [1-9][0-9]*, respawn [1-9][0-9]*, hint [1-9][0-9]*, unlocked [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*platformer/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*strategy/campaign: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, books [1-9][0-9]*, claimCost [1-9][0-9]*, controlled [1-9][0-9]*, adjacency [1-9][0-9]*. 0 undriven\n.*strategy/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps start [1-9][0-9]*, restore [1-9][0-9]*, claim [1-9][0-9]*, assign [1-9][0-9]*, release [1-9][0-9]*, endTurn [1-9][0-9]*, stockpile [1-9][0-9]*, holder [1-9][0-9]*, controls [1-9][0-9]*, victory [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*strategy/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*genre-pieces/kinds: [1-9][0-9]* case[(]s[)], driven kinds [1-9][0-9]*, key [1-9][0-9]*, pieces [1-9][0-9]*, collect [1-9][0-9]*, stamp [1-9][0-9]*. 0 undriven\n.*genre-pieces/build-plan: placement, settle and ground tables as genrePieces.contract states them\n.*genre-pieces/build-plan: [1-9][0-9]* case[(]s[)], driven anchors [1-9][0-9]*, place [1-9][0-9]*, plan [1-9][0-9]*, settle [1-9][0-9]*, ground [1-9][0-9]*, write [1-9][0-9]*, villagers [1-9][0-9]*, confine [1-9][0-9]*. 0 undriven\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\ngenre_systems_corpus: PASS")
 # Its negative pass: every case's expectation perturbed (its last leaf), every one refused.
 add_test(NAME genre_systems_corpus_negative COMMAND insimulcore_genre_systems_corpus --negative ${INSIMUL_GENRE_SYSTEMS_CORPORA})
 set_tests_properties(genre_systems_corpus_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: 54 of 54 probe[(]s[)] as core answers[^\n]*\n.*rows: 73 of 73 called by the corpora's cases\ngenre_systems_corpus --negative: [1-9][0-9]* of [1-9][0-9]* perturbed case[(]s[)] refused, 0 accepted, 0 failure[(]s[)][^\n]*\ngenre_systems_corpus --negative: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: 61 of 61 probe[(]s[)] as core answers[^\n]*\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus --negative: [1-9][0-9]* of [1-9][0-9]* perturbed case[(]s[)] refused, 0 accepted, 0 failure[(]s[)][^\n]*\ngenre_systems_corpus --negative: PASS")
 
 # villagers_pass_by_corpus (PL.native-pass-by-rows, rulings U128, U118, U107, U49(3) and U36):
 # core's villager pass-by rule (src/pass-by/pass-by.ts: the body guard, the step aside and

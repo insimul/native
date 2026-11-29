@@ -1,0 +1,51 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "reading",
+  "version": "1.0.0",
+  "name": "Reading and the notice board",
+  "summary": "Reading what the world states: a book, journal, letter, flyer, recipe, notice or sign read into pages, the reader panel that pages through it, finishes it and asks its question, and a settlement's notice board, posted on its sign, with the notices its villagers write and the quests they offer. The pack also names the library of collected texts, which core does not hold yet, so that no engine ships its own as core's.",
+  "kind": "optional",
+  "phase": "P6",
+  "catalog": ["ui-document-reader-books", "ui-library-collected-texts", "world-notice-board"],
+  "core": {
+    "corpus": [
+      "conformance/props/documents.json",
+      "conformance/props/notice-board.json",
+      "conformance/props/interactables.json"
+    ]
+  },
+  "requires": [{ "id": "inventory" }],
+  "extensionPoints": [
+    { "id": "document", "kind": "binding-hook", "signature": "documentOf(raw, { charsPerPage? }) and paginateText(text, charsPerPage?) (src/props/documents.ts)", "doc": "What a stated text reads as: a TextIR from WorldIR.texts (its authored pages kept), a NoticeArticle, or a sign authored as a text, read into one ReadableDocument (kind, pages, vocabulary, questions, clue, cefr, readingXp, quizXp, collectible). A body with no pages is paginated at DEFAULT_CHARS_PER_PAGE 800 and keeps its translation whole. Refusals, in order: missing_field, unknown_kind, bad_pages, bad_chars_per_page (conformance/props/documents.json ops document and paginate)." },
+    { "id": "document-reader", "kind": "binding-hook", "signature": "new DocumentReader(document, { alreadyRead?, alreadyAnswered? }) with view() and step({ op: next | prev | close } | { op: answer, index }) (src/props/documents.ts)", "doc": "The reader panel as a state machine (reading, quiz, answered, closed). Next on the last page is Done: it answers document_read, then on a first read document_collected and reading_xp, then vocabulary_added and clue_discovered when there are any, and the quiz or document_closed. One answer per opening: question_answered with the quiz XP by CEFR level (conformance/props/documents.json op read)." },
+    { "id": "notice-board", "kind": "binding-hook", "signature": "new NoticeBoard({ notices, fluency?, read?, answered?, questStatus? }) with view() and step({ op: select | answer | take_quest, id, index? }), over generateSettlementNotices(settlementId, settlementName, npcs) (src/props/notice-board.ts, src/game-engine/logic/NoticeGenerator.ts)", "doc": "Which notices a settlement's board shows (assessment notices first, then the rest newest first, filtered by fluency at 25 and 55), the unread count, and what selecting, answering and taking a quest answer: notice_read and reading_xp on a first read, question_answered once per notice, quest_requested once per quest naming the notice's author. The articles are the generator's, one per villager by occupation, with no randomness (conformance/props/notice-board.json ops board and generate)." },
+    { "id": "board-host", "kind": "binding-hook", "signature": "noticeBoardHost(props, settlement), propInteraction(prop, board) and interactTarget's open_board (src/props/interactables.ts)", "doc": "Where the board stands: posted on the sign nearest the settlement's centre on the ground plane (the first listed on a tie, none without a sign). Its host prop means open_board, opens the board within 3.2 m and is never read as a sign (conformance/props/interactables.json ops host, meanings and target)." },
+    { "id": "reading-to-quests", "kind": "binding-hook", "signature": "createQuestLifecycle(...).step with read { text, title? }, find_clue { clue }, find_text { text, title?, category? }, and offer { quest, npc } then accept { quest } (src/quests/quest-lifecycle.ts)", "doc": "How reading reaches the quests (docs/props-and-interiors.md section 4): the host turns the reader's document_read, or the board's notice_read, into read; then clue_discovered into find_clue and document_collected into find_text, in the order the reader answers them; and the board's quest_requested into offer, then accept. Core counts each text and clue once per objective, so every finish is passed on." },
+    { "id": "documents-panel", "kind": "panel-override", "signature": "UiRegistry key 'documents'" },
+    { "id": "notice-board-panel", "kind": "panel-override", "signature": "UiRegistry key 'notice_board'" }
+  ],
+  "panels": ["documents", "notice_board"],
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core reads a stated text into pages and runs the reader panel (documentOf, DocumentReader, src/props/documents.ts), runs a settlement's notice board over the notices its generator writes (NoticeBoard, generateSettlementNotices) and says where the board is posted (noticeBoardHost, src/props/interactables.ts). The engine draws the documents and notice_board panels and hands each step's answer to the quests.",
+    "notes": [
+      "Read every text through documentOf: a world text (WorldIR.texts), a notice, or a sign authored as a text. A stated sign prop with one line of text is read in place by interactWithProp (read_sign) and never opens the reader.",
+      "The reader opens when the player reads a document item: the inventory pack's row for an item whose type or category is document says Read (conformance/ui/inventory-cases.json). That is why the pack requires inventory.",
+      "Pass alreadyRead and alreadyAnswered from what the player has read and answered before. The first-read rewards (document_collected, reading_xp) and the one quiz are decided by the step, so never grant them again in engine code.",
+      "The reader's and the board's answers are their own steps' events, not bus events. Core raises no text_read, text_collected, reading_completed or questions_answered on the bus. A quest counts a read, a clue or a found text through the quest lifecycle's read, find_clue and find_text, which the host steps in the order the reader answers.",
+      "Taking a notice's quest answers quest_requested once per quest. Step the lifecycle's offer, then accept, and build the board again with the quest's new status: until then the hook reads requested and a second take is refused quest_not_offered.",
+      "Post the board only where noticeBoardHost says, and draw the prompt in the hud pack's prompt panel. With no sign in a settlement, there is no board.",
+      "Document reader (ui-document-reader-books): the row says core D, from the catalog before P6.core. Core now holds documentOf and DocumentReader, pinned by conformance/props/documents.json. Word-level hover translation is the language-learning pack's (language-hover-translation): the document carries only its vocabulary and each page's translation. No core rule places a text in the world (TextIR.spawnLocationHint is carried, not read).",
+      "Library of collected texts (ui-library-collected-texts, core D): core holds only what a library is built from: collectible (false for a sign), document_collected { id, kind }, the kinds in DOCUMENT_KINDS and the Library's category labels (TEXT_CATEGORY_INFO, src/game-engine/logic/GameTextTypes.ts). It has no list or filter model, no panel key and no save field for the texts collected or the questions answered.",
+      "Notice board (world-notice-board, core P): the board, its order and its quest hooks are core's. The articles are template text by occupation (generateSettlementNotices), one per villager, not written by a model."
+    ],
+    "doNot": [
+      "Write notice articles, a page split or a quiz XP table in engine code: the notices are generateSettlementNotices', the pages documentOf's and the XP DocumentReader's.",
+      "Read the board's host prop as a sign, or post a board on any other prop."
+    ]
+  }
+}

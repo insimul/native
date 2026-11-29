@@ -3,7 +3,7 @@
  "description": "core's village-state save corpus (conformance/saves/village-state.json, P1.core and PL.core-save-conversations-projection) through the save.village.* rows and skill.kb.loadJson, each op as core's reference runner (save-file-game-state-corpus.ts) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "files": {
    "conformance/saves/village-state.json": "177a477ffbddb1df8ae5ce51e6f76c4dcf7a5d0f656c7dbefc7c0d93790fc28d"
   }

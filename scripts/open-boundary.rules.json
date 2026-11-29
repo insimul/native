@@ -1109,6 +1109,24 @@
     },
     {
       "rule": "undeclared-dependency",
+      "path": "corebridge/tools/hand-cases/level-villagers.mjs",
+      "specifier": "@insimul/core/genre-systems/build-plan",
+      "classification": "keep",
+      "reason": "A GENERATOR INPUT, never shipped: the hand-case spec tools/gen-hand-cases.mjs bundles against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, exactly as vendor-core-bundle.mjs resolves entry.js's specifiers, to compute corebridge/tests/cases/bridge-level-villagers.json's expectations with core's own genreLevelVillagers and genreLevelConfine (PL.native-bundle-core-r3, rulings U132(2), U133(2) and U150(1)). Nothing in the shipped artifact imports it. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-native-bundle-core-r3 (Features Gauntlet PL.native-bundle-core-r3)",
+      "reviewedAt": "2026-11-28"
+    },
+    {
+      "rule": "undeclared-dependency",
+      "path": "corebridge/tools/hand-cases/pack-axes.mjs",
+      "specifier": "@insimul/core/system-packs/composer",
+      "classification": "keep",
+      "reason": "A GENERATOR INPUT, never shipped: the hand-case spec tools/gen-hand-cases.mjs bundles against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, exactly as vendor-core-bundle.mjs resolves entry.js's specifiers, to compute corebridge/tests/cases/bridge-pack-axes.json's expectations with core's own resolveComposition (PL.native-bundle-core-r3, rulings U62(1) and U150(1)). Nothing in the shipped artifact imports it. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-native-bundle-core-r3 (Features Gauntlet PL.native-bundle-core-r3)",
+      "reviewedAt": "2026-11-28"
+    },
+    {
+      "rule": "undeclared-dependency",
       "path": "corebridge/tools/hand-cases/runtime-save.mjs",
       "specifier": "@insimul/core/runtime-save",
       "classification": "keep",

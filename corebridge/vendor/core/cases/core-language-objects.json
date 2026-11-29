@@ -3,7 +3,7 @@
  "description": "core's language corpus conformance/language/objects.json (P9h.core) through the language.* rows, each op as core's reference runner (src/language-learning/systems-corpus.ts, runLanguageSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "files": {
    "conformance/language/objects.json": "64f80a3376fc71596cc0db738eea38990deb99f618e7b1f05fcbdbe69885a83e"
   }

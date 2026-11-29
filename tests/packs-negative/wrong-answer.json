@@ -1,13 +1,48 @@
 {
  "schema": "insimul.pack-composition-cases/1",
- "description": "The packs_corpus NEGATIVE CONTROL (tests/packs_corpus.cpp): two cases whose answers are deliberately WRONG, over the same vendored catalog as core's corpus. The ctest passes only when the runner reports both as failing and the run as FAIL.",
+ "description": "The packs_corpus NEGATIVE CONTROL (tests/packs_corpus.cpp): three cases whose answers are deliberately WRONG, over the same vendored catalog as core's corpus. The ctest passes only when the runner reports all three as failing and the run as FAIL.",
  "catalog": {
   "index": "packs/index.json",
   "manifests": [
+   "packs/ambient-animals/pack.json",
+   "packs/business-sim/pack.json",
+   "packs/camera/pack.json",
    "packs/combat/pack.json",
+   "packs/controls/pack.json",
+   "packs/crafting/pack.json",
+   "packs/dialogue/pack.json",
+   "packs/dungeon-runs/pack.json",
+   "packs/farming/pack.json",
+   "packs/fishing/pack.json",
+   "packs/gathering/pack.json",
+   "packs/hud/pack.json",
+   "packs/interiors/pack.json",
    "packs/inventory/pack.json",
+   "packs/language-assessment/pack.json",
+   "packs/language-learning/pack.json",
+   "packs/map/pack.json",
+   "packs/menus-settings/pack.json",
+   "packs/mining/pack.json",
+   "packs/narrative/pack.json",
+   "packs/npc-life/pack.json",
+   "packs/npc-presentation/pack.json",
+   "packs/onboarding/pack.json",
+   "packs/photo-mode/pack.json",
+   "packs/platformer/pack.json",
+   "packs/progression/pack.json",
+   "packs/puzzle/pack.json",
+   "packs/quests/pack.json",
+   "packs/reading/pack.json",
    "packs/saves/pack.json",
-   "packs/shops/pack.json"
+   "packs/shops/pack.json",
+   "packs/social/pack.json",
+   "packs/stamina/pack.json",
+   "packs/stealth/pack.json",
+   "packs/strategy/pack.json",
+   "packs/survival-needs/pack.json",
+   "packs/traversal/pack.json",
+   "packs/vehicles/pack.json",
+   "packs/vitals/pack.json"
   ]
  },
  "cases": [
@@ -30,6 +65,344 @@
    },
    "expectedError": {
     "code": "unknown-recipe"
+   }
+  },
+  {
+   "name": "expected WRONGLY to leave out the controls pack's second axis",
+   "claim": "Wrong on purpose: core's answer to its own case 'controls free movement on the platformer recipe' with movementStyle, the second axis, taken out (PL.native-bundle-core-r3).",
+   "input": {
+    "recipe": "platformer",
+    "world": null,
+    "game": {
+     "packs": {
+      "controls": {
+       "variant": "free",
+       "parameters": {
+        "playerSpeed": "fast"
+       }
+      }
+     }
+    }
+   },
+   "expected": {
+    "recipe": {
+     "id": "platformer",
+     "bound": true
+    },
+    "engine": null,
+    "preset": {
+     "recipe": "platformer",
+     "packs": [
+      "saves",
+      "hud",
+      "menus-settings",
+      "quests",
+      "audio",
+      "camera",
+      "controls",
+      "onboarding",
+      "platformer"
+     ],
+     "changes": 1
+    },
+    "packs": [
+     {
+      "id": "foundation",
+      "kind": "always-on",
+      "phase": "P1",
+      "authored": false,
+      "version": null,
+      "source": "always-on",
+      "requiredBy": [
+       "audio",
+       "camera",
+       "composer",
+       "hud",
+       "saves"
+      ],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "composer",
+      "kind": "always-on",
+      "phase": "P9a",
+      "authored": false,
+      "version": null,
+      "source": "always-on",
+      "requiredBy": [],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "saves",
+      "kind": "base",
+      "phase": "P1",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [
+       "quests"
+      ],
+      "variants": {
+       "storage": "local"
+      },
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "hud",
+      "kind": "base",
+      "phase": "P2",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [
+       "menus-settings",
+       "onboarding",
+       "quests"
+      ],
+      "variants": {
+       "uiLayout": "platformer"
+      },
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "menus-settings",
+      "kind": "base",
+      "phase": "P2",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "quests",
+      "kind": "base",
+      "phase": "P3",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [
+       "onboarding"
+      ],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "audio",
+      "kind": "base",
+      "phase": "P5",
+      "authored": false,
+      "version": null,
+      "source": "preset",
+      "requiredBy": [],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "camera",
+      "kind": "base",
+      "phase": "P7",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [
+       "controls"
+      ],
+      "variants": {
+       "cameraMode": "side_scroll"
+      },
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "controls",
+      "kind": "base",
+      "phase": "P7",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [
+       "platformer"
+      ],
+      "variants": {
+       "controlScheme": "wasd_mouse"
+      },
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "onboarding",
+      "kind": "base",
+      "phase": "P8",
+      "authored": true,
+      "version": "1.0.0",
+      "source": "preset",
+      "requiredBy": [],
+      "variants": {
+       "flow": "generic"
+      },
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     },
+     {
+      "id": "platformer",
+      "kind": "optional",
+      "phase": "P9j",
+      "authored": true,
+      "version": "0.1.0",
+      "source": "preset",
+      "requiredBy": [],
+      "variants": {},
+      "style": null,
+      "parameters": {},
+      "gate": null,
+      "active": true
+     }
+    ],
+    "offered": [
+     "progression",
+     "traversal",
+     "photo-mode"
+    ],
+    "overrides": [
+     {
+      "pack": "controls",
+      "from": "variant",
+      "path": "movementStyle",
+      "value": "free"
+     }
+    ],
+    "genre": {
+     "id": "platformer",
+     "known": true,
+     "configSource": "recipe",
+     "config": {
+      "id": "platformer",
+      "name": "Platformer",
+      "description": "Jumping and navigating levels",
+      "cameraMode": "side_scroll",
+      "movementPlane": "xy",
+      "controlScheme": "wasd_mouse",
+      "combatStyle": "none",
+      "movementStyle": "free",
+      "uiLayout": "platformer",
+      "defaultWorldType": "generic",
+      "features": {
+       "inventory": false,
+       "crafting": false,
+       "dialogue": false,
+       "combat": false,
+       "building": false,
+       "resources": false,
+       "permadeath": false,
+       "quests": true,
+       "experience": true,
+       "skills": false
+      },
+      "questTypes": [
+       "platformer"
+      ],
+      "difficultyLevels": [
+       "easy",
+       "normal",
+       "hard"
+      ],
+      "defaultPlayerSpeed": 1,
+      "defaultJumpHeight": 1.5,
+      "gravityMultiplier": 1.2,
+      "showMinimap": false,
+      "showHealthBar": true,
+      "showStaminaBar": false,
+      "showAmmoCounter": false,
+      "showCompass": false
+     },
+     "camera": {
+      "mode": "side_scroll",
+      "decidedBy": "recipe"
+     },
+     "bundle": {
+      "id": "platformer",
+      "featureModules": [
+       "gamification",
+       "adaptive-difficulty",
+       "onboarding"
+      ]
+     },
+     "activation": {
+      "genre": "platformer",
+      "known": true,
+      "modules": [
+       "traversal",
+       "platformer"
+      ],
+      "predicatePacks": [
+       "traversal",
+       "gameplayState",
+       "platformer",
+       "script",
+       "placement",
+       "scaffold"
+      ],
+      "hostInterfaces": [
+       "ITraversalProbe",
+       "ILocomotionHost"
+      ]
+     },
+     "refused": [
+      {
+       "kind": "feature",
+       "id": "skills",
+       "from": "settings",
+       "code": "no_reader",
+       "reason": "no catalogue pack is named 'skills', so the composer's FEATURE_FLAGS gate on it is unreachable; the skill tree is the 'skill-tree' feature module, and module activation reads the bundle, not this flag; nothing reads features.skills"
+      },
+      {
+       "kind": "module",
+       "id": "performance-scoring",
+       "from": "bundle",
+       "code": "unimplemented",
+       "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+      }
+     ]
+    },
+    "refusals": [
+     {
+      "code": "invalid-parameter",
+      "pack": "controls",
+      "detail": "'controls' parameter 'playerSpeed': \"fast\" is not a valid number"
+     }
+    ],
+    "notes": []
    }
   }
  ]

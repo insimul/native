@@ -1,0 +1,83 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "hud",
+  "version": "1.0.0",
+  "name": "HUD",
+  "summary": "The HUD shell and its panel keys, toasts and the notification history, the one interaction prompt, the contextual action menu and the action quick bar, and the genre HUD each uiLayout draws.",
+  "kind": "base",
+  "phase": "P2",
+  "catalog": ["ui-hud-shell", "ui-notifications", "ui-interaction-prompts", "ui-contextual-action-menu", "ui-action-quick-bar", "genre-hud-layouts"],
+  "core": {
+    "corpus": [
+      "conformance/ui/registry-cases.json",
+      "conformance/ui/theme-tokens.json",
+      "conformance/ui/notifications-cases.json",
+      "conformance/ui/genre-hud-cases.json",
+      "conformance/ui/compass-cases.json",
+      "conformance/ui/minimap-cases.json",
+      "conformance/props/interactables.json"
+    ]
+  },
+  "requires": [{ "id": "foundation" }],
+  "variants": {
+    "axis": "uiLayout",
+    "default": "action_rpg",
+    "options": [
+      { "id": "action_rpg", "name": "Action RPG", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "action_rpg" }], "doc": "The stamina meter when the genre shows a stamina bar (genreHudView)." },
+      { "id": "fps", "name": "First-person shooter", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "fps" }], "doc": "Crosshair, then ammo and weapon when the genre shows an ammo counter, then the compass heading when it shows a compass." },
+      { "id": "rts", "name": "Strategy", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "rts" }], "doc": "The resource row, the selection and the build button." },
+      { "id": "platformer", "name": "Platformer", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "platformer" }], "doc": "Lives, collectibles and the timer." },
+      { "id": "puzzle", "name": "Puzzle", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "puzzle" }], "doc": "The timer, the move counter and the hint button." },
+      { "id": "minimal", "name": "Minimal", "status": "ready", "genreOverrides": [{ "path": "uiLayout", "value": "minimal" }], "doc": "The genre HUD draws nothing; the base HUD and its chrome flags still apply." }
+    ]
+  },
+  "parameters": [
+    { "id": "showMinimap", "type": "boolean", "maps": "genre:showMinimap", "source": "core-default", "doc": "Whether the HUD shows the minimap (genreHudChrome minimap). Unset: the resolved genre's own flag. Set: the composer writes the GenreOverride." },
+    { "id": "showHealthBar", "type": "boolean", "maps": "genre:showHealthBar", "source": "core-default", "doc": "Whether the HUD shows the health bar (genreHudChrome healthBar). Unset: the genre's own flag." },
+    { "id": "showStaminaBar", "type": "boolean", "maps": "genre:showStaminaBar", "source": "core-default", "doc": "Whether the HUD shows the stamina bar, and the action_rpg layout its stamina meter. Unset: the genre's own flag." },
+    { "id": "showAmmoCounter", "type": "boolean", "maps": "genre:showAmmoCounter", "source": "core-default", "doc": "Whether the HUD shows the ammo counter, and the fps layout its ammo and weapon. Unset: the genre's own flag." },
+    { "id": "showCompass", "type": "boolean", "maps": "genre:showCompass", "source": "core-default", "doc": "Whether the HUD shows the compass, and the fps layout its heading. Unset: the genre's own flag." },
+    { "id": "toastLifetimeSec", "type": "number", "min": 0, "maps": "NotificationTuning.lifetimeSec", "source": "core-default", "doc": "Seconds a toast stays up (DEFAULT_NOTIFICATION_LIFETIME 4); the binding passes it as Notifications.push's lifetime. A toast leaves on the tick that takes it to 0 or below, so 0 shows it for one tick." },
+    { "id": "historyMax", "type": "integer", "min": 1, "maps": "NotificationTuning.historyMax", "source": "core-default", "doc": "Entries the notification history keeps before it evicts the oldest (NOTIFICATION_HISTORY_MAX 200); the binding passes it as new NotificationLog({ maxItems })." },
+    { "id": "quickBarSlots", "type": "integer", "min": 1, "max": 9, "maps": "binding", "source": "game", "doc": "Key-bound slots on the action quick bar, keys 1 to 9 (Babylon's old game had 4). Core holds no quick bar model yet (catalog ui-action-quick-bar, core D), so only the binding reads it." }
+  ],
+  "extensionPoints": [
+    { "id": "notify", "kind": "binding-hook", "signature": "Notifications.push(text, kind, lifetime) and NotificationStore.push({ title, description?, icon?, color?, category? }) (src/ui/notifications.ts, src/game-engine/logic/NotificationStore.ts)", "doc": "How another pack's message reaches the player: progression's level and achievement toasts, language-learning's band toast and social's relationship toast are each one push here, never a toast widget of their own." },
+    { "id": "genre-hud-state", "kind": "binding-hook", "signature": "GenreHudState (src/ui/genre-hud-model.ts)", "doc": "The numbers the genre HUD shows (stamina, ammo and weapon, heading, resources, lives, timer, moves, fighting meters); the pack that owns a number fills its field and the view formats it." },
+    { "id": "hud-panel", "kind": "panel-override", "signature": "UiRegistry key 'hud'" },
+    { "id": "notifications-panel", "kind": "panel-override", "signature": "UiRegistry key 'notifications'" },
+    { "id": "prompt-panel", "kind": "panel-override", "signature": "UiRegistry key 'prompt'" },
+    { "id": "quickbar-panel", "kind": "panel-override", "signature": "UiRegistry key 'quickbar'" },
+    { "id": "genre-hud-panel", "kind": "panel-override", "signature": "UiRegistry key 'genre_hud'" },
+    { "id": "on-action-executed", "kind": "event-handler", "signature": "action_executed", "doc": "A quest's perform_action objective counts it (quest-action-mapping.ts)." }
+  ],
+  "events": { "emits": ["action_executed"] },
+  "panels": ["hud", "notifications", "prompt", "quickbar", "genre_hud"],
+  "styles": {
+    "tokens": ["overlay", "surface", "border", "text_primary", "text_secondary", "accent", "accent_hover", "success", "warning", "danger", "quest"],
+    "layouts": ["status-panel", "toast-stack", "notification-feed", "interaction-prompt", "action-menu", "quick-bar", "genre-hud"],
+    "presets": [{ "id": "default", "name": "Insimul" }]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core holds the panel keys and their gates (src/ui/panel-keys.ts), the colour roles (src/ui/theme-roles.ts), the toast queue (src/ui/notifications.ts), the notification history (NotificationLog, src/game-engine/logic/NotificationStore.ts), the genre HUD (genreHudConfigOf and genreHudView, src/ui/genre-hud-model.ts) and the one thing the interact key acts on (src/props/interactables.ts). The engine draws the HUD, the toasts, the prompt, the action menu and the quick bar in its own style tokens.",
+    "notes": [
+      "Change the HUD's layout with the uiLayout variant and its parts with the show* parameters, not code: each writes a GenreOverride, and the HUD draws genreHudView(genreHudConfigOf(genre)) over the resolved settings. A genre seen through the fighting camera, or fighting in the fighting style, gets the fighting HUD whatever uiLayout says; fighting is not a uiLayout option.",
+      "Draw exactly genreHudView's elements, in their order, with the text it formats: never format a heading, a timer or an ammo count again.",
+      "A tone is a colour role. Resolve it in the engine's theme tokens (theme-tokens.json colors), never a literal colour, and map a toast's kind through KIND_COLOR.",
+      "Every system message becomes a toast through Notifications.push and an entry through NotificationStore.push with its category. The history tab lists every category; core has no category filter yet, so do not add one from this pack.",
+      "The prompt names the one target the interact key acts on, as src/props/interactables.ts answers it (conformance/props/interactables.json op target): one prompt for whatever the player faces, not one per system.",
+      "Register panels under core's keys only (registry-cases.json panel_keys; resolvePanelKey for a retired spelling). quickbar is ungated; genre_hud is decided by the genre's uiLayout, and a minimal layout draws nothing in it.",
+      "The minimap, the compass strip and the full map are the map pack's systems: this pack keeps their corpora green because its chrome flags show them. The fps layout's heading is worldCompassView's (src/ui/compass-model.ts), never a north of the binding's own.",
+      "When the quick bar or the action menu fires an action, raise action_executed with the action's name, so a perform_action objective counts it."
+    ],
+    "doNot": [
+      "Invent a panel key or a theme token: both lists are core's.",
+      "Show a toast from a pack's own widget instead of the shared queue."
+    ]
+  }
+}

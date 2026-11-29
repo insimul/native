@@ -1,0 +1,87 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "quests",
+  "version": "1.0.0",
+  "name": "Quests",
+  "summary": "The quest runtime and what the player sees of it: offer, accept, objective progress and completion as fact deltas, the journal, the tracker and the offer panel, marker and waypoint targets, rewards, chains and prerequisites, radiant quests, and each genre's quest types.",
+  "kind": "base",
+  "phase": "P3",
+  "catalog": [
+    "quest-runtime",
+    "quest-offer",
+    "quest-journal-log",
+    "quest-tracker-hud",
+    "quest-markers-waypoints",
+    "quest-completion-rewards",
+    "quest-post-conditions",
+    "quest-chains-prerequisites-unlocks",
+    "quest-reminders",
+    "quest-objective-fallbacks",
+    "quest-hints",
+    "quest-difficulty",
+    "quest-branching",
+    "quest-world-objects-hotspots",
+    "quest-radiant",
+    "quest-dynamic-quest-board",
+    "quest-timed-challenges",
+    "quest-genre-quest-types",
+    "quest-clues-investigation"
+  ],
+  "core": {
+    "corpus": [
+      "conformance/quests/lifecycle.json",
+      "conformance/quests/markers.json",
+      "conformance/quests/progress-rules.json",
+      "conformance/quests/radiant-cases.json",
+      "conformance/quests/conversion-cases.json",
+      "conformance/quests/hydration-cases.json",
+      "conformance/quests/tutorial.json",
+      "conformance/ui/quest-journal-cases.json",
+      "conformance/quest-types/genre-quest-types.json",
+      "conformance/radiant/maxquests.json"
+    ]
+  },
+  "requires": [{ "id": "hud", "version": "^1" }, { "id": "saves", "version": "^1" }],
+  "parameters": [
+    { "id": "maxTrackedQuests", "type": "integer", "min": 1, "maps": "QuestTrackerTuning.maxTracked", "source": "world", "doc": "How many quests the tracker shows at once (QUEST_TRACKER_TUNING.maxTracked 3, the journal model's DEFAULT_MAX_TRACKED). Unset: the world's ui.questJournal.maxTrackedQuests, which questTrackerConfig reads when it is a number above 0, else 3. Set: the binding passes it as maxTrackedQuests to questJournalFromConfig. A cap counts whole quests, so the pack asks for an integer of at least 1 (progress-rules.json op tracker)." },
+    { "id": "autoTrackNew", "type": "boolean", "maps": "QuestTrackerTuning.autoTrackNew", "source": "world", "doc": "Whether an accepted quest is tracked at once (QUEST_TRACKER_TUNING.autoTrackNew false). Unset: the world's ui.questJournal.autoTrackNew, on only when it is true. Set: the binding passes it as autoTrackNew to questJournalFromConfig; a full tracker still evicts nothing (progress-rules.json op tracker)." },
+    { "id": "radiantMaxQuests", "type": "integer", "min": 1, "maps": "binding", "source": "core-default", "doc": "The most radiant quests one tick generates. Unset: unbounded (generateRadiantQuests' maxQuests default). Set: the binding passes it as RadiantOptions.maxQuests, and templates are taken in sorted id order, so the cap keeps the first ones (radiant/maxquests.json pins a cap of 1 and no cap). The pack asks for at least 1 because the corpus pins no cap of 0, and the engines read 0 differently (none in core, unbounded in Unreal's runner). It is a per-call option, so core holds no tuning struct for it." }
+  ],
+  "extensionPoints": [
+    { "id": "quest-markers", "kind": "binding-hook", "signature": "questMarkerTargets(quests, world) (src/quests/quest-markers.ts)", "doc": "Where the markers, waypoints and minimap dots go: one target per available objective of an active quest, with its position, label and source; an objective core cannot place is listed in unresolved and drawn nowhere. The engine draws each target in its own style and plans any route to it (markers.json op targets)." },
+    { "id": "quest-rewards", "kind": "binding-hook", "signature": "QuestLifecycle.step(step) deltas experience_granted(Player, Quest, Amount) and item_granted(Player, Quest, Item, Quantity), then questProgressionSteps(session, step, result) (src/quests/quest-lifecycle.ts, src/quests/quest-progress-rules.ts)", "doc": "What a completion pays: the binding grants each item_granted through the inventory it has and feeds each step questProgressionSteps answers to the progression tracker. Core has already decided the amounts (completionStreakXp); the binding never computes a reward of its own (lifecycle.json, progress-rules.json op progression)." },
+    { "id": "quest-journal", "kind": "binding-hook", "signature": "questJournalFromConfig(questJournal) and QuestJournalModel's setQuests, upsert, accept, decline, complete, track, untrack, filtered, counts and trackedQuests (src/quests/quest-progress-rules.ts, src/ui/quest-journal-model.ts)", "doc": "The journal's tabs and counts, the tracker's bounded set and the offer's accept or decline, from one model configured from the world's ui.questJournal (or the maxTrackedQuests and autoTrackNew parameters). A radiant quest arrives as an upsert (quest-journal-cases.json, progress-rules.json op tracker)." },
+    { "id": "quest-journal-panel", "kind": "panel-override", "signature": "UiRegistry key 'quest_journal'" },
+    { "id": "quest-tracker-panel", "kind": "panel-override", "signature": "UiRegistry key 'quest_tracker'" },
+    { "id": "quest-offer-panel", "kind": "panel-override", "signature": "UiRegistry key 'quest_offer'" }
+  ],
+  "events": { "emits": ["quest_accepted", "quest_objective_completed", "quest_completed"] },
+  "panels": ["quest_journal", "quest_tracker", "quest_offer"],
+  "styles": {
+    "tokens": ["overlay", "surface", "border", "text_primary", "text_secondary", "accent", "success", "quest"],
+    "layouts": ["quest-journal", "quest-tracker", "quest-offer", "quest-marker"],
+    "presets": [{ "id": "default", "name": "Insimul" }]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides what happens to a quest: the lifecycle (createQuestLifecycle and QuestLifecycle.step, src/quests/quest-lifecycle.ts) takes what the player did as host events and answers with quest state and fact deltas; questMarkerTargets places the markers; questJournalFromConfig and QuestJournalModel hold the journal and the tracker; generateRadiantQuests makes radiant quests from Prolog templates; convertQuestToProlog and hydrateQuestFromProlog move a quest between its record and Prolog. The engine draws the panels and markers, routes paths, and raises the lifecycle's events.",
+    "notes": [
+      "Report what the player did as one lifecycle step per host event (QUEST_HOST_EVENTS: talk_to, reach, pick_up, deliver, read, find_clue, find_text, read_sign and the language events), plus offer and accept from the dialogue panel. Never complete an objective or a quest in the engine: core decides from the step.",
+      "Raise quest_accepted when an accept step succeeds, quest_objective_completed for each objective_complete the step asserts, and quest_completed for each quest it moves to completed. Other packs listen to these: progression's XP and social's reputation take quest_completed.",
+      "Pay rewards from the step's experience_granted and item_granted deltas and feed questProgressionSteps to the progression tracker; never compute a reward or a streak bonus again.",
+      "Draw markers, waypoints and minimap dots at questMarkerTargets' targets only; plan the route to one in the engine (navmesh, path) and draw nothing for an unresolved objective.",
+      "Build the journal, the tracker and the offer panel on one QuestJournalModel from questJournalFromConfig(world ui.questJournal). Tune the tracker with the maxTrackedQuests and autoTrackNew parameters, not code.",
+      "Cap radiant quests per tick with radiantMaxQuests, passed as generateRadiantQuests' maxQuests; add radiant templates as Prolog facts (data/radiant), not engine code.",
+      "Register panels under quest_journal, quest_tracker and quest_offer only, and colour quest UI with the quest token and the shared theme tokens.",
+      "A quest's progress travels in the save (the saves pack's saves-quest-progress); the main quest, chapters and story-so-far are the optional narrative pack's, not this one's."
+    ],
+    "doNot": [
+      "Track objective progress or decide completion in the engine: the lifecycle's deltas are the one answer every engine replays.",
+      "Add a panel key, a quest event or a theme token: the lists are core's (registry-cases.json, conformance/events/catalog.json, theme-tokens.json)."
+    ]
+  }
+}

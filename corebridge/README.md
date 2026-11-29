@@ -399,6 +399,8 @@ game; **meta** = about the bridge itself.
 | `genrePieces.settleOffset` | `{ n }` → `{ offset }` | `genre-systems/build-plan` `genreBuildSettleOffset` | P9j genre pieces (PL.native-genre-rows slice 4; core's P9j.core-asset-kinds, P9j.core-build-plan) |
 | `genrePieces.ground` | `{ genre?, world?, course?, puzzle?, campaign? }` → `{ genre, ground, pieces, unplaced }` or `{ refused, module? }` | `genre-systems/build-plan` `genreBuildGround` | P9j genre pieces (PL.native-genre-rows slice 4; core's P9j.core-asset-kinds, P9j.core-build-plan) |
 | `genrePieces.write` | `{ world, plan }` → `{ world }` (`entities.genrePieces` the plan's; `genreGround` written by a grounded plan, removed by an ungrounded one) | `genre-systems/build-plan` `writeGenreBuildPlan` | P9j genre pieces (PL.native-genre-rows slice 4; core's P9j.core-asset-kinds, P9j.core-build-plan) |
+| `genrePieces.levelConfine` | `{ genre?, ground?, at?, to? }` → `{ to, held: false }`, `{ to, held: true, reason }` or `{ refused }` (`at`, `to` in whole millimetres) | `genre-systems/build-plan` `genreLevelConfine` | P9j genre pieces (PL.native-bundle-core-r3; core's PL.core-recipe-level-villagers) |
+| `genrePieces.levelVillagers` | `{ genre?, ground?, villagers? }` → `{ genre, grounded, ground, villagers, unplaced }` or `{ refused }` (`villagers` each `{ id, spot }`, `spot` in whole millimetres) | `genre-systems/build-plan` `genreLevelVillagers` | P9j genre pieces (PL.native-bundle-core-r3; core's PL.core-recipe-level-villagers) |
 | `ui.saveSlots` | `{ slots: [{ index, envelope } or { index, outcome }, summary?] }` → `{ slots, hasAnyLoadable }` | `ui/save-slot-model` `SaveSlotModel` | P1 |
 | `ui.loadRefusal` | `{ refusal }` → `{ outcome, message }`: every string `invalid_format` with its message; any other value `{ outcome: null, message: '' }` | `ui/save-slot-model` `slotOutcomeOfLoadRefusal`, `loadRefusalMessage` | P1 refused Load (PL.native-bundle-core-r2; core's PL.core-load-refusal-codes, U124(1), U126(2)) |
 | `saves.slots.create` | `{ config?, slots?: [{ index, outcome, summary? }], activeSlot? }` → `{ session, config, view }` (`config` as core resolved it) | `save-slots` `SaveSlotsSession` (`resolveSaveSlotsConfig`) | P1 slots (PL.native-catchup; core's P1.core-slots, U83(1)) |
@@ -845,9 +847,11 @@ are a `conformance/packs/composition.json` case's `input` (`recipe`, `world`,
 `game`, `engine`) with `catalog` beside it — `{ index, manifests }`, core's
 `packs/index.json` and each `packs/<id>/pack.json` as JSON, the files that
 corpus's own `catalog` names. Every key but `catalog` is the request and goes to
-core unchanged; the row checks only the catalog's JSON shape. The answer is
-core's `Composition`: the packs (with their source, variant, style, parameters
-and whether they run), the genre settings and activation the game runs with, the
+core unchanged; the row checks only the catalog's JSON shape, and no field of a
+manifest, so its `variants` may be one variant set or a list of them, one axis
+each (core's PL.core-pack-controls). The answer is
+core's `Composition`: the packs (with their source, variants by axis, style,
+parameters and whether they run), the genre settings and activation the game runs with, the
 overrides the composer wrote, and every choice it refused (`refusals`, with
 core's code). A recipe, preset, request or engine core cannot compose is an
 error: `CompositionError: [<code>]` (`invalid-request`, `invalid-preset`,
@@ -861,10 +865,17 @@ catalog files it names, at their core paths under `vendor/core/`, copied byte fo
 byte by `tools/vendor-core-bundle.mjs` and hashed in `VENDORED.json`
 (`core_vendor`; `--check --core` byte-compares them with core). The `packs_corpus`
 ctest (`tests/packs_corpus.cpp`) sends every case through `insimulcore.h` and
-holds it to core's replay rule (the exact answer, or core's code in last_error);
-`packs_corpus_negative` must see it fail a wrong answer and a wrong code. The
-hand cases in `tests/cases/bridge-packs.json` pin the row's own contract (the
-catalog checks, the pass-through, a refusal as a value, the error codes).
+holds it to core's replay rule (the exact answer, or core's code in last_error):
+79 cases over 39 manifests at ea57ec4 (44 over 26 at 45409ed);
+`packs_corpus_negative` must see it fail a wrong answer, a wrong code and an
+answer without a two-axis pack's second axis. The hand cases in
+`tests/cases/bridge-packs.json` pin the row's own contract (the catalog checks,
+the pass-through, a refusal as a value, the error codes), and the generated
+`bridge-pack-axes.json` (`tools/hand-cases/pack-axes.mjs`) runs one and two
+variant sets on both legs.
+
+**Cost at ea57ec4** (PL.native-bundle-core-r3): the bundle goes from 2,945,232 to
+2,950,540 bytes (+5,308, the two villager rows among it) over the same 280 core modules.
 
 **Cost.** The composer imports `system-packs/schema`, which builds core's zod
 schemas at module scope, so the bundle now carries `zod` (3.25.76, MIT;
@@ -3036,6 +3047,13 @@ is stateless; which genre places which module is core's module activation
   `genrePieces.settleOffset`, `genrePieces.ground` (the plan standing on the ground it states,
   PL.core-recipe-plan-ground) and `genrePieces.write` (`writeGenreBuildPlan`: a grounded plan
   writes `entities.genreGround`, an ungrounded one removes it).
+- **The level's villagers** (the same module; PL.native-bundle-core-r3, core's
+  PL.core-recipe-level-villagers, U132(2) and U133(2)): `genrePieces.levelVillagers`
+  (`genreLevelVillagers`: the villagers a grounded level brings in, by whole-millimetre
+  standing spot over the grounds that count, edges included, the rest reported
+  `invalid-villager`, `duplicate-id`, `invalid-position` or `off-ground`) and
+  `genrePieces.levelConfine` (`genreLevelConfine`: where one goes next, or held where it
+  stands). Every answer and refusal is core's value; the rows add no rule and no rounding.
 - **`structuredClone`.** Core's writer copies each piece with it, which QuickJS (and a fresh
   Node `vm` context) does not have: `js/host-structured-clone.js` installs the structured clone
   algorithm over plain data, `Date`, `Map` and `Set`, only when the engine has none, beside
@@ -3048,7 +3066,9 @@ is stateless; which genre places which module is core's module activation
   GenreGroundedBuildPlan` (with its `GenrePieceUnplaced` rows), `GenreBuildAnchors`,
   `GenreBuildWorld`, and the three definitions' `Pick`s of `Course`, `PuzzleDefinition` and
   `Campaign`. A genre, a kind, a variant and a module asked about are core's `unknown`, and so
-  are `placeGenrePieces`' pieces: core answers every value. Where core's own corpora replay a
+  are `placeGenrePieces`' pieces, the two villager rows' `at`, `to` and every entry of their
+  `ground` and `villagers` lists (the lists themselves must be lists, or absent or null): core
+  answers every value. Where core's own corpora replay a
   value outside a declared type and pin core's answer to it, the corpus governs and the boundary
   is wider at exactly that member: a build world's settlement may omit `id`, a course place its
   `position`, a course level's `goalKind` may be any string, a walked piece's `module` any
@@ -3057,14 +3077,16 @@ is stateless; which genre places which module is core's module activation
 
 Gates: `genre_systems_corpus` (+ `_negative`) also drives every case of core's
 `conformance/genre-pieces/kinds.json` (79: key 39, kinds 20, pieces 16, collect 2, stamp 2) and
-`build-plan.json` (56: anchors 6, place 9, plan 12, settle 12, ground 11, write 6), copied byte
+`build-plan.json` (84 at ea57ec4: anchors 6, place 9, plan 12, settle 12, ground 12, write 6,
+villagers 13, confine 14; 56 at 45409ed), copied byte
 for byte at the pin, each op as core's runners compose it (a build-plan input's
 `{"$fixture": name}` resolved as `resolveGenreBuildPlanFixtures` resolves it), and holds the
 file's `placement`, `settle` and `ground` tables to `genrePieces.contract`.
 `emit-bridge-cases.mjs` transcribes them into `cases/core-genre-genre-pieces-{kinds,build-plan}.json`
 (a fixture named by `$file`, never copied), every answer stated exactly; `core_vendor` holds
-every call in place, args and answer, and `core_vendor_genre_negative` names thirty-four
-perturbations. Hand cases: `tests/cases/bridge-genre-pieces.json` (the contract, the taxonomy
+every call in place, args and answer, and `core_vendor_genre_negative` names thirty-six
+perturbations. Hand cases: `tests/cases/bridge-level-villagers.json` (the two villager rows,
+generated by `tools/hand-cases/level-villagers.mjs`) and `tests/cases/bridge-genre-pieces.json` (the contract, the taxonomy
 readers with a module named, null or absent, the derive alone, modules, kinds and keys at their
 edges, ids with dots and percents, each definition's pieces alone, the walk over placed pieces
 and an empty list, the anchors with a campaign and a null world, placement with null pieces
@@ -3391,7 +3413,7 @@ the pin. Unreal's interim `Portable/InsimulQuestLifecycle` is what these rows re
 
 `save.rules`' `extensionKeys` is `Object.keys(extensionRegistry).sort()` over core's
 `src/save-extensions.ts` at the pin, so it moves with every pin that registers an
-extension. At 45409ed (as at d88b6f0 and 6cd4b4e) it is **22 keys**: `achievements`, `aiBlackboards`,
+extension. At ea57ec4 (as at 45409ed, d88b6f0 and 6cd4b4e) it is **22 keys**: `achievements`, `aiBlackboards`,
 `detectionStates`, `droppedFacts`, `evaluations`, `gamification`, `gathering`,
 `introShown`, `languageLearning`, `npcLife`, `platformer`, `playthroughTelemetry`,
 `progression`, `puzzle`, `sessions`, `skillTree`, `social`, `strategy`,
@@ -3491,7 +3513,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `corebridge_cases_parity` | the C and JS legs' RAW result strings are byte-identical for every step |
 | `corebridge_sha256` | the C SHA-256 against the NIST vectors, at every split point |
 | `corebridge_radiant`, `corebridge_radiant_none` | the radiant corpus through core's real radiant engine on the native Prolog engine |
-| `core_vendor` | every vendored file matches its recorded sha256 and the pin; `cases/core-ui-save-slots.json` carries core's `load_refusals` as `ui.loadRefusal` cases (with `--check --core`, exactly as many as core states at the pin); every `save.rules` case under `tests/cases/` states exactly the sorted extension keys the vendored bundle's registry answers (22 at 45409ed; with `--check --core`, also the keys of core's `extensionRegistry` in `src/save-extensions.ts` at the pin) |
+| `core_vendor` | every vendored file matches its recorded sha256 and the pin; `cases/core-ui-save-slots.json` carries core's `load_refusals` as `ui.loadRefusal` cases (with `--check --core`, exactly as many as core states at the pin); every `save.rules` case under `tests/cases/` states exactly the sorted extension keys the vendored bundle's registry answers (22 at ea57ec4; with `--check --core`, also the keys of core's `extensionRegistry` in `src/save-extensions.ts` at the pin) |
 | `core_vendor_extension_keys_negative` | that extension-key check alone over `tests/save-extension-keys-negative/`: a dropped key, a reordered list, an unregistered key, a list loosened to any array and a dropped key inside `$subset`, each named, and the run failed |
 | `core_vendor_language_negative` | the language transcription guard alone, over fourteen in-memory perturbations of `cases/core-language-*.json` (a dropped case, a dropped call, a first call changed, an answer expected nowhere, a call that is no language row, an answer weakened to a subset, an NPC's mode at one band dropped; slice 3: an identification answer dropped, an examine weakened, a collection run's first call changed, a knowledge world's collected words expected nowhere, a listening chat dropped, a listening chat's quests not expected, a submitted composition weakened): passes only when the guard names all fourteen |
 | `saves_slots_corpus`, `saves_slots_corpus_negative` | core's `conformance/saves/slots.json` driven whole (156 of 156 cases at 45409ed, 0 undriven): config, continue, rows and run through the `saves.slots.*` session rows, the 15 indicator cases through the bare `saves.indicator.*` rows (one call per step, then one `apply` batch); and a wrong config, run and indicator answer (the last on both legs) and an undrivable indicator case seen as wrong |

@@ -1,0 +1,89 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "onboarding",
+  "version": "1.0.0",
+  "name": "Title screen and onboarding",
+  "summary": "The title and main menu over the save slots, the onboarding flow and the tutorial quest it runs (generic, or the language flow that ends on the arrival assessment), the first-time hints the tutorial feeds, the intro, the loading screen after New Game or Continue, and the end-of-playthrough summary core has no logic for yet.",
+  "kind": "base",
+  "phase": "P8",
+  "catalog": [
+    "onboarding-title-main-menu",
+    "onboarding-flow",
+    "onboarding-tutorial-quest",
+    "onboarding-contextual-hints",
+    "onboarding-intro-cutscenes",
+    "ui-loading-screen",
+    "ui-playthrough-completion-summary"
+  ],
+  "core": {
+    "featureModules": ["onboarding"],
+    "corpus": [
+      "conformance/ui/title-flow.json",
+      "conformance/quests/tutorial.json",
+      "conformance/saves/tutorial-progress.json",
+      "conformance/ui/loading-phases.json"
+    ],
+    "saveExtensions": ["tutorial", "introShown"]
+  },
+  "requires": [
+    { "id": "hud", "version": "^1" },
+    { "id": "quests", "version": "^1" }
+  ],
+  "variants": {
+    "axis": "flow",
+    "default": "generic",
+    "options": [
+      { "id": "generic", "name": "Generic", "status": "ready", "doc": "The tutorial alone: the lessons of TUTORIAL_OBJECTIVES the game's bindings bind, in order (new OnboardingManager(null) with no steps; buildTutorialObjectives with includeAssessment false). tutorial.json op onboarding, 'no definition is the generic flow'." },
+      { "id": "language", "name": "Language", "status": "ready", "doc": "The tutorial, then the arrival assessment (TUTORIAL_ASSESSMENT_OBJECTIVE, completed by assessment_completed), which a skip never passes (new OnboardingManager({ flow: 'language' }); includeAssessment true). tutorial.json op onboarding, 'the language flow ends on the assessment the host completes'." }
+    ]
+  },
+  "parameters": [
+    { "id": "skippable", "type": "boolean", "default": true, "maps": "binding", "source": "game", "doc": "Whether the player may skip the tutorial: the binding passes it as OnboardingManagerOptions.skippable (TutorialQuestConfig.skippable). False refuses every skip (tutorial.json 'a game that forbids skipping'); a skip never passes an assessment either way." },
+    { "id": "onboardingOnNewGame", "type": "boolean", "default": true, "maps": "binding", "source": "game", "doc": "Whether New Game starts the onboarding: the binding passes it as TitleFlowInput.onboarding, and titleMenu and chooseTitleEntry answer it in onboarding and newGame.onboarding (title-flow.json 'onboarding off: New Game skips it')." }
+  ],
+  "events": {
+    "emits": ["onboarding_step_started", "onboarding_step_completed", "onboarding_completed"],
+    "consumes": ["settlement_entered", "location_visited", "player_near_npc", "npc_talked", "sign_read", "object_examined", "inventory_opened", "quest_log_opened", "combat_action", "assessment_completed"]
+  },
+  "extensionPoints": [
+    { "id": "title-menu", "kind": "binding-hook", "signature": "titleMenu(input) and chooseTitleEntry(input, entry) over TITLE_ENTRIES, with TitleFlowInput { title, slots, saves, session, busy, quit, settings, onboarding } (src/ui/title-flow.ts)", "doc": "What the title screen offers: the five entries in order, each shown or not, enabled or refused with its reason; Continue and Load are refused with no saves; the focus, the Continue slot and the slot New Game opens into. A choice answers the action the host runs (continue, newGame, openLoad, openSettings, quit) or a refusal. The engine draws the menu and runs the action (title-flow.json ops menu, choose and session)." },
+    { "id": "onboarding-flow", "kind": "binding-hook", "signature": "new OnboardingManager(definition, options) and its start(config), completeCurrentStep, skip, getCurrentStep, totalSteps, saveProgress and dispose, over ONBOARDING_FLOWS (src/game-engine/logic/OnboardingManager.ts)", "doc": "The flow the variant picks, or a definition's steps in their order: a tut_* step is that lesson; any other step (a story beat, a UI tour, an assessment) is completed by completeCurrentStep or the event it names in completesOn. Callbacks onStepStarted, onStepCompleted, onStepSkipped and onCompleted mirror the bus events (tutorial.json op onboarding)." },
+    { "id": "tutorial-quest", "kind": "binding-hook", "signature": "new TutorialQuestSystem(eventBus, config) and its start, handleEvent, getCurrentObjective, getProgress, skip, skipNonAssessmentObjectives and saveProgress, over TUTORIAL_OBJECTIVES and TUTORIAL_ASSESSMENT_OBJECTIVE (src/game-engine/logic/TutorialQuestSystem.ts)", "doc": "The lessons, one at a time and in order, each completed by a game event the engine already raises; a lesson whose control the game does not bind is left out, and each hint names the game's keys (controlKeysText). It cannot be abandoned; a skip passes every lesson that is not an assessment (tutorial.json ops objectives and run)." },
+    { "id": "tutorial-save", "kind": "save-extension", "signature": "currentState.extensions.tutorial = tutorialBlockOf(manager.saveProgress()); read with readTutorialBlock(block) (src/quests/tutorial-save.ts)", "doc": "Restored through OnboardingManagerOptions.progress (TutorialQuestConfig.progress): the done steps stay done and the first step left is announced at start(). A save with no block starts the tutorial fresh (tutorial-progress.json)." },
+    { "id": "loading-screen", "kind": "binding-hook", "signature": "new LoadingScreenModel(phases = DEFAULT_LOADING_PHASES, tips = DEFAULT_LOADING_TIPS) and its advance, progress, label, tip, currentPhase, isComplete and reset (src/ui/loading-screen-model.ts)", "doc": "The boot loop advances the phases in order (init, world, save, kb, systems, ready); progress is the weight through the phase over the total weight and never goes down, and the tip is fixed per phase (loading-phases.json)." },
+    { "id": "intro-shown", "kind": "binding-hook", "signature": "TutorialQuestSystem.markIntroShown() and the introShown save extension (src/save-extensions.ts); an intro beat as a definition step of type narrative, completed by OnboardingManager.completeCurrentStep", "doc": "Whether the player has seen the opening intro for this save. Core holds no intro or chapter-card sequence: the engine plays the intro and marks it shown. Authored scene data, when a world has any, is the narrative IR's cutscenes (cutscenesFromIR and findCutscene, src/narrative/cutscene.ts)." },
+    { "id": "on-step-started", "kind": "event-handler", "signature": "onboarding_step_started", "doc": "The contextual first-time hint: show the current objective's hint (getCurrentObjective().hint, keys from the game's bindings) and highlight its highlightElement panel. Core has no first-time-hint rule of its own." },
+    { "id": "main-menu-panel", "kind": "panel-override", "signature": "UiRegistry key 'main_menu'" },
+    { "id": "loading-screen-panel", "kind": "panel-override", "signature": "UiRegistry key 'loading_screen'" }
+  ],
+  "panels": ["main_menu", "loading_screen"],
+  "styles": {
+    "tokens": ["background", "overlay", "surface", "border", "text_primary", "text_secondary", "text_disabled", "accent", "accent_hover"],
+    "layouts": ["title-menu", "loading-overlay", "tutorial-overlay", "hint-toast"],
+    "presets": [{ "id": "default", "name": "Insimul" }]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides what the title screen offers over the save slots (titleMenu and chooseTitleEntry, src/ui/title-flow.ts), what the first minute teaches and in what order (OnboardingManager over TutorialQuestSystem, its lessons and the arrival assessment), what a save keeps of it (readTutorialBlock and tutorialBlockOf) and how the loading bar moves (LoadingScreenModel). The engine draws the title scene, the tutorial overlay, the highlight, the hints, the intro and the loading screen in its own style tokens.",
+    "notes": [
+      "Draw the title screen from titleMenu: only the shown entries, in TITLE_ENTRIES order, a refused entry greyed with its reason (No saved game to continue. / No saved games.). Pass the saves pack's slot outcomes, or a running SaveSlotsSession's view, and run what chooseTitleEntry answers; never decide in the engine whether Continue or Load is offered.",
+      "New Game starts the onboarding unless the game's onboardingOnNewGame parameter is false (TitleFlowInput.onboarding); the onboarding feature module is served whether a world lists it or not.",
+      "Build the flow with new OnboardingManager: the generic variant passes no steps, the language variant the language flow, which ends on the arrival assessment the host completes with assessment_completed. Pass the game's bus and its control bindings, so the lessons hear the game's events and the hints name its keys.",
+      "Pass the skippable parameter as the manager's skippable option. A skip never passes an assessment step.",
+      "Save with tutorialBlockOf(manager.saveProgress()) under currentState.extensions.tutorial, and restore with readTutorialBlock into the manager's progress option; a save with no block starts the tutorial fresh.",
+      "Show a contextual hint when onboarding_step_started arrives: the current objective's hint and its highlightElement panel. Core has no first-time-hint rule (core D), so keep the hint in the binding and do not invent a hint id.",
+      "Mark the intro shown with markIntroShown and store it in the introShown extension; play the intro as a narrative step of the flow. Core holds no intro or chapter-card sequence of its own; a world's authored cutscenes are the narrative IR's (findCutscene).",
+      "Drive the loading screen with LoadingScreenModel.advance through init, world, save, kb, systems and ready; draw progress, label and tip as the model answers, and never move the bar back.",
+      "The playthrough completion summary has no core logic and no panel key (core -): ship no end screen until core holds its rule.",
+      "Register panels under main_menu and loading_screen only; the pause menu is the menus-settings pack's pause_menu and game_menu, the save and load screen is the saves pack's save_load, and the quest log is the quests pack's quest_journal."
+    ],
+    "doNot": [
+      "Decide in the engine which title entries are offered, which lesson comes next or when the tutorial is over: titleMenu and the onboarding flow are the one answer every engine replays.",
+      "Add a panel key, an event, a theme token or a completion-summary screen core does not read: an end screen or a first-time-hint rule needs core's rule first."
+    ]
+  }
+}

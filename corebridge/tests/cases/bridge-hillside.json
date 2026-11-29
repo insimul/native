@@ -3,7 +3,7 @@
  "description": "Hand cases for the hillside.gradingPlan and hillside.contract rows (PL.native-grading-plan-call) beyond core's hillside grading corpus: the plan whole (unrounded, dividers included), worlds that pin each of its constants (the terrace depth and the wall step, the wall count stopping at HILLSIDE_MAX_WALLS, divided neighbours and a shared terrace, the overlap lattice, its difference and its tolerance), each engine's legacy scale, core's refusals as values, GradeLots' pads in one set, and the rows' [invalid-input] boundary. Every expectation is core's own answer at the pin, computed by tools/hand-cases/hillside.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/hillside.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "spec": "hillside.mjs"
  },
  "cases": [

@@ -124,6 +124,11 @@ mirror cannot fall back to a subset without going red, which closes slice 4's m1
 (a full revert of a slice stayed green). **PL.native-prolog-mirror-full's row is
 complete.**
 
+**PL.native-bundle-core-r3** (2026-11-28, U150(1)): the pin moved from `45409ed` to core
+`ea57ec4` and all 37 files were re-recorded from core's objects there. Core changed no
+file of `conformance/prolog/` between the two, so every byte and all 728 cases stay as
+they were; only `PROLOG_MIRROR.json`'s `coreCommit` moved. `notMirrored` is still `[]`.
+
 Before that, synced at core `45409ed` (PL.native-bundle-core-r2,
 2026-11-19, the commit `corebridge/core-pin.json` pins): every one of the 12 files the
 mirror holds re-copied as it stands, and only `pack-agreement.json` moved (core's

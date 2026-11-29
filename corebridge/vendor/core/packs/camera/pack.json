@@ -1,0 +1,63 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "camera",
+  "version": "1.0.0",
+  "name": "Camera",
+  "summary": "Which of the six camera modes the game is in and what each one looks like, as numbers: the selection rule (recipe or world, the game's pick, the player's setting), each mode's rig, distance, pivot, pitch, yaw and lens, the running camera's toggle, photo and dialogue framing, and what the lens hides.",
+  "kind": "base",
+  "phase": "P7",
+  "catalog": ["camera-modes"],
+  "core": {
+    "corpus": [
+      "conformance/camera/modes.json",
+      "conformance/camera/movement.json",
+      "conformance/genres/camera.json"
+    ]
+  },
+  "requires": [{ "id": "foundation" }],
+  "variants": {
+    "axis": "cameraMode",
+    "default": "first_person",
+    "options": [
+      { "id": "first_person", "name": "First person", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "first_person" }], "doc": "An eye 1.7 m up, 70° vertical lens, the body not drawn; moves relative to the view. Offers third_person as its swap." },
+      { "id": "third_person", "name": "Third person", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "third_person" }], "doc": "Unreal's follow arm: a 4.2 m boom on a 0.96 m pivot, 0.6 m up, 90° horizontal lens, with a collision sweep. Offers first_person as its swap; takes the dialogue framing while talking." },
+      { "id": "isometric", "name": "Isometric", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "isometric" }], "doc": "An overhead perspective lens 25 m out (zoom 15–50 m), pitched −45°, orbiting; moves in the world frame. Hides the building solids on its sight line." },
+      { "id": "side_scroll", "name": "Side-scroll", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "side_scroll" }], "doc": "A fixed side view 15 m out (zoom 8–30 m) looking toward −Z; the player walks one strip (plane xy), right moves screen-right." },
+      { "id": "top_down", "name": "Top-down", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "top_down" }], "doc": "Overhead 30 m out (zoom 15–60 m), pitched near straight down, orbiting; moves in the world frame." },
+      { "id": "fighting", "name": "Fighting", "status": "ready", "genreOverrides": [{ "path": "cameraMode", "value": "fighting" }], "doc": "A fixed side view 12 m out (zoom 8–20 m) pitched −8.18°, on the xy plane. The genre HUD draws the fighting HUD under it whatever uiLayout says." }
+    ]
+  },
+  "parameters": [
+    { "id": "transitionSeconds", "type": "number", "min": 0, "maps": "CameraTuning.transitionSeconds", "source": "core-default", "doc": "Seconds a mode change the player asks for (the toggle, the setting) eases the lens over, cubic in-out (CAMERA_TRANSITION.seconds 0.5). A step whose transition is cut (photo mode, a load, a spawn) or blend (the dialogue framing) does not read it." },
+    { "id": "distanceM", "type": "number", "min": 0, "maps": "binding", "source": "game", "doc": "Pivot to lens at rest, in metres. Core holds it per mode (CAMERA_MODE_PARAMETERS), not as one value, so the binding passes it as resolveCameraParameters(mode, { distanceM }) for the mode in use: an eye refuses it (not-overridable), a boom needs it above 0, and an overhead mode inside its zoom. A refused value leaves the table's." },
+    { "id": "pivotHeightM", "type": "number", "min": 0, "maps": "binding", "source": "game", "doc": "The eye or the boom's root above the player's feet, in metres (1.7 first person, 0.96 third person, 1.6 the overhead modes). Passed as resolveCameraParameters(mode, { pivotHeightM }); core takes any value ≥ 0. A game that wants Babylon's 1.75 m follow height passes it here." },
+    { "id": "playerVisible", "type": "boolean", "maps": "binding", "source": "game", "doc": "Whether the player's own body is drawn (off in first person, on in every other mode). Passed as resolveCameraParameters(mode, { playerVisible })." }
+  ],
+  "extensionPoints": [
+    { "id": "camera-selection", "kind": "binding-hook", "signature": "selectGameCamera({ recipe, world, gameMode, offered, playerSetting }) / selectCamera (src/camera/camera-select.ts)", "doc": "The start mode and what the player is offered: the recipe or the world (layer 1), the game's own pick (layer 2, which this pack's cameraMode variant writes), the player's setting (layer 3). Its notes and refusals are data." },
+    { "id": "camera-session", "kind": "binding-hook", "signature": "startCameraSession(selection) and stepCameraSession(state, event) (src/camera/camera-select.ts)", "doc": "The running camera: toggle and setting from the player, photo-enter and photo-exit from photo mode, dialogue-start and dialogue-end from a conversation. Each step says the change and the transition (none, cut, ease, blend)." },
+    { "id": "camera-parameters", "kind": "binding-hook", "signature": "resolveCameraParameters(mode, overrides) (src/camera/camera-modes.ts)", "doc": "The mode's numbers with the game's own (this pack's binding parameters) applied and checked; the engine's rig is set from the answer." },
+    { "id": "lens-occlusion", "kind": "binding-hook", "signature": "cameraSightLine / sightOccluders (src/camera/movement-rules.ts)", "doc": "Which building solids an overhead lens hides this frame; a follow mode must pass its view yaw." },
+    { "id": "on-game-loaded", "kind": "event-handler", "signature": "game_loaded", "doc": "A load puts the lens in place at once: it cuts, never eases (CAMERA_TRANSITION.cut 'load')." }
+  ],
+  "events": { "consumes": ["game_loaded"] },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides the camera mode and its numbers, never the controller: the selection rule and the running camera (src/camera/camera-select.ts), each mode's parameters, the dialogue framing and the transition (src/camera/camera-modes.ts), and what the lens hides (src/camera/movement-rules.ts). The engine's rig, collision sweep, lens, smoothing and input devices read those numbers.",
+    "notes": [
+      "Change the game's camera with the cameraMode variant, not code: it writes the one GenreOverride cameraMode, and selectGameCamera reads it as the game's own pick (decidedBy game). A player setting the game offers still replaces it.",
+      "Set the rig from resolveCameraParameters(mode, overrides) for the mode in use, with this pack's distanceM, pivotHeightM and playerVisible as the overrides; never hard-code a boom length, a pivot or a lens.",
+      "Run the camera through stepCameraSession: the toggle cycles the offered modes, photo mode looks through first_person and cuts, a conversation gives a boom the dialogue framing and blends. Ease a mode change over transitionSeconds.",
+      "Under an overhead mode, hide exactly the solids sightOccluders lists; a prop is never hidden, and the player and the conversation partner never are.",
+      "Read the field of view's axis (fov.axis): Godot and Babylon set the vertical angle, Unreal's FieldOfView is horizontal; convert with verticalFovDeg and horizontalFovDeg.",
+      "Movement speeds, the run ratio, slopes and steps are the controls pack's (PLAYER_GAIT, PLAYER_GROUND); the photo capture is the photo-mode pack's."
+    ],
+    "doNot": [
+      "Offer a mode the game does not offer: selectCamera refuses it (player-setting-not-offered).",
+      "Add a camera controller, a collision sweep or a smoothing filter to core: they read the engine's collision world and frame clock."
+    ]
+  }
+}

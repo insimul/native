@@ -29,7 +29,8 @@ amendment. 261 since slice 1 added core's `geo-map.json` (15),
 and wasm legs began comparing `expected` as core's order rule says, an unordered multiset,
 as the Rust leg always had (U120(9)). Before that, 181 since PL.native-bundle-core re-copied the mirror at core `d88b6f0`, and still 181
 after PL.native-bundle-core-r2 re-copied the same 12 files at core `45409ed`, where only
-`pack-agreement.json`'s pack clauses moved; at d88b6f0 that sync added
+`pack-agreement.json`'s pack clauses moved
+(PL.native-bundle-core-r3 re-recorded all 37 files at core `ea57ec4`, where none changed: still 728); at d88b6f0 that sync added
 `quest-count-goals.json` and `pack-agreement.json`; 76 before. One case there,
 `quest-count-goals` / `avg-pronunciation-mean`, states `{"Avg": 83}` where Trealla's
 `Avg is Total / Count` binds the float `83.0`, identically on all three legs. The C

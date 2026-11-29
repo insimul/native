@@ -1,0 +1,60 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "map",
+  "version": "1.0.0",
+  "name": "Map, compass and whereabouts",
+  "summary": "The minimap, the compass strip, the full-screen world map and the location readout: the HUD's views of where the player is, drawn over the hud pack's chrome.",
+  "kind": "base",
+  "phase": "P2",
+  "catalog": ["ui-minimap", "ui-compass", "ui-world-map", "ui-location-info-hud"],
+  "core": {
+    "corpus": [
+      "conformance/ui/minimap-cases.json",
+      "conformance/ui/compass-cases.json",
+      "conformance/map/surface.json",
+      "conformance/ui/registry-cases.json"
+    ]
+  },
+  "requires": [{ "id": "hud", "version": "^1" }],
+  "parameters": [
+    { "id": "compassSpanDeg", "type": "number", "min": 1, "max": 360, "maps": "CompassTuning.spanDeg", "source": "core-default", "doc": "Degrees of horizon the compass strip shows edge to edge (DEFAULT_COMPASS_SPAN_DEG 150, Godot's SPAN); the binding passes it as worldCompassView's span. compassView takes any span in (0, 360] and refuses 0 and anything over 360 (span_out_of_range); a parameter's minimum is inclusive, so the pack asks for at least 1. compass-cases.json pins 150 (unset), 100 and 360." }
+  ],
+  "extensionPoints": [
+    { "id": "compass", "kind": "binding-hook", "signature": "worldCompassView({ geography?, yaw? | facing?, position, markers, span?, mirrored? }) over worldNorth and compassView, and stripRelative(bearing, heading, mirrored) for the cardinal ticks (src/ui/compass-model.ts)", "doc": "The heading, the cardinal, and each marker's distance, bearing, relative angle, visibility and offset on the strip, under the north the world states (a georeference) or the one default (core +Z). A mirrored level hands its facing as facing and says mirrored: true (compass-cases.json ops view, north and world_view)." },
+    { "id": "minimap", "kind": "binding-hook", "signature": "new MinimapModel(worldSize) and its ingest(feed), addMarker, removeMarker, setVisible, project(position, sizePx, northYaw, mirrored?) and placed(sizePx, scale, theme?, northYaw, mirrored?) (src/ui/minimap-model.ts)", "doc": "The marker table, the live feed folded in under feed-prefixed ids, and each marker placed north up and east right with the north worldNorth gives (east left on a mirrored level), its tone a colour role and its size from the marker type (minimap-cases.json ops session, project, toneFor and sizeFor)." },
+    { "id": "world-map", "kind": "binding-hook", "signature": "MapDirector.surface({ at?, quests?, resolvedPositions?, namedLocations? }) and buildMapSurface(input) (src/game-engine/logic/MapDirector.ts, src/geo/map-surface.ts)", "doc": "What the full map draws, asked when the map opens: regions with their extents and discovery, borders over time, the quest objective markers and every region found this playthrough, on the integer grid with gridScale, and no colour, icon or projection (conformance/map/surface.json). MapDirector and its surface are the map module's (catalog world-map-geopolitics, track G); this pack only draws them." },
+    { "id": "compass-panel", "kind": "panel-override", "signature": "UiRegistry key 'compass'" },
+    { "id": "minimap-panel", "kind": "panel-override", "signature": "UiRegistry key 'minimap'" },
+    { "id": "fullmap-panel", "kind": "panel-override", "signature": "UiRegistry key 'fullmap'" },
+    { "id": "whereabouts-panel", "kind": "panel-override", "signature": "UiRegistry key 'whereabouts'" }
+  ],
+  "panels": ["compass", "minimap", "fullmap", "whereabouts"],
+  "styles": {
+    "tokens": ["overlay", "surface", "border", "text_primary", "text_secondary", "text_disabled", "accent", "warning", "success", "quest"],
+    "layouts": ["compass-strip", "minimap", "world-map", "location-readout"],
+    "presets": [{ "id": "default", "name": "Insimul" }]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides north (worldNorth, src/ui/compass-model.ts), what the compass strip shows (worldCompassView), where each minimap marker goes and in which tone (MinimapModel, src/ui/minimap-model.ts) and what the full map draws (MapDirector.surface, the map module's). The engine draws the strip, the minimap, the full map and the whereabouts readout in its own style tokens.",
+    "notes": [
+      "Whether the HUD shows the minimap and the compass is the hud pack's: its showMinimap and showCompass parameters write the genre flags, and genreHudChrome reads them. This pack adds no flag of its own.",
+      "Bind the compass to worldCompassView, never compassView with a north of the binding's own: north is the world's georeference or the one default, core +Z. Pass the compassSpanDeg parameter as its span. A mirrored level passes facing and mirrored: true and places its cardinal ticks with stripRelative.",
+      "Bind the minimap to MinimapModel and always pass the world's northYaw to project and placed: north up, east right (east left with mirrored). Without a northYaw the model keeps Babylon's legacy projection, which no new engine binds.",
+      "A minimap marker with no colour of its own carries a tone, which is a colour role: resolve it in the engine's theme tokens, never a literal colour.",
+      "Quest markers on the compass, the minimap and the full map are questMarkerTargets' targets (the quests pack's quest-markers hook). QuestMinimapMarkers.extractObjectiveMarkers is Babylon's old minimap feed, left as found, and MapDirector's surface still reads it; do not build a third marker list.",
+      "Open the full map with MapDirector.surface and draw its value: regions, borders, markers and discovered. It is asked when the map opens, never per frame, and core draws no player arrow or settlement pin: the engine places those from where it already knows the player is.",
+      "When the traversal pack runs, the full map's fast-travel list is FastTravelDirector.destinations(actor) and a journey is MapDirector.travelTo; this pack adds no travel rule.",
+      "The whereabouts readout (street, district, settlement and hour) has no core model and no corpus beyond its panel key (core -): the key is pinned and ungated (registry-cases.json 'whereabouts is offered in every world'), and the engine fills it from what it already draws. Ship no settlement-details or nearby-NPC rule of the engine's own as core's.",
+      "Register panels under compass, minimap, fullmap and whereabouts only. fullmap is the full map's key: world_map is a retired alias (resolvePanelKey). The pause menu and its map tab (DEFAULT_MENU_TABS) are the menus-settings pack's; the tab may show the fullmap panel as its body, as Godot's does."
+    ],
+    "doNot": [
+      "Invent a north, a projection or a marker colour table: north is worldNorth's, the projection is the model's and colours are theme roles.",
+      "Add a panel key, a theme token or a whereabouts rule core does not hold: the readout needs core's rule first."
+    ]
+  }
+}

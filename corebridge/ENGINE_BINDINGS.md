@@ -77,7 +77,7 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
    `PLAN.md` §4). **Registered extensions:** an engine that keeps its own list of
    registered save extensions (Unreal's `RegisteredExtensions()` in its interim
    village save) holds it to `save.rules`' `extensionKeys`, which is core's
-   `extensionRegistry` at this library's pin, sorted: **22 keys at core 45409ed** (as at d88b6f0 and 6cd4b4e)
+   `extensionRegistry` at this library's pin, sorted: **22 keys at core ea57ec4** (as at 45409ed, d88b6f0 and 6cd4b4e)
    (`achievements`, `aiBlackboards`, `detectionStates`, `droppedFacts`,
    `evaluations`, `gamification`, `gathering`, `introShown`, `languageLearning`,
    `npcLife`, `platformer`, `playthroughTelemetry`, `progression`, `puzzle`,
@@ -191,7 +191,11 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   `composition.json`'s cases through the row by the rule `tests/packs_corpus.cpp`
   implements here: send each case's `input` with the catalog beside it; an
   `expected` case answers exactly that JSON, an `expectedError` case fails with
-  `CompositionError: [<code>]` or `GenreResolutionError: [<code>]`.
+  `CompositionError: [<code>]` or `GenreResolutionError: [<code>]`. A manifest's `variants` may
+  be one variant set or a LIST of them (core's PL.core-pack-controls: `controls` has
+  `controlScheme` and `movementStyle`), so a binding reads an answer's `variants` as a map
+  from axis to option and never assumes one axis; a game's choice stays one bare option id,
+  which picks the axis that has it.
 - **P9a (Unreal's P9a cell, after P9a.native).** Three rows (`README.md`, "The
   P9a rows"): `ui.genreHud { op, ...input }` (the genre HUD view-model: bind the
   HUD to its `view`), `ui.rulesPanel { op, ...input }` (the world rules panel: draw
@@ -1241,6 +1245,7 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   | `BuildPlan(Resolve, Genre, World, Course, Puzzle, Campaign)` | `genrePieces.plan { genre, world?, course?, puzzle?, campaign? }` |
   | `SettleOffset(N)` | `genrePieces.settleOffset { n }` → `{ offset }` |
   | `BuildGround(...)` | `genrePieces.ground { genre, world?, course?, puzzle?, campaign? }` → `{ genre, ground, pieces, unplaced }` or the refusal |
+  | — (the level's villagers; `P9j.unreal.build-path`, PL.native-bundle-core-r3) | `genrePieces.levelVillagers { genre, ground?, villagers? }` → `{ genre, grounded, ground, villagers, unplaced }` or `{ refused }`, then, each time one of them is sent anywhere, `genrePieces.levelConfine { genre, ground?, at, to }` → `{ to, held, reason? }` or `{ refused }` (below) |
   | `WriteBuildPlan(World, Plan)` | `genrePieces.write { world, plan }` → `{ world }` (`plan` a `.plan` or `.ground` answer as given: a grounded plan writes `entities.genreGround`, an ungrounded one removes it) |
 
   **`InsimulGenreBuildPath.cpp`** (95 lines) composes ports and keeps no rule: its `Plan` builds
@@ -1271,7 +1276,8 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   place as `genrePieces.place`, plan as `genrePieces.plan`, settle as `genrePieces.settleOffset`
   (its `offset`), ground as `genrePieces.ground`, write as `genrePieces.ground` over `world ??
   {}` then (unless refused) `genrePieces.write` with that plan, answering the written world's
-  `entities.genrePieces` and `entities.genreGround`. A build-plan input's `{"$fixture": name}` is
+  `entities.genrePieces` and `entities.genreGround`, villagers as `genrePieces.levelVillagers`
+  and confine as `genrePieces.levelConfine`. A build-plan input's `{"$fixture": name}` is
   the file's `fixtures[name]` (core's `resolveGenreBuildPlanFixtures`), and the file's
   `placement`, `settle` and `ground` tables must be what `genrePieces.contract` states. Exact
   comparison, key sets included; an unknown op is an error.
@@ -1281,6 +1287,30 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   fixture included, gives none), a course place may omit `position` (no anchor), a course level's
   `goalKind` may be any string (keys the bare goal), and the binding walk's piece `module` may be
   any string (unbound); `genrePieces.place`'s `anchors` may be absent (no tables).
+- **Queue run 28's packs and the level's villagers, from the ea57ec4 pin**
+  (PL.native-bundle-core-r3; U150(1), U151). Rebuild the native dist from this library, and
+  re-vendor core's `packs/` and `conformance/` from core at ea57ec4, not from here.
+  - **The packs** (`P2`, `P3`, `P6`, `P7`, `P8` and `P9h.unreal.pack`): 13 more manifests
+    (hud, camera, controls, quests, menus-settings, onboarding, map, interiors, narrative,
+    reading, photo-mode, dungeon-runs, language-assessment; 39 in all) and 79 composition
+    cases through `packs.compose`. Earlier answers changed only where a pack they install is
+    now authored (`authored`, `version`). Two axes: see **Packs** above.
+  - **The level's villagers** (`P9j.unreal.build-path`; core's PL.core-recipe-level-villagers,
+    U132(2), U133(2)). A level built from its recipe brings in only the villagers whose
+    standing spot has stated ground under it. Ask `genrePieces.levelVillagers` once, with
+    `ground` the `genrePieces.ground` answer's (or the written world's
+    `entities.genreGround`) and each villager `{ id, spot }`, `spot` in WHOLE MILLIMETRES on
+    the IR ground plane, as core's npc-life kernels report a point (a fraction is
+    `invalid-position`, and the row rounds nothing). Spawn the answer's `villagers` and no others; report its
+    `unplaced`. Then ask `genrePieces.levelConfine { genre, ground, at, to }` for EVERY point
+    a villager is sent to (a routine's next spot, a wander, a patrol or a put-back point),
+    `at` where it stands now, and send it to the answer's `to`: a held one stays where it
+    is. `off-ground` as a `refused` value means it was never brought in. Invent no ground
+    and float nobody. Replay build-plan.json's `villagers` (13) and `confine` (14) cases.
+  - **Not answered here:** core's `conformance/packs/cases.json` (302 cases, the manifest
+    validator) and `conformance/camera/modes.json` (125 cases, the camera modes and the
+    control table). No row reaches either and neither is vendored, so replay both from core
+    at ea57ec4.
 - **Run 22's cases, from the 45409ed pin** (PL.native-bundle-core-r2; U124, U126). What
   each Unreal cell binds, and what it does not get here:
   - **One E press, one object** (`P6.unreal.interact-press`; core's

@@ -3,7 +3,7 @@
  "description": "Hand cases for the save.runtime.* and save.interior.* rows (PL.native-runtime-save-rows) beyond core's runtime-save and interior-state corpora: each contract whole; a runtime save session answered whole (a Load's game state, a Save's written document, a refusal with found, expected and core's message, several ops in one apply, a refused step not stopping the batch); the rows' [invalid-input] boundary; and core's layoutSeedOf, statedInteriorState, interiorFramePoint, interiorExtentOf and isInteriorFramePoint, which the corpus reaches only through interiorLoadOf. Every expectation is core's own answer at the pin, computed by tools/hand-cases/runtime-save.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/runtime-save.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "spec": "runtime-save.mjs"
  },
  "cases": [

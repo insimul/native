@@ -117,7 +117,8 @@
 //       cases/core-genre-genre-pieces-{kinds,build-plan}.json a key call asked without its
 //       variant, a binding walk weakened to a subset, a pieces case put on the C leg only, a
 //       build-plan fixture named at another path, a write's ground call dropped, a settle
-//       offset stated under another key, a written world's ground stated empty) and requires
+//       offset stated under another key, a written world's ground stated empty, a level's
+//       villagers asked over no ground, a held villager's answer weakened to a subset) and requires
 //       the guard to name each one.
 //
 //   node corebridge/tools/vendor-core-bundle.mjs --check-runtime-save-transcription-negative
@@ -2126,8 +2127,10 @@ function genreCallsOf(file, c) {
       plan: ['genrePieces.plan', ['genre', 'world', ...D], (x) => x],
       settle: ['genrePieces.settleOffset', ['n'], (x) => ({ offset: x })],
       ground: ['genrePieces.ground', ['genre', 'world', ...D], (x) => x],
+      villagers: ['genrePieces.levelVillagers', ['genre', 'ground', 'villagers'], (x) => x],
+      confine: ['genrePieces.levelConfine', ['genre', 'ground', 'at', 'to'], (x) => x],
     }[c.op];
-    const ops = file === 'genre-pieces/kinds' ? ['kinds', 'key', 'pieces', 'collect', 'stamp'] : ['anchors', 'place', 'plan', 'settle', 'ground', 'write'];
+    const ops = file === 'genre-pieces/kinds' ? ['kinds', 'key', 'pieces', 'collect', 'stamp'] : ['anchors', 'place', 'plan', 'settle', 'ground', 'write', 'villagers', 'confine'];
     if (!ops.includes(c.op)) return { calls: [`(no op ${c.op} for ${file})`], answers: [] };
     if (one) return { calls: [one[0]], answers: [one[2](e)], positional: [[0, pick(one[1]), one[2](e)]] };
     const world = i.world ?? {};
@@ -2313,6 +2316,13 @@ function genreTranscriptionNegative() {
     }, 'answer(s) of the corpus expected nowhere'],
     ['a written world\'s ground stated empty', 'genre-pieces/build-plan', (d) => {
       steps(d).find((x) => x.call === 'genrePieces.write').expect.world.$subset.entities.$subset.genreGround = [];
+    }, 'answer(s) of the corpus expected nowhere'],
+    ['a level\'s villagers asked over no ground', 'genre-pieces/build-plan', (d) => {
+      delete steps(d).find((x) => x.call === 'genrePieces.levelVillagers' && x.args.ground?.length > 0 && x.expect.unplaced?.length > 0).args.ground;
+    }, "not transcribed as core's runner calls their op"],
+    ['a held villager\'s answer weakened to a subset', 'genre-pieces/build-plan', (d) => {
+      const st = steps(d).find((x) => x.call === 'genrePieces.levelConfine' && x.expect.held === true);
+      st.expect = { $subset: { held: true } };
     }, 'answer(s) of the corpus expected nowhere'],
   ];
   let named = 0;

@@ -7327,56 +7327,6 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
   };
 
-  // @insimul/core/src/ui/notifications.ts
-  var KIND_COLOR = {
-    info: "accent",
-    success: "success",
-    warning: "warning",
-    danger: "danger"
-  };
-  var DEFAULT_NOTIFICATION_LIFETIME = 4;
-  var Notifications = class {
-    constructor() {
-      __publicField(this, "items", []);
-      __publicField(this, "nextId", 1);
-    }
-    /** Enqueue a notification. Returns its id (so a caller can `dismiss` it early). */
-    push(text4, kind = "info", lifetime2 = DEFAULT_NOTIFICATION_LIFETIME) {
-      const id4 = this.nextId++;
-      this.items.push({ id: id4, text: text4, kind, remaining: lifetime2, color: KIND_COLOR[kind] });
-      return id4;
-    }
-    /**
-     * Age every notification by `delta` seconds, dropping expired ones. Returns
-     * true if the visible set changed (so a view knows to repaint).
-     */
-    tick(delta) {
-      if (this.items.length === 0) return false;
-      const before = this.items.length;
-      this.items = this.items.filter((item2) => {
-        item2.remaining -= delta;
-        return item2.remaining > 0;
-      });
-      return this.items.length !== before;
-    }
-    /** Dismiss a notification by id early. Returns true if one was removed. */
-    dismiss(id4) {
-      const before = this.items.length;
-      this.items = this.items.filter((item2) => item2.id !== id4);
-      return this.items.length !== before;
-    }
-    /** Currently visible notifications (oldest first). */
-    visible() {
-      return this.items;
-    }
-    count() {
-      return this.items.length;
-    }
-    clear() {
-      this.items = [];
-    }
-  };
-
   // @insimul/core/src/game-engine/logic/NotificationStore.ts
   var NOTIFICATION_HISTORY_MAX = 200;
   var NotificationLog = class {
@@ -7432,9 +7382,64 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   };
   var NotificationStore = new NotificationLog();
 
+  // @insimul/core/src/ui/notifications.ts
+  var KIND_COLOR = {
+    info: "accent",
+    success: "success",
+    warning: "warning",
+    danger: "danger"
+  };
+  var DEFAULT_NOTIFICATION_LIFETIME = 4;
+  var NOTIFICATION_TUNING = Object.freeze({
+    lifetimeSec: DEFAULT_NOTIFICATION_LIFETIME,
+    historyMax: NOTIFICATION_HISTORY_MAX
+  });
+  var Notifications = class {
+    constructor() {
+      __publicField(this, "items", []);
+      __publicField(this, "nextId", 1);
+    }
+    /** Enqueue a notification. Returns its id (so a caller can `dismiss` it early). */
+    push(text4, kind = "info", lifetime2 = DEFAULT_NOTIFICATION_LIFETIME) {
+      const id4 = this.nextId++;
+      this.items.push({ id: id4, text: text4, kind, remaining: lifetime2, color: KIND_COLOR[kind] });
+      return id4;
+    }
+    /**
+     * Age every notification by `delta` seconds, dropping expired ones. Returns
+     * true if the visible set changed (so a view knows to repaint).
+     */
+    tick(delta) {
+      if (this.items.length === 0) return false;
+      const before = this.items.length;
+      this.items = this.items.filter((item2) => {
+        item2.remaining -= delta;
+        return item2.remaining > 0;
+      });
+      return this.items.length !== before;
+    }
+    /** Dismiss a notification by id early. Returns true if one was removed. */
+    dismiss(id4) {
+      const before = this.items.length;
+      this.items = this.items.filter((item2) => item2.id !== id4);
+      return this.items.length !== before;
+    }
+    /** Currently visible notifications (oldest first). */
+    visible() {
+      return this.items;
+    }
+    count() {
+      return this.items.length;
+    }
+    clear() {
+      this.items = [];
+    }
+  };
+
   // @insimul/core/src/ui/compass-model.ts
   var COMPASS_POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   var DEFAULT_COMPASS_SPAN_DEG = 150;
+  var COMPASS_TUNING = Object.freeze({ spanDeg: DEFAULT_COMPASS_SPAN_DEG });
   var COMPASS_MIN_DISTANCE_M = 1e-9;
   var RAD_TO_DEG = 180 / Math.PI;
   function wrapDegrees(degrees) {
@@ -13187,6 +13192,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     cut: Object.freeze(["photo-enter", "photo-exit", "load", "spawn"]),
     source: "babylon bfcdeb2 CameraManager.ts transitionDuration 500 ms, CubicEase EASINGMODE_EASEINOUT, setMode(mode, animate = true); BabylonGame.ts C handler setMode(first_person | prePhotoCameraMode, false), the start mode at spawn setMode(cameraMode, false)"
   });
+  var CAMERA_TUNING = Object.freeze({ transitionSeconds: CAMERA_TRANSITION.seconds });
   var CAMERA_OVERRIDE_FIELDS = Object.freeze([
     "distanceM",
     "zoom",
@@ -22459,6 +22465,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     default: nonEmpty,
     options: external_exports.array(packVariantOptionSchema).min(1)
   }).strict();
+  var packVariantsSchema = external_exports.union([packVariantSetSchema, external_exports.array(packVariantSetSchema).min(1)]);
   var packStylePresetSchema = external_exports.object({
     id: nonEmpty,
     name: external_exports.string().optional(),
@@ -22507,7 +22514,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     requires: external_exports.array(packRefSchema).optional(),
     enhances: external_exports.array(packRefSchema).optional(),
     conflicts: external_exports.array(packId).optional(),
-    variants: packVariantSetSchema.optional(),
+    variants: packVariantsSchema.optional(),
     styles: packStyleSlotsSchema.optional(),
     parameters: external_exports.array(packParameterSchema).optional(),
     extensionPoints: external_exports.array(packExtensionPointSchema).optional(),
@@ -22617,6 +22624,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     plugin: external_exports.object({ engine: external_exports.enum(PACK_ENGINES), version: semver }).strict(),
     packs: external_exports.record(lockPackSchema)
   }).strict();
+  function variantSetsOf(manifest) {
+    const v = manifest.variants;
+    if (v === void 0) return [];
+    return Array.isArray(v) ? v.map((set, i) => ({ set, at: `variants[${i}]` })) : [{ set: v, at: "variants" }];
+  }
 
   // @insimul/core/src/game-genres/recipes.ts
   function binding(b) {
@@ -47653,6 +47665,74 @@ Return JSON format:
     const ground = [...grounds.values()].filter((g) => g !== null);
     return { genre: plan2.genre, ground, pieces, unplaced: [...plan2.unplaced, ...off] };
   }
+  function spotOf(p) {
+    if (!p || typeof p !== "object") return null;
+    const { x, z } = p;
+    return Number.isInteger(x) && Number.isInteger(z) ? { x, z } : null;
+  }
+  function groundUnder(g, spot) {
+    const x = spot.x / 1e3;
+    const z = spot.z / 1e3;
+    return x >= g.extent.min.x && x <= g.extent.max.x && z >= g.extent.min.z && z <= g.extent.max.z;
+  }
+  function levelGrounds(genre, ground) {
+    const modules = genrePieceModulesFor(genre);
+    if (!modules) return null;
+    const grounded = GENRE_GROUND_MODULES.filter((m) => modules.includes(m));
+    const grounds = [];
+    for (const raw of ground ?? []) {
+      const g = raw && typeof raw === "object" ? raw : {};
+      if (g.kind !== "ground" || typeof g.id !== "string" || !grounded.includes(g.module)) continue;
+      const min = pointOf2(g.extent?.min);
+      const max = pointOf2(g.extent?.max);
+      if (!min || !max || min.x > max.x || min.z > max.z) continue;
+      grounds.push(g);
+    }
+    return { grounded: grounded.length > 0, grounds };
+  }
+  function genreLevelVillagers(genre, ground, villagers) {
+    const level = levelGrounds(genre, ground);
+    if (!level) return { refused: "unknown-genre" };
+    const kept = [];
+    const unplaced = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const raw of villagers ?? []) {
+      const v = raw && typeof raw === "object" ? raw : {};
+      const id4 = typeof v.id === "string" && v.id !== "" ? v.id : null;
+      if (!id4) {
+        unplaced.push({ id: null, reason: "invalid-villager" });
+        continue;
+      }
+      if (seen.has(id4)) {
+        unplaced.push({ id: id4, reason: "duplicate-id" });
+        continue;
+      }
+      seen.add(id4);
+      const spot = spotOf(v.spot);
+      if (!spot) {
+        unplaced.push({ id: id4, reason: "invalid-position" });
+        continue;
+      }
+      if (level.grounded && !level.grounds.some((g) => groundUnder(g, spot))) {
+        unplaced.push({ id: id4, reason: "off-ground" });
+        continue;
+      }
+      kept.push({ id: id4, spot });
+    }
+    return { genre, grounded: level.grounded, ground: level.grounds.map((g) => g.id), villagers: kept, unplaced };
+  }
+  function genreLevelConfine(genre, ground, at, to) {
+    const level = levelGrounds(genre, ground);
+    if (!level) return { refused: "unknown-genre" };
+    const from = spotOf(at);
+    const next = spotOf(to);
+    if (!from || !next) return { refused: "invalid-position" };
+    if (!level.grounded) return { to: next, held: false };
+    const under = level.grounds.filter((g) => groundUnder(g, from));
+    if (under.length === 0) return { refused: "off-ground" };
+    if (under.some((g) => groundUnder(g, next))) return { to: next, held: false };
+    return { to: from, held: true, reason: "off-ground" };
+  }
   function writeGenreBuildPlan(world2, plan2) {
     const pieces = plan2.pieces.map((p) => structuredClone(p));
     const written = new Set(pieces.map((p) => p.id));
@@ -48833,19 +48913,16 @@ Return JSON format:
   var sameJson2 = (a, b) => JSON.stringify(canonical3(a)) === JSON.stringify(canonical3(b));
   function axesOf(row, manifest) {
     if (manifest?.variants) {
-      const v = manifest.variants;
-      return [
-        {
-          axis: v.axis,
-          default: v.default,
-          options: v.options.map((o) => ({
-            id: o.id,
-            status: o.status ?? "ready",
-            genreOverrides: (o.genreOverrides ?? []).map((g) => ({ path: g.path, value: g.value })),
-            requires: [...o.requires ?? []]
-          }))
-        }
-      ];
+      return variantSetsOf(manifest).map(({ set: v }) => ({
+        axis: v.axis,
+        default: v.default,
+        options: v.options.map((o) => ({
+          id: o.id,
+          status: o.status ?? "ready",
+          genreOverrides: (o.genreOverrides ?? []).map((g) => ({ path: g.path, value: g.value })),
+          requires: [...o.requires ?? []]
+        }))
+      }));
     }
     return (row.variantSets ?? []).map((vs) => {
       const options = vs.options.map((o) => ({
@@ -61279,6 +61356,37 @@ Return JSON format:
         declared(m, args.plan, "plan", GENRE_BUILD_PLAN);
       });
       return { world: plain(writeGenreBuildPlan(args.world, args.plan)) };
+    },
+    /**
+     * `genrePieces.levelVillagers { genre?, ground?, villagers? }` → core's
+     * `genreLevelVillagers` answer (`{ genre, grounded, ground, villagers, unplaced }`, or
+     * `{ refused: 'unknown-genre' }`): the villagers a level built from its recipe brings in,
+     * only those whose standing spot (`{ id, spot }`, `spot` in whole millimetres) has a
+     * counting ground under it, the rest reported in `unplaced`. `ground` is a
+     * `genrePieces.ground` answer's `ground` or a written world's `entities.genreGround`.
+     * Both lists are core's `unknown[] | null` (every entry is read by core: a malformed
+     * ground is no ground, a malformed villager `invalid-villager`); absent or null: none.
+     */
+    "genrePieces.levelVillagers": (args) => {
+      const m = "genrePieces.levelVillagers";
+      coded("invalid-input", () => {
+        optionalArg(args.ground, (v) => needArray(m, v, "ground"));
+        optionalArg(args.villagers, (v) => needArray(m, v, "villagers"));
+      });
+      return plain(genreLevelVillagers(args.genre, args.ground, args.villagers));
+    },
+    /**
+     * `genrePieces.levelConfine { genre?, ground?, at?, to? }` → core's `genreLevelConfine`
+     * answer: `{ to, held: false }`, or `{ to: at, held: true, reason: 'off-ground' }` when no
+     * counting ground under `at` also covers `to`, or `{ refused }` (`unknown-genre`,
+     * `invalid-position`, `off-ground`: VALUES). `at` is where a villager the level brought in
+     * stands and `to` any point it is sent to next, both core's `unknown` (whole millimetres,
+     * else `invalid-position`); `ground` as above.
+     */
+    "genrePieces.levelConfine": (args) => {
+      const m = "genrePieces.levelConfine";
+      coded("invalid-input", () => optionalArg(args.ground, (v) => needArray(m, v, "ground")));
+      return plain(genreLevelConfine(args.genre, args.ground, args.at, args.to));
     },
     // ── villager pass-by (P4; PL.native-pass-by-rows, U128, U118) ───────────────
     // One row per function of core's `pass-by/pass-by` and `pass-by/pass-by-replay`, each

@@ -1,0 +1,39 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "dungeon-runs",
+  "version": "1.0.0",
+  "name": "Dungeon runs",
+  "summary": "Room-and-corridor dungeons and the roguelike runs through them, as core states them: the shape a dungeon takes in a world (floors of rooms, corridors and a tile grid, with enemy, loot and trap spawns) and the roguelike genre a run is played in (its settings, its modules with combat among them, and features.permadeath refused because nothing reads it). Core holds no dungeon generator and no run model it tests: generating, drawing and running a dungeon are this pack's binding layer's, and the pack claims no rule for them.",
+  "kind": "optional",
+  "phase": "P9j",
+  "catalog": ["genre-procedural-dungeon", "genre-roguelike-runs"],
+  "core": {
+    "corpus": ["conformance/genres/registry.json", "conformance/modules/enabled-modules.json"]
+  },
+  "requires": [{ "id": "combat" }],
+  "extensionPoints": [
+    { "id": "dungeon-floors", "kind": "binding-hook", "signature": "WorldIR.entities.dungeons: DungeonIR[] { id, name, entrancePosition, settlementId, floors: DungeonFloorIR[] } (src/game-engine/ir-types.ts), each floor { floorNumber, config: DungeonConfig, rooms: DungeonRoom[], corridors: DungeonCorridor[], grid: TileType[][], gridWidth, gridHeight, startRoom, bossRoom } (src/game-engine/visual-types.ts)", "doc": "The shape a dungeon is stated in, and nothing more (genre-procedural-dungeon, core D): rooms of a RoomType (start, normal, treasure, shop, boss, secret, rest), each with its connections, enemies (EnemySpawn), loot (LootSpawn, a LootRarity from common to legendary) and traps (TrapSpawn: spike, fire, poison, arrow); corridors of tiles between two room ids; a grid of TileType (floor, wall, door, stairs_up, stairs_down, trap, chest, empty). Core has no generator, nothing in core writes or reads the list, and collectPlaceableEntities leaves DungeonIR out, so the binding chain dresses no dungeon. A binding that generates one states it in this shape, so the world's export and every engine read the same dungeon." },
+    { "id": "roguelike-genre", "kind": "binding-hook", "signature": "resolveGenre('roguelike') (src/game-genres/resolution.ts) over GENRE_REGISTRY.roguelike and ROGUELIKE_BUNDLE", "doc": "What a roguelike game is today: a top_down camera, grid movement, hybrid combat and the action_rpg HUD; the feature modules proficiency, gamification, skill-tree, adaptive-difficulty and onboarding; and the mechanic modules combat, skill, traversal, equipment and agentAi, so combat runs there. features.permadeath is refused (no_reader) and resolves false, the roguelike genre's own setting included, and a recipe override of it is refused (refused-feature) (conformance/genres/registry.json: the case roguelike and the permadeath refusal cases)." }
+  ],
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core states the shape a dungeon takes in a world (WorldIR.entities.dungeons: DungeonIR and DungeonFloorIR, src/game-engine/ir-types.ts) and resolves the roguelike genre (resolveGenre('roguelike'), src/game-genres/resolution.ts: its settings, its modules with combat among them, and features.permadeath refused). The engine generates and draws a dungeon and runs a run in its binding layer; the fights in it are the combat pack's.",
+    "notes": [
+      "The fights in a dungeon are the combat pack's, which is why this pack requires combat (the index row's dependsOn): an attack, its status effects and a defeated enemy's loot resolve through combat's hooks and corpora. A room's enemies, loot and traps are spawn records: no core rule reads EnemySpawn.difficulty, LootSpawn.rarity or TrapSpawn.damage.",
+      "Procedural dungeon (genre-procedural-dungeon, port, core D): core holds the types only (DungeonConfig, DungeonRoom and DungeonCorridor in src/game-engine/visual-types.ts; DungeonIR and DungeonFloorIR in src/game-engine/ir-types.ts) and no generator, rule or corpus. Generating a floor (its rooms, corridors and grid, the boss room, where enemies, loot and traps go) is this pack's binding layer's, not core's; a generator in core would be a new core row with its own corpus.",
+      "Roguelike runs (genre-roguelike-runs, port-later, core P): src/game-engine/logic/RunManager.ts holds run state, run statistics, meta-progression, permanent upgrades and run modifiers, but it has no test or corpus, nothing in core constructs it, it stamps a run with Date.now, and it never reads features.permadeath. The system is approved for after parity (after NX.A1a), so no hook names RunManager and no engine binds it as core's.",
+      "Permadeath is not a flag to read: resolution refuses features.permadeath (no_reader, src/game-genres/feature-readers.ts) and answers it false for every genre, the roguelike genre included, and a recipe that overrides it is refused. Nothing gates this pack: no genre feature switches it on or off.",
+      "No module: 'dungeon' is neither a mechanic module id nor a feature-module id, so a world's enabledModules that names it is refused (refused-unknown-module, conformance/modules/enabled-modules.json). No mechanic module is a roguelike's own: the roguelike genre activates combat, skill, traversal, equipment and agentAi, which other genres share.",
+      "No save extension, panel, event, variant or parameter: core keeps no run or dungeon block in its save extensions, pins no panel key for a run or a dungeon, and raises no run or floor event on the bus (RunManager's callbacks are its own setters, not bus events). SPEC Appendix A gives the row no variant set. DungeonConfig's densities and room sizes are fields of a type, not a tuning struct, so the pack offers no parameter.",
+      "The roguelike genre's grid movement is the controls pack's movementStyle option grid, which is port-later; its top_down camera is the camera pack's."
+    ],
+    "doNot": [
+      "Read features.permadeath to decide whether a death ends the run: core refuses the flag and answers false.",
+      "Name 'dungeon' in a world's enabledModules: core refuses it, so nothing it keys is ever switched by core.",
+      "Write a dungeon generator or a run model into core under this pack's name: core has neither, and the pack claims neither."
+    ]
+  }
+}

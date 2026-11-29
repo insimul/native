@@ -1,0 +1,1509 @@
+{
+ "area": "packs-axes",
+ "description": "Hand cases for the packs.compose row (PL.native-bundle-core-r3; core's PL.core-pack-controls): a pack whose `variants` is a list of two variant sets composes one axis per set, listed either way round, each with its own default; a bare option id picks the axis that has it; a port-later option of the second axis is refused; one set still composes one axis. The pack is made up. Every expectation is core's own answer at the pin, computed by tools/hand-cases/pack-axes.mjs through tools/gen-hand-cases.mjs.",
+ "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/pack-axes.mjs) — do not hand-edit; regenerate with --core <checkout>",
+ "source": {
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "spec": "pack-axes.mjs"
+ },
+ "cases": [
+  {
+   "name": "packs.compose: two variant sets are two axes, each on its own default, whichever is listed first",
+   "steps": [
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          },
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse",
+          "movementStyle": "free"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": []
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          },
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "movementStyle": "free",
+          "controlScheme": "wasd_mouse"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "packs.compose: a bare option id picks the axis that has it, the first or the second, and the other keeps its default",
+   "steps": [
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "controller"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          },
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "controller",
+          "movementStyle": "free"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [
+        {
+         "pack": "pad",
+         "from": "variant",
+         "path": "controlScheme",
+         "value": "controller"
+        }
+       ],
+       "refusals": []
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "platformer"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          },
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse",
+          "movementStyle": "platformer"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [
+        {
+         "pack": "pad",
+         "from": "variant",
+         "path": "movementStyle",
+         "value": "platformer"
+        }
+       ],
+       "refusals": []
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "controller"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          },
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "movementStyle": "free",
+          "controlScheme": "controller"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [
+        {
+         "pack": "pad",
+         "from": "variant",
+         "path": "controlScheme",
+         "value": "controller"
+        }
+       ],
+       "refusals": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "packs.compose: a port-later option of the second axis is refused and the axis keeps its default; an option of neither axis is unknown",
+   "steps": [
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "grid"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          },
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse",
+          "movementStyle": "free"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": [
+        {
+         "code": "variant-port-later",
+         "pack": "pad",
+         "detail": "'pad' variant 'grid' is port-later and is not offered yet"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "touch"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": [
+          {
+           "axis": "controlScheme",
+           "default": "wasd_mouse",
+           "options": [
+            {
+             "id": "wasd_mouse",
+             "name": "wasd_mouse",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "wasd_mouse"
+              }
+             ],
+             "doc": "wasd_mouse"
+            },
+            {
+             "id": "controller",
+             "name": "controller",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "controlScheme",
+               "value": "controller"
+              }
+             ],
+             "doc": "controller"
+            }
+           ]
+          },
+          {
+           "axis": "movementStyle",
+           "default": "free",
+           "options": [
+            {
+             "id": "free",
+             "name": "free",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "free"
+              }
+             ],
+             "doc": "free"
+            },
+            {
+             "id": "platformer",
+             "name": "platformer",
+             "status": "ready",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "platformer"
+              }
+             ],
+             "doc": "platformer"
+            },
+            {
+             "id": "grid",
+             "name": "grid",
+             "status": "port-later",
+             "genreOverrides": [
+              {
+               "path": "movementStyle",
+               "value": "grid"
+              }
+             ],
+             "doc": "grid"
+            }
+           ]
+          }
+         ],
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse",
+          "movementStyle": "free"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": [
+        {
+         "code": "unknown-variant",
+         "pack": "pad",
+         "detail": "'pad' has no variant 'touch'"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "packs.compose: one set, not a list, is one axis, and another axis' option is unknown",
+   "steps": [
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": {
+          "axis": "controlScheme",
+          "default": "wasd_mouse",
+          "options": [
+           {
+            "id": "wasd_mouse",
+            "name": "wasd_mouse",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "wasd_mouse"
+             }
+            ],
+            "doc": "wasd_mouse"
+           },
+           {
+            "id": "controller",
+            "name": "controller",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "controller"
+             }
+            ],
+            "doc": "controller"
+           }
+          ]
+         },
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": []
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "controller"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": {
+          "axis": "controlScheme",
+          "default": "wasd_mouse",
+          "options": [
+           {
+            "id": "wasd_mouse",
+            "name": "wasd_mouse",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "wasd_mouse"
+             }
+            ],
+            "doc": "wasd_mouse"
+           },
+           {
+            "id": "controller",
+            "name": "controller",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "controller"
+             }
+            ],
+            "doc": "controller"
+           }
+          ]
+         },
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "controller"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [
+        {
+         "pack": "pad",
+         "from": "variant",
+         "path": "controlScheme",
+         "value": "controller"
+        }
+       ],
+       "refusals": []
+      }
+     }
+    },
+    {
+     "call": "packs.compose",
+     "args": {
+      "game": {
+       "packs": {
+        "pad": {
+         "enabled": true,
+         "variant": "platformer"
+        }
+       }
+      },
+      "catalog": {
+       "index": {
+        "packs": [
+         {
+          "id": "pad",
+          "name": "Pad",
+          "kind": "optional",
+          "phase": "P7",
+          "catalog": [
+           "pad"
+          ]
+         }
+        ]
+       },
+       "manifests": [
+        {
+         "schema": "insimul.pack/1",
+         "id": "pad",
+         "version": "1.0.0",
+         "name": "Pad",
+         "summary": "A pack made up for these cases.",
+         "kind": "optional",
+         "phase": "P7",
+         "catalog": [
+          "pad"
+         ],
+         "core": {},
+         "variants": {
+          "axis": "controlScheme",
+          "default": "wasd_mouse",
+          "options": [
+           {
+            "id": "wasd_mouse",
+            "name": "wasd_mouse",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "wasd_mouse"
+             }
+            ],
+            "doc": "wasd_mouse"
+           },
+           {
+            "id": "controller",
+            "name": "controller",
+            "status": "ready",
+            "genreOverrides": [
+             {
+              "path": "controlScheme",
+              "value": "controller"
+             }
+            ],
+            "doc": "controller"
+           }
+          ]
+         },
+         "checks": [
+          {
+           "id": "corpus",
+           "kind": "corpus"
+          }
+         ],
+         "assistant": {
+          "summary": "None.",
+          "notes": [
+           "None."
+          ],
+          "doNot": [
+           "None."
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "expect": {
+      "$subset": {
+       "packs": [
+        {
+         "id": "pad",
+         "kind": "optional",
+         "phase": "P7",
+         "authored": true,
+         "version": "1.0.0",
+         "source": "game",
+         "requiredBy": [],
+         "variants": {
+          "controlScheme": "wasd_mouse"
+         },
+         "style": null,
+         "parameters": {},
+         "gate": null,
+         "active": true
+        }
+       ],
+       "overrides": [],
+       "refusals": [
+        {
+         "code": "unknown-variant",
+         "pack": "pad",
+         "detail": "'pad' has no variant 'platformer'"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

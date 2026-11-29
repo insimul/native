@@ -1094,7 +1094,9 @@ import { STRATEGY_WRITTEN_PREDICATES, StrategyDirector } from '@insimul/core/gam
 // collectPlaceableEntities / stampWorldArchetypes over a world holding only
 // `entities.genrePieces`), and the build plan that stands them on the ground plane
 // (build-plan.ts: the anchors, the placement, the settle offset, the plan, its ground and
-// the writer). This slice completes the row.
+// the writer). This slice completes the row. PL.native-bundle-core-r3 adds build-plan.ts's two
+// villager functions (PL.core-recipe-level-villagers, U132(2), U133(2)): which villagers a
+// grounded level brings in, and where one it brought in goes next.
 //
 // The same module's archetype key grammar (PL.native-archetype-key-rows, U128, U134(4)): the
 // parser, the matcher and the specificity score every binding layer ranks its rules by
@@ -1134,6 +1136,8 @@ import {
 	genreBuildGround,
 	genreBuildPlan,
 	genreBuildSettleOffset,
+	genreLevelConfine,
+	genreLevelVillagers,
 	placeGenrePieces,
 	writeGenreBuildPlan,
 } from '@insimul/core/genre-systems/build-plan';
@@ -7388,6 +7392,39 @@ const METHODS = {
 			declared(m, args.plan, 'plan', GENRE_BUILD_PLAN);
 		});
 		return { world: plain(writeGenreBuildPlan(args.world, args.plan)) };
+	},
+
+	/**
+	 * `genrePieces.levelVillagers { genre?, ground?, villagers? }` → core's
+	 * `genreLevelVillagers` answer (`{ genre, grounded, ground, villagers, unplaced }`, or
+	 * `{ refused: 'unknown-genre' }`): the villagers a level built from its recipe brings in,
+	 * only those whose standing spot (`{ id, spot }`, `spot` in whole millimetres) has a
+	 * counting ground under it, the rest reported in `unplaced`. `ground` is a
+	 * `genrePieces.ground` answer's `ground` or a written world's `entities.genreGround`.
+	 * Both lists are core's `unknown[] | null` (every entry is read by core: a malformed
+	 * ground is no ground, a malformed villager `invalid-villager`); absent or null: none.
+	 */
+	'genrePieces.levelVillagers': (args) => {
+		const m = 'genrePieces.levelVillagers';
+		coded('invalid-input', () => {
+			optionalArg(args.ground, (v) => needArray(m, v, 'ground'));
+			optionalArg(args.villagers, (v) => needArray(m, v, 'villagers'));
+		});
+		return plain(genreLevelVillagers(args.genre, args.ground, args.villagers));
+	},
+
+	/**
+	 * `genrePieces.levelConfine { genre?, ground?, at?, to? }` → core's `genreLevelConfine`
+	 * answer: `{ to, held: false }`, or `{ to: at, held: true, reason: 'off-ground' }` when no
+	 * counting ground under `at` also covers `to`, or `{ refused }` (`unknown-genre`,
+	 * `invalid-position`, `off-ground`: VALUES). `at` is where a villager the level brought in
+	 * stands and `to` any point it is sent to next, both core's `unknown` (whole millimetres,
+	 * else `invalid-position`); `ground` as above.
+	 */
+	'genrePieces.levelConfine': (args) => {
+		const m = 'genrePieces.levelConfine';
+		coded('invalid-input', () => optionalArg(args.ground, (v) => needArray(m, v, 'ground')));
+		return plain(genreLevelConfine(args.genre, args.ground, args.at, args.to));
 	},
 
 	// ── villager pass-by (P4; PL.native-pass-by-rows, U128, U118) ───────────────

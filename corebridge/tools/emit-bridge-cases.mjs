@@ -2859,6 +2859,8 @@ export function genrePiecesCall(file, op, input, expected) {
 		if (op === 'plan') return ['genrePieces.plan', genrePick(input, ['genre', 'world', ...D]), expected];
 		if (op === 'settle') return ['genrePieces.settleOffset', { n: input.n }, { offset: expected }];
 		if (op === 'ground') return ['genrePieces.ground', genrePick(input, ['genre', 'world', ...D]), expected];
+		if (op === 'villagers') return ['genrePieces.levelVillagers', genrePick(input, ['genre', 'ground', 'villagers']), expected];
+		if (op === 'confine') return ['genrePieces.levelConfine', genrePick(input, ['genre', 'ground', 'at', 'to']), expected];
 		if (op === 'write') return null;
 	}
 	throw new Error(`emit-bridge-cases: ${file} op ${op} has no transcription`);

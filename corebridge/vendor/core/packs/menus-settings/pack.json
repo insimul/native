@@ -1,0 +1,68 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "menus-settings",
+  "version": "1.0.0",
+  "name": "Menus and settings",
+  "summary": "The tabbed game and pause menu with its module-gated tabs, the character tab, the keyboard shortcut reference, the player-facing feature-module toggles and the voice input mode, plus the settings core has no logic for yet: audio and graphics, game difficulty, the conversation provider, flat-screen accessibility and quality autotune.",
+  "kind": "base",
+  "phase": "P2",
+  "catalog": [
+    "ui-game-pause-menu",
+    "ui-character-sheet",
+    "settings-keyboard-bindings",
+    "settings-audio-graphics-controls",
+    "settings-feature-module-toggles",
+    "settings-game-difficulty",
+    "settings-voice-input-mode",
+    "settings-ai-conversation-provider",
+    "accessibility-flat-screen",
+    "performance-hardware-quality-autotune"
+  ],
+  "core": {
+    "corpus": [
+      "conformance/ui/pause-menu-cases.json",
+      "conformance/camera/modes.json",
+      "conformance/modules/enabled-modules.json",
+      "conformance/modules/world-activation.json",
+      "conformance/genres/registry.json",
+      "conformance/dialogue/voice.json"
+    ]
+  },
+  "requires": [{ "id": "hud", "version": "^1" }],
+  "extensionPoints": [
+    { "id": "pause-menu", "kind": "binding-hook", "signature": "new PauseMenuModel(enabledModules, tabs = DEFAULT_MENU_TABS) and its visibleTabs, visibleKeys, isVisible, openMenu, closeMenu, toggle, isOpen, setActive and activeTab (src/ui/pause-menu-model.ts)", "doc": "Which tabs the menu shows and which one is open: a tab that requires feature modules shows only when every one is enabled, and a module core refuses never counts, whoever lists it. The engine owns pausing and input; it opens the menu on the pause action and draws the tabs visibleTabs answers, in their order (pause-menu-cases.json)." },
+    { "id": "shortcut-reference", "kind": "binding-hook", "signature": "CONTROL_BINDINGS, actionForControl({ device, control, context }, bindings) and controlBindingConflicts(bindings) (src/game-engine/logic/KeyboardMap.ts)", "doc": "The shortcut list the menu shows: each action's keys, pointer and gamepad controls by context (play, photo), from the game's own binding table. A rebinding screen checks the edited table with controlBindingConflicts and refuses a conflict. The controls pack binds the input from the same table (camera/modes.json ops control and conflicts)." },
+    { "id": "feature-module-toggles", "kind": "binding-hook", "signature": "readEnabledModules(meta.enabledModules) (src/modules/enabled-modules.ts) and resolveWorldActivation(genreId, enabledModules) (src/modules/module-activation.ts)", "doc": "What a toggle writes and what it switches: a toggle edits the world's meta.enabledModules with feature-module ids; the reading's feature list is what the pause menu takes, and a list of feature ids alone selects no mechanic module, so the genre still decides those. A refused id stays refused and voice and onboarding are served regardless, so the screen offers no switch that does nothing (enabled-modules.json, world-activation.json)." },
+    { "id": "voice-input-mode", "kind": "binding-hook", "signature": "voiceStep(state, step, tuning) from initialVoice(): { do: 'handsFree' } for auto-listen, { do: 'press' } and { do: 'release' } for push-to-talk, { do: 'stop' } for off (src/conversation/history-voice.ts)", "doc": "The setting chooses which steps the binding sends: VoiceMode is off, hands_free or push_to_talk, and the state machine decides when listening starts and ends and which transcript is delivered. The recogniser, the key (the dialogue pack's pushToTalkKey) and the level thresholds (its VoiceTuning parameters) are not this pack's (dialogue/voice.json op run)." },
+    { "id": "pause-menu-panel", "kind": "panel-override", "signature": "UiRegistry key 'pause_menu'" },
+    { "id": "game-menu-panel", "kind": "panel-override", "signature": "UiRegistry key 'game_menu'" }
+  ],
+  "panels": ["pause_menu", "game_menu"],
+  "styles": {
+    "tokens": ["overlay", "surface", "surface_alt", "border", "text_primary", "text_secondary", "accent", "accent_hover"],
+    "layouts": ["pause-menu", "menu-tabs", "settings-list", "shortcut-list"],
+    "presets": [{ "id": "default", "name": "Insimul" }]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "panels", "kind": "contract" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides which menu tabs a world shows (PauseMenuModel over DEFAULT_MENU_TABS, src/ui/pause-menu-model.ts), what each control does and whether two clash (CONTROL_BINDINGS, actionForControl and controlBindingConflicts, src/game-engine/logic/KeyboardMap.ts), how the world's feature-module list reads (readEnabledModules) and how the voice input modes behave (voiceStep). The engine pauses the game, draws the menu, its tabs and the settings screens in its own style tokens, and stores the player's settings. Core holds no audio, graphics, accessibility, difficulty or provider setting yet.",
+    "notes": [
+      "Open the menu on the pause action (actionForControl answers pause for Escape, P, Tab and the gamepad's start) and draw only PauseMenuModel's visibleTabs, in their order; switch tabs through setActive, which refuses a hidden tab.",
+      "Build PauseMenuModel from the enabled feature modules: readEnabledModules(meta.enabledModules).feature, or the genre bundle's list through the progression pack's resolveFeatureModules. The character tab needs proficiency; core has no character sheet model yet, so draw the player's details from the packs that own them.",
+      "Show the shortcut list from the game's own binding table (CONTROL_BINDINGS when it has none), grouped by context; a rebinding screen passes the edited table to controlBindingConflicts and saves nothing while it reports a conflict.",
+      "A feature-module toggle writes meta.enabledModules and nothing else. Offer no switch for a module core refuses (assessment, npc-exams, performance-scoring, world-lore) or for voice and onboarding, which run whether listed or not.",
+      "The voice input setting picks off, hands_free or push_to_talk and sends voiceStep the matching steps; the key and the thresholds are the dialogue pack's parameters.",
+      "Settings core has no logic for are the engine's own: audio and graphics, flat-screen accessibility and quality autotune (core -, or D with no flat-screen fields). Store them in the engine's settings, not in the world or the save.",
+      "Game difficulty is core-only: each genre declares difficultyLevels (genres/registry.json), but nothing reads them, so ship no difficulty picker. The conversation provider choice is port-later; the dialogue pack's provider variant is where it lands.",
+      "Register panels under pause_menu and game_menu only; the save and load screen is the saves pack's save_load panel, and the title screen is the onboarding pack's."
+    ],
+    "doNot": [
+      "Decide in the engine which tabs show or what a key does: PauseMenuModel and the binding table are the one answer every engine replays.",
+      "Add a panel key, a theme token or a setting core does not read: a difficulty scale, an accessibility field or a quality preset needs core's rule first."
+    ]
+  }
+}

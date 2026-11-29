@@ -1,0 +1,1273 @@
+{
+ "area": "genre-level-villagers",
+ "description": "Hand cases for the genrePieces.levelVillagers and genrePieces.levelConfine rows (PL.native-bundle-core-r3; core's PL.core-recipe-level-villagers, U132(2), U133(2)) beyond core's corpus conformance/genre-pieces/build-plan.json, over grounds, ids and points made up for them: no arguments and nulls, malformed grounds and villagers, a repeated id, shared edges and corners, unrounded millimetres, ignored grounds, the order of the refusals, a held villager answered where it stands, levels no ground judges, and the rows' own [invalid-input]. Every expectation is core's own answer at the pin, computed by tools/hand-cases/level-villagers.mjs through tools/gen-hand-cases.mjs.",
+ "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/level-villagers.mjs) — do not hand-edit; regenerate with --core <checkout>",
+ "source": {
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "spec": "level-villagers.mjs"
+ },
+ "cases": [
+  {
+   "name": "villagers: no arguments and nulls, and a genre that is an Object.prototype member",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {},
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": null,
+      "ground": null,
+      "villagers": null
+     },
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "toString",
+      "ground": [],
+      "villagers": []
+     },
+     "expect": {
+      "genre": "toString",
+      "grounded": false,
+      "ground": [],
+      "villagers": [],
+      "unplaced": []
+     }
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": null,
+      "villagers": null
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "villagers: entries that are no ground are no ground, and every malformed villager is reported",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       null,
+       7,
+       "ground",
+       []
+      ],
+      "villagers": [
+       null,
+       7,
+       "ada",
+       [],
+       {
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": 7,
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "west"
+      ],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       }
+      ]
+     }
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       null,
+       7,
+       "ground",
+       []
+      ],
+      "villagers": [
+       {
+        "id": "ada",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "ada",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "villagers: on either ground, on the edge they share and on a far corner; a millimetre past is off; members core does not read are dropped",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "east",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "east",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 4,
+          "z": -4
+         },
+         "max": {
+          "x": 12,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "ada",
+        "spot": {
+         "x": 0,
+         "z": 0
+        },
+        "name": "not in the answer"
+       },
+       {
+        "id": "bo",
+        "spot": {
+         "x": 4000,
+         "z": 0
+        }
+       },
+       {
+        "id": "cy",
+        "spot": {
+         "x": 12000,
+         "z": -4000
+        }
+       },
+       {
+        "id": "di",
+        "spot": {
+         "x": 12001,
+         "z": 0
+        }
+       },
+       {
+        "id": "eli",
+        "spot": {
+         "x": 1,
+         "z": 1,
+         "y": 99
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "west",
+       "east"
+      ],
+      "villagers": [
+       {
+        "id": "ada",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "bo",
+        "spot": {
+         "x": 4000,
+         "z": 0
+        }
+       },
+       {
+        "id": "cy",
+        "spot": {
+         "x": 12000,
+         "z": -4000
+        }
+       },
+       {
+        "id": "eli",
+        "spot": {
+         "x": 1,
+         "z": 1
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "di",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "villagers: a repeated id is duplicate-id whatever its spot, even when the first was left out",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "eve",
+        "spot": {
+         "x": 99000,
+         "z": 0
+        }
+       },
+       {
+        "id": "eve",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "fay",
+        "spot": {
+         "x": 0.5,
+         "z": 0
+        }
+       },
+       {
+        "id": "fay",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "west"
+      ],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "eve",
+        "reason": "off-ground"
+       },
+       {
+        "id": "eve",
+        "reason": "duplicate-id"
+       },
+       {
+        "id": "fay",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "fay",
+        "reason": "duplicate-id"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "villagers: a spot is read as mm / 1000 and compared with the extent as given, never rounded",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "thin",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "thin",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -0.3,
+          "z": 0
+         },
+         "max": {
+          "x": 0.1,
+          "z": 0.0004
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "gus",
+        "spot": {
+         "x": 100,
+         "z": 0
+        }
+       },
+       {
+        "id": "hal",
+        "spot": {
+         "x": 101,
+         "z": 0
+        }
+       },
+       {
+        "id": "ivy",
+        "spot": {
+         "x": -300,
+         "z": 0
+        }
+       },
+       {
+        "id": "jo",
+        "spot": {
+         "x": 0,
+         "z": 1
+        }
+       },
+       {
+        "id": "lee",
+        "spot": {
+         "x": "0",
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "thin"
+      ],
+      "villagers": [
+       {
+        "id": "gus",
+        "spot": {
+         "x": 100,
+         "z": 0
+        }
+       },
+       {
+        "id": "ivy",
+        "spot": {
+         "x": -300,
+         "z": 0
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "hal",
+        "reason": "off-ground"
+       },
+       {
+        "id": "jo",
+        "reason": "off-ground"
+       },
+       {
+        "id": "lee",
+        "reason": "invalid-position"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "villagers: another genre's ground and an inverted one are no ground of this level; a level no ground judges takes every valid villager",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "run",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "run",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 0,
+          "z": 0
+         },
+         "max": {
+          "x": 2,
+          "z": 2
+         }
+        }
+       },
+       {
+        "id": "flipped",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "flipped",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 2,
+          "z": 0
+         },
+         "max": {
+          "x": 0,
+          "z": 2
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "moe",
+        "spot": {
+         "x": 1000,
+         "z": 1000
+        }
+       },
+       {
+        "id": "ned",
+        "spot": {
+         "x": -1000,
+         "z": -1000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "platformer",
+      "grounded": true,
+      "ground": [
+       "run"
+      ],
+      "villagers": [
+       {
+        "id": "moe",
+        "spot": {
+         "x": 1000,
+         "z": 1000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "ned",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "strategy",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "ona",
+        "spot": {
+         "x": 99000,
+         "z": 0
+        }
+       },
+       {
+        "id": "pip",
+        "spot": {
+         "x": 0.5,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "strategy",
+      "grounded": false,
+      "ground": [],
+      "villagers": [
+       {
+        "id": "ona",
+        "spot": {
+         "x": 99000,
+         "z": 0
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "pip",
+        "reason": "invalid-position"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "confine: an unknown genre is refused before a point that is no point, and that before the ground is asked",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {},
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "mystery",
+      "at": 7,
+      "to": 7
+     },
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": null,
+      "to": {
+       "x": 0,
+       "z": 0
+      }
+     },
+     "expect": {
+      "refused": "invalid-position"
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 0.5,
+       "z": 0
+      }
+     },
+     "expect": {
+      "refused": "invalid-position"
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": null,
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 1,
+       "z": 1
+      }
+     },
+     "expect": {
+      "refused": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confine: a corner is reached; on the edge two grounds share a villager may walk onto either, a millimetre inside one it is held on it",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "east",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "east",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 4,
+          "z": -4
+         },
+         "max": {
+          "x": 12,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 4000,
+       "z": 4000,
+       "y": 3
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 4000,
+       "z": 4000
+      },
+      "held": false
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "east",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "east",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 4,
+          "z": -4
+         },
+         "max": {
+          "x": 12,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 4000,
+       "z": 0
+      },
+      "to": {
+       "x": 12000,
+       "z": 0
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 12000,
+       "z": 0
+      },
+      "held": false
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "east",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "east",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 4,
+          "z": -4
+         },
+         "max": {
+          "x": 12,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 4000,
+       "z": 0
+      },
+      "to": {
+       "x": -4000,
+       "z": 0
+      }
+     },
+     "expect": {
+      "to": {
+       "x": -4000,
+       "z": 0
+      },
+      "held": false
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       },
+       {
+        "id": "east",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "east",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": 4,
+          "z": -4
+         },
+         "max": {
+          "x": 12,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 3999,
+       "z": 0
+      },
+      "to": {
+       "x": 4001,
+       "z": 0
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 3999,
+       "z": 0
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confine: a held villager is answered where it stands, its two coordinates only",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 1,
+       "z": 2,
+       "name": "not in the answer"
+      },
+      "to": {
+       "x": 9000,
+       "z": 0
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 1,
+       "z": 2
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confine: a board, a village genre and an Object.prototype member are not judged, but a point must still be one",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "strategy",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 99000,
+       "z": 0
+      },
+      "to": {
+       "x": 1,
+       "z": 1
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 1,
+       "z": 1
+      },
+      "held": false
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "toString",
+      "ground": [
+       {
+        "id": "west",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "west",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 0,
+         "z": 0
+        },
+        "extent": {
+         "min": {
+          "x": -4,
+          "z": -4
+         },
+         "max": {
+          "x": 4,
+          "z": 4
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 0,
+       "z": 0
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 0,
+       "z": 0
+      },
+      "held": false
+     }
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "rpg",
+      "at": {
+       "x": 0.5,
+       "z": 0
+      },
+      "to": {
+       "x": 1,
+       "z": 1
+      }
+     },
+     "expect": {
+      "refused": "invalid-position"
+     }
+    }
+   ]
+  },
+  {
+   "name": "the rows refuse a ground or villagers that are no list, [invalid-input]",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": {}
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: genrePieces.levelVillagers: `ground` must be an array"
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [],
+      "villagers": {}
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: genrePieces.levelVillagers: `villagers` must be an array"
+    },
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "mystery",
+      "villagers": "ada"
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: genrePieces.levelVillagers: `villagers` must be an array"
+    },
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": 7,
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 0,
+       "z": 0
+      }
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: genrePieces.levelConfine: `ground` must be an array"
+    }
+   ]
+  }
+ ]
+}

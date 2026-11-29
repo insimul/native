@@ -3,7 +3,7 @@
  "description": "core's save/load slot matrix through ui.saveSlots, and its refused-Load mapping through ui.loadRefusal",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "files": {
    "conformance/ui/save-slot-cases.json": "d5a95ec296ecf60ca29296acbd6a49eca9cc44f86011cbf225d746c3e774599f"
   }

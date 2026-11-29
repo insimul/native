@@ -1,0 +1,48 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "interiors",
+  "version": "1.0.0",
+  "name": "Interiors and doors",
+  "summary": "Going in and out of the buildings the world states an interior for: the door, its prompt and the enter and exit handoff, the interior's own frame, what the interact key acts on inside, what a save written inside carries and where a load puts the player. The pack also names the interior systems core does not hold yet (interior NPCs at their stations, lighting and decoration, furniture use, door-gap collision, rest and wait), so that no engine ships its own as core's.",
+  "kind": "base",
+  "phase": "P6",
+  "catalog": ["interiors-building-entry", "interiors-npcs", "interiors-lighting-decoration", "interiors-furniture-interactions", "traversal-building-collision", "gameplay-rest-wait"],
+  "core": {
+    "corpus": [
+      "conformance/props/doors.json",
+      "conformance/saves/interior-state.json",
+      "conformance/props/interactables.json"
+    ]
+  },
+  "requires": [{ "id": "foundation" }],
+  "extensionPoints": [
+    { "id": "doors", "kind": "binding-hook", "signature": "doorView(building), doorPrompt(buildings, { position, inside? }) and doorStep(buildings, { inside, playerItemIds? }, { op: enter, building } | { op: exit }) (src/props/doors.ts)", "doc": "A building's door and its state (closed, locked or no_interior), the one door that prompts (strictly within DOOR_PROMPT_RADIUS_M 2.0 on the ground plane outside, the exit inside), and the handoff: enter_interior { building, interior, interiorFunction, arrive, entrance, unlocked } or exit_to_exterior { building, arrive, yaw } 0.5 m outside the door's own face. A building that states no interior is refused no_interior (conformance/props/doors.json ops door, prompt and session)." },
+    { "id": "interior-scene", "kind": "binding-hook", "signature": "BuildingIR.interior (InteriorLayoutIR: width, depth, height, furniture, rooms?, doors?, anchors?) as the world states it, and interiorAnchorProps(interior) (src/editor/generation/interiors.ts)", "doc": "What the interior scene draws: the interior the world states (pipelines or atelier write it; core lays out no other), in its own frame (origin at the minimum corner, x across, z from the front wall, y up; docs/props-and-interiors.md section 1a). interiorAnchorProps projects its anchors as anchor.<kind> props in the same interior-local coordinates. validateInteriorTopology (src/generation/interiors.ts) already ran when the interior was imported, so the binding does not run it again." },
+    { "id": "interior-target", "kind": "binding-hook", "signature": "interactTarget({ at, panel?, buildings, interior: { buildingId, layoutSeed?, containers? } }) (src/props/interactables.ts), with INTERACT_INTERIOR_ACTIONS", "doc": "Inside an interior, the interact key acts only on an open panel (close_panel), the interior's containers (open_container, each from its own floor) and its exit (exit: by nearest within 2.0 m of the entrance and from the entrance's floor, else at any distance when nothing is in reach). The village outside is not a candidate (conformance/props/interactables.json op target, the interior cases). The prompt itself is the hud pack's panel." },
+    { "id": "interior-save", "kind": "binding-hook", "signature": "statedInteriorState(building), readInteriorState(value), interiorFramePoint(p, origin) and interiorLoadOf(saved, buildings) (src/props/interior-save.ts)", "doc": "What currentState.interiorState carries ({ buildingId, buildingName, buildingType, layoutSeed }, layoutSeed null for a stated interior), the frame player.position is in while inside (the interior's own, never an engine's scene offset: write p - O), and where a load puts the player, with its note (conformance/saves/interior-state.json ops read, load and round_trip, and its seven controls)." },
+    { "id": "on-game-loaded", "kind": "event-handler", "signature": "game_loaded", "doc": "On a load, put the player where interiorLoadOf says: inside at the saved point, inside at the entrance (position_outside_interior), or outside at the door (seeded_interior, no_interior) or at the host's start (unknown_building). A load is never refused." }
+  ],
+  "events": { "consumes": ["game_loaded"] },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core decides where a door is, whether it opens, which one prompts and where entering and leaving put the player (doorView, doorPrompt, doorStep, src/props/doors.ts), what the interact key acts on inside (interactTarget with interior, src/props/interactables.ts), and what a save written inside carries and where a load puts the player (interiorLoadOf, src/props/interior-save.ts). The engine draws the stated interior as a scene of its own and moves the player.",
+    "notes": [
+      "Only a building whose BuildingIR.interior is stated has an interior. Every other door is no_interior: draw it, never prompt it, and never open it. Do not lay out a room for it: core does not fall back to a generated room, and editor/generation/interiors.ts is a generator pipelines may call, not a runtime default.",
+      "Put the interior wherever the engine likes (a scene of its own, Unity's Y=500 offset, Unreal's bay 5 km off), but read and write every interior point in the interior's own frame. arrive on enter is the first entrance door's position, unturned and unmoved. A save written inside stores interiorFramePoint(p, O), never the engine's own point.",
+      "On enter, place the player at arrive, or where the host chooses when arrive is null (the interior lists no entrance). On exit, place the player at arrive with yaw: the point 0.5 m outside the door's own face, facing out.",
+      "A locked door opens only when doorStep finds its key among playerItemIds. Lock picking is P9b's work (lockDifficulty is carried, not read), not this pack's.",
+      "Inside an interior, pass interior to interactTarget and draw the one target it answers. Draw the prompt in the hud pack's prompt panel. This pack registers no panel of its own.",
+      "A container at location interior is reachable only when its building states an interior (the inventory pack's containers.json). Its position is a world point, not an interior-frame point, and where it stands inside is the host's call.",
+      "Interior NPCs (interiors-npcs, core P): who is at work or at home at a building is the npc-life pack's work and places rules, when that pack runs. A villager whose activity is in GOES_IN_ACTIVITIES (sleep, idle_at_home) goes in. Core places no one at an interior anchor yet. An anchor carries its occupantId for that later rule, and BusinessBehaviorSystem is the Babylon-era work cycle, with no corpus.",
+      "Interior lighting and decoration (core -) and door-gap building collision (core -) have no core rule. The engine draws and collides as it already does, and nothing it ships is core's.",
+      "Furniture use (core D) and rest or wait (core D): core holds only the action matrix's sit_down, stand_up, work, rest, sleep and sit actions, which name the furniture_sat, furniture_stood, furniture_worked and furniture_slept events, and the bus's furniture_read_lore. No core rule raises them or passes time. A generated interior carries no furniture (furniture: []), so this pack declares no furniture event and offers no rest panel."
+    ],
+    "doNot": [
+      "Invent an interior, a door rule or a pass-time rule: an interior is the world's, the door is doorStep's, and core has no rest or wait model yet.",
+      "Save or load the player's interior position in the engine's own scene offset."
+    ]
+  }
+}

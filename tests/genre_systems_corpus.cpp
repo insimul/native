@@ -102,6 +102,8 @@
 //                         write    genrePieces.ground over `world ?? {}`, then (unless refused)
 //                                  genrePieces.write with that plan: the written world's
 //                                  entities.genrePieces and entities.genreGround
+//                         villagers genrePieces.levelVillagers    confine genrePieces.levelConfine
+//                                  (PL.native-bundle-core-r3; core's PL.core-recipe-level-villagers)
 //
 // A build-plan input's `{"$fixture": name}` is the file's fixture (core's
 // resolveGenreBuildPlanFixtures; an unknown name fails the case), and the file's `placement`,
@@ -177,7 +179,7 @@ const std::vector<FileSpec> kFiles = {
     {"strategy/run", {"run"}, kStrategySteps},
     {"strategy/save", {"block", "read", "restore"}, kStrategySteps},
     {"genre-pieces/kinds", {"kinds", "key", "pieces", "collect", "stamp"}, {}},
-    {"genre-pieces/build-plan", {"anchors", "place", "plan", "settle", "ground", "write"}, {}},
+    {"genre-pieces/build-plan", {"anchors", "place", "plan", "settle", "ground", "write", "villagers", "confine"}, {}},
 };
 
 // The schema each corpus file declares: the genre systems' runs, and the genre pieces' two
@@ -208,6 +210,7 @@ const char *const kRows[] = {
     "genrePieces.kinds",       "genrePieces.key",        "genrePieces.for",         "genrePieces.collect",
     "genrePieces.stamp",       "genrePieces.anchors",    "genrePieces.place",       "genrePieces.plan",
     "genrePieces.settleOffset", "genrePieces.ground",    "genrePieces.write",       "genrePieces.contract",
+    "genrePieces.levelVillagers", "genrePieces.levelConfine",
     "session.dispose"};
 
 std::string read_file(const std::string &path, bool &ok) {
@@ -1059,6 +1062,9 @@ JsonValuePtr genre_build_plan(Run &r, const std::string &op, const JsonValue &in
 	if (op == "plan") return c.call("genrePieces.plan", defs(Obj().copy(input, "genre").copy(input, "world")));
 	if (op == "settle") return member(c.call("genrePieces.settleOffset", Obj().put("n", need(input, "n", "the input"))), "offset", "genrePieces.settleOffset");
 	if (op == "ground") return c.call("genrePieces.ground", defs(Obj().copy(input, "genre").copy(input, "world")));
+	// PL.core-recipe-level-villagers (U132(2), U133(2)): the row passes every input member the case has.
+	if (op == "villagers") return c.call("genrePieces.levelVillagers", Obj().copy(input, "genre").copy(input, "ground").copy(input, "villagers"));
+	if (op == "confine") return c.call("genrePieces.levelConfine", Obj().copy(input, "genre").copy(input, "ground").copy(input, "at").copy(input, "to"));
 	if (op == "write") {
 		// `input.world ?? {}`, grounded (genreBuildGround), then written; the answer is what the
 		// writer leaves in `entities`: genrePieces and genreGround (a key the writer leaves unset is absent).
@@ -1318,6 +1324,23 @@ void refusal_probes(Caller &c, const JsonValuePtr &slices, std::map<std::string,
 	probe(p, fails_as(c, "genrePieces.anchors", "{\"world\":5}", "[invalid-input]"), "a build world that is not an object is not [invalid-input]");
 	probe(p, fails_as(c, "genrePieces.place", "{\"genre\":\"puzzle\",\"pieces\":[],\"anchors\":{\"places\":{}}}", "[invalid-input]"), "anchors missing their tables are not [invalid-input]");
 	probe(p, fails_as(c, "genrePieces.write", "{\"world\":{},\"plan\":{\"genre\":\"puzzle\",\"pieces\":[]}}", "[invalid-input]"), "a plan with no unplaced list is not [invalid-input]");
+	{
+		// The level's villagers (PL.core-recipe-level-villagers): an unknown genre and a villager standing off the
+		// ground are the VALUES core answers, a malformed entry is reported, and only a list that is no list is the error.
+		auto v = c.try_call("genrePieces.levelVillagers", "{\"genre\":\"mystery\",\"villagers\":[]}");
+		probe(p, v && v->get_string("refused") == "unknown-genre", "an unknown genre's villagers are not the value refusal unknown-genre");
+		auto n = c.try_call("genrePieces.levelVillagers", "{\"genre\":\"puzzle\",\"ground\":null,\"villagers\":[null,{\"id\":\"ada\",\"spot\":{\"x\":0,\"z\":0}}]}");
+		const JsonValue *u = n ? n->find("unplaced") : nullptr;
+		probe(p, u && json_of(*u) == "[{\"id\":null,\"reason\":\"invalid-villager\"},{\"id\":\"ada\",\"reason\":\"off-ground\"}]",
+		      "a grounded level with a null ground list does not report a null villager and one with no ground as values");
+		auto o = c.try_call("genrePieces.levelConfine", "{\"genre\":\"puzzle\",\"ground\":[],\"at\":{\"x\":0,\"z\":0},\"to\":{\"x\":1,\"z\":1}}");
+		probe(p, o && o->get_string("refused") == "off-ground", "a villager with no ground under it is not the value refusal off-ground");
+		auto i = c.try_call("genrePieces.levelConfine", "{\"genre\":\"puzzle\",\"at\":7,\"to\":null}");
+		probe(p, i && i->get_string("refused") == "invalid-position", "a point that is no object is not the value refusal invalid-position");
+	}
+	probe(p, fails_as(c, "genrePieces.levelVillagers", "{\"genre\":\"puzzle\",\"ground\":{}}", "[invalid-input]"), "a ground that is no list is not [invalid-input] (levelVillagers)");
+	probe(p, fails_as(c, "genrePieces.levelVillagers", "{\"genre\":\"puzzle\",\"villagers\":{}}", "[invalid-input]"), "villagers that are no list are not [invalid-input]");
+	probe(p, fails_as(c, "genrePieces.levelConfine", "{\"genre\":\"puzzle\",\"ground\":7}", "[invalid-input]"), "a ground that is no list is not [invalid-input] (levelConfine)");
 	probe(p, fails_as(c, "genrePieces.collect", "{\"genrePieces\":null}", "[invalid-input]"), "a null genrePieces list is not [invalid-input]");
 }
 
@@ -1388,10 +1411,10 @@ int main(int argc, char **argv) {
 	            "for the puzzle, the platformer and the strategy game; values: unknown_riddle, unknown_lock, unknown_clue, "
 	            "unknown_level, locked, not_running, movement with the probed link, schema, unknown_faction, unknown_business, "
 	            "cannot_claim, cannot_assign, not_assigned, an unreadable block's keys (all three), a strategy step acting for the campaign's playerFaction, "
-	            "unknown-genre, missing-definition, invalid-piece; an unknown genre-pieces and build-plan op and an unknown fixture fail their case, "
+	            "unknown-genre, missing-definition, invalid-piece, a level's off-ground, invalid-villager and invalid-position; an unknown genre-pieces and build-plan op and an unknown fixture fail their case, "
 	            "a build-plan table that is not the contract's is caught; "
 	            "errors: [invalid-input] for a world that is not an object (all four), a slice name that is no own key, a definition, a course, a link, a "
-	            "campaign, a board, a state row, a piece course, anchors and a plan missing members, a null genrePieces list; an unknown row)\n",
+	            "campaign, a board, a state row, a piece course, anchors and a plan missing members, a null genrePieces list, a level's ground and villagers that are no lists; an unknown row)\n",
 	            probes.passed, probes.total);
 
 	int total_cases = 0, total_driven = 0, refused = 0, accepted = 0;

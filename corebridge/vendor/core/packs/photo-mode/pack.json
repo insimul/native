@@ -1,0 +1,39 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "photo-mode",
+  "version": "1.0.0",
+  "name": "Photo mode",
+  "summary": "The viewfinder as core states it: entering and leaving photo mode on the running camera (the eye it looks through, the mode it returns to, the photo framing over the dialogue framing, a cut both ways) and the controls while it is up (the photo context of the control table: the viewfinder toggle, take_photo, and what carries over from play). The capture itself, a photo book and labelling what is in frame are not core's: this pack names them and claims no rule for them.",
+  "kind": "optional",
+  "phase": "P7",
+  "catalog": ["gameplay-photography"],
+  "core": {
+    "corpus": ["conformance/camera/modes.json"]
+  },
+  "requires": [{ "id": "camera", "version": "^1" }, { "id": "inventory" }],
+  "extensionPoints": [
+    { "id": "photo-session", "kind": "binding-hook", "signature": "stepCameraSession(state, { type: 'photo-enter' } | { type: 'photo-exit' }) on the session startCameraSession(selection) began (src/camera/camera-select.ts)", "doc": "Entering looks through PHOTO_MODE_CAMERA (first_person) with the photo framing and remembers the mode it left (resume); leaving restores that mode, or the setting the player made meanwhile, back in the dialogue framing when a boom's conversation is still open. Both cut (CAMERA_TRANSITION.cut), never ease. While the viewfinder is up the toggle is ignored ('photo mode holds the view') and a conversation keeps the photo framing; a second enter answers 'already in photo mode' and an exit outside it 'not in photo mode' (conformance/camera/modes.json op session)." },
+    { "id": "photo-controls", "kind": "binding-hook", "signature": "actionForControl({ device, control, context: 'photo' }, bindings) over CONTROL_BINDINGS (src/game-engine/logic/KeyboardMap.ts)", "doc": "With the viewfinder up the context is photo: photo_mode (C, gamepad select) toggles the viewfinder in both contexts; take_photo (Space, gamepad south) is bound in photo alone, where jump, run and interact are not; move, look and pause carry over; camera_view (V) is play's only. KEY_PHOTO_BOOK (P) is a departure: P pauses (CONTROL_BINDING_DEPARTURES), so no key opens a photo book (conformance/camera/modes.json ops control and conflicts)." }
+  ],
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core runs the viewfinder on the camera session (stepCameraSession's photo-enter and photo-exit, PHOTO_MODE_CAMERA, src/camera/camera-select.ts) and answers the photo context's controls (actionForControl over CONTROL_BINDINGS, src/game-engine/logic/KeyboardMap.ts). The engine takes the shot when take_photo answers, and draws whatever the player sees of it.",
+    "notes": [
+      "Enter and leave photo mode only through stepCameraSession's photo-enter and photo-exit, and move the lens as the step says: a cut both ways (CAMERA_TRANSITION.cut), through PHOTO_MODE_CAMERA, back to the resume mode. A conversation that is still open when the player leaves gets its dialogue framing back.",
+      "Ask the control table in the photo context while the viewfinder is up: actionForControl answers take_photo for Space and gamepad south there, where play answers jump; Shift and E answer nothing; C and gamepad select (photo_mode) leave.",
+      "The photo capture is this pack's (the camera and controls packs say so), and its binding layer's, not core's: core holds no capture, time pause, screenshot, noun detection, labelling or photo-book model (docs/camera-modes.md §4). gameplay-photography's core P is the viewfinder and the keys above.",
+      "What core has besides is types and names, with nothing that runs them: the bus catalogue's photo_taken { subjectId, subjectName, subjectCategory, location? }, the action matrix's take_photo (eventTypes photo_taken; objectiveTypes photograph_subject, photograph_activity), and the PlayerPhoto, PhotoNounLabel and SavedPhotoBookState types (src/game-engine/runtime-types.ts, GameSaveState.photoBook). Core raises no photo_taken, and no save extension carries a photo book, so the pack emits nothing and owns no save extension.",
+      "No panel: the registry pins no photo book key and the game menu's DEFAULT_MENU_TABS has no Photos tab.",
+      "Inventory is the index row's dependency (SPEC Appendix A); no core rule ties a photo to an item. So photo-mode does not run where inventory does not (its gate, the genre feature inventory, is off), the platformer recipe among them.",
+      "The view's modes, the toggle and the dialogue framing are the camera pack's; the control table, rebinding and the walk are the controls pack's (input-binding). This pack adds the photo events and the photo context on top of them."
+    ],
+    "doNot": [
+      "Ease into or out of photo mode, or let the toggle or a setting move the lens while it is up: stepCameraSession cuts, holds the view, and keeps a setting for the way out.",
+      "Bind a photo book to P or take_photo in play: P pauses (CONTROL_BINDING_DEPARTURES) and Space jumps in play.",
+      "Write a capture, a photo book or noun labelling into core under this pack's name: core has none, and the pack claims none."
+    ]
+  }
+}

@@ -3,7 +3,7 @@
  "description": "Hand cases for the build.redactLogLine and build.redactLog rows (PL.native-build-redact-rows) beyond core's build-log redaction corpus: the private-key state carried line by line through build.redactLogLine (as a runner streaming its tools' output carries it), a null context and null context parts, both orders core pins (credentials before paths; the usual home forms before the user-name segment), and the rows' [invalid-input] boundary. Every expectation is core's own answer at the pin, computed by tools/hand-cases/build-redact.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/build-redact.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "spec": "build-redact.mjs"
  },
  "cases": [

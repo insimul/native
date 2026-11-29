@@ -1,0 +1,58 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "narrative",
+  "version": "1.0.0",
+  "name": "Narrative",
+  "summary": "The authored story around the quests: scripts written in ink or Yarn Spinner and played from the knowledge base, the whole-game scaffold (pacing stages, gates, objectives and endings), and conversation goals that advance a quest from what was said. The pack also names the story systems core does not hold yet (the story-so-far and chapter journal, a main quest's chapters and the learning portfolio), so that no engine ships its own as core's.",
+  "kind": "optional",
+  "phase": "P3",
+  "catalog": ["narrative-imported-scripts", "narrative-whole-game-scaffold", "quest-dialogue-goals", "quest-conversational-actions", "quest-journal-story-chapters", "quest-main-missing-writer", "quest-portfolio-learning-journal"],
+  "core": {
+    "predicatePacks": ["script", "scaffold"],
+    "corpus": [
+      "conformance/narrative/script-corpus.json",
+      "conformance/prolog/scaffold.json",
+      "conformance/prolog/mechanic-dialogue.json"
+    ]
+  },
+  "requires": [{ "id": "quests" }],
+  "variants": {
+    "axis": "scriptSource",
+    "default": "native",
+    "options": [
+      { "id": "native", "name": "Insimul's own", "status": "ready", "doc": "The binding imports no script file. The story is what the world states: its conversation goals and cutscenes (WorldIR.narrative, dialogueGoalsFromIR), its scaffold (authored Prolog beside the world) and its quests. Any script_* facts the world's knowledge base already carries still play through the same script queries, because the script pack is always active." },
+      { "id": "ink", "name": "ink (Inky)", "status": "ready", "doc": "The binding imports each .ink file through importScript('ink', source, { id }) (scriptImporterForFile names the importer by extension), asserts the facts it answers into the knowledge base and plays them through the script queries. Every construct the mapping declines comes back as an issue at its line, never dropped in silence (INK_MAPPING_VERSION 1.0.0; docs/ink-mapping.md). The importer is core's, so no ink runtime is bound." },
+      { "id": "yarn", "name": "Yarn Spinner", "status": "ready", "doc": "The binding imports each .yarn file through importScript('yarn', source, { id }) and plays the facts the same way. Yarn's options are sticky by default and ink's * is once-only, which the facts already say (YARN_MAPPING_VERSION 1.0.0; docs/yarn-mapping.md). The importer is core's, so no Yarn Spinner runtime is bound." }
+    ]
+  },
+  "extensionPoints": [
+    { "id": "script-import", "kind": "binding-hook", "signature": "importScript(format, source, { id, entryNode?, endNode?, strict? }) and scriptImporterForFile(filename) (src/narrative/script-importers.ts)", "doc": "How a script file becomes world content: the host reads the file and hands over its text, and core answers { ok, facts, issues, graphIssues, mappingVersion }. The facts are the script pack's authored vocabulary only (checkScriptFacts refuses anything else), so they are template data a writer can re-import, never save data (conformance/narrative/script-corpus.json, the facts and issues of each case)." },
+    { "id": "script-play", "kind": "binding-hook", "signature": "script_entry/2, script_available/4, script_line_live/5, script_choice_live/5, script_next/4 and script_finished/2 over the runtime facts script_at/3, script_visits/4, script_var_value/4 and script_taken/4 (src/narrative/script-predicates.ts)", "doc": "How a host plays an imported script with no narrative runtime: it asks what is live, shows the lines, returns the choice the player picked, and writes the consequence down as those four runtime facts (arriving bumps the visit count, an effect writes the variable, a taken once-only choice is spent, moving re-asserts the pointer). Every question is a query (conformance/narrative/script-corpus.json, the queries of each case)." },
+    { "id": "scaffold-session", "kind": "binding-hook", "signature": "ScaffoldSession.open({ kb, scaffold, facts?, scaffoldId? }) with tell, set, forget, ask and state, and readScaffoldState(engine, scaffoldId?) answering a ScaffoldGameState (src/scaffold/scaffold-runtime.ts)", "doc": "Where the game is: the open stage, the available and locked objectives, whether the start still holds, and whether the game is over and as what (win, loss or neutral). The host tells core what happened at the moments a decision is needed and never on a frame; a gate over a mechanic the game does not have reads as closed, not as an error (conformance/prolog/scaffold.json)." },
+    { "id": "scaffold-document", "kind": "prolog-facts", "signature": "scaffold/1, scaffold_objective/5, scaffold_stage/3, scaffold_stage_gate/3, scaffold_stage_unlocks/3, scaffold_ending/3 and scaffold_ending_when/3, read and written by scaffoldFromProlog and scaffoldToProlog (src/scaffold/scaffold-document.ts)", "doc": "The scaffold is authored Prolog a creator edits beside the world, not a field of WorldIR. A hand-edited section survives regeneration (scaffold_edited/2; docs/whole-game-scaffolding.md section 2.2)." },
+    { "id": "dialogue-goals", "kind": "binding-hook", "signature": "DialogueDirector.publishGoals(engine), observe({ actor, goal, cue, npc? }) and converse(actorId, npcId, turns) (src/game-engine/logic/DialogueDirector.ts), over dialogueGoalsFromIR(WorldIR.narrative) (src/narrative/dialogue.ts)", "doc": "A conversation goal is met from evidence, never from a verdict: the host passes a cue id (a keyword it matched, a branch the player picked, something a model extracted), and core scores it with integers against the world's goal table and, when the bar is cleared, writes conversational_action/4 with the goal's act: the fact the quest vocabulary already reads (objective_complete/3's introduce_self objective) and that closes the goal (dialogue_goal_discharged/2). A refused cue writes nothing and says why (no-such-goal, unaccepted-cue, wrong-npc, already-shown; conformance/prolog/mechanic-dialogue.json)." }
+  ],
+  "events": { "emits": ["dialogue_cue_shown", "dialogue_goal_met"] },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core imports ink and Yarn Spinner scripts into the knowledge base (importScript, src/narrative/script-importers.ts) and answers every question about playing one as a query (the script pack), keeps the game's shell (ScaffoldSession and readScaffoldState, src/scaffold/scaffold-runtime.ts: stages, objectives and endings), and decides when a conversation goal is met from the cue ids the host passes (DialogueDirector.observe, src/game-engine/logic/DialogueDirector.ts). The engine reads the files, shows lines and choices, and draws whatever the state says.",
+    "notes": [
+      "Pick the script source with the scriptSource variant: native imports no file, ink imports .ink and yarn imports .yarn, both through importScript. It is not a genre setting, so it writes no genre override. Whatever the source, script_* facts already in the knowledge base play the same way. The script and scaffold predicate packs are always active (PACKS_WITHOUT_A_MODULE), so switching this pack off removes its binding, not that vocabulary.",
+      "Play a script by asking script_available, script_line_live and script_choice_live, and write what happened as script_at, script_visits, script_var_value and script_taken. Never interpret ink or Yarn in the engine and never keep a story pointer of your own: the knowledge base is the only store, so a save carries the playthrough.",
+      "Show every issue importScript reports to the writer. An unsupported construct is reported at its line and does not play; do not work around it in the binding.",
+      "Ask the scaffold where the game is (state, or readScaffoldState) at the moments a decision is needed, such as after a quest completes or a world event, never every frame. Show the available objectives, keep the locked ones visible, and end the game when over is true with the outcome it gives.",
+      "Pass conversation evidence to DialogueDirector.observe as a cue id. Never decide in the engine that a conversation goal is met, and never write conversational_action yourself: observe writes it when the bar is cleared, with the goal's act, and the quest rules read it (objective_complete/3's introduce_self objective; dialogue_goal_discharged/2, which closes the goal).",
+      "Raise nothing for a cue or a met goal: DialogueDirector raises dialogue_cue_shown and dialogue_goal_met on the bus it was given.",
+      "Conversational actions (quest-conversational-actions, core P): core holds the conversational_action/4 fact the quest rules read, and observe writes it when a goal is met. The keyword detector in src/game-engine/logic/ConversationalActionDetector.ts has no corpus and nothing calls it. Detecting what the player said is the host's or the dialogue pack's, and only a cue id reaches core.",
+      "Cutscenes are the onboarding pack's onboarding-intro-cutscenes (cutscenesFromIR, findCutscene). This pack does not play them.",
+      "The story-so-far and chapter journal (quest-journal-story-chapters), a main quest such as The Missing Writer (quest-main-missing-writer) and the learning portfolio (quest-portfolio-learning-journal) are core D: core holds only data types (NarrativeArc in src/narrative-arc-types.ts, the main quest's chapters in WorldIR.narrative) and no rule or corpus. So this pack registers no story or chapter panel, and the journal panel stays the quests pack's quest_journal."
+    ],
+    "doNot": [
+      "Bundle an ink or Yarn Spinner runtime, or interpret a script in the engine: the import and every answer about a script are core's.",
+      "Mark a conversation goal met, or write conversational_action, from the engine: the host supplies evidence and core supplies the verdict."
+    ]
+  }
+}

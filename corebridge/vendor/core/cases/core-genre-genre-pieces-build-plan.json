@@ -3,10 +3,10 @@
  "description": "core's genre pieces corpus conformance/genre-pieces/build-plan.json (P9j.core-asset-kinds, P9j.core-build-plan) through the genrePieces.* rows, each op as core's reference runner (src/genre-systems/build-plan-corpus.ts, runGenreBuildPlanOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "files": {
    "conformance/genre-mechanics/thistlecombe.world-slice.json": "2dccd06611aa6325c6a7ea9d3c4ae18135252f039a8cb3ba61173d95608376cb",
-   "conformance/genre-pieces/build-plan.json": "dc1b3cc2d9f125540bf051505404ebeaed12a68c54b41bfad8fa48c1c642f2d2"
+   "conformance/genre-pieces/build-plan.json": "c87c45b3646335148acfe7d9eda21a71278e5351154a1606ce3af177668d88b9"
   }
  },
  "cases": [
@@ -14830,6 +14830,2029 @@
      },
      "expect": {
       "refused": "unknown-genre"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan ground: the ground: brightwater puzzle, its three locks on their containers and the keys and clues beside them, on the ground the plan states",
+   "steps": [
+    {
+     "call": "genrePieces.ground",
+     "args": {
+      "genre": "puzzle",
+      "world": {
+       "$file": "../conformance/genre-pieces/build-plan.json",
+       "$path": "fixtures.brightwater-world"
+      },
+      "puzzle": {
+       "$file": "../conformance/genre-pieces/build-plan.json",
+       "$path": "fixtures.brightwater-puzzle"
+      }
+     },
+     "expect": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 185.180593934164,
+         "z": 174.55375315575913
+        },
+        "extent": {
+         "min": {
+          "x": 170.15945551830893,
+          "z": 155.8448734567901
+         },
+         "max": {
+          "x": 200.20173235001906,
+          "z": 193.2626328547281
+         }
+        }
+       }
+      ],
+      "pieces": [
+       {
+        "id": "puzzle.lock.lock_1",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "lock_1",
+        "at": "container_bld_6abb84eef2e499b951eecec1_0",
+        "archetype": "prop.puzzle.lock",
+        "position": {
+         "x": 172.15945551830893,
+         "z": 190.2626328547281
+        }
+       },
+       {
+        "id": "puzzle.lock.lock_2",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "lock_2",
+        "at": "container_bld_6abb84bcf2e499b951eece64_4_0",
+        "archetype": "prop.puzzle.lock",
+        "position": {
+         "x": 197.20173235001906,
+         "z": 175.33587881338983
+        }
+       },
+       {
+        "id": "puzzle.lock.lock_3",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "lock_3",
+        "variant": "final",
+        "at": "container_bld_6abb84eef2e499b951eecec3_0",
+        "archetype": "prop.puzzle.lock.final",
+        "position": {
+         "x": 180.32955144032923,
+         "z": 157.8448734567901
+        }
+       },
+       {
+        "id": "puzzle.key.lock_1.key1",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "key1",
+        "at": "lock_1",
+        "archetype": "item.puzzle.key",
+        "position": {
+         "x": 173.15945551830893,
+         "z": 190.2626328547281
+        }
+       },
+       {
+        "id": "puzzle.key.lock_2.key2",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "key2",
+        "at": "lock_2",
+        "archetype": "item.puzzle.key",
+        "position": {
+         "x": 198.20173235001906,
+         "z": 175.33587881338983
+        }
+       },
+       {
+        "id": "puzzle.clue.avis_de_disparition",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "avis_de_disparition",
+        "archetype": "item.puzzle.clue",
+        "position": {
+         "x": 172.15945551830893,
+         "z": 191.2626328547281
+        }
+       },
+       {
+        "id": "puzzle.clue.carnet_mouille_notes_de_recherche",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "carnet_mouille_notes_de_recherche",
+        "archetype": "item.puzzle.clue",
+        "position": {
+         "x": 181.32955144032923,
+         "z": 157.8448734567901
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a course level brings in the villagers standing on its ground, inside it, on its corner and on its edge; one a millimetre past the edge and one far away are reported off-ground, never floated",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "inside",
+        "spot": {
+         "x": 5000,
+         "z": 5000
+        }
+       },
+       {
+        "id": "corner",
+        "spot": {
+         "x": 19000,
+         "z": -2000
+        }
+       },
+       {
+        "id": "edge",
+        "spot": {
+         "x": -2000,
+         "z": 7000
+        }
+       },
+       {
+        "id": "just_off",
+        "spot": {
+         "x": 19001,
+         "z": 0
+        }
+       },
+       {
+        "id": "far",
+        "spot": {
+         "x": 500000,
+         "z": 500000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "platformer",
+      "grounded": true,
+      "ground": [
+       "platformer.ground.course"
+      ],
+      "villagers": [
+       {
+        "id": "inside",
+        "spot": {
+         "x": 5000,
+         "z": 5000
+        }
+       },
+       {
+        "id": "corner",
+        "spot": {
+         "x": 19000,
+         "z": -2000
+        }
+       },
+       {
+        "id": "edge",
+        "spot": {
+         "x": -2000,
+         "z": 7000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "just_off",
+        "reason": "off-ground"
+       },
+       {
+        "id": "far",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a puzzle level, a spot exactly on its (-8, 1.25) corner and on its far corner stands on it; a millimetre past either edge is off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "near_corner",
+        "spot": {
+         "x": -8000,
+         "z": 1250
+        }
+       },
+       {
+        "id": "far_corner",
+        "spot": {
+         "x": 14500,
+         "z": 11000
+        }
+       },
+       {
+        "id": "past_x",
+        "spot": {
+         "x": -8001,
+         "z": 1250
+        }
+       },
+       {
+        "id": "past_z",
+        "spot": {
+         "x": 0,
+         "z": 1249
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "puzzle.ground.puzzle"
+      ],
+      "villagers": [
+       {
+        "id": "near_corner",
+        "spot": {
+         "x": -8000,
+         "z": 1250
+        }
+       },
+       {
+        "id": "far_corner",
+        "spot": {
+         "x": 14500,
+         "z": 11000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "past_x",
+        "reason": "off-ground"
+       },
+       {
+        "id": "past_z",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a grounded module with no ground (nothing placed by an anchor) brings no villager in: each is off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "platformer",
+      "ground": [],
+      "villagers": [
+       {
+        "id": "anyone",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "platformer",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "anyone",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a grounded level given no ground list at all brings no villager in",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "villagers": [
+       {
+        "id": "anyone",
+        "spot": {
+         "x": 0,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "anyone",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: another genre's ground does not count: a puzzle level over the course's ground brings no villager in",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "inside",
+        "spot": {
+         "x": 5000,
+         "z": 5000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "inside",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a malformed ground (another kind, no string id, min over max, no max, a max that is not two numbers, not an object) is no ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       },
+       {
+        "id": 7,
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       },
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": 19,
+          "z": -2
+         },
+         "max": {
+          "x": -2,
+          "z": 13
+         }
+        }
+       },
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         }
+        }
+       },
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": "19",
+          "z": 13
+         }
+        }
+       },
+       null,
+       "platformer.ground.course"
+      ],
+      "villagers": [
+       {
+        "id": "inside",
+        "spot": {
+         "x": 5000,
+         "z": 5000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "platformer",
+      "grounded": true,
+      "ground": [],
+      "villagers": [],
+      "unplaced": [
+       {
+        "id": "inside",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: two grounds of the level both count",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       },
+       {
+        "id": "puzzle.ground.annex",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": 20,
+          "z": 1.25
+         },
+         "max": {
+          "x": 30,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "level",
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       },
+       {
+        "id": "annex",
+        "spot": {
+         "x": 25000,
+         "z": 5000
+        }
+       },
+       {
+        "id": "between",
+        "spot": {
+         "x": 17000,
+         "z": 5000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "puzzle.ground.puzzle",
+       "puzzle.ground.annex"
+      ],
+      "villagers": [
+       {
+        "id": "level",
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       },
+       {
+        "id": "annex",
+        "spot": {
+         "x": 25000,
+         "z": 5000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "between",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: every villager is reported or brought in: no id, an empty id, not an object, a repeated id (the first stands), a spot of fractional millimetres, no spot, a spot that is not numbers",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       },
+       {
+        "id": "",
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       },
+       "ada",
+       {
+        "id": "ada",
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       },
+       {
+        "id": "ada",
+        "spot": {
+         "x": 1000,
+         "z": 5000
+        }
+       },
+       {
+        "id": "bram",
+        "spot": {
+         "x": 0.5,
+         "z": 5000
+        }
+       },
+       {
+        "id": "cora"
+       },
+       {
+        "id": "dell",
+        "spot": {
+         "x": "0",
+         "z": 5000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "puzzle.ground.puzzle"
+      ],
+      "villagers": [
+       {
+        "id": "ada",
+        "spot": {
+         "x": 0,
+         "z": 5000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": null,
+        "reason": "invalid-villager"
+       },
+       {
+        "id": "ada",
+        "reason": "duplicate-id"
+       },
+       {
+        "id": "bram",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "cora",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "dell",
+        "reason": "invalid-position"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a strategy board places no grounded module, so it is not judged by a ground: its villagers come in as offered, any ground given ignored",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "strategy",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "far",
+        "spot": {
+         "x": 500000,
+         "z": 500000
+        }
+       },
+       {
+        "id": "bad",
+        "spot": {
+         "x": 0.5,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "strategy",
+      "grounded": false,
+      "ground": [],
+      "villagers": [
+       {
+        "id": "far",
+        "spot": {
+         "x": 500000,
+         "z": 500000
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "bad",
+        "reason": "invalid-position"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: a village genre (rpg) is not judged by a ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "rpg",
+      "villagers": [
+       {
+        "id": "far",
+        "spot": {
+         "x": 500000,
+         "z": 500000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "rpg",
+      "grounded": false,
+      "ground": [],
+      "villagers": [
+       {
+        "id": "far",
+        "spot": {
+         "x": 500000,
+         "z": 500000
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: unknown genre, refused",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "mystery",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "inside",
+        "spot": {
+         "x": 5000,
+         "z": 5000
+        }
+       }
+      ]
+     },
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: brightwater over its puzzle ground, the ten villagers where the world puts them (homePosition): all ten stand on it and come in",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 185.180593934164,
+         "z": 174.55375315575913
+        },
+        "extent": {
+         "min": {
+          "x": 170.15945551830893,
+          "z": 155.8448734567901
+         },
+         "max": {
+          "x": 200.20173235001906,
+          "z": 193.2626328547281
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "6abb84ebf2e499b951eece97",
+        "spot": {
+         "x": 177168,
+         "z": 173328
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eecea3",
+        "spot": {
+         "x": 187767,
+         "z": 170786
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece88",
+        "spot": {
+         "x": 176842,
+         "z": 181652
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eece9f",
+        "spot": {
+         "x": 174267,
+         "z": 178286
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece76",
+        "spot": {
+         "x": 172470,
+         "z": 175374
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece72",
+        "spot": {
+         "x": 182225,
+         "z": 180217
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece7d",
+        "spot": {
+         "x": 176718,
+         "z": 167161
+        }
+       },
+       {
+        "id": "6abb84ebf2e499b951eece91",
+        "spot": {
+         "x": 186033,
+         "z": 166286
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece81",
+        "spot": {
+         "x": 183253,
+         "z": 169679
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece8c",
+        "spot": {
+         "x": 179462,
+         "z": 169420
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "puzzle.ground.puzzle"
+      ],
+      "villagers": [
+       {
+        "id": "6abb84ebf2e499b951eece97",
+        "spot": {
+         "x": 177168,
+         "z": 173328
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eecea3",
+        "spot": {
+         "x": 187767,
+         "z": 170786
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece88",
+        "spot": {
+         "x": 176842,
+         "z": 181652
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eece9f",
+        "spot": {
+         "x": 174267,
+         "z": 178286
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece76",
+        "spot": {
+         "x": 172470,
+         "z": 175374
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece72",
+        "spot": {
+         "x": 182225,
+         "z": 180217
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece7d",
+        "spot": {
+         "x": 176718,
+         "z": 167161
+        }
+       },
+       {
+        "id": "6abb84ebf2e499b951eece91",
+        "spot": {
+         "x": 186033,
+         "z": 166286
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece81",
+        "spot": {
+         "x": 183253,
+         "z": 169679
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece8c",
+        "spot": {
+         "x": 179462,
+         "z": 169420
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers: brightwater over its puzzle ground in working hours (each at its workplace's lot): the four whose workplaces stand on it come in; the six whose workplaces (two lots) lie off it are reported off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 185.180593934164,
+         "z": 174.55375315575913
+        },
+        "extent": {
+         "min": {
+          "x": 170.15945551830893,
+          "z": 155.8448734567901
+         },
+         "max": {
+          "x": 200.20173235001906,
+          "z": 193.2626328547281
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "6abb84ebf2e499b951eece97",
+        "spot": {
+         "x": 194892,
+         "z": 166911
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eecea3",
+        "spot": {
+         "x": 173392,
+         "z": 188411
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece88",
+        "spot": {
+         "x": 162892,
+         "z": 172411
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eece9f",
+        "spot": {
+         "x": 180392,
+         "z": 155411
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece76",
+        "spot": {
+         "x": 194892,
+         "z": 166911
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece72",
+        "spot": {
+         "x": 173392,
+         "z": 188411
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece7d",
+        "spot": {
+         "x": 162892,
+         "z": 172411
+        }
+       },
+       {
+        "id": "6abb84ebf2e499b951eece91",
+        "spot": {
+         "x": 180392,
+         "z": 155411
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece81",
+        "spot": {
+         "x": 180392,
+         "z": 155411
+        }
+       },
+       {
+        "id": "6abb84eaf2e499b951eece8c",
+        "spot": {
+         "x": 180392,
+         "z": 155411
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "puzzle",
+      "grounded": true,
+      "ground": [
+       "puzzle.ground.puzzle"
+      ],
+      "villagers": [
+       {
+        "id": "6abb84ebf2e499b951eece97",
+        "spot": {
+         "x": 194892,
+         "z": 166911
+        }
+       },
+       {
+        "id": "6abb84ecf2e499b951eecea3",
+        "spot": {
+         "x": 173392,
+         "z": 188411
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece76",
+        "spot": {
+         "x": 194892,
+         "z": 166911
+        }
+       },
+       {
+        "id": "6abb84e9f2e499b951eece72",
+        "spot": {
+         "x": 173392,
+         "z": 188411
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "6abb84eaf2e499b951eece88",
+        "reason": "off-ground"
+       },
+       {
+        "id": "6abb84ecf2e499b951eece9f",
+        "reason": "off-ground"
+       },
+       {
+        "id": "6abb84eaf2e499b951eece7d",
+        "reason": "off-ground"
+       },
+       {
+        "id": "6abb84ebf2e499b951eece91",
+        "reason": "off-ground"
+       },
+       {
+        "id": "6abb84eaf2e499b951eece81",
+        "reason": "off-ground"
+       },
+       {
+        "id": "6abb84eaf2e499b951eece8c",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a villager on the course's ground goes to a point inside it",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 12000,
+       "z": 10000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 12000,
+       "z": 10000
+      },
+      "held": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a point exactly on the ground's corner is on it: the villager goes",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 19000,
+       "z": 13000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 19000,
+       "z": 13000
+      },
+      "held": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a point a millimetre past the edge would take it off: held where it stands, never walked over nothing",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 19001,
+       "z": 13000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 0,
+       "z": 0
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a wander point far off the puzzle ground is held",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 5000
+      },
+      "to": {
+       "x": 0,
+       "z": 500000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 0,
+       "z": 5000
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: from the level's ground to a second ground that touches it nowhere is held, though both count",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       },
+       {
+        "id": "puzzle.ground.annex",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": 20,
+          "z": 1.25
+         },
+         "max": {
+          "x": 30,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 5000
+      },
+      "to": {
+       "x": 25000,
+       "z": 5000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 0,
+       "z": 5000
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: within the second ground the villager goes",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       },
+       {
+        "id": "puzzle.ground.annex",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": 20,
+          "z": 1.25
+         },
+         "max": {
+          "x": 30,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 21000,
+       "z": 5000
+      },
+      "to": {
+       "x": 29000,
+       "z": 2000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 29000,
+       "z": 2000
+      },
+      "held": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a villager standing off the ground was never brought in: refused off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 500000
+      },
+      "to": {
+       "x": 0,
+       "z": 5000
+      }
+     },
+     "expect": {
+      "refused": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a grounded level with no ground brought no villager in: refused off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "platformer",
+      "ground": [],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 0,
+       "z": 0
+      }
+     },
+     "expect": {
+      "refused": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a point of fractional millimetres, or none, is refused invalid-position",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 5000
+      },
+      "to": {
+       "x": 0.5,
+       "z": 5000
+      }
+     },
+     "expect": {
+      "refused": "invalid-position"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: no at, refused invalid-position",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 3.25,
+         "z": 6.125
+        },
+        "extent": {
+         "min": {
+          "x": -8,
+          "z": 1.25
+         },
+         "max": {
+          "x": 14.5,
+          "z": 11
+         }
+        }
+       }
+      ],
+      "to": {
+       "x": 0,
+       "z": 5000
+      }
+     },
+     "expect": {
+      "refused": "invalid-position"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: a strategy board is not judged by a ground: the villager goes",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "strategy",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 500000,
+       "z": 500000
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 500000,
+       "z": 500000
+      },
+      "held": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: unknown genre, refused",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "mystery",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 8.5,
+         "z": 5.5
+        },
+        "extent": {
+         "min": {
+          "x": -2,
+          "z": -2
+         },
+         "max": {
+          "x": 19,
+          "z": 13
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 0,
+       "z": 0
+      },
+      "to": {
+       "x": 1000,
+       "z": 0
+      }
+     },
+     "expect": {
+      "refused": "unknown-genre"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: brightwater, a villager at home sent to its workplace off the puzzle ground is held at home",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 185.180593934164,
+         "z": 174.55375315575913
+        },
+        "extent": {
+         "min": {
+          "x": 170.15945551830893,
+          "z": 155.8448734567901
+         },
+         "max": {
+          "x": 200.20173235001906,
+          "z": 193.2626328547281
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 176842,
+       "z": 181652
+      },
+      "to": {
+       "x": 162892,
+       "z": 172411
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 176842,
+       "z": 181652
+      },
+      "held": true,
+      "reason": "off-ground"
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan confine: confine: brightwater, a villager at home sent to its workplace on the puzzle ground goes",
+   "steps": [
+    {
+     "call": "genrePieces.levelConfine",
+     "args": {
+      "genre": "puzzle",
+      "ground": [
+       {
+        "id": "puzzle.ground.puzzle",
+        "module": "puzzle",
+        "kind": "ground",
+        "ref": "puzzle",
+        "archetype": "prop.puzzle.ground",
+        "position": {
+         "x": 185.180593934164,
+         "z": 174.55375315575913
+        },
+        "extent": {
+         "min": {
+          "x": 170.15945551830893,
+          "z": 155.8448734567901
+         },
+         "max": {
+          "x": 200.20173235001906,
+          "z": 193.2626328547281
+         }
+        }
+       }
+      ],
+      "at": {
+       "x": 177168,
+       "z": 173328
+      },
+      "to": {
+       "x": 194892,
+       "z": 166911
+      }
+     },
+     "expect": {
+      "to": {
+       "x": 194892,
+       "z": 166911
+      },
+      "held": false
      }
     }
    ]

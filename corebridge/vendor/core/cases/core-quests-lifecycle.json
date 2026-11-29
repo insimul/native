@@ -3,7 +3,7 @@
  "description": "core's quest lifecycle corpus (conformance/quests/lifecycle.json, P3.core) through the quest.lifecycle.* rows, each session the calls core's reference runner (src/quests/quest-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly (the corpus's tolerance is 1e-9; tests/quests_lifecycle_corpus.cpp replays the file itself within it).",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "45409ed35f2e33c601923dbbbf0a48b88c7c4952",
+  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
   "files": {
    "conformance/quests/lifecycle.json": "46159d2229a357d6948a79db97d001700e8464dfc753a2ada2049620bba8e240"
   }
