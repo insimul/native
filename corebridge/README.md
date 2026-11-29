@@ -2990,7 +2990,7 @@ computed by core's own functions at the pin.
 
 ### The archetype key rows (PL.native-archetype-key-rows)
 
-Core's archetype key grammar (`archetypes/taxonomy.ts`, at the pin 45409ed): the parser, the
+Core's archetype key grammar (`archetypes/taxonomy.ts`, unchanged from 45409ed to ea57ec4): the parser, the
 matcher and the specificity score a binding layer ranks its rules by, so an engine's binding
 table and atelier's kit route (Unreal's `Portable/InsimulGenrePieceRoute.cpp`, retired by
 `P9j.unreal.retire-genre-piece-route-copy`) answer a key as core does instead of carrying a copy.
