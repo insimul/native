@@ -20,8 +20,9 @@
 // `insimulcore: GenreResolutionError: [<code>] …` (the two error classes the
 // corpus's description names).
 //
-// It also fails when the method table has no `packs.compose` row, when a file
-// holds no case, when a case has neither or both of `expected` and
+// It also fails when the method table has no `packs.compose` row, when a case of
+// a file was not sent through it (each file's line prints `N driven, 0 undriven`),
+// when a file holds no case, when a case has neither or both of `expected` and
 // `expectedError`, and when its comparator cannot tell a wrong answer from a
 // right one (a self-test on every start).
 //
@@ -302,7 +303,7 @@ int main(int argc, char **argv) {
 	}
 	if (!has_row) std::printf("  [FAIL] surface: the method table has no %s row\n", kMethod);
 
-	int files = 0, cases = 0, failed = 0;
+	int files = 0, cases = 0, driven = 0, failed = 0;
 	for (int fi = 2; fi < argc; fi++) {
 		const std::string file = argv[fi];
 		bool ok = false;
@@ -330,7 +331,7 @@ int main(int argc, char **argv) {
 			return 2;
 		}
 		files++;
-		int file_failed = 0;
+		int file_failed = 0, file_driven = 0;
 		const auto t0 = std::chrono::steady_clock::now();
 		for (const auto &cp : case_list->array_items) {
 			const JsonValue &c = *cp;
@@ -357,6 +358,7 @@ int main(int argc, char **argv) {
 			args += "\"catalog\":" + catalog + "}";
 
 			const char *raw = insimul_core_call(core, kMethod, args.c_str());
+			file_driven++;
 			if (expected_error) {
 				const std::string code = expected_error->get_string("code");
 				if (raw) {
@@ -391,8 +393,15 @@ int main(int argc, char **argv) {
 			}
 		}
 		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-		std::printf("  %s %s: %zu case(s), %d failed, %.0f ms\n", file_failed ? "[FAIL]" : "[ ok ]", file.c_str(),
-		            case_list->size(), file_failed, ms);
+		// Every case the file holds must have been sent through the row: the file is run whole or the run fails.
+		const int undriven = static_cast<int>(case_list->size()) - file_driven;
+		if (undriven != 0) {
+			std::printf("  [FAIL] %s: %d of its %zu case(s) undriven\n", file.c_str(), undriven, case_list->size());
+			file_failed++;
+		}
+		std::printf("  %s %s: %zu case(s), %d driven, %d undriven, %d failed, %.0f ms\n", file_failed ? "[FAIL]" : "[ ok ]",
+		            file.c_str(), case_list->size(), file_driven, undriven, file_failed, ms);
+		driven += file_driven;
 		failed += file_failed;
 	}
 	insimul_core_destroy(core);
@@ -401,7 +410,7 @@ int main(int argc, char **argv) {
 		std::fprintf(stderr, "packs_corpus: executed no case\n");
 		return 2;
 	}
-	std::printf("packs_corpus: %d file(s), %d case(s), %d failed; %s row %s\n", files, cases, failed, kMethod,
+	std::printf("packs_corpus: %d file(s), %d case(s), %d driven, %d failed; %s row %s\n", files, cases, driven, failed, kMethod,
 	            has_row ? "present" : "MISSING");
 	if (failed || !has_row) {
 		std::printf("packs_corpus: FAIL\n");
