@@ -4,19 +4,19 @@
   "rulesVersion": 1,
   "repository": {
     "root": "native-native-bundle-core-r4",
-    "gitHead": "ac0abd7d3d5c535a38e661e7382428b177665d61"
+    "gitHead": "e318276bf0073aceea57cb960f4fd1062113d51a"
   },
   "coverage": {
-    "files": 641,
+    "files": 642,
     "packScanned": 375,
     "packDocuments": [],
     "importFiles": 29,
-    "importSpecifiers": 253,
+    "importSpecifiers": 256,
     "cargoManifests": 3,
     "cargoDependencies": 3,
     "cFiles": 163,
     "cIncludes": 1023,
-    "buildFiles": 24
+    "buildFiles": 25
   },
   "content": [
     {
