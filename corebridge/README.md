@@ -866,13 +866,20 @@ byte by `tools/vendor-core-bundle.mjs` and hashed in `VENDORED.json`
 (`core_vendor`; `--check --core` byte-compares them with core). The `packs_corpus`
 ctest (`tests/packs_corpus.cpp`) sends every case through `insimulcore.h` and
 holds it to core's replay rule (the exact answer, or core's code in last_error):
-79 cases over 39 manifests at ea57ec4 (44 over 26 at 45409ed);
+122 cases over 44 manifests at b67a459 (79 over 39 at ea57ec4, 44 over 26 at 45409ed);
 `packs_corpus_negative` must see it fail a wrong answer, a wrong code and an
 answer without a two-axis pack's second axis. The hand cases in
 `tests/cases/bridge-packs.json` pin the row's own contract (the catalog checks,
 the pass-through, a refusal as a value, the error codes), and the generated
 `bridge-pack-axes.json` (`tools/hand-cases/pack-axes.mjs`) runs one and two
 variant sets on both legs.
+
+**Cost at b67a459** (PL.native-bundle-core-r4): the bundle goes from 2,950,540 to
+2,971,982 bytes (+21,442), and from 280 to 286 core modules. Three of those six add code:
+`prolog/quest-goal-text`, `quests/quest-times-save` and `system-packs/params`, which the composer
+now imports. The bundle carries only the part of `params` that checks one value against its
+parameter. `system-packs/schema` also builds the zod schema of the params document
+(`packParamsDocumentSchema`), as it already did for the manifest's.
 
 **Cost at ea57ec4** (PL.native-bundle-core-r3): the bundle goes from 2,945,232 to
 2,950,540 bytes (+5,308, the two villager rows among it) over the same 280 core modules.
@@ -2560,25 +2567,31 @@ game's save interchange (`GameSaveState`) and the ONE persisted format, core's
   villager slots, the weather keys, the conversation keys and the ms range), keyed as
   the corpus's `contract` keys them. **`skill.kb.loadJson`** is core's `skillKbLoadJson`,
   what a load recomposes the skill KB from (the corpus's `skillKb` op).
+- **Quest completion times are core's** (PL.core-lifecycle-completed-at-save-field, from the
+  b67a459 pin): `write` puts `gameState.questTimes` (quest id to a whole number of ms, or null)
+  in `currentState.quests.completedTimes`, and `read` answers `gameState.questTimes` when the
+  save has a time. No row is new. `quest.lifecycle.*` has no row that restores a session from
+  the saved facts and times (the corpus's `questLoad` op).
 - **`[invalid-input]` only for what core dereferences unread**: the save document,
   the write's and read's options, a world id, a runtime (a string or null), the
   `totalHours` of `timeStateOf`, the restore's `gameState`. The game state, a stored
   block, a timestamp and a clock are handed over as they came, and core answers them.
 
 Evidence: `village_save_corpus` (`tests/village_save_corpus.cpp`) drives core's
-`conformance/saves/village-state.json` (399 cases at 45409ed: write 177, read 129,
-roundTrip 44, stamp 4, agentCurie 4, timeStateOf 10, totalHoursOf 5,
-conversationTimestamp 8, conversationEpochMs 8, skillKb 10), copied byte for byte at
+`conformance/saves/village-state.json` (437 cases at b67a459: write 191, read 140,
+roundTrip 46, stamp 4, agentCurie 4, timeStateOf 10, totalHoursOf 5,
+conversationTimestamp 8, conversationEpochMs 8, skillKb 10, and 11 of `questLoad`, which no
+row answers; the runner names and counts them apart), copied byte for byte at
 the pin, each op composed from the rows as core's reference runner
 (`save-file-game-state-corpus.ts`) composes it, and holds `save.village.contract` to the
 corpus's contract key for key. Its refusal probes show that another version, an
 unregistered extension, another world and another runtime are core's values, that a
 save that is not an object and unreadable records are `[invalid-input]`, that an
 unknown op fails its case and that an unknown row is the method table's error.
-`village_save_corpus_negative` perturbs every case's expectation. The same 399 cases
+`village_save_corpus_negative` perturbs every case's expectation. The same 426 bound cases
 also run on both case legs (and `corebridge_cases_parity`) as
 `vendor/core/cases/core-saves-village.json`, which `emit-bridge-cases.mjs` transcribes
-and `core_vendor` holds to the vendored corpus case by case. Hand cases:
+and `core_vendor` holds to the vendored corpus case by case; its `unbound` names the other 11. Hand cases:
 `tests/cases/bridge-village-save.json` (every row; malformed saves and game states,
 foreign-world and foreign-runtime ownership through `ownership` and `readRuntime`, the
 `[invalid-input]` boundary, the projection's round trip through the rows and through
@@ -2990,7 +3003,7 @@ computed by core's own functions at the pin.
 
 ### The archetype key rows (PL.native-archetype-key-rows)
 
-Core's archetype key grammar (`archetypes/taxonomy.ts`, unchanged from 45409ed to ea57ec4): the parser, the
+Core's archetype key grammar (`archetypes/taxonomy.ts`, unchanged from 45409ed to b67a459): the parser, the
 matcher and the specificity score a binding layer ranks its rules by, so an engine's binding
 table and atelier's kit route (Unreal's `Portable/InsimulGenrePieceRoute.cpp`, retired by
 `P9j.unreal.retire-genre-piece-route-copy`) answer a key as core does instead of carrying a copy.
@@ -3383,28 +3396,36 @@ steps (`offer`, `accept`); core decides what follows. The rows decide nothing.
   (each may be absent or null). Everything core checks (ids, statuses, objective ids and
   types, `completionCriteria`, every step field, `atMs`) goes to core as sent, because core's
   corpus pins those refusals as values.
-- **Not here**: core's marker targets (`quests/quest-markers.ts`, `conformance/quests/markers.json`)
-  and any restore of a session from a saved fact set, which core's lifecycle does not state.
+- **Not here** (PL.native-quest-restore-and-marker-rows): core's marker targets
+  (`quests/quest-markers.ts`, `conformance/quests/markers.json`), and core's restore of a session
+  from saved facts and times (`restoreQuestLifecycle`, lifecycle.json's op `restore`). Only that
+  restore answers the last six of `contract`'s 19 refusal codes: `conflicting_facts`,
+  `bad_offer`, `bad_objective`, `bad_progress`, `bad_turns` and `bad_grant`.
 
 Evidence: `quests_lifecycle_corpus` (`tests/quests_lifecycle_corpus.cpp`) drives core's
-`conformance/quests/lifecycle.json` (147 cases at 45409ed), copied byte for byte as the quest
-lifecycle set, each case answered as core's reference runner (`src/quests/quest-corpus.ts`,
+`conformance/quests/lifecycle.json` (229 cases at b67a459: 149 sessions, and 80 of op `restore`,
+which no row answers), copied byte for byte as the quest
+lifecycle set, each session case answered as core's reference runner (`src/quests/quest-corpus.ts`,
 `runQuestOp` op `session`) answers it, through the rows (`create` with the case's input but its
 steps, then one `apply` per step), and compared by the corpus's own rule (`compareHudValue`:
 numbers within the file's `tolerance`, 1e-9, the rest exactly, key sets included; it also counts
 the answers identical to the last bit). The `contract` block is held whole: the seven keys
 `quest.lifecycle.contract` states exactly; `deltaRule` measured (after every accepted session,
 `quest.lifecycle.facts` is the initial facts with each step's deltas applied); the twenty rule
-keys the cases pin, named; a key the runner does not know fails it. The stated refusal codes,
-predicates, statuses and ops must each be answered over the cases, and nothing else; after every
+keys the cases pin, and the four only the `restore` cases pin, named; a key the runner does not
+know fails it. The stated predicates, statuses and ops must each be answered over the cases, and
+nothing else. The stated refusal codes must be exactly the ones the rows answered and the ones
+the `restore` cases state, and the ctest names the six that only those cases have. The runner
+prints each `restore` case as `[UNBOUND]` and counts it apart from passes and failures. After every
 accepted session `quest.lifecycle.quests` must agree with the state. Its refusal probes show that
 what core refuses is a value, what core reads unchecked is `[invalid-input]`, and that core's own
 refusal of a set wins over the boundary. `quests_lifecycle_corpus_negative` perturbs every case's
 expectation; `quests_lifecycle_corpus_wrong` runs a doctored cut of the file and must see each
-wrong named. The same 147 cases run on both case legs (and `corebridge_cases_parity`) as
+wrong named. The same 149 sessions run on both case legs (and `corebridge_cases_parity`) as
 `vendor/core/cases/core-quests-lifecycle.json`, which `emit-bridge-cases.mjs` transcribes and
 `core_vendor` holds to the vendored corpus by its own derivation
-(`core_vendor_quest_lifecycle_negative`: thirteen perturbations named). Hand cases:
+(`core_vendor_quest_lifecycle_negative`: eighteen perturbations named); its `unbound` names the
+80 `restore` cases. Hand cases:
 `tests/cases/bridge-quest-lifecycle.json`, every expectation computed by core's own lifecycle at
 the pin. Unreal's interim `Portable/InsimulQuestLifecycle` is what these rows retire
 (`P9h.unreal.retire-lifecycle-copy`; `ENGINE_BINDINGS.md` maps it).
@@ -3413,7 +3434,7 @@ the pin. Unreal's interim `Portable/InsimulQuestLifecycle` is what these rows re
 
 `save.rules`' `extensionKeys` is `Object.keys(extensionRegistry).sort()` over core's
 `src/save-extensions.ts` at the pin, so it moves with every pin that registers an
-extension. At ea57ec4 (as at 45409ed, d88b6f0 and 6cd4b4e) it is **22 keys**: `achievements`, `aiBlackboards`,
+extension. At b67a459 (as at ea57ec4, 45409ed, d88b6f0 and 6cd4b4e) it is **22 keys**: `achievements`, `aiBlackboards`,
 `detectionStates`, `droppedFacts`, `evaluations`, `gamification`, `gathering`,
 `introShown`, `languageLearning`, `npcLife`, `platformer`, `playthroughTelemetry`,
 `progression`, `puzzle`, `sessions`, `skillTree`, `social`, `strategy`,
@@ -3513,7 +3534,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `corebridge_cases_parity` | the C and JS legs' RAW result strings are byte-identical for every step |
 | `corebridge_sha256` | the C SHA-256 against the NIST vectors, at every split point |
 | `corebridge_radiant`, `corebridge_radiant_none` | the radiant corpus through core's real radiant engine on the native Prolog engine |
-| `core_vendor` | every vendored file matches its recorded sha256 and the pin; `cases/core-ui-save-slots.json` carries core's `load_refusals` as `ui.loadRefusal` cases (with `--check --core`, exactly as many as core states at the pin); every `save.rules` case under `tests/cases/` states exactly the sorted extension keys the vendored bundle's registry answers (22 at ea57ec4; with `--check --core`, also the keys of core's `extensionRegistry` in `src/save-extensions.ts` at the pin) |
+| `core_vendor` | every vendored file matches its recorded sha256 and the pin; `cases/core-ui-save-slots.json` carries core's `load_refusals` as `ui.loadRefusal` cases (with `--check --core`, exactly as many as core states at the pin); every `save.rules` case under `tests/cases/` states exactly the sorted extension keys the vendored bundle's registry answers (22 at b67a459; with `--check --core`, also the keys of core's `extensionRegistry` in `src/save-extensions.ts` at the pin); every case of a transcribed corpus that no row answers is named, with its reason, in its case file's `unbound` (105 at b67a459), and is never transcribed (with `--check --core`, `cases/core-quests.json` is also held to core's hydration, radiant and talk-npc corpora, case by case) |
 | `core_vendor_extension_keys_negative` | that extension-key check alone over `tests/save-extension-keys-negative/`: a dropped key, a reordered list, an unregistered key, a list loosened to any array and a dropped key inside `$subset`, each named, and the run failed |
 | `core_vendor_language_negative` | the language transcription guard alone, over fourteen in-memory perturbations of `cases/core-language-*.json` (a dropped case, a dropped call, a first call changed, an answer expected nowhere, a call that is no language row, an answer weakened to a subset, an NPC's mode at one band dropped; slice 3: an identification answer dropped, an examine weakened, a collection run's first call changed, a knowledge world's collected words expected nowhere, a listening chat dropped, a listening chat's quests not expected, a submitted composition weakened): passes only when the guard names all fourteen |
 | `saves_slots_corpus`, `saves_slots_corpus_negative` | core's `conformance/saves/slots.json` driven whole (156 of 156 cases at 45409ed, 0 undriven): config, continue, rows and run through the `saves.slots.*` session rows, the 15 indicator cases through the bare `saves.indicator.*` rows (one call per step, then one `apply` batch); and a wrong config, run and indicator answer (the last on both legs) and an undrivable indicator case seen as wrong |
@@ -3524,7 +3545,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `core_vendor_vehicle_placement_negative` | the vehicle-placement transcription guard alone, over thirteen in-memory perturbations of `cases/core-props-vehicle-placement.json` (a dropped case, an invented one, a call changed, an argument dropped, an answer weakened to a subset, a number changed, a refusal code changed, a case on one leg, a contract constant dropped, the deviations weakened, a tier reworded, a declared answer outside the corpus's tolerance, a declaration whose V8 answer is not the corpus's): passes only when the guard names all thirteen |
 | `ui_hud_corpus`, `ui_hud_corpus_negative`, `ui_hud_corpus_wrong` | core's HUD corpora (`conformance/ui/{notifications,compass,minimap}-cases.json`, 22, 82 and 50 cases at 45409ed) driven whole through the `ui.notifications.*`, `ui.compass.*` and `ui.minimap.*` rows by `tests/ui_hud_corpus.cpp`, each case as core's `runHudOp` answers it (0 undriven; each file's contract block held whole: the keys its contract row states, the keys the run measures, the rule keys the cases pin; refusal probes for core's value refusals, `[invalid-input]`, an unknown op and row); the negative perturbs every case; the wrong-file control (`tests/hud-negative/compass-wrong.json` and `minimap-wrong.json`) must see each doctored contract key, feed id prefix, expectation and op named |
 | `core_vendor_hud_negative` | the HUD transcription guard alone, over seventeen in-memory perturbations of `cases/core-ui-{notifications,compass,minimap}.json` (a dropped case, an invented one, a call changed, an argument dropped, a refusal's message no longer held, a number changed, a minimap view weakened, a placed list dropped, a toast op dropped, a history clock dropped, history ids weakened, a case on one leg, a contract key dropped, a contract value changed, a declared library-version answer past the tolerance, a declaration's V8 answer not the corpus's, a declaration on a minimap case): passes only when the guard names all seventeen |
-| `quests_lifecycle_corpus`, `quests_lifecycle_corpus_negative`, `quests_lifecycle_corpus_wrong` | core's quest lifecycle corpus (`conformance/quests/lifecycle.json`, 147 cases at 45409ed) driven whole through the `quest.lifecycle.*` rows by `tests/quests_lifecycle_corpus.cpp`, each case as core's `runQuestOp` op `session` answers it: `create`, then one `apply` per step (0 undriven; the contract block held whole: the seven keys `quest.lifecycle.contract` states, `deltaRule` measured after every accepted session through `quest.lifecycle.facts`, the rule keys the cases pin; the stated refusal codes, predicates, statuses and ops held to what the rows answered over the cases; `quest.lifecycle.quests` held to the state; refusal probes for core's value refusals, `[invalid-input]`, core's own refusal over the boundary, another session kind and an unknown op and row); the negative perturbs every case; the wrong-file control (`tests/quests-negative/lifecycle-wrong.json`) must see the doctored contract value and key, a wrong expectation, an op core's runner does not have and the tables the cut file does not answer named |
+| `quests_lifecycle_corpus`, `quests_lifecycle_corpus_negative`, `quests_lifecycle_corpus_wrong` | core's quest lifecycle corpus (`conformance/quests/lifecycle.json`, 229 cases at b67a459): its 149 sessions driven through the `quest.lifecycle.*` rows by `tests/quests_lifecycle_corpus.cpp`, and its 80 `restore` cases named as unbound and counted apart. Each session as core's `runQuestOp` op `session` answers it: `create`, then one `apply` per step (0 undriven; the contract block held whole: the seven keys `quest.lifecycle.contract` states, `deltaRule` measured after every accepted session through `quest.lifecycle.facts`, the rule keys the cases pin; the stated refusal codes, predicates, statuses and ops held to what the rows answered over the cases; `quest.lifecycle.quests` held to the state; refusal probes for core's value refusals, `[invalid-input]`, core's own refusal over the boundary, another session kind and an unknown op and row); the negative perturbs every case; the wrong-file control (`tests/quests-negative/lifecycle-wrong.json`) must see the doctored contract value and key, a wrong expectation, an op core's runner does not have and the tables the cut file does not answer named |
 | `core_vendor_quest_lifecycle_negative` | the quest lifecycle transcription guard alone, over thirteen in-memory perturbations of `cases/core-quests-lifecycle.json` (a dropped case, an invented one, a call changed, two steps merged into one apply, a step's atMs dropped, a result weakened to a subset, a state dropped, the initial facts dropped, a refusal's field changed, a completedAtMs changed, a case on one leg, a contract key dropped, a contract value changed): passes only when the guard names all thirteen |
 | `props_interactables_corpus`, `props_interactables_corpus_negative` | core's interact-rule corpus driven whole through the `props.interactables.*` rows (73 cases at 45409ed with 8 `press`, 53 at d88b6f0, 33 at 431c95b, 27 at 72c658c; 0 undriven; the runner walks each case's props and stands one row call each, as core's runner does, a press through target, examinePick and press; its contract's data tables held to `props.contract`; the stands sent with no `y` counted against `props.interactables.contract`), and a wrong range, an undriven op, five answers an engine keeping one of Unreal's interim rules would give, two runner controls (a case's `ranges`, a lone `prop`), a stand with no `y` read as floor 0, a pick acting over the target and a stand's dropped `objects` seen as wrong |
 | `audio_ground_corpus`, `audio_ground_corpus_negative` | core's ground reading corpus driven whole through the `audio.ground.*` rows (48 cases, 0 undriven; every case whose world lists two or more settlements, ground surfaces or roads driven again with them reversed; its contract's data held to `audio.ground.contract`), and Unreal's sidewalk for a footpath in the contract, an undriven op and six answers an engine keeping one of its interim readings would give seen as wrong |
@@ -3538,7 +3559,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `build_corpus`, `build_corpus_negative` | core's P10 headless build corpus (`conformance/build/headless.json`, 233 cases at 6cd4b4e) driven whole through the `build.*` rows by `tests/build_corpus.cpp` (credential markers expanded as core's runner does; 0 undriven; `build.contract` held to the file's contract; no credential repeated in a detail or a line; every out-dir refusal asked of the fold rows, with at least one case only the macOS fold catches and one only the Windows fold catches), and EVERY case's expectation perturbed and seen as wrong, with purposeful perturbations (a credential not caught or shown, a path escaping the build folder under either fold, an artefact outside it, a path outside the project) each refused |
 | `build_log_redaction_corpus`, `build_log_redaction_corpus_negative`, `build_log_redaction_corpus_order` | core's build-log redaction corpus (`conformance/build/log-redaction.json`, 90 cases at 45409ed) driven whole through `build.redactLogLine` and `build.redactLog` by `tests/build_log_redaction_corpus.cpp` (secret and local markers expanded as core's runner does; 0 undriven; every log case again line by line with the state carried; the stand-ins held; every line answered clear of `build.looksLikeSecret`), EVERY expectation perturbed and refused with purposeful perturbations (a credential, a home path or a private-key line shown); and the order witness: both orders core pins found in the vendored bundle, and each swapped in a copy of it refused by the corpus |
 | `progression_corpus`, `progression_corpus_negative` | core's P9i progression corpora (`conformance/progression/{gamification,modules,skills,save}.json`, 87 cases at 45409ed with skills.json's `compose` and `kb` through the `skill.kb.*` rows, 73 at 6cd4b4e), its skill-tree corpora (`conformance/skills/*.json`, 52) and the `can_unlock/2` cases of `conformance/prolog/mechanic-skill.json` (3) driven whole through the `progression.*` and `skill.*` rows by `tests/progression_corpus.cpp` (0 undriven per file; a gamification `run` one `progression.gamification.step` per step, every step kind driven; each progression file's catalog, ops and steps held to core's; a KB-backed `skill.unlock` per `can_unlock` case, with a no-KB control; refusal probes for an unknown op, step, area and row); the negative pass perturbs every expectation and needs every one refused |
-| `village_save_corpus`, `village_save_corpus_negative` | core's village-state save corpus (`conformance/saves/village-state.json`, 399 cases at 45409ed) driven whole through the `save.village.*` rows and `skill.kb.loadJson` by `tests/village_save_corpus.cpp`, each op as core's reference runner composes it (0 undriven; `save.village.contract` held to the file's contract; refusal probes for another version, an unregistered extension, another world and runtime, `[invalid-input]` and an unknown op or row); the negative perturbs every case |
+| `village_save_corpus`, `village_save_corpus_negative` | core's village-state save corpus (`conformance/saves/village-state.json`, 437 cases at b67a459): 426 driven through the `save.village.*` rows and `skill.kb.loadJson` by `tests/village_save_corpus.cpp`, each op as core's reference runner composes it, and the 11 `questLoad` cases named as unbound and counted apart (0 undriven; `save.village.contract` held to the file's contract; refusal probes for another version, an unregistered extension, another world and runtime, `[invalid-input]` and an unknown op or row); the negative perturbs every case |
 | `runtime_save_corpus`, `runtime_save_corpus_negative`, `interior_save_corpus`, `interior_save_corpus_negative`, `interior_save_corpus_wrong` | core's runtime save and interior save corpora (`conformance/saves/runtime-save.json`, 33 cases, and `interior-state.json`, 29 cases and 7 controls, at 45409ed) driven whole through the `save.runtime.*` and `save.interior.*` rows by `tests/runtime_save_corpus.cpp`, each op as core's reference runners compose it (0 undriven, every runtime step driven; each contract row held to its file, every other contract key accounted for; every control refused; refusal probes); the negatives perturb every case; `_wrong` runs a doctored cut (`tests/saves-negative/interior-state-wrong.json`: a contract value changed, an unknown contract key, a wrong expectation, an unknown op, an undriven op, a control claiming the true answer) and must see each named and FAIL |
 | `core_vendor_runtime_save_negative` | `vendor-core-bundle.mjs --check-runtime-save-transcription-negative`: the runtime and interior save transcription guard must name each perturbed transcription |
 | `language_corpus`, `language_corpus_negative` | core's P9h language corpora `conformance/language/{progress,save,prompts,hover,chat,bank,adaptation,pronunciation,collection,objects,writing}.json` (157 cases at 45409ed) driven whole through the `language.*` rows (and `props.interactables.examinePick` for the prompts' examine pick) by `tests/language_corpus.cpp`, each op as core's reference runner composes it (every op and step of each file driven, 0 undriven; each file's declared ops and steps held to the runner's; refusal probes for core's thirteen refusal values, the `[invalid-input]` of an unreadable book, a vocabulary sort and a band outside core's types and a listening grade with no score, an unknown op, step or row); the negative perturbs every case |

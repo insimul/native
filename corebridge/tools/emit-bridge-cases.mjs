@@ -45,7 +45,33 @@ function reader(root) {
 	};
 }
 
-function caseFile(area, description, coreCommit, files, cases) {
+/**
+ * The ops of core's transcribed corpora that no row of this library answers, and why. Their cases are
+ * never transcribed as calls: each is named in its file's `unbound` (`{ corpus, op, why, cases }`), so
+ * none is dropped unseen. An op here with no case in its corpus fails the emit, and so does an op that
+ * has neither a row nor an entry here. vendor-core-bundle.mjs pins how many cases each one has.
+ */
+const NO_RESTORE_ROW = 'no row opens a quest lifecycle session from saved facts (PL.native-quest-restore-and-marker-rows)';
+export const UNBOUND_OPS = {
+	'conformance/quests/lifecycle.json': { restore: NO_RESTORE_ROW },
+	'conformance/saves/village-state.json': { questLoad: NO_RESTORE_ROW },
+	'conformance/quests/talk-npc.json': {
+		conversation: "no row runs core's ConversationQuestBridge",
+		uncompletable: "no row runs core's detectUncompletableObjective",
+	},
+};
+
+/** A corpus's cases as [those a row answers, the `unbound` entries that name every other one]. */
+function splitUnbound(corpus, cases) {
+	const ops = UNBOUND_OPS[corpus] ?? {};
+	const unbound = Object.entries(ops).map(([op, why]) => ({ corpus, op, why, cases: cases.filter((c) => c.op === op).map((c) => c.name) }));
+	for (const u of unbound) {
+		if (u.cases.length === 0) throw new Error(`emit-bridge-cases: ${corpus} has no ${u.op} case, but the op is listed as unbound`);
+	}
+	return [cases.filter((c) => !Object.prototype.hasOwnProperty.call(ops, c.op)), unbound];
+}
+
+function caseFile(area, description, coreCommit, files, cases, unbound = []) {
 	if (cases.length === 0) throw new Error(`emit-bridge-cases: ${area} transcribed no case`);
 	const names = new Set(cases.map((c) => c.name));
 	if (names.size !== cases.length) throw new Error(`emit-bridge-cases: ${area} has duplicate case names`);
@@ -55,6 +81,7 @@ function caseFile(area, description, coreCommit, files, cases) {
 			description,
 			generatedBy: 'corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit',
 			source: { coreCommit, files: Object.fromEntries(Object.entries(files).sort()) },
+			...(unbound.length ? { unbound } : {}),
 			cases,
 		},
 		null,
@@ -241,7 +268,8 @@ function villageSave(root, coreCommit) {
 		steps: [{ call: 'save.village.contract', expect: contract }],
 	});
 	const one = (call, input, expected) => [{ call, args: input, expect: expected.ok === false ? refusedRow(expected) : expected }];
-	for (const c of file.cases) {
+	const [bound, unbound] = splitUnbound('conformance/saves/village-state.json', file.cases);
+	for (const c of bound) {
 		const i = c.input;
 		const e = c.expected;
 		let steps;
@@ -311,10 +339,11 @@ function villageSave(root, coreCommit) {
 		'saves-village',
 		"core's village-state save corpus (conformance/saves/village-state.json, P1.core and " +
 			'PL.core-save-conversations-projection) through the save.village.* rows and skill.kb.loadJson, each op as ' +
-			"core's reference runner (save-file-game-state-corpus.ts) composes it.",
+			"core's reference runner (save-file-game-state-corpus.ts) composes it. `unbound` names the cases no row answers.",
 		coreCommit,
 		r.files,
 		cases,
+		unbound,
 	);
 }
 
@@ -1101,6 +1130,7 @@ function hud(root, coreCommit) {
 //                exactly as the corpus gives it (atMs, a step core refuses, an op core does
 //                not know, all as given): { results: [the step's result], state: the state
 //                after it }, the corpus's `steps[i]`.
+//   restore -> no row answers it (UNBOUND_OPS): each case is named in the file's `unbound`.
 //
 // Nothing here computes an answer: every expectation is the corpus's own value, moved into the
 // shape of a bridge call. One case holds the contract row to the contract keys it states.
@@ -1142,16 +1172,19 @@ function questLifecycle(root, coreCommit) {
 		return [k, file.contract[k]];
 	}));
 	const cases = [{ name: `${area}: the contract quest.lifecycle.contract states`, steps: [{ call: 'quest.lifecycle.contract', expect: contract }] }];
-	for (const c of file.cases) cases.push({ name: `${area} ${c.op}: ${c.name}`, steps: lifecycleCaseSteps(c) });
+	const [bound, unbound] = splitUnbound(corpus, file.cases);
+	for (const c of bound) cases.push({ name: `${area} ${c.op}: ${c.name}`, steps: lifecycleCaseSteps(c) });
 	return {
 		[name]: caseFile(
 			area,
 			`core's quest lifecycle corpus (${corpus}, P3.core) through the quest.lifecycle.* rows, each session the calls core's ` +
 				'reference runner (src/quests/quest-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly ' +
-				`(the corpus's tolerance is ${file.tolerance}; tests/quests_lifecycle_corpus.cpp replays the file itself within it).`,
+				`(the corpus's tolerance is ${file.tolerance}; tests/quests_lifecycle_corpus.cpp replays the file itself within it). ` +
+				'`unbound` names the cases no row answers.',
 			coreCommit,
 			r.files,
 			cases,
+			unbound,
 		),
 	};
 }
@@ -1268,16 +1301,45 @@ function genres(root, coreCommit) {
 	return out;
 }
 
-// ── quests: conformance/quests/ (quest-goldens-crosscheck.test.ts) ────────────
+// ── quests: conformance/quests/ (quest-goldens-crosscheck.test.ts; talk-npc.json: src/quests/quest-corpus.ts) ──
+//
+// talk-npc.json (PL.core-convert-talk-npc-id, PL.core-cleanup-r4) is transcribed as core's runner answers it, through
+// the marker rows its own description names (PL.native-bundle-core-r4). The corpus pins the `kind` of each answer and
+// nothing else, so a marker's style is not held here; the id or index it answers for is the input's:
+//
+//   location_markers  quest.markers { quests: [quest] }          each `locations` entry's kind
+//   npc_markers       quest.markers { quests, npcs }             each `npcs` entry's kind
+//   minimap_markers   quest.minimapMarkers { quests, namedLocations }   the whole answer
+//   conversation, uncompletable: no row (UNBOUND_OPS); each case is named in the file's `unbound`.
+
+export const TALK_NPC_CORPUS = 'conformance/quests/talk-npc.json';
+
+/** One talk-npc.json case as bridge steps. */
+export function talkNpcCaseSteps(c) {
+	switch (c.op) {
+		case 'location_markers':
+			return [{ call: 'quest.markers', args: { quests: [c.input.quest] }, expect: sub({ locations: c.expected.kinds.map((kind, objectiveIndex) => sub({ objectiveIndex, kind })) }) }];
+		case 'npc_markers':
+			return [{ call: 'quest.markers', args: c.input, expect: sub({ npcs: c.expected.kinds.map((kind, i) => sub({ id: c.input.npcs[i].id, kind })) }) }];
+		case 'minimap_markers':
+			return [{ call: 'quest.minimapMarkers', args: c.input, expect: c.expected }];
+		default:
+			throw new Error(`emit-bridge-cases: ${TALK_NPC_CORPUS}: no row for op ${c.op} (case "${c.name}")`);
+	}
+}
 
 function quests(root, coreCommit) {
 	const r = reader(root);
 	const hydration = r.json('conformance/quests/hydration-cases.json');
 	const radiant = r.json('conformance/quests/radiant-cases.json');
+	const talk = r.json(TALK_NPC_CORPUS);
+	if (talk.area !== 'quests-talk-npc') throw new Error(`emit-bridge-cases: ${TALK_NPC_CORPUS} is not the quests-talk-npc corpus`);
+	const [talkBound, unbound] = splitUnbound(TALK_NPC_CORPUS, talk.cases);
 	return caseFile(
 		'quests',
-		"core's quest-golden corpora through quest.hydrate and quest.radiantTick (the engines' parity surface); " +
-			'the radiant facts are an order-independent multiset, as core declares them',
+		"core's quest-golden corpora through quest.hydrate and quest.radiantTick (the engines' parity surface), and who a " +
+			'talk names (talk-npc.json) through quest.markers and quest.minimapMarkers; ' +
+			'the radiant facts are an order-independent multiset, as core declares them. `unbound` names the cases no row answers.',
 		coreCommit,
 		r.files,
 		[
@@ -1295,7 +1357,9 @@ function quests(root, coreCommit) {
 					},
 				],
 			})),
+			...talkBound.map((c) => ({ name: `talk-npc ${c.op}: ${c.name}`, steps: talkNpcCaseSteps(c) })),
 		],
+		unbound,
 	);
 }
 

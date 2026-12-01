@@ -1,13 +1,102 @@
 {
  "area": "quests-lifecycle",
- "description": "core's quest lifecycle corpus (conformance/quests/lifecycle.json, P3.core) through the quest.lifecycle.* rows, each session the calls core's reference runner (src/quests/quest-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly (the corpus's tolerance is 1e-9; tests/quests_lifecycle_corpus.cpp replays the file itself within it).",
+ "description": "core's quest lifecycle corpus (conformance/quests/lifecycle.json, P3.core) through the quest.lifecycle.* rows, each session the calls core's reference runner (src/quests/quest-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly (the corpus's tolerance is 1e-9; tests/quests_lifecycle_corpus.cpp replays the file itself within it). `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
-   "conformance/quests/lifecycle.json": "46159d2229a357d6948a79db97d001700e8464dfc753a2ada2049620bba8e240"
+   "conformance/quests/lifecycle.json": "4be49bed2ddfc050598a08637965fb113fce96907dead0db6ba1f1cde87779b9"
   }
  },
+ "unbound": [
+  {
+   "corpus": "conformance/quests/lifecycle.json",
+   "op": "restore",
+   "why": "no row opens a quest lifecycle session from saved facts (PL.native-quest-restore-and-marker-rows)",
+   "cases": [
+    "restore: a full save and load gives back every fact and time, and the next steps answer as if the game was never saved",
+    "restore: another save and load halfway through those steps answers the same: the second completion's streak counts the first, and no reward is given twice",
+    "restore: a player other than the default has its own facts",
+    "restore: a new game's facts put back the new game, the set's own counts and completed objectives included",
+    "restore: a completed quest has its saved time when it is a whole number of ms from 0 (0 is a time); a missing, negative, fractional, string, null or boolean one is no time, and a completedAtMs in the set is never read",
+    "restore: only a completed quest has a time, so a time saved for an unavailable, available or active one is dropped, and the step that completes it gives it the step's own, or none",
+    "restore: completedTimes that is absent holds no time",
+    "restore: completedTimes that is null holds no time",
+    "restore: completedTimes that is a list holds no time",
+    "restore: completedTimes that is a number holds no time",
+    "restore: a time is found only under its own quest id, never an object's built-in member",
+    "restore: a quest no fact names that the set opens completed takes its time from completedTimes, not from the set",
+    "restore: an open offer comes back as saved, even when the set now names another giver or an unmet prerequisite; an accept still needs the prerequisite, and closes the offer once it is met",
+    "restore: a turn count goes on from the saved one, so a quest one turn short completes on the next talk and no other step; a completed quest's count stays",
+    "restore: nothing is settled, so quests whose turns, objectives or prerequisites are already met change only on the next step, at that step's time",
+    "restore: a completed quest is granted nothing: one with grant facts keeps them as saved, whatever the set's rewards are now, and one with none gets none",
+    "restore: another player's, quest's or predicate's fact, one with another number of arguments, and an entry that is no fact are not read; quest_progress is read only for a conversation_turns quest",
+    "restore: a quest no fact names opens as the set gives it; one its facts name takes only their objectives and counts, with the set's status when they have none",
+    "restore: a repeated fact counts once, except that every item_granted is kept (a quest may grant the same item twice); facts may come in any order; an objective both complete and in progress is complete",
+    "restore: of two counts for an objective, or two turn counts for a quest, the higher one is kept, in any order; the host's deltas drop every fact the session no longer has, and give it those it lacks",
+    "restore: an objective the facts complete gets a completed one's counts (its required count, or its type's default when that is missing or 0); one the set has complete too keeps its own, and an incomplete one gets 0 only over a count the set gave",
+    "restore: an objective type the set names by an alias takes its count back (the type is normalised first)",
+    "restore limit: facts carry no ledger, so the counts come back, but a word, text, clue, sign or object counted before the save counts once more after it",
+    "restore limit: a ledger the quest set itself has is kept, so what it lists is not counted again",
+    "restore limit: facts carry no pronunciation attempts, failure or scores, so maxAttempts counts from zero, a failed objective can be tried again, and minAverageScore averages only the scores since the load",
+    "restore refused: the quest set is checked first, as when a session opens",
+    "restore refused: the player is checked before the facts",
+    "restore refused: the quest set is checked before the facts list",
+    "restore refused: facts that are missing",
+    "restore refused: facts that are null",
+    "restore refused: facts that are a string",
+    "restore refused: facts that are an object",
+    "restore refused: a quest_status of \"failed\"",
+    "restore refused: a quest_status of \"\"",
+    "restore refused: a quest_status of 1",
+    "restore refused: a quest_offered of 7",
+    "restore refused: an objective_complete index of -1",
+    "restore refused: an objective_complete index of 0.5",
+    "restore refused: an objective_complete index of \"0\"",
+    "restore refused: an objective_progress index of -1",
+    "restore refused: an objective_progress index of 1.5",
+    "restore refused: an objective_progress index of \"1\"",
+    "restore refused: an objective_progress count of -1",
+    "restore refused: an objective_progress count of 0",
+    "restore refused: an objective_progress count of \"2\"",
+    "restore refused: an objective_progress count of null",
+    "restore refused: a quest_progress count of -1",
+    "restore refused: a quest_progress count of 1.5",
+    "restore refused: a quest_progress count of \"2\"",
+    "restore refused: a turn count on a quest whose status is unavailable",
+    "restore refused: a turn count on a quest whose status is available",
+    "restore refused: an open offer on a quest whose status is unavailable",
+    "restore refused: an open offer on a quest whose status is active",
+    "restore refused: an open offer on a quest whose status is completed",
+    "restore refused: an experience_granted on a quest whose status is unavailable",
+    "restore refused: an item_granted on a quest whose status is unavailable",
+    "restore refused: an experience_granted on a quest whose status is available",
+    "restore refused: an item_granted on a quest whose status is available",
+    "restore refused: an experience_granted on a quest whose status is active",
+    "restore refused: an item_granted on a quest whose status is active",
+    "restore refused: two statuses for one quest",
+    "restore refused: two offers for one quest",
+    "restore refused: two experience amounts for one quest",
+    "restore refused: order: a quest_status is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: a quest_offered is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: an objective_complete is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: an objective_progress is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: a quest_progress is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: an experience_granted is checked before every fact of a later predicate, wherever they are in the list",
+    "restore refused: order: within a predicate the first bad fact in the list is named (here a conflict, before a bad status)",
+    "restore refused: order: a second status that is bad is named for itself, before the conflict",
+    "restore refused: order: an offer by no NPC is named before its quest's status",
+    "restore refused: order: a turn count of 0 is named before its quest's status",
+    "restore refused: order: an objective_progress names its objective's missing counter before a count of 0",
+    "restore refused: a refused fact after good ones still gives no session",
+    "restore limit: facts carry no pronunciationBestScore or totalScore: one pass at 90 left 90 in both, and neither comes back; where the set has 40 in both, that pass left 90 and 130, and the set's 40s come back",
+    "restore limit: facts carry no completed objective's count, so each comes back as its requirement: a currentCount of 3 as 2, of 8 as 2 and of 1 as 10, a collectedCount of 1 as 4, and a missing craftedCount, actionsCompleted and correctAnswers as 2, 3 and 4",
+    "restore: a quest id or a player given as a number is not its string, so each such fact is another writer's: not read and not retracted",
+    "restore: a count that isn't whole is taken as it is, and the next one is added to it",
+    "restore: a whole-number time is taken however high it is, above 2^53 - 1 (9007199254740991) too"
+   ]
+  }
+ ],
  "cases": [
   {
    "name": "quests-lifecycle: the contract quest.lifecycle.contract states",
@@ -94,7 +183,13 @@
        "bad_count",
        "bad_criteria",
        "bad_score",
-       "bad_time"
+       "bad_time",
+       "conflicting_facts",
+       "bad_offer",
+       "bad_objective",
+       "bad_progress",
+       "bad_turns",
+       "bad_grant"
       ],
       "defaultPlayer": "player",
       "predicates": [
@@ -33060,6 +33155,412 @@
         ],
         "progress": [],
         "completedAtMs": 2000
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: talk_to: an objective with an id and a name is completed by its id only, not by another NPC and not by the bare name",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_t",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "target": "npc_ysolt",
+          "npcId": "npc_ysolt",
+          "npcName": "Ysolt Quarrow"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_t": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_t",
+         "active"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_tobren"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_t": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "Ysolt Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_t": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_ysolt"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_t",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_t",
+           "completed"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_t",
+           0
+          ]
+         }
+        ],
+        "completed": [
+         "q_t"
+        ],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_t": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: talk_to: an objective that names its NPC only by name (npcName, no npcId) names one, so no NPC's id completes it, hers included; only a talk whose npc is that exact name does",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_n",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "target": "Tobren O'Fell",
+          "npcName": "Tobren O'Fell"
+         },
+         {
+          "id": "obj_1",
+          "type": "talk_to_npc",
+          "npcId": "",
+          "npcName": "Ysolt Quarrow"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_n": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_n",
+         "active"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_tobren"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_n": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_ysolt"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_n": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "ysolt quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_n": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "Tobren O'Fell"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_n",
+           0
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_n": {
+        "status": "active",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "Ysolt Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_n",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_n",
+           "completed"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_n",
+           1
+          ]
+         }
+        ],
+        "completed": [
+         "q_n"
+        ],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_n": {
+        "status": "completed",
+        "done": [
+         0,
+         1
+        ],
+        "progress": []
        }
       }
      }

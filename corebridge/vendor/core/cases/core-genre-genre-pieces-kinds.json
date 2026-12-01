@@ -3,7 +3,7 @@
  "description": "core's genre pieces corpus conformance/genre-pieces/kinds.json (P9j.core-asset-kinds, P9j.core-build-plan) through the genrePieces.* rows, each op as core's reference runner (src/editor/binding/genre-pieces-corpus.ts, runGenrePiecesOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/genre-mechanics/thistlecombe.world-slice.json": "2dccd06611aa6325c6a7ea9d3c4ae18135252f039a8cb3ba61173d95608376cb",
    "conformance/genre-pieces/kinds.json": "698940a36627fd226460608387a38e16fa4d96a3794e07f031d94d94e63164a4"

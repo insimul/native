@@ -77,7 +77,7 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
    `PLAN.md` §4). **Registered extensions:** an engine that keeps its own list of
    registered save extensions (Unreal's `RegisteredExtensions()` in its interim
    village save) holds it to `save.rules`' `extensionKeys`, which is core's
-   `extensionRegistry` at this library's pin, sorted: **22 keys at core ea57ec4** (as at 45409ed, d88b6f0 and 6cd4b4e)
+   `extensionRegistry` at this library's pin, sorted: **22 keys at core b67a459** (as at ea57ec4, 45409ed, d88b6f0 and 6cd4b4e)
    (`achievements`, `aiBlackboards`, `detectionStates`, `droppedFacts`,
    `evaluations`, `gamification`, `gathering`, `introShown`, `languageLearning`,
    `npcLife`, `platformer`, `playthroughTelemetry`, `progression`, `puzzle`,
@@ -165,14 +165,15 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   | `FQuestLifecycle::QuestsJson` | `quest.lifecycle.quests { session }` → `{ quests }` (core's `quests()`: the records `quest.markers`, `quest.waypoints` and a learning history read) |
   | `FQuestLifecycle::StatusOf`, `ObjectiveLocked`, `Player` | no row of their own: a quest's status is in `state`; the player is the one the binding gave `create` (`defaultPlayer` when none); the lifecycle answers no lock (`quest.completion.*`'s view answers `locked` per objective for a binding that draws one) |
   | `FCompletionEngine`, `NormalizeObjectiveType`, `ProgressRuleOf`, `QuantityRuleFor`, `DifficultyPassThreshold`, `kPronunciationRetryThreshold`, `DiffFacts`, `FactKey`, the mapping tables (`InsimulQuestTables.generated.inl`) | no row: core's internals behind `step` (QuestCompletionEngine, the quest-action mapping, the pronunciation helpers, `diffFacts`); the bundle carries them, so the binding drops them with the copy |
-  | `FQuestLifecycle::RestoreFromFacts` | no row: core's lifecycle states no restore from a fact set (the copy's own, for the game's save path). A session re-opened with `create` over the records `quest.lifecycle.quests` answered keeps each quest's status, its objectives' completion, counters and ledgers and `completedAtMs` (checked against core at the pin); an open offer, a `conversation_turns` quest's turn count and the grant facts (`experience_granted`, `item_granted`) are not carried that way. Whether core states a restore is core's to decide |
+  | `FQuestLifecycle::RestoreFromFacts` | no row (PL.native-quest-restore-and-marker-rows). Since b67a459, core states one (`restoreQuestLifecycle`, lifecycle.json's op `restore`, and `restoreQuestLifecycleFromSave`, village-state.json's op `questLoad`), and the engine keeps its own copy for the game's save path until a row answers it. A session re-opened with `create` over the records `quest.lifecycle.quests` answered keeps each quest's status, its objectives' completion, counters and ledgers and `completedAtMs` (checked against core at the pin); an open offer, a `conversation_turns` quest's turn count and the grant facts (`experience_granted`, `item_granted`) are not carried that way. Whether core states a restore is core's to decide |
   | `QuestMarkerTargets`, `FQuestMarkerTarget`, `FQuestMarkerTargets`, `kWaypointSources`, `kConversationObjectiveTypes`, `kGrammarConversationType` | no row here: core's `quests/quest-markers.ts` and its corpus `conformance/quests/markers.json` are not this library's yet; the marker half of the copy stays until a row binds them |
   | `InsimulQuestHost.h` (`ToPrologFact`, `FromPrologFact`, `PrologArgText`, `QuestFactProlog`, `LifecycleFactsOf`, `DescribeFact`, `DocumentQuestSteps`, `DescribeStep`) | no row: the engine's glue between the deltas and its own runtime KB, its save and its game log; it reads the rows' deltas and facts in place of the copy's |
 
   Re-vendor `conformance/quests/lifecycle.json` from core at this library's pin and drive each
   case as `tests/quests_lifecycle_corpus.cpp` does (core's runner `quests/quest-corpus.ts`, op
   `session`: `create` with the case's input but its steps, then one `apply` per step, the step as
-  given; numbers within the file's `tolerance`).
+  given; numbers within the file's `tolerance`). Name and count its `restore` cases apart (80 at
+  b67a459). They neither pass nor fail here.
 - **Layout (L.portable-binding, after L.native-layout).** The `layout.*` rows
   (`README.md`, "The layout rows") answer every op of core's layout corpora, the
   same ops `Tests/layout_corpus_ops.h` maps onto `Portable/`. The binding replaces
@@ -1287,6 +1288,51 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   fixture included, gives none), a course place may omit `position` (no anchor), a course level's
   `goalKind` may be any string (keys the bare goal), and the binding walk's piece `module` may be
   any string (unbound); `genrePieces.place`'s `anchors` may be absent (no tables).
+- **What changes at the b67a459 pin** (PL.native-bundle-core-r4; U150(5), U166, U169). Rebuild the
+  native dist from this library, and re-vendor core's `packs/` and `conformance/` from core at
+  b67a459, not from here. No row is new, but these answers change:
+  - **`packs.compose`:** a village game (no recipe, and a world that Living world would keep the
+    settings of) now has `shops`, with the packs shops needs (PL.core-village-shop). The packs
+    `time-weather` and `audio` are now authored (`authored`, `version`), and `construction`,
+    `herbalism` and `woodcutting` join the catalog: 44 manifests and 122 composition cases.
+    `time-weather`'s manifest also declares its module, `weather`. If the game's own choices bring
+    the pack in, `weather` joins the activation. If a world's `enabledModules` leaves `weather`
+    out, the answer has a `world-modules-pack-outside` note.
+  - **`quest.lifecycle.apply` and `quest.completion.apply` (`handleGameEvent`):** a `talk_to_npc`
+    with an `npcName` and no `npcId` is completed only by a talk whose NPC is that exact name.
+    Before, any talk completed it. `quest.lifecycle.contract`'s `refusalCodes` goes from 13 to 19.
+    Only core's restore answers the six new ones, and it has no row.
+  - **`quest.markers`:** that same objective, with no location, goes from `active_objective` to
+    null in `locations`, because its NPC's own marker shows it. An NPC named in `npc('…')` is found by
+    its whole name, even with an apostrophe, a bracket or an escaped backslash in it.
+  - **`quest.minimapMarkers`:** place names in `location('…')`, `merchant('…')` and
+    `settlement('…')` are read the same way.
+  - **`quest.hydrate`:** it answers as core's hydrator does at the pin: an `npcName` beside an
+    `npcId`, text with escapes, old `objective('talk_to(…)')` goals that keep their NPC, word
+    lists, badly formed goals (which no longer loop forever), and quoted text with U+2028 or
+    U+2029. It also answers `itemRewards`, `skillRewards`, `unlocks` and `failureConditions` when
+    a quest has them. **Any engine goal parser with core's old `)` loop must be fixed before it
+    replays `goal_unmatched_bracket` or `goal_badly_formed`** (Unreal's `ParseGoalArgs`, whose
+    text after an unmatched `[` needs fixing too). Never run those two cases on a library built
+    before this pin.
+  - **`save.village.write` and `.read`:** they carry `gameState.questTimes`, as
+    `currentState.quests.completedTimes`. An engine that passes `questTimes` to the row must not
+    also run its own writer for them.
+  - **A KB that loads core's helper program** has one more `objective_complete/3` clause, for
+    `talk_to('', N)`.
+  - **Replay** hydration-cases.json (25) through `quest.hydrate`, and talk-npc.json's
+    `location_markers` (3) and `npc_markers` (9) through `quest.markers` and its `minimap_markers`
+    (7) through `quest.minimapMarkers`, as `emit-bridge-cases.mjs` does. Replay village-state.json
+    (426 of 437) and lifecycle.json (149 of 229) through their rows, and composition.json (122)
+    through `packs.compose`.
+  - **Not answered here, so name and count these cases:** lifecycle.json's `restore` (80),
+    village-state.json's `questLoad` (11), and talk-npc.json's `conversation` (3) and
+    `uncompletable` (11). Nor does a row answer any of `packs/params.json` (109),
+    `packs/cases.json` (396), `gathering/hotspots.json` (7), `time/time-facts.json` (10),
+    `actions/hydration-cases.json` (5), `metadata/quoted-names.json` (8), `quests/markers.json`
+    (30), `camera/modes.json` (125), or the conversion half of `quests/conversion-cases.json`
+    (47). None of those files is vendored. `time/clock.json` (57) isn't either, although the
+    `clock.*` rows run its class. Replay them all from core at b67a459.
 - **Queue run 28's packs and the level's villagers, from the ea57ec4 pin**
   (PL.native-bundle-core-r3; U150(1), U151). Rebuild the native dist from this library, and
   re-vendor core's `packs/` and `conformance/` from core at ea57ec4, not from here.

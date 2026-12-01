@@ -123,7 +123,11 @@ artifact**, not third-party source and not hand-written.
   — and records the result as `coreCommit` in `corebridge/vendor/core/VENDORED.json`,
   which the top-level `CMakeLists.txt` reads and `insimul_core_version()` reports.
   `--check` refuses a VENDORED.json that disagrees with the pin. That string is
-  what to quote in a bug report about core behaviour. Today: `ea57ec4`, core `main` (2026-11-28,
+  what to quote in a bug report about core behaviour. Today: `b67a459`, core `main` (2026-12-01,
+  PL.native-bundle-core-r4: five more system packs, whose manifests join the vendored catalog (44 of them), shops in a
+  village game (PL.core-village-shop), which the `packs.compose` row answers, quest completion times in a save, which the
+  `save.village.write` and `.read` rows carry, and who a talk objective names (PL.core-convert-talk-npc-id) with
+  PL.core-cleanup-r4's quest text rules, which the `quest.*` rows answer). Before that, `ea57ec4`, core `main` (2026-11-28,
   PL.native-bundle-core-r3: the 13 system packs core landed after 45409ed, whose manifests join the vendored catalog (39 of
   them) that the `packs.compose` row composes from, and the villagers a grounded level brings in
   (PL.core-recipe-level-villagers), which the `genrePieces.levelVillagers` and `.levelConfine` rows run). Before that,

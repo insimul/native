@@ -1,9 +1,9 @@
 {
  "area": "quests-lifecycle",
- "description": "A doctored cut of core's conformance/quests/lifecycle.json (PL.native-quest-lifecycle-rows), the wrong-file control of quests_lifecycle_corpus: the contract's defaultPlayer changed (hero), a contract key no runner holds (wrongRule), a wrong expectation (a completed quest expected active) and an op core's runner does not have (replay); with three cases the stated refusal codes, predicates, statuses and ops are not all answered. The run must name each and FAIL.",
+ "description": "A doctored cut of core's conformance/quests/lifecycle.json (PL.native-quest-lifecycle-rows), the wrong-file control of quests_lifecycle_corpus: the contract's defaultPlayer changed (hero), a contract key no runner holds (wrongRule), a wrong expectation (a completed quest expected active) and an op core's runner does not have (replay); with so few cases the stated refusal codes, predicates, statuses and ops are not all answered. One case of the unbound op restore (PL.native-bundle-core-r4) must be named as unbound, neither passed nor failed. The run must name each and FAIL.",
  "version": 1,
  "sources": [
-  "Cut from core's conformance/quests/lifecycle.json at 45409ed: the cases named seed talk_one and refusals: a status the lifecycle does not know, then doctored as the description says."
+  "Cut from core's conformance/quests/lifecycle.json at 45409ed: the cases named seed talk_one and refusals: a status the lifecycle does not know, then doctored as the description says. The contract and the restore case are from core b67a459."
  ],
  "tolerance": 1e-09,
  "contract": {
@@ -86,7 +86,13 @@
    "bad_count",
    "bad_criteria",
    "bad_score",
-   "bad_time"
+   "bad_time",
+   "conflicting_facts",
+   "bad_offer",
+   "bad_objective",
+   "bad_progress",
+   "bad_turns",
+   "bad_grant"
   ],
   "sessionRefusalOrder": [
    "quests",
@@ -128,7 +134,7 @@
   "findTextRule": "find_text {text, title?, category?} (PL.find-text-events, U90(9)) is the player finding a text or document (core's DocumentReader document_collected, raised on the first read of a collectible document, with its id; category is the document's kind, a game text's textCategory). It counts one toward a find_text objective's requiredCount (default 1; collect_text is find_text; the converter's find_text(Count), which names no text, so any text counts) when the textId it names equals text exactly, the textCategory it names equals category exactly (no category, no match) and the itemName it names equals text exactly or title case-folded (no title, the id only); an objective naming none takes every text. Each objective counts a text once (its textsFound), only while its quest is active, so one find counts once (before, its handler and the quest-action mapping each counted it), counts for every active quest's find_text and for each find_text objective of one quest, is not remembered for a quest opened later, and found again counts for an objective that was not active or was locked before. A text no objective takes is a no-op, never a refusal",
   "signRule": "read_sign {sign} (PL.find-text-events, U90(9)) is the player reading a sign (core's examineNearest sign_read, with its signId). It counts one toward every read_sign objective's requiredCount (default 1; the converter's read_sign(Count) names no sign), each sign once per objective (its signsRead), only while its quest is active: the same sign again is a no-op for an objective that counted it, and a sign read with no active quest is not remembered. Neither find_text nor read_sign is a read, a clue, a pick-up, a talk or a conversation turn, and a read is neither; a collectible document read the first time is two steps, read then find_text, as the reader raises document_read then document_collected",
   "languageRule": "the language events (PL.core-language-host-event, U110(4) Q5) are the completion events core's own language kernels raise, so a language quest completes through the lifecycle. use_word {word, correct} is a kernel's vocabulary_used (answerQuiz, answerIdentification, submitName, the collection) or a chat line's chatQuestUsages, dispatched as vocabulary_usage only when correct is true (a wrong naming raises vocabulary_used with the target word, correct false; an incorrect use is accepted and changes nothing): it counts one toward use_vocabulary, collect_vocabulary and the chapter quests' vocabulary meta-objective (requiredCount, default 10: trackVocabularyUsage decides all three, and the mapping's vocabulary quantity does not count it again), each word once per objective, case-folded, and only a word in the objective's targetWords when it names any (compared case-folded). pronounce {phrase, score, passed} is listenAndRepeat's pronunciation_attempt (score 0..100): it decides pronunciation_check, listen_and_repeat and speak_phrase (core's PRONUNCIATION_OBJECTIVES) as QuestCompletionEngine.trackPronunciationAttempt does: a pass counts one toward requiredCount (default 3 for all three), a difficulty the objective names re-decides the pass from the score (beginner 40, intermediate 55, advanced 70, native 85), a failed attempt counts nothing, a failure scoring under 60 is a retry that burns no attempt, and maxAttempts failures fail the objective, which nothing completes after (the quest stays active); the phrase is not matched to the objective. It is not also listen_and_repeat_passed. identify {object} is the object_identified that answerIdentification and submitName raise on a pass: it counts one toward every identify_object objective (requiredCount, default 1; the converter's identify_object(Count) names no object), each object once per objective (objectsIdentified), so an object identified and then named counts once. answer_listening {quest, passed} is gradeListening's completed {questId, passed}: a pass completes every listening_comprehension objective of that quest, whatever its requiredCount or comprehensionQuestions (the grade is the quest's one verdict), a fail nothing; a grade for a quest not in the set or not active is a no-op, and the lifecycle does not hold gradeListening's grade-once rule. Every one counts only while its quest is active and its objective unlocked, like every event; none is a talk, a turn, a reach, a pick-up, a read, a clue, a find or a sign, and none of those completes a language objective. objective_progress states use_vocabulary, collect_vocabulary, vocabulary, the three pronunciation types and identify_object below requiredCount with the handlers' defaults",
-  "talkRule": "talk_to {npc} completes talk_to_npc (npcId equal, or none named), introduce_self and ask_for_directions (npcId equal; one naming no NPC is never completed by a talk), initiate_conversation (npcId equal or none), a completionTrigger npc_talked objective (any talk), and counts a conversation objective; one talk completes a talk_to_npc once",
+  "talkRule": "talk_to {npc} completes talk_to_npc (npcId equal; with no npcId, npcName equal, so one that gives only a name takes no other NPC's talk and a talk that carries an id never completes it; any talk when neither is set: PL.core-convert-talk-npc-id), introduce_self and ask_for_directions (npcId equal; one naming no NPC is never completed by a talk), initiate_conversation (npcId equal or none), a completionTrigger npc_talked objective (any talk), and counts a conversation objective; one talk completes a talk_to_npc once",
   "typeRule": "objective types are normalised to their canonical names (normalizeObjectiveType: talk is talk_to_npc; learn_words_count and learn_words, the hydrator's names for use_vocabulary, are use_vocabulary; practice_grammar, grammar_drill, grammar_pattern and grammar_activities (the hydrator's names for practice_grammar/2 and grammar_activities/1), grammar_practice, conjugation and conjugate are grammar, never use_vocabulary) before anything is decided",
   "grammarRule": "use_grammar {correct} (PL.core-grammar-objective-type, U120(4)) is the chat's grammar verdict on one line (Babylon's grammar_demonstrated {patternCount: 1} on a correct grammar feedback), dispatched as grammar_demonstrated with patternCount 1 only when correct is true (an incorrect use is accepted and changes nothing): it counts one toward every grammar objective (QuestCompletionEngine.trackGrammarDemonstrated, which alone decides grammar; the mapping's grammar quantity does not count it again) toward requiredCount (default 2), whatever pattern the objective names. A grammar objective takes no word and a word objective no grammar use. objective_progress states a grammar objective below requiredCount with the default 2",
   "completionRule": "after every step: each active quest whose completion criterion holds (criteriaRule) becomes completed, then each unavailable quest with at least one prerequisite, all completed, becomes active if a completed quest lists it in activatesQuestIds, else available; repeated until nothing moves. An available quest is never promoted. Nothing settles when the session opens",
@@ -139,6 +145,29 @@
   "criteriaRule": "a quest's completionCriteria (PL.criteria-quests, U87(2)) is read when the session opens. Absent, null, {}, {type: all_objectives, description?} or {allObjectives: true} with no type: the criterion holds when all the quest's objectives are complete (a quest with no objectives never completes). {type: conversation_turns, requiredTurns: N, description?}, N a whole number >= 1: it holds when the quest has N turns, whatever its objectives; each talk_to step is one turn for every quest active when it happens (a talk that activates a quest is not one of its turns; a reach, pick_up or deliver is no turn), and the count is stated as quest_progress(Player, Quest, Turns). These are the quest converter's quest_complete/2 for each form. Anything else is refused bad_criteria, never guessed: not an object (field quests[i].completionCriteria); no type and neither {} nor {allObjectives: true}, or a type outside criteriaTypes (.type); allObjectives other than true, or beside a type other than all_objectives (.allObjectives); requiredTurns missing or not a whole number >= 1 (.requiredTurns; the converter writes requiredTurns || 1). Other keys are not read",
   "acceptRule": "offer and accept need the quest available with every prerequisite completed (a prerequisite naming no quest in the set is never completed); offer needs the giver (assignedByCharacterId) when one is set; accept needs no offer and clears it",
   "timeRule": "the lifecycle has no clock and reads none (PL.core-lifecycle-completed-at, U124(2), U79(3)). Any step may carry atMs, the host's time for that step as a whole number of ms from 0 (null and every other value is refused bad_time). Each quest a step completes, in any settle pass of that step (one an activation completes at once, and every item of a pick_up stack, included), is stamped completedAtMs = the step's atMs; a step with no atMs stamps none. state shows completedAtMs only once a quest has one: before it completes a quest carries none (the key is absent, never 0 or null), and a quest completed by a step with no atMs carries none. A quest that opens completed keeps its input's completedAtMs when that is a whole number from 0, else carries none; another status's input completedAtMs is not read. completedAtMs is no fact and changes no delta. QuestLifecycle.quests() carries the same completedAtMs (absent until there is one), the record learning history reads",
+  "factArity": {
+   "quest_status": 3,
+   "quest_offered": 3,
+   "objective_complete": 3,
+   "objective_progress": 5,
+   "quest_progress": 3,
+   "experience_granted": 3,
+   "item_granted": 4
+  },
+  "restoreRefusalOrder": [
+   "createQuestLifecycle's refusals for the set and the player (sessionRefusalOrder)",
+   "facts: missing_field (not a list)",
+   "then every fact, one predicate at a time in the predicates order, and in list order within a predicate, each in the order its line gives; the field is the argument (facts[i].args[k]), or facts[i] for a conflict and for a fact its quest's status rules out",
+   "quest_status: bad_status (not a lifecycle status), conflicting_facts (another status for the quest)",
+   "quest_offered: bad_offer (the NPC isn't a non-empty string), bad_offer (the quest isn't available), conflicting_facts (another offer for the quest)",
+   "objective_complete: bad_objective (not a whole number that is the index of one of the quest's objectives)",
+   "objective_progress: bad_objective, bad_progress (the objective has no counter; field args[2]), bad_progress (the count isn't a finite number above 0; field args[3])",
+   "quest_progress: bad_turns (not a whole number from 1), bad_turns (the quest is neither active nor completed)",
+   "experience_granted: bad_grant (the quest isn't completed), conflicting_facts (another amount for the quest)",
+   "item_granted: bad_grant (the quest isn't completed)"
+  ],
+  "restoreRule": "op restore puts a saved session back (PL.core-lifecycle-completed-at-save-field, U147(5)(Q2)). facts is the save's whole fact list. A fact is read only when its predicate is in predicates, it has factArity arguments, its first is this player and its second is the id of a quest in the set (both compared as exact strings); quest_progress is read only for a conversation_turns quest. Everything else is another writer's: it is not read, refused or changed. A status and an offer's NPC are strings; an index and a count are numbers. A grant's values (its amount, or its item and quantity) are not checked: they can be anything, and come back as saved. The facts are the whole state of a quest they name: its status (the set's when no quest_status names it); its open offer as saved, with the giver and the prerequisites not checked again; each objective complete when an objective_complete names it (even beside an objective_progress), else incomplete with its objective_progress count, or 0 over a count the set gave (one with neither has no count field; Required is not read: the set decides it); its turn count; and each of its grants as saved, whatever the set's rewards are now. No fact says what count an objective completed with, so one the facts complete and the set doesn't gets these, whatever it had: its counter, if it has one, is its required field (its type's default when that is missing or 0), and then currentCount is the higher of currentCount (0 when missing) and requiredCount (1 when missing). One both complete keeps the set's counts. A quest no fact names opens as the set gives it. For the same set and the facts a lifecycle saved, facts are those facts again, deltas is empty and the next steps answer as if the game was never saved, but for restoreLimit. That needs every currentCount, collectedCount, craftedCount, actionsCompleted and correctAnswers in the quest set to be a number from 0, which neither opening nor restoring a session checks. With any other (null, negative or text), a restore can change the count, and the next steps can then answer differently. completedTimes alone gives the times: a quest restored completed has its own entry when that is a whole number of ms from 0 (0 is a time), else none; a quest with any other status has none; a completedAtMs in the set is never read; absent, null or anything but an object is no time. Nothing is completed, opened or granted, even where a criterion already holds: the next step settles it, at that step's time. A completed quest is never granted again. A repeated fact is one fact, except that each item_granted is kept. Of two counts for an objective, or two turn counts for a quest, the higher is kept (a count never goes down). Two statuses, offers or experience amounts for one quest are refused. deltas is the saved facts that were read against the session's facts, as deltaRule says: the host applies it to its own facts before the first step. It is never a grant. A refusal gives no session and changes nothing, and no input is ever changed",
+  "restoreLimit": "facts carry no ledger (wordsUsed, textsRead, cluesFound, textsFound, signsRead, objectsIdentified, pronunciationScores) and none of a pronunciation objective's attempts, failed, pronunciationBestScore and totalScore. They come back only as the quest set has them, normally not at all. An incomplete objective's count does come back, but what was counted before the save counts once more after it, maxAttempts counts from zero, a failed objective can be tried again, and minAverageScore, pronunciationBestScore and totalScore take only the scores since the load (after whatever the set has). Nor do facts carry the count a completed objective had. Its counter is currentCount, or, for a type that counts in another field, collectedCount, craftedCount, actionsCompleted or correctAnswers. restoreRule gives what it comes back as, so it changes when the objective completed with any other count. It can have been lower, or missing, when a completionTrigger completed it. It can have been higher when minAverageScore was met only after the required passes, or when the set gave a higher count. Only the quest records (quests) show these fields. The facts, state and times are the same, and no step's answer depends on pronunciationBestScore, totalScore or a completed objective's count (the cases named restore limit). Where an objective in the quest set has one of these five counts, it must be a number from 0. Neither opening nor restoring a session checks that. With any other count (null, negative or text) this limit does not hold: a restore can change the count, and later steps can then answer differently",
   "experienceRule": "completionStreakXp(base, completedBefore): streak = completedBefore + 1 (completedBefore counts every completed quest in the set, initial ones included); bonus = round(base * min(0.5, 0.1 * streak)); amount = base + bonus",
   "wrongRule": "a rule no runner holds"
  },
@@ -681,6 +710,78 @@
       }
      }
     ]
+   }
+  },
+  {
+   "name": "restore refused: an experience_granted on a quest whose status is available",
+   "op": "restore",
+   "input": {
+    "quests": [
+     {
+      "id": "q_free",
+      "status": "available",
+      "objectives": [
+       {
+        "id": "a",
+        "type": "talk_to_npc",
+        "npcId": "npc_a"
+       },
+       {
+        "id": "b",
+        "type": "collect_item",
+        "itemName": "egg",
+        "itemCount": 3
+       }
+      ]
+     },
+     {
+      "id": "q_on",
+      "status": "active",
+      "objectives": []
+     },
+     {
+      "id": "q_paid",
+      "status": "completed",
+      "objectives": []
+     },
+     {
+      "id": "q_turns",
+      "status": "active",
+      "completionCriteria": {
+       "type": "conversation_turns",
+       "requiredTurns": 3
+      },
+      "experienceReward": 10,
+      "objectives": []
+     }
+    ],
+    "facts": [
+     {
+      "predicate": "experience_granted",
+      "args": [
+       "player",
+       "q_free",
+       5
+      ]
+     },
+     {
+      "predicate": "quest_status",
+      "args": [
+       "player",
+       "q_free",
+       "available"
+      ]
+     }
+    ],
+    "completedTimes": {},
+    "steps": []
+   },
+   "expected": {
+    "ok": false,
+    "refusal": {
+     "code": "bad_grant",
+     "field": "facts[0]"
+    }
    }
   }
  ]

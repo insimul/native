@@ -34,6 +34,12 @@
 // then set aside, as core's runner sets it aside. The row `save.village.contract` is
 // held to the corpus's `contract` block, key for key.
 //
+// Op `questLoad` (core's restoreQuestLifecycleFromSave, PL.core-lifecycle-completed-at-save-field)
+// is UNBOUND: no row restores a quest lifecycle session (PL.native-quest-restore-and-marker-rows).
+// Each of its cases is printed by name and counted apart, neither passed nor failed, and the
+// ctest pins how many there are; an unbound op with no case fails the run. `questTimes` itself
+// is bound: write, read and roundTrip carry it.
+//
 // An op this runner does not know fails its case (never a skip); the refusal probes
 // prove it on every start, and prove that the rows refuse what core refuses: a save
 // of another version, an unregistered extension and a foreign world or runtime are
@@ -78,6 +84,10 @@ namespace {
 const char *const kOps[] = {"write",        "read",         "roundTrip",           "stamp",
                             "agentCurie",   "timeStateOf",  "totalHoursOf",        "conversationTimestamp",
                             "conversationEpochMs", "skillKb"};
+
+// The one of core's ops no row answers: its cases are named and counted, never driven.
+const char *const kUnboundOp = "questLoad";
+const char *const kUnboundWhy = "no row restores a quest lifecycle session (PL.native-quest-restore-and-marker-rows)";
 
 // Every row this runner calls.
 const char *const kRows[] = {"save.village.contract",          "save.village.write",
@@ -686,7 +696,7 @@ int main(int argc, char **argv) {
 	}
 
 	std::map<std::string, int> driven;
-	int refused = 0, accepted = 0, total = 0;
+	int refused = 0, accepted = 0, total = 0, unbound = 0;
 	const auto t0 = std::chrono::steady_clock::now();
 	for (const auto &cp : case_list->array_items) {
 		const JsonValue &cs = *cp;
@@ -698,6 +708,11 @@ int main(int argc, char **argv) {
 		if (!input || !input->is_object() || !expected) {
 			std::printf("  [FAIL] %s — needs an input object and an expected answer\n", name.c_str());
 			failed++;
+			continue;
+		}
+		if (op == kUnboundOp) {
+			unbound++;
+			if (!negative) std::printf("  [UNBOUND] %s: %s\n", op.c_str(), name.c_str());
 			continue;
 		}
 		JsonValuePtr actual;
@@ -742,6 +757,12 @@ int main(int argc, char **argv) {
 		}
 	}
 
+	std::printf("village-state: unbound %s %d, neither passed nor failed: %s\n", kUnboundOp, unbound, kUnboundWhy);
+	if (unbound == 0) {
+		std::printf("  [FAIL] op %s: it is listed as unbound, but the file has no case of it\n", kUnboundOp);
+		failed++;
+	}
+
 	// No session left open.
 	{
 		auto l = c.try_call("session.list", "{}");
@@ -758,12 +779,13 @@ int main(int argc, char **argv) {
 	for (const auto &kv : driven) total_driven += kv.second;
 	std::printf("village-state: driven %s. %d undriven\n", by_op.c_str(), undriven);
 	if (negative) {
-		std::printf("%s: %d of %d perturbed case(s) refused, %d accepted, %d failure(s), %.0f ms\n", tag, refused, total,
-		            accepted, failed, ms);
+		std::printf("%s: %d of %d perturbed case(s) refused, %d accepted, %d unbound, %d failure(s), %.0f ms\n", tag, refused,
+		            total, accepted, unbound, failed, ms);
 	} else {
-		std::printf("%s: %d of %d case(s) driven through the rows, %d failed, %.0f ms\n", tag, total_driven, total, failed, ms);
+		std::printf("%s: %d of %d case(s) driven through the rows, %d unbound, %d failed, %.0f ms\n", tag, total_driven, total,
+		            unbound, failed, ms);
 	}
-	if (failed || total_driven == 0 || total_driven != total) {
+	if (failed || total_driven == 0 || total_driven + unbound != total) {
 		std::printf("%s: FAIL\n", tag);
 		return 1;
 	}

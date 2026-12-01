@@ -3,7 +3,7 @@
  "description": "core's pause-menu tab-gating matrix through ui.pause.*",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/ui/pause-menu-cases.json": "51c634f9c1313acb11c88fcba220777dcee601e2fda3a7543f855a02cc86c43e"
   }

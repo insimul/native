@@ -3,7 +3,7 @@
  "description": "core's HUD shell corpus (conformance/ui/compass-cases.json, P2.core) through the ui.compass.* rows, each op the calls core's reference runner (src/ui/hud-corpus.ts) makes, through them; numbers held exactly (the corpus's tolerance is 1e-9; tests/ui_hud_corpus.cpp replays the file itself within it), but for a step declared as a library-version answer.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/ui/compass-cases.json": "ca29db0766df2fa676af008cb8af58cc56d71e34a1ee02d9d006a4c5a8996e69"
   }

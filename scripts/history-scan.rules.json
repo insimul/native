@@ -247,7 +247,7 @@
       "rule": "world-content-tree",
       "pathPrefix": "corebridge/vendor/core/conformance/packs/",
       "classification": "keep",
-      "reason": "Same file as scripts/open-boundary.rules.json's entry for this prefix, seen in history: core's pack-composition corpus, a conformance fixture copied byte for byte from @insimul/core (licensed Apache-2.0; its repository is still private) at the pinned commit. Its world inputs carry only the genre settings (meta.genreConfig, meta.cameraPerspective) of core's corpus fixtures, already vendored in vendor/core/cases/core-genres-recipes.json. Classified by the SP.composer-native builder; confirmed by the operator on 2026-11-05.",
+      "reason": "Same file as scripts/open-boundary.rules.json's entry for this prefix, seen in history: core's pack-composition corpus, a conformance fixture copied byte for byte from @insimul/core (licensed Apache-2.0; its repository is still private) at the pinned commit. Its world inputs carry only genre settings (meta.genreConfig and meta.cameraPerspective: core's corpus fixtures, already vendored in vendor/core/cases/core-genres-recipes.json, and a few made-up variations of such settings) and module ids (meta.enabledModules). Classified by the SP.composer-native builder; confirmed by the operator on 2026-11-05. PL.native-bundle-core-r4 corrected this description of the world inputs later: the module ids were already there, and the variations are new at core b67a459.",
       "reviewedBy": "Daniel DeKerlegand (operator), confirming the SP.composer-native builder's classification (insimul ruling U81)",
       "reviewedAt": "2026-11-05"
     }

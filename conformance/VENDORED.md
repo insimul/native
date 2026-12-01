@@ -129,7 +129,14 @@ complete.**
 file of `conformance/prolog/` between the two, so every byte and all 728 cases stay as
 they were; only `PROLOG_MIRROR.json`'s `coreCommit` moved. `notMirrored` is still `[]`.
 
-Before that, synced at core `45409ed` (PL.native-bundle-core-r2,
+**PL.native-bundle-core-r4** (2026-12-01, U150(5)): the pin moved from `ea57ec4` to core
+`b67a459`, and all 37 files were re-recorded from core's objects there. Only
+`quest-count-goals.json` changed: 81 -> 94 cases, for the helper program's new clause for
+`talk_to('', N)` (PL.core-cleanup-r4). Its earlier cases come first and are unchanged, but the
+file's description isn't. No engine change and no new amendment. **37 files, 741 cases**, 741
+passed, 1 amended on all three legs. `notMirrored` is still `[]`.
+
+Before r3, synced at core `45409ed` (PL.native-bundle-core-r2,
 2026-11-19, the commit `corebridge/core-pin.json` pins): every one of the 12 files the
 mirror holds re-copied as it stands, and only `pack-agreement.json` moved (core's
 PL.core-dead-readers, 55264c4 and 14d9387: the packs' `schedule/4` and funeral

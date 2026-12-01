@@ -39,6 +39,10 @@ literally.
 }
 ```
 
+- `unbound` (top level, generated case files only): the cases of a transcribed corpus that no
+  row answers, as `[{ "corpus", "op", "why", "cases": ["<name>", …] }]`. They are not in `cases`,
+  so neither harness runs them. `core_vendor` holds the list (names, counts and reasons), so none
+  can pass silently or go missing.
 - `call` — the method; `args` — a JSON object (default `{}`); `argsText` — the
   argument string passed VERBATIM instead (for malformed-input cases).
 - `expect` — the result must match (below). Neither `expect` nor `expectError`:

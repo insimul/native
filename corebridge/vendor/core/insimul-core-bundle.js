@@ -1416,6 +1416,88 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     };
   }
 
+  // @insimul/core/src/prolog/quest-goal-text.ts
+  function unescapeText(s) {
+    return s.replace(/\\(['\\])/g, "$1");
+  }
+  function closingQuote(text4, open) {
+    for (let i = open + 1; i < text4.length; i++) {
+      if (text4[i] === "\\") i++;
+      else if (text4[i] === "'") return i;
+    }
+    return -1;
+  }
+  function quotedSpanFinder(text4) {
+    const isWord = (at, step) => {
+      let i = at;
+      while (i >= 0 && i < text4.length && /\s/.test(text4[i])) i += step;
+      return i >= 0 && i < text4.length && /\w/.test(text4[i]);
+    };
+    let searched = 0;
+    let open = -1;
+    let span;
+    let first = 0;
+    let close = 0;
+    let wordAfter = false;
+    return (from) => {
+      if (from >= searched && from <= open) return span;
+      searched = from;
+      open = text4.indexOf("'", from);
+      if (open === -1) open = text4.length;
+      if (open < first || open >= close) {
+        first = open;
+        close = closingQuote(text4, open);
+        wordAfter = close === -1 || isWord(close + 1, 1);
+        if (close === -1) close = text4.length;
+      }
+      span = wordAfter || isWord(open - 1, -1) ? void 0 : { open, close };
+      return span;
+    };
+  }
+  function closingRun(text4, characters, from = 0) {
+    let start = text4.length;
+    while (start > from && characters.test(text4[start - 1])) start--;
+    return start;
+  }
+  function buriedTerm(text4) {
+    const term4 = text4.replace(/[Oo]bjective\(\s*'?/g, "").replace(/^'+/, "").trim();
+    const start = term4.match(/^(visit[\s_]location|discover[\s_]location|talk[\s_]to|collect|deliver|escort)\s*\(\s*'?/i);
+    if (!start) return void 0;
+    const rest = term4.slice(start[0].length);
+    const target = rest.slice(0, closingRun(rest, /[')\s]/)).trim();
+    return target ? { functor: start[1].replace(/\s/g, "_").toLowerCase(), target } : void 0;
+  }
+  function unquotedTalk(text4) {
+    const start = text4.startsWith("'") ? 1 : 0;
+    const term4 = text4.slice(start, closingRun(text4, /[\s')]/, start));
+    if (!/^[^\s'),]/.test(term4) || term4.includes(")")) return void 0;
+    const args = text4.slice(start);
+    const second = args.match(/,\s*(?:\\*['[]|(-?\d+(?:\.\d+(?:e[+-]?\d+)?)?)[\s')]*$)/i);
+    let npc = second ? term4.slice(0, second.index) : term4;
+    if (start && second && /,\s*\\*\[/.test(args.slice(second.index))) {
+      const end = npc.trimEnd();
+      if (end.replace(/\\./gs, "..").endsWith("'")) npc = end.slice(0, -1);
+    }
+    return [text4, npc, second?.[1] ?? ""];
+  }
+  function recoveredTalk(text4) {
+    const term4 = text4.match(/talk[\s_]to(\s*)\(\s*/i);
+    if (!term4) return void 0;
+    let rest = text4.slice(term4.index + term4[0].length);
+    while (rest.startsWith("\\")) {
+      const once = unescapeText(rest);
+      if (once === rest) break;
+      rest = once;
+    }
+    if (term4[1] && !rest.startsWith("'")) return void 0;
+    const read = rest.match(/^'((?:[^'\\]|\\.|'')*)'\s*(?:,\s*(-?\d+(?:\.\d+)?)|(?=[,)]|$))/s) ?? // 'Name'
+    rest.match(/^'(.*[^\s')])'{1,2}(?:\s*,\s*(-?\d+(?:\.\d+(?:e[+-]?\d+)?)?))?[\s')]*$/is) ?? // 'Name', with a bare apostrophe in it
+    unquotedTalk(rest);
+    const npc = read?.[1].trim().replace(/\\.|''/gs, (pair) => pair === "''" ? "'" : pair);
+    if (!npc || npc === "any" || npc.startsWith("{")) return void 0;
+    return { npc, turns: (read[2] ?? "").split(/e/i)[0] };
+  }
+
   // @insimul/core/src/quest-objective-types.ts
   var ACHIEVABLE_OBJECTIVE_TYPES = [
     // ── Movement / Exploration ───────────────────────────────────────────────
@@ -2091,7 +2173,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     clue_category: "clueCategory",
     clue_source: "clueSource",
     completion_trigger: "completionTrigger",
-    difficulty: "difficulty"
+    difficulty: "difficulty",
+    npc_name: "npcName"
   };
   var QUEST_OBJECTIVE_INTEGER_FIELDS = {
     max_attempts: "maxAttempts"
@@ -2191,10 +2274,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function parseQuestFact(content) {
     const m = content.match(/quest\(\s*\w+\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)/);
     if (!m) return null;
-    return { title: unescape(m[1]), questType: m[2], difficulty: m[3], status: m[4] };
-  }
-  function unescape(s) {
-    return s.replace(/\\'/g, "'").replace(/\\\\/g, "\\");
+    return { title: unescapeText(m[1]), questType: m[2], difficulty: m[3], status: m[4] };
   }
   function capitalize(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -2209,9 +2289,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function enrichAssessmentDescription(description, language) {
     const langCapitalized = capitalize(language);
     if (description.toLowerCase().includes(language.toLowerCase())) return description;
-    const parenMatch = description.match(/^(.*?)(\s*\(.*\))$/);
-    if (parenMatch) {
-      return `${parenMatch[1]} in ${langCapitalized}${parenMatch[2]}`;
+    const open = description.indexOf("(");
+    if (open !== -1 && description.endsWith(")")) {
+      const end = description.slice(0, open).trimEnd().length;
+      return `${description.slice(0, end)} in ${langCapitalized}${description.slice(end)}`;
     }
     return `${description} in ${langCapitalized}`;
   }
@@ -2234,6 +2315,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       return "Complete the listening comprehension exercise";
     }
     return capitalize(phaseType.replace(/_/g, " "));
+  }
+  function withoutArguments(goal) {
+    const open = goal.indexOf("(");
+    const close = goal.lastIndexOf(")");
+    return open !== -1 && close > open ? goal.slice(0, open) + goal.slice(close + 1) : goal;
   }
   function goalToDescription(functor, args) {
     const labels = {
@@ -2273,28 +2359,79 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return `${label}${mainArg}`.trim();
   }
+  function talkDescription(npc, turns) {
+    return turns > 1 ? `Talk to ${npc} (at least ${turns} turns)` : goalToDescription("talk_to", [npc]);
+  }
   function unescapeObj(obj3) {
     for (const key of Object.keys(obj3)) {
-      if (typeof obj3[key] === "string") obj3[key] = unescape(obj3[key]);
+      if (typeof obj3[key] === "string") obj3[key] = unescapeText(obj3[key]);
     }
     return obj3;
   }
+  function nextMatch(text4, pattern) {
+    let searched = 0;
+    let found = -1;
+    return (from) => {
+      if (from < searched || from > found) {
+        searched = from;
+        pattern.lastIndex = from;
+        found = pattern.exec(text4)?.index ?? text4.length;
+      }
+      return found;
+    };
+  }
+  var factEnds = () => /\)(?=\s*\.)/g;
+  function factsOnOneLine(content, opening, to) {
+    const facts = [];
+    const closes = Array.from(content.matchAll(factEnds()), (close) => close.index);
+    const factEnd = nextMatch(content, factEnds());
+    const lineBreak = nextMatch(content, /[\n\r]/g);
+    const separator = nextMatch(content, /[\u2028\u2029]/g);
+    const quoted = quotedSpanFinder(content);
+    const lineEndAfter = (start) => {
+      const end = lineBreak(start);
+      for (let at = start; separator(at) < end; ) {
+        const span = quoted(at);
+        if (!span || separator(at) < span.open || factEnd(at) < span.open || span.close > end) return separator(at);
+        at = span.close + 1;
+      }
+      return end;
+    };
+    let next = 0;
+    let lineEnd = -1;
+    for (let match = opening.exec(content); match; match = opening.exec(content)) {
+      const start = opening.lastIndex;
+      if (lineEnd < start) lineEnd = lineEndAfter(start);
+      while (closes[next] < (to === "last" ? lineEnd : start)) next++;
+      const close = to === "last" ? closes[next - 1] : closes[next];
+      if (close >= start && close < lineEnd) {
+        facts.push({ opening: match, start, argument: content.slice(start, close), lineEnd });
+        if (to === "first") break;
+        opening.lastIndex = content.indexOf(".", close) + 1;
+        lineEnd = -1;
+      } else {
+        opening.lastIndex = match.index + 1;
+      }
+    }
+    return facts;
+  }
   function parseObjectives(content) {
     const objectives = [];
-    const pattern = /quest_objective\(\s*\w+\s*,\s*(\d+)\s*,\s*(.*)\)\s*\./g;
-    let match;
-    while ((match = pattern.exec(content)) !== null) {
-      const index = parseInt(match[1]);
-      const goalStr = match[2].trim();
+    const recovered = /* @__PURE__ */ new Set();
+    for (const { opening, argument } of factsOnOneLine(content, /quest_objective\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last")) {
+      const index = parseInt(opening[1]);
+      const goalStr = argument.trim();
       const parsed = parseObjectiveGoal(goalStr);
       if (parsed) {
-        objectives.push({
+        const objective = {
           id: `obj_${index}`,
           ...unescapeObj(parsed),
           completed: false,
           currentCount: 0,
           current: 0
-        });
+        };
+        objectives.push(objective);
+        if (objective.type === "talk_to" && "npcId" in objective) recovered.add(objective);
       }
     }
     const descPattern = /% Objective (\d+):\s*(.*)/g;
@@ -2306,18 +2443,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         obj3.description = descMatch[2].trim();
       }
     }
-    const locPattern = /quest_objective_location\(\s*\w+\s*,\s*(\d+)\s*,\s*(.*)\)\s*\./g;
-    let locMatch;
-    while ((locMatch = locPattern.exec(content)) !== null) {
-      const idx = parseInt(locMatch[1]);
-      const locAtom = locMatch[2].trim().replace(/^'|'$/g, "");
+    for (const { opening, argument } of factsOnOneLine(content, /quest_objective_location\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last")) {
+      const idx = parseInt(opening[1]);
+      const locAtom = argument.trim().replace(/^'|'$/g, "");
       const obj3 = objectives.find((o) => o.id === `obj_${idx}`);
       if (obj3) {
         obj3.objectiveLocation = locAtom;
-        const innerMatch = locAtom.match(/^(location|npc)\(\s*'((?:[^'\\]|\\.)*)'\s*\)$/);
+        const innerMatch = locAtom.match(/^(location|npc)\(\s*'((?:[^'\\]|\\.)*)'\s*\)$/s);
         if (innerMatch) {
           const locType = innerMatch[1];
-          const name = innerMatch[2].replace(/\\'/g, "'");
+          const name = unescapeText(innerMatch[2]);
           if (locType === "location") {
             obj3.locationName = name;
           } else if (locType === "npc") {
@@ -2331,7 +2466,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     let detailsMatch;
     while ((detailsMatch = detailsPattern.exec(content)) !== null) {
       const idx = parseInt(detailsMatch[1]);
-      const details = detailsMatch[2].replace(/\\'/g, "'").replace(/\\\\/g, "\\");
+      const details = unescapeText(detailsMatch[2]);
       const obj3 = objectives.find((o) => o.id === `obj_${idx}`);
       if (obj3) {
         obj3.details = details;
@@ -2340,10 +2475,12 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const fieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*'((?:[^'\\]|\\.)*)'\s*\)\s*\./g;
     let fieldMatch;
     const listStarted = /* @__PURE__ */ new Set();
+    const namedByField = /* @__PURE__ */ new Set();
     while ((fieldMatch = fieldPattern.exec(content)) !== null) {
       const obj3 = objectives.find((o) => o.id === `obj_${parseInt(fieldMatch[1])}`);
       const key = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_FIELDS, fieldMatch[2]) ? QUEST_OBJECTIVE_FIELDS[fieldMatch[2]] : void 0;
-      if (obj3 && key) obj3[key] = unescape(fieldMatch[3]);
+      if (obj3 && key) obj3[key] = unescapeText(fieldMatch[3]);
+      if (obj3 && fieldMatch[2] === "npc_name") namedByField.add(obj3);
       const listKey = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_LIST_FIELDS, fieldMatch[2]) ? QUEST_OBJECTIVE_LIST_FIELDS[fieldMatch[2]] : void 0;
       if (obj3 && listKey) {
         const started = `${obj3.id}:${listKey}`;
@@ -2351,8 +2488,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
           listStarted.add(started);
           obj3[listKey] = [];
         }
-        obj3[listKey].push(unescape(fieldMatch[3]));
+        obj3[listKey].push(unescapeText(fieldMatch[3]));
       }
+    }
+    for (const obj3 of namedByField) {
+      if (!(obj3.type === "talk_to_npc" || recovered.has(obj3)) || !obj3.npcName) continue;
+      if (obj3.target === obj3.npcName) delete obj3.npcId;
+      obj3.description = talkDescription(obj3.npcName, obj3.requiredCount);
     }
     const integerFieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*(\d+)\s*\)\s*\./g;
     let integerFieldMatch;
@@ -2375,6 +2517,70 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return objectives;
   }
+  function readWords(text4, start, bracket) {
+    const words = [];
+    const afterSpaces = (from) => {
+      let at = from;
+      while (at < text4.length && /\s/.test(text4[at])) at++;
+      return at;
+    };
+    for (let i = start; ; i++) {
+      const open = afterSpaces(i);
+      const close = text4[open] === "'" ? closingQuote(text4, open) : -1;
+      const after = close === -1 ? -1 : afterSpaces(close + 1);
+      if (close !== -1 && (text4[after] === "," || (bracket ? text4[after] === "]" : after === text4.length))) {
+        words.push({ text: text4.slice(open + 1, close), quoted: true, from: i, to: after });
+        i = after;
+      } else {
+        const from = i;
+        while (i < text4.length && text4[i] !== "," && !(bracket && text4[i] === "]")) i++;
+        words.push({ text: text4.slice(from, i).trim().replace(/'/g, ""), quoted: false, from, to: i });
+      }
+      if (text4[i] !== ",") return { words, end: i };
+    }
+  }
+  function listWords(text4) {
+    const { words } = readWords(text4, 0, false);
+    return { escaped: words.map((word) => word.text), words: words.map((word) => word.quoted ? unescapeText(word.text) : word.text) };
+  }
+  function parseGoalArguments(text4) {
+    const args = [];
+    let i = 0;
+    while (i < text4.length) {
+      if (text4[i] === " " || text4[i] === ",") {
+        i++;
+        continue;
+      }
+      if (text4[i] === "'") {
+        let val = "";
+        i++;
+        while (i < text4.length) {
+          if (text4[i] === "\\" && i + 1 < text4.length) {
+            val += text4[i + 1] === "'" || text4[i + 1] === "\\" ? text4.slice(i, i + 2) : text4[i + 1];
+            i += 2;
+          } else if (text4[i] === "'") {
+            i++;
+            break;
+          } else {
+            val += text4[i];
+            i++;
+          }
+        }
+        args.push(val);
+      } else if (text4[i] === "[") {
+        const { end } = readWords(text4, i + 1, true);
+        if (end === text4.length) break;
+        args.push(text4.slice(i, end + 1));
+        i = end + 1;
+      } else {
+        const start = i;
+        while (i < text4.length && text4[i] !== "," && text4[i] !== ")") i++;
+        if (i === start) break;
+        args.push(text4.slice(start, i).trim());
+      }
+    }
+    return args;
+  }
   function parseObjectiveGoal(goal) {
     const functorMatch = goal.match(/^(\w+)\(/);
     if (!functorMatch) {
@@ -2384,42 +2590,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     const functor = functorMatch[1];
     const argsStr = goal.slice(functor.length + 1, -1).trim();
-    const args = [];
-    let i = 0;
-    while (i < argsStr.length) {
-      if (argsStr[i] === " " || argsStr[i] === ",") {
-        i++;
-        continue;
-      }
-      if (argsStr[i] === "'") {
-        let val = "";
-        i++;
-        while (i < argsStr.length) {
-          if (argsStr[i] === "\\" && i + 1 < argsStr.length) {
-            val += argsStr[i + 1];
-            i += 2;
-          } else if (argsStr[i] === "'") {
-            i++;
-            break;
-          } else {
-            val += argsStr[i];
-            i++;
-          }
-        }
-        args.push(val);
-      } else if (argsStr[i] === "[") {
-        const end = argsStr.indexOf("]", i);
-        args.push(argsStr.slice(i, end + 1));
-        i = end + 1;
-      } else {
-        let val = "";
-        while (i < argsStr.length && argsStr[i] !== "," && argsStr[i] !== ")") {
-          val += argsStr[i];
-          i++;
-        }
-        args.push(val.trim());
-      }
-    }
+    const args = parseGoalArguments(argsStr);
     const twoArgGoals = {
       collect: "collect_item",
       defeat: "defeat_enemies",
@@ -2451,10 +2622,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (singleArgGoals[functor] && args.length >= 1) {
       const target = args[0];
       const count = args.length >= 2 ? parseInt(args[1]) || 1 : 1;
-      let desc = goalToDescription(functor, args);
-      if (functor === "talk_to" && count > 1) {
-        desc = `Talk to ${target} (at least ${count} turns)`;
-      }
+      const desc = functor === "talk_to" ? talkDescription(target, count) : goalToDescription(functor, args);
       const result2 = { type: singleArgGoals[functor], description: desc, target, requiredCount: count, required: count };
       if (functor === "talk_to") result2.npcId = target;
       return result2;
@@ -2514,8 +2682,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       return result2;
     }
     if (functor === "learn_words" && args.length === 1 && args[0].startsWith("[")) {
-      const words = args[0].slice(1, -1).split(",").map((w) => w.trim().replace(/'/g, ""));
-      return { type: "use_vocabulary", description: `Learn words: ${words.join(", ")}`, targetWords: words, requiredCount: words.length, required: words.length };
+      const { escaped, words } = listWords(args[0].slice(1, -1));
+      return { type: "use_vocabulary", description: `Learn words: ${escaped.join(", ")}`, targetWords: words, requiredCount: words.length, required: words.length };
     }
     if (functor === "assessment_phase" && args.length >= 2) {
       const count = args.length >= 3 ? parseInt(args[2]) || 1 : 1;
@@ -2534,24 +2702,24 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       return result2;
     }
     if (functor === "objective" && args.length >= 1) {
-      let desc = args[0];
-      const stripped = desc.replace(/[Oo]bjective\(\s*'?/g, "").replace(/'?\s*\)(?:\s*'\s*\))*\s*$/g, "").replace(/^'+|'+$/g, "").trim();
-      const buriedTerm = stripped.match(/^(visit[\s_]location|discover[\s_]location|talk[\s_]to|collect|deliver|escort)\s*\(\s*'?/i);
-      if (buriedTerm) {
-        const funcName = buriedTerm[1].replace(/\s/g, "_").toLowerCase();
-        const afterParen = stripped.slice(buriedTerm[0].length);
-        const targetName = afterParen.replace(/[')\s]+$/g, "").trim();
-        if (targetName) {
-          return { type: funcName, description: goalToDescription(funcName, [targetName]), target: targetName, requiredCount: 1, required: 1 };
+      const desc = unescapeText(args[0]);
+      const buried = buriedTerm(desc);
+      if (buried) {
+        const { functor: type, target } = buried;
+        const talk = type === "talk_to" ? recoveredTalk(desc) : void 0;
+        if (talk) {
+          const turns = parseInt(talk.turns) || 1;
+          return { type, description: talkDescription(talk.npc, turns), target: talk.npc, npcId: talk.npc, requiredCount: turns, required: turns };
         }
+        return { type, description: goalToDescription(type, [target]), target, requiredCount: 1, required: 1 };
       }
-      return { type: "objective", description: capitalize(desc), requiredCount: 1, required: 1 };
+      return { type: "objective", description: capitalize(args[0]), requiredCount: 1, required: 1 };
     }
-    return { type: functor || "custom", description: capitalize(goal.replace(/_/g, " ").replace(/'/g, "").replace(/\(.*\)/, "").trim()), requiredCount: 1, required: 1 };
+    return { type: functor || "custom", description: capitalize(withoutArguments(goal.replace(/_/g, " ").replace(/'/g, "")).trim()), requiredCount: 1, required: 1 };
   }
   function parseStringFact(content, predicate) {
     const m = content.match(new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*\\)`));
-    return m ? unescape(m[1]) : null;
+    return m ? unescapeText(m[1]) : null;
   }
   function parseAtomFact(content, predicate) {
     const m = content.match(new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\w+)\\s*\\)`));
@@ -2582,30 +2750,33 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return rewards;
   }
+  function factName(quoted, atom4) {
+    return quoted ? unescapeText(quoted) : atom4;
+  }
   function parseItemRewards(content) {
     const items = [];
-    const pattern = /quest_item_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\\\]|\\\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
+    const pattern = /quest_item_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
     let m;
     while ((m = pattern.exec(content)) !== null) {
-      items.push({ itemName: m[1] || m[2], quantity: parseInt(m[3]) });
+      items.push({ itemName: factName(m[1], m[2]), quantity: parseInt(m[3]) });
     }
     return items;
   }
   function parseSkillRewards(content) {
     const skills = [];
-    const pattern = /quest_skill_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\\\]|\\\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
+    const pattern = /quest_skill_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
     let m;
     while ((m = pattern.exec(content)) !== null) {
-      skills.push({ skillName: m[1] || m[2], level: parseInt(m[3]) });
+      skills.push({ skillName: factName(m[1], m[2]), level: parseInt(m[3]) });
     }
     return skills;
   }
   function parseUnlocks(content) {
     const unlocks = [];
-    const pattern = /quest_unlock\(\s*\w+\s*,\s*(\w+)\s*,\s*(?:'((?:[^'\\\\]|\\\\.)*)'|(\w+))\s*\)/g;
+    const pattern = /quest_unlock\(\s*\w+\s*,\s*(\w+)\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*\)/g;
     let m;
     while ((m = pattern.exec(content)) !== null) {
-      unlocks.push({ type: m[1], name: m[2] || m[3] });
+      unlocks.push({ type: m[1], name: factName(m[2], m[3]) });
     }
     return unlocks;
   }
@@ -2619,16 +2790,27 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return prereqs;
   }
   function parseCompletionCriteria(content) {
-    const m = content.match(/quest_completion\(\s*\w+\s*,\s*(.*?)\)\s*\./);
-    if (!m) return null;
-    const goal = m[1].trim();
+    const [fact] = factsOnOneLine(content, /quest_completion\(\s*\w+\s*,\s*/g, "first");
+    if (!fact) return null;
+    let goal = fact.argument.trim();
+    const list3 = goal.match(/^vocabulary_usage\(\s*\[/);
+    if (list3) {
+      const ends = /\)\s*\./g;
+      let close = fact.start + fact.argument.length;
+      for (const word of readWords(content, fact.start + list3[0].length, true).words) {
+        if (!word.quoted || close < word.from || close >= word.to) continue;
+        ends.lastIndex = word.to;
+        close = ends.exec(content)?.index;
+        if (close === void 0) break;
+      }
+      if (close !== void 0) goal = content.slice(fact.start, close).trim();
+    }
     if (goal === "all_objectives_complete") {
       return { type: "all_objectives", description: "Complete all objectives" };
     }
-    const vocabMatch = goal.match(/^vocabulary_usage\(\s*\[(.*?)\]\s*,\s*(\d+)\s*\)$/);
-    if (vocabMatch) {
-      const words = vocabMatch[1].split(",").map((w) => w.trim().replace(/'/g, ""));
-      return { type: "vocabulary_usage", requiredWords: words, requiredCount: parseInt(vocabMatch[2]) };
+    const vocabMatch = goal.match(/^vocabulary_usage\(\s*\[(.*?)\]\s*,\s*(\d+)\s*\)$/s);
+    if (vocabMatch && fact.start + goal.lastIndexOf("]") < fact.lineEnd) {
+      return { type: "vocabulary_usage", requiredWords: listWords(vocabMatch[1]).words, requiredCount: parseInt(vocabMatch[2]) };
     }
     const vocabCountMatch = goal.match(/^vocabulary_count\(\s*(\d+)\s*\)$/);
     if (vocabCountMatch) {
@@ -2641,9 +2823,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return { type: "all_objectives", description: "Complete all objectives" };
   }
   function parseFailureConditions(content) {
-    const m = content.match(/quest_failure_condition\(\s*\w+\s*,\s*(.*?)\)\s*\./);
-    if (!m) return null;
-    const goal = m[1].trim();
+    const [fact] = factsOnOneLine(content, /quest_failure_condition\(\s*\w+\s*,\s*/g, "first");
+    if (!fact) return null;
+    const first = fact.start + fact.argument.length;
+    const factEnd = nextMatch(content, factEnds());
+    const quoted = quotedSpanFinder(content);
+    let end = first;
+    for (let span = quoted(fact.start); span && span.open < end; span = quoted(span.close + 1)) {
+      if (end < span.close) end = factEnd(span.close + 1);
+    }
+    const goal = content.slice(fact.start, end < content.length ? end : first).trim();
     if (goal === "timeout") return { type: "timeout" };
     if (goal === "player_death") return { type: "player_death" };
     const repMatch = goal.match(/^reputation_below\(\s*(\d+)\s*\)$/);
@@ -2664,7 +2853,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     "dependsOn",
     "difficulty",
     "maxAttempts",
-    "targetWords"
+    "targetWords",
+    "npcName",
+    "details"
   ];
   function projectHydratedQuest(q) {
     const out = {};
@@ -2683,7 +2874,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (Array.isArray(q.prerequisiteQuestIds) && q.prerequisiteQuestIds.length > 0) {
       out.prerequisiteQuestIds = q.prerequisiteQuestIds;
     }
+    for (const k of ["itemRewards", "skillRewards", "unlocks"]) {
+      if (Array.isArray(q[k]) && q[k].length > 0) out[k] = q[k];
+    }
     if (q.completionCriteria) out.completionCriteria = q.completionCriteria;
+    if (q.failureConditions) out.failureConditions = q.failureConditions;
     if (Array.isArray(q.objectives) && q.objectives.length > 0) {
       out.objectives = q.objectives.map((o) => {
         const obj3 = {
@@ -6000,6 +6195,2560 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     };
   }
 
+  // @insimul/core/src/game-engine/quest-action-mapping.ts
+  var QUEST_ACTION_MAPPINGS = [
+    {
+      objectiveType: "collect_item",
+      eventType: "item_collected",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", fallbackObjectiveField: "target", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "collectedCount", requiredField: "itemCount", defaultRequired: 1 },
+      description: "Player collects an item into inventory"
+    },
+    {
+      objectiveType: "visit_location",
+      eventType: "location_visited",
+      matchFields: [
+        { eventField: "locationName", objectiveField: "locationName", comparison: "contains_lower", optional: true }
+      ],
+      description: "Player visits a named location"
+    },
+    {
+      objectiveType: "discover_location",
+      eventType: "location_discovered",
+      matchFields: [
+        { eventField: "locationName", objectiveField: "locationName", comparison: "contains_lower", optional: true }
+      ],
+      description: "Player discovers a new location"
+    },
+    {
+      objectiveType: "talk_to_npc",
+      eventType: "npc_talked",
+      // An objective that names its NPC only by name still names one, so no other NPC's talk completes it
+      // (PL.core-convert-talk-npc-id).
+      matchFields: [
+        { eventField: "npcId", objectiveField: "npcId", fallbackObjectiveField: "npcName", comparison: "exact", optional: true }
+      ],
+      description: "Player talks to an NPC"
+    },
+    {
+      objectiveType: "complete_reading",
+      eventType: "reading_completed",
+      matchFields: [
+        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
+      ],
+      description: "Player completes reading a text"
+    },
+    {
+      objectiveType: "answer_questions",
+      eventType: "questions_answered",
+      matchFields: [
+        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
+      ],
+      description: "Player answers comprehension questions"
+    },
+    {
+      objectiveType: "photograph_subject",
+      eventType: "photo_taken",
+      matchFields: [
+        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true },
+        { eventField: "subjectCategory", objectiveField: "targetCategory", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player photographs a subject"
+    },
+    {
+      objectiveType: "photograph_activity",
+      eventType: "photo_taken",
+      matchFields: [
+        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true },
+        { eventField: "subjectCategory", objectiveField: "targetCategory", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player photographs an activity (compound: requires matching subject activity)"
+    },
+    {
+      objectiveType: "physical_action",
+      eventType: "physical_action_completed",
+      matchFields: [
+        { eventField: "actionType", objectiveField: "actionType", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "actionsCompleted", requiredField: "actionsRequired", defaultRequired: 1 },
+      description: "Player performs a physical action at a hotspot"
+    },
+    {
+      objectiveType: "craft_item",
+      eventType: "item_crafted",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "craftedCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player crafts an item"
+    },
+    {
+      objectiveType: "eavesdrop",
+      eventType: "conversation_overheard",
+      matchFields: [
+        { eventField: "topic", objectiveField: "eavesdropTopic", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player overhears an NPC-to-NPC conversation about a topic"
+    },
+    {
+      objectiveType: "observe_activity",
+      eventType: "activity_observed",
+      matchFields: [
+        { eventField: "activity", objectiveField: "activityType", comparison: "exact", optional: true },
+        { eventField: "npcName", objectiveField: "npcName", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player observes an NPC performing an activity"
+    },
+    // ─── Inventory action mappings ──────────────────────────────────────────────
+    {
+      objectiveType: "use_item",
+      eventType: "item_used",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player uses an item from inventory"
+    },
+    {
+      objectiveType: "equip_item",
+      eventType: "item_equipped",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      description: "Player equips an item"
+    },
+    {
+      objectiveType: "drop_item",
+      eventType: "item_dropped",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      description: "Player drops an item"
+    },
+    {
+      objectiveType: "deliver_item",
+      eventType: "item_delivered",
+      matchFields: [
+        { eventField: "npcId", objectiveField: "npcId", comparison: "exact", optional: true },
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      description: "Player delivers an item to an NPC"
+    },
+    {
+      objectiveType: "buy_item",
+      eventType: "item_purchased",
+      matchFields: [
+        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player purchases an item from a merchant"
+    },
+    // ─── Text/document objective mappings ──────────────────────────────────────
+    {
+      objectiveType: "read_document",
+      eventType: "text_read",
+      matchFields: [
+        // PL.read-clue-events: the text is the objective's textId, else its target (the hydrator
+        // writes read_text(X) as target X); `any` (the converter's read_text(any)) takes every text.
+        { eventField: "textId", objectiveField: "textId", fallbackObjectiveField: "target", anyValue: "any", comparison: "exact", optional: true },
+        { eventField: "textTitle", objectiveField: "textTitle", comparison: "contains_lower", optional: true }
+      ],
+      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextRead counts them.
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player reads a document/text in the world"
+    },
+    {
+      objectiveType: "read_text",
+      eventType: "text_read",
+      matchFields: [
+        // PL.read-clue-events: the text is the objective's textId, else its target (the hydrator
+        // writes read_text(X) as target X); `any` (the converter's read_text(any)) takes every text.
+        { eventField: "textId", objectiveField: "textId", fallbackObjectiveField: "target", anyValue: "any", comparison: "exact", optional: true },
+        { eventField: "textTitle", objectiveField: "textTitle", comparison: "contains_lower", optional: true }
+      ],
+      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextRead counts them.
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player reads a text (alias for read_document)"
+    },
+    {
+      objectiveType: "find_text",
+      eventType: "text_found",
+      matchFields: [
+        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true },
+        { eventField: "textCategory", objectiveField: "textCategory", comparison: "exact", optional: true }
+      ],
+      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextFound counts them
+      // (PL.find-text-events: the generic pass skips find_text and collect_text for text_found).
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player finds/collects a text document"
+    },
+    {
+      objectiveType: "collect_text",
+      eventType: "text_found",
+      matchFields: [
+        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true },
+        { eventField: "textCategory", objectiveField: "textCategory", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player collects a text document (alias for find_text)"
+    },
+    {
+      // PL.find-text-events: the converter's read_sign(Count) names no sign, so every sign counts;
+      // QuestCompletionEngine.trackSignRead counts each sign once per objective. The quantity states
+      // progress (objective_progress/5) below requiredCount.
+      objectiveType: "read_sign",
+      eventType: "sign_read",
+      matchFields: [],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player reads a sign or other readable surface"
+    },
+    {
+      objectiveType: "comprehension_quiz",
+      eventType: "comprehension_answer",
+      matchFields: [
+        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "correctAnswers", requiredField: "requiredCorrect", defaultRequired: 1 },
+      description: "Player answers comprehension questions correctly"
+    },
+    {
+      objectiveType: "collect_clue",
+      eventType: "clue_discovered",
+      matchFields: [
+        { eventField: "clueCategory", objectiveField: "clueCategory", comparison: "exact", optional: true },
+        { eventField: "clueSource", objectiveField: "clueSource", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player discovers an investigation clue"
+    },
+    // ─── Meta-objective aliases (chapter quests use generic category names) ─────
+    {
+      objectiveType: "vocabulary",
+      eventType: "vocabulary_usage",
+      matchFields: [],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player completes a vocabulary activity (meta-objective for chapter quests)"
+    },
+    {
+      objectiveType: "conversation",
+      eventType: "npc_talked",
+      matchFields: [],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player has a conversation with an NPC (meta-objective for chapter quests)"
+    },
+    {
+      objectiveType: "grammar",
+      eventType: "grammar_demonstrated",
+      matchFields: [],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player demonstrates grammar knowledge (meta-objective for chapter quests)"
+    },
+    // ─── Pronunciation objectives ──────────────────────────────────────────────
+    {
+      objectiveType: "pronunciation_check",
+      eventType: "pronunciation_attempt",
+      matchFields: [],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player pronounces a phrase and gets scored"
+    },
+    // ─── Photography alias (photograph → photograph_subject) ──────────────────
+    {
+      objectiveType: "photograph",
+      eventType: "photo_taken",
+      matchFields: [
+        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true }
+      ],
+      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+      description: "Player photographs a subject (alias for photograph_subject)"
+    },
+    // ─── Generic action_executed mapping (catches any action for flexible quests) ─
+    {
+      objectiveType: "perform_action",
+      eventType: "action_executed",
+      matchFields: [
+        { eventField: "actionName", objectiveField: "actionName", comparison: "exact", optional: true }
+      ],
+      quantity: { currentField: "actionsCompleted", requiredField: "actionsRequired", defaultRequired: 1 },
+      description: "Player performs a specific action (generic)"
+    },
+    // ─── NPC speech act mapping ──────────────────────────────────────────────────
+    {
+      objectiveType: "receive_directions",
+      eventType: "npc_speech_act",
+      matchFields: [
+        { eventField: "npcId", objectiveField: "npcId", comparison: "exact", optional: true },
+        { eventField: "actionType", objectiveField: "speechActType", comparison: "exact", optional: true }
+      ],
+      description: "NPC performs a speech act (gives directions, teaches vocabulary, etc.)"
+    }
+  ];
+  var eventTypeIndex = /* @__PURE__ */ new Map();
+  var objectiveTypeIndex = /* @__PURE__ */ new Map();
+  function rebuildIndexes(mappings) {
+    eventTypeIndex = /* @__PURE__ */ new Map();
+    objectiveTypeIndex = /* @__PURE__ */ new Map();
+    for (const mapping of mappings) {
+      const list3 = eventTypeIndex.get(mapping.eventType) || [];
+      list3.push(mapping);
+      eventTypeIndex.set(mapping.eventType, list3);
+      if (!objectiveTypeIndex.has(mapping.objectiveType)) {
+        objectiveTypeIndex.set(mapping.objectiveType, mapping);
+      }
+    }
+  }
+  rebuildIndexes(QUEST_ACTION_MAPPINGS);
+  function getMappingsForEvent(eventType) {
+    return eventTypeIndex.get(eventType) || [];
+  }
+  function getMappingForObjective(objectiveType) {
+    return objectiveTypeIndex.get(objectiveType);
+  }
+  function matchesField(rule2, eventValue, objectiveValue) {
+    if ((objectiveValue === void 0 || objectiveValue === null || objectiveValue === "") && rule2.optional) {
+      return true;
+    }
+    if (rule2.anyValue !== void 0 && objectiveValue === rule2.anyValue) return true;
+    if (eventValue === void 0 || eventValue === null) return false;
+    if (objectiveValue === void 0 || objectiveValue === null) return false;
+    const comparison = rule2.comparison || "exact";
+    const ev = String(eventValue);
+    const ov = String(objectiveValue);
+    switch (comparison) {
+      case "exact":
+        return ev === ov;
+      case "contains":
+        return ev.includes(ov) || ov.includes(ev);
+      case "contains_lower":
+        return ev.toLowerCase().includes(ov.toLowerCase()) || ov.toLowerCase().includes(ev.toLowerCase());
+      default:
+        return ev === ov;
+    }
+  }
+  function matchesAllFields(mapping, event, objective) {
+    for (const rule2 of mapping.matchFields) {
+      if (!matchesField(rule2, event[rule2.eventField], objectiveValueFor(rule2, objective))) {
+        return false;
+      }
+    }
+    return true;
+  }
+  var isAbsent = (v) => v === void 0 || v === null || v === "";
+  function objectiveValueFor(rule2, objective) {
+    const primary = objective[rule2.objectiveField];
+    if (!isAbsent(primary) || rule2.fallbackObjectiveField === void 0) return primary;
+    return objective[rule2.fallbackObjectiveField];
+  }
+
+  // @insimul/core/src/game-engine/logic/ConversationQuestBridge.ts
+  var MIN_CONVERSATION_GOAL_CONFIDENCE = 0.7;
+
+  // @insimul/core/src/game-engine/logic/pronunciation-helpers.ts
+  var DIFFICULTY_CONFIGS = {
+    beginner: {
+      maxDistanceRatio: 0.4,
+      passThreshold: 40,
+      ignoreAccents: true,
+      ignorePunctuation: true
+    },
+    intermediate: {
+      maxDistanceRatio: 0.25,
+      passThreshold: 55,
+      ignoreAccents: true,
+      ignorePunctuation: false
+    },
+    advanced: {
+      maxDistanceRatio: 0.15,
+      passThreshold: 70,
+      ignoreAccents: false,
+      ignorePunctuation: false
+    },
+    native: {
+      maxDistanceRatio: 0.08,
+      passThreshold: 85,
+      ignoreAccents: false,
+      ignorePunctuation: false
+    }
+  };
+  var PRONUNCIATION_RETRY_THRESHOLD = 60;
+  function hintPenaltyMultiplier(hints, hintsRevealed) {
+    if (!hints || hints.length === 0 || hintsRevealed <= 0) return 1;
+    let totalPenalty = 0;
+    for (let i = 0; i < hintsRevealed && i < hints.length; i++) {
+      totalPenalty += hints[i].scorePenalty;
+    }
+    return Math.max(0, 1 - totalPenalty);
+  }
+  function applyHintPenalty(rawScore, hints, hintsRevealed) {
+    return Math.max(0, rawScore * hintPenaltyMultiplier(hints, hintsRevealed));
+  }
+  function wordResultsToFeedback(wordResults) {
+    return wordResults.filter((w) => w.match !== "extra").map((w) => ({
+      word: w.expected,
+      status: w.match === "missed" ? "missed" : w.similarity >= 0.9 ? "good" : w.similarity >= 0.6 ? "acceptable" : "needs_work",
+      similarity: w.similarity
+    }));
+  }
+  var CORRECTION_TEMPLATES = {
+    encouraging: {
+      close: [
+        `"{npc} smiles warmly" Almost! You said "{input}" \u2014 try "{correct}" instead. You're so close!`,
+        '"{npc} nods encouragingly" Good try! The right way to say it is "{correct}". Keep it up!',
+        '"{npc} tilts their head" Not quite, but I can see what you meant. It should be "{correct}".'
+      ],
+      far: [
+        `"{npc} smiles patiently" That's not quite right, but don't worry! The word you're looking for is "{correct}".`,
+        '"{npc} gestures kindly" Let me help \u2014 you want to say "{correct}". Try again!'
+      ],
+      generic: [
+        `"{npc} gives a reassuring look" Not quite, but you're learning! Try again.`,
+        `"{npc} encourages you" Keep trying, you'll get it!`
+      ]
+    },
+    strict: {
+      close: [
+        `"{npc} shakes their head" No. It's "{correct}", not "{input}". Pay attention to the details.`,
+        '"{npc} corrects you firmly" Close, but incorrect. The proper form is "{correct}".'
+      ],
+      far: [
+        '"{npc} frowns" That is wrong. The correct answer is "{correct}". Study harder.',
+        '"{npc} crosses their arms" Incorrect. You need to say "{correct}". Practice more.'
+      ],
+      generic: [
+        `"{npc} looks unimpressed" That's not right. Try again, and think carefully this time.`,
+        '"{npc} taps their foot" Incorrect. Focus and try once more.'
+      ]
+    },
+    humorous: {
+      close: [
+        `"{npc} chuckles" Ha! Close, but you just said something funny. It's "{correct}", not "{input}"!`,
+        '"{npc} grins" Almost! But what you said means... well, never mind. Try "{correct}".'
+      ],
+      far: [
+        `"{npc} laughs" Oh my! That's... creative, but the word is "{correct}". Let me teach you!`,
+        `"{npc} wipes a tear of laughter" You just asked for a dancing goat! It's "{correct}".`
+      ],
+      generic: [
+        '"{npc} smirks" Nice try, but not quite! Want to give it another shot?',
+        `"{npc} laughs good-naturedly" That was entertaining, but let's try again!`
+      ]
+    },
+    patient: {
+      close: [
+        `"{npc} speaks slowly" You're very close. Listen carefully: "{correct}". Can you hear the difference?`,
+        '"{npc} repeats gently" Almost right. Let me say it again: "{correct}". The key part is slightly different.'
+      ],
+      far: [
+        '"{npc} pauses thoughtfully" Let me show you step by step. The phrase is "{correct}". Try saying it with me.',
+        '"{npc} sits down beside you" No rush. The word is "{correct}". Take your time and try again.'
+      ],
+      generic: [
+        `"{npc} waits patiently" That wasn't quite right, but learning takes time. Shall we try again?`,
+        `"{npc} gives a gentle nod" Not yet, but you're on the right path. Let's keep going.`
+      ]
+    },
+    scholarly: {
+      close: [
+        '"{npc} adjusts their glasses" Interesting attempt. Linguistically, the correct form is "{correct}" \u2014 note the morphological difference from "{input}".',
+        '"{npc} strokes their chin" Close! "{correct}" follows the conjugation pattern of this verb class. Your "{input}" was off by the suffix.'
+      ],
+      far: [
+        '"{npc} consults a book" The etymologically correct form is "{correct}". This derives from the root that means...',
+        '"{npc} points to a chart" The proper term is "{correct}". In this language family, the phonemic structure requires...'
+      ],
+      generic: [
+        '"{npc} looks scholarly" Not quite. Consider the grammatical rules we discussed. Try once more.',
+        '"{npc} taps the textbook" Review the pattern and attempt it again.'
+      ]
+    }
+  };
+  var PRAISE_TEMPLATES = {
+    encouraging: {
+      excellent: ['"{npc} beams with pride" Perfect! You said it beautifully!', '"{npc} claps" Wonderful! That was flawless!'],
+      good: [`"{npc} smiles" Very good! You're making great progress!`, '"{npc} nods approvingly" Nice work! Keep it up!'],
+      okay: [`"{npc} gives a thumbs up" That works! You're getting there!`, '"{npc} nods" Good enough to be understood. Keep practicing!']
+    },
+    strict: {
+      excellent: ['"{npc} gives a rare nod of approval" Correct. Well done.', '"{npc} looks satisfied" Precisely right.'],
+      good: ['"{npc} nods curtly" Acceptable. Your pronunciation could still improve.', '"{npc}" Adequate. Continue practicing.'],
+      okay: ['"{npc} sighs" It will do. But strive for perfection.', '"{npc}" Barely passable. Do better next time.']
+    },
+    humorous: {
+      excellent: [`"{npc} does a little dance" You nailed it! I'm out of a job!`, '"{npc} gasps" Wait, did you just say that perfectly?!'],
+      good: [`"{npc} grins" Hey, that was pretty good! Maybe you'll be fluent by next century.`, '"{npc} applauds" Not bad at all!'],
+      okay: ['"{npc} shrugs with a smile" Close enough! At least nobody will run away screaming.', `"{npc} winks" That'll do!`]
+    },
+    patient: {
+      excellent: [`"{npc} smiles warmly" Beautiful. You've been practicing, haven't you?`, `"{npc} nods slowly" Perfect. I'm very proud of you.`],
+      good: [`"{npc} looks pleased" Very good. You're making steady progress.`, '"{npc} smiles" Well done. Each time it gets easier.'],
+      okay: [`"{npc} nods gently" That's coming along nicely. Keep at it.`, `"{npc}" You're improving. Every attempt counts.`]
+    },
+    scholarly: {
+      excellent: ['"{npc} marks their notes" Exemplary. Your phonemic accuracy is remarkable.', '"{npc} nods" Textbook perfect. You have an ear for this.'],
+      good: ['"{npc} scribbles a note" Good command of the morphology. Minor improvements possible.', '"{npc}" Solid performance. Your grasp of the syntax is evident.'],
+      okay: ['"{npc} adjusts their glasses" Functionally correct. The prosody needs refinement.', '"{npc}" Understandable. Work on the tonal patterns.']
+    }
+  };
+  function pick(arr6, rng = Math.random) {
+    return arr6[Math.floor(rng() * arr6.length)];
+  }
+  function generateCorrectionResponse(input, correct, score, ctx, rng = Math.random) {
+    const templates = CORRECTION_TEMPLATES[ctx.style];
+    const bucket = score >= 30 && correct ? templates.close : correct ? templates.far : templates.generic;
+    return pick(bucket, rng).replace("{npc}", ctx.npcName).replace("{correct}", correct).replace("{input}", input);
+  }
+  function generatePraiseResponse(score, ctx, rng = Math.random) {
+    const templates = PRAISE_TEMPLATES[ctx.style];
+    const bucket = score >= 90 ? templates.excellent : score >= 70 ? templates.good : templates.okay;
+    return pick(bucket, rng).replace("{npc}", ctx.npcName);
+  }
+
+  // @insimul/core/src/game-engine/logic/QuestCompletionEngine.ts
+  var QUEST_EVENT_TYPE_HANDLED = {
+    text_read: ["read_text", "read_document"],
+    clue_discovered: ["collect_clue"],
+    // PL.find-text-events: one text_found put a find_text of requiredCount 3 at 2 (trackTextFound and
+    // the mapping's quantity each added one); sign_read is decided by trackSignRead alone.
+    text_found: ["find_text", "collect_text"],
+    sign_read: ["read_sign"],
+    // PL.core-language-host-event (U110(4) Q5): one pronunciation_attempt put a pronunciation_check
+    // of requiredCount 2 at 2 (trackPronunciationAttempt and the mapping's quantity each added one),
+    // and a FAILED attempt completed one of requiredCount 1 (the mapping reads no `passed`).
+    pronunciation_attempt: ["pronunciation_check"],
+    // PL.core-language-host-event round 2 (M1): one vocabulary_usage put a 'vocabulary' (chapter-quest
+    // meta) objective of requiredCount 4 at 2 (trackVocabularyUsage and the mapping's quantity each
+    // added one); trackVocabularyUsage alone decides it, each word once, with its default (10).
+    vocabulary_usage: ["vocabulary"],
+    // PL.core-grammar-objective-type (U120(4)): one grammar_demonstrated put a grammar objective of
+    // requiredCount 2 at 2 and completed one with no requiredCount at once (trackGrammarDemonstrated
+    // added its patternCount and the mapping's quantity, default 1, added one more);
+    // trackGrammarDemonstrated alone decides it, with its default (2).
+    grammar_demonstrated: ["grammar"]
+  };
+  var _QuestCompletionEngine = class _QuestCompletionEngine {
+    constructor() {
+      __publicField(this, "quests", []);
+      __publicField(this, "onObjectiveCompleted", null);
+      __publicField(this, "onObjectiveProgress", null);
+      __publicField(this, "onQuestCompleted", null);
+      __publicField(this, "onPronunciationFeedback", null);
+      __publicField(this, "correctionContext", null);
+      /** The objectives that were locked when the current host event began (`trackHostEvent`); null outside one. */
+      __publicField(this, "lockedAtEventStart", null);
+    }
+    // ── Quest management ────────────────────────────────────────────────────
+    addQuest(quest) {
+      if (quest.objectives) {
+        for (const obj3 of quest.objectives) {
+          const normalized = normalizeObjectiveType(obj3.type);
+          if (normalized) obj3.type = normalized;
+        }
+      }
+      this.quests.push(quest);
+    }
+    removeQuest(questId) {
+      const idx = this.quests.findIndex((q) => q.id === questId);
+      if (idx !== -1) this.quests.splice(idx, 1);
+    }
+    getQuests() {
+      return this.quests;
+    }
+    clear() {
+      this.quests = [];
+    }
+    // ── Callbacks ───────────────────────────────────────────────────────────
+    setOnObjectiveCompleted(cb) {
+      this.onObjectiveCompleted = cb;
+    }
+    setOnObjectiveProgress(cb) {
+      this.onObjectiveProgress = cb;
+    }
+    setOnQuestCompleted(cb) {
+      this.onQuestCompleted = cb;
+    }
+    setOnPronunciationFeedback(cb) {
+      this.onPronunciationFeedback = cb;
+    }
+    // ── Correction context (for NPC correction/praise responses) ────────────
+    /** Set the active NPC context for generating correction responses during
+     *  pronunciation/utterance evaluation. */
+    setCorrectionContext(ctx) {
+      this.correctionContext = ctx;
+    }
+    /** Clear the active correction context (e.g. when leaving a conversation). */
+    clearCorrectionContext() {
+      this.correctionContext = null;
+    }
+    /** Read the current correction context (null if none). */
+    getCorrectionContext() {
+      return this.correctionContext;
+    }
+    // ── Hints ───────────────────────────────────────────────────────────────
+    /**
+     * Reveal the next hint on an objective, incrementing the reveal count.
+     * Returns the hint text (or null if no more hints available). Each revealed
+     * hint applies its `scorePenalty` to the effective score of future
+     * successful attempts.
+     */
+    revealHint(questId, objectiveId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return null;
+      const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
+      if (!obj3) return null;
+      const hints = obj3.hints ?? [];
+      const revealed = obj3.hintsRevealed ?? 0;
+      if (revealed >= hints.length) return null;
+      const hint = hints[revealed];
+      obj3.hintsRevealed = revealed + 1;
+      return hint.text;
+    }
+    // ── Unified event dispatch ──────────────────────────────────────────────
+    trackEvent(event) {
+      switch (event.type) {
+        case "npc_conversation":
+          this.trackNPCConversation(event.npcId, event.questId);
+          break;
+        case "vocabulary_usage":
+          this.trackVocabularyUsage(event.word, event.questId);
+          break;
+        case "conversation_turn":
+          this.trackConversationTurn(event.keywords, event.questId);
+          break;
+        case "collect_item_by_name":
+          this.trackCollectedItemByName(event.itemName, event.questId);
+          break;
+        case "item_delivery":
+          this.trackItemDelivery(event.npcId, event.playerItemNames, event.questId);
+          break;
+        case "inventory_check":
+          this.checkInventoryObjectives(event.playerItemNames, event.questId);
+          break;
+        case "enemy_defeat":
+          this.trackEnemyDefeat(event.enemyType, event.questId);
+          break;
+        case "item_crafted":
+          this.trackItemCrafted(event.itemId, event.questId);
+          break;
+        case "location_discovery":
+          this.trackLocationVisit(event.locationId, event.locationName || event.locationId, event.questId);
+          break;
+        case "arrival":
+          this.trackArrival(event.npcOrItemId, event.destinationReached, event.questId);
+          break;
+        case "reputation_gain":
+          this.trackReputationGain(event.factionId, event.amount, event.questId);
+          break;
+        case "listening_answer":
+          this.trackListeningAnswer(event.isCorrect, event.questId);
+          break;
+        case "translation_attempt":
+          this.trackTranslationAttempt(event.isCorrect, event.questId);
+          break;
+        case "navigation_waypoint":
+          this.trackNavigationWaypoint(event.questId);
+          break;
+        case "pronunciation_attempt":
+          this.trackPronunciationAttempt(event.passed, event.questId, event.score, event.phrase);
+          break;
+        case "location_visit":
+          this.completeObjective(event.questId, event.objectiveId);
+          break;
+        case "objective_direct_complete":
+          this.completeObjective(event.questId, event.objectiveId);
+          break;
+        case "conversation_initiation":
+          this.trackConversationInitiation(event.npcId, event.accepted, event.responseQuality, event.questId);
+          break;
+        case "writing_submitted":
+          this.trackWritingSubmission(event.text, event.wordCount, event.questId);
+          break;
+        case "teach_word":
+          this.trackTeachWord(event.npcId, event.word, event.questId);
+          break;
+        case "teach_phrase_to_npc":
+          this.trackTeachPhrase(event.npcId, event.phrase, event.questId);
+          break;
+        case "object_identified":
+          this.trackObjectIdentified(event.objectName, event.questId, event.objectId);
+          break;
+        case "object_examined":
+          this.trackObjectExamined(event.objectName, event.questId);
+          break;
+        case "sign_read":
+          this.trackSignRead(event.signId, event.questId);
+          break;
+        case "object_pointed_and_named":
+          this.trackPointAndName(event.objectName, event.questId);
+          break;
+        case "npc_conversation_turn":
+          this.trackNpcConversationTurn(event.npcId, event.topicTag, event.questId);
+          break;
+        case "gift_given":
+          this.trackGiftGiven(event.npcId, event.itemName, event.questId);
+          break;
+        case "direction_step_completed":
+          this.trackDirectionStep(event.questId);
+          break;
+        case "food_ordered":
+          this.trackFoodOrdered(event.itemName, event.merchantId, event.businessType, event.questId);
+          break;
+        case "price_haggled":
+          this.trackPriceHaggled(event.itemName, event.merchantId, event.typedWord, event.questId);
+          break;
+        case "text_found":
+          this.trackTextFound(event.textId, event.textName, event.questId, event.textCategory);
+          break;
+        case "text_read":
+          this.trackTextRead(event.textId, event.questId, event.textTitle);
+          break;
+        case "comprehension_answer":
+          this.trackComprehensionAnswer(event.isCorrect, event.questId);
+          break;
+        case "clue_discovered":
+          this.trackClueFound(event.clueId, event.clueCategory, event.clueSource, event.questId);
+          break;
+        case "photo_taken":
+          this.trackPhotoTaken(event.subjectName, event.subjectCategory, event.subjectActivity, event.questId);
+          break;
+        case "assessment_phase_completed":
+          this.completeObjective(event.questId, event.objectiveId);
+          break;
+        case "reading_completed":
+          this.trackByTrigger("reading_completed", event.questId);
+          this.forEachObjective(event.questId, ["reading", "arrival_reading", "departure_reading"], (quest, obj3) => {
+            this.completeObjective(quest.id, obj3.id);
+          });
+          break;
+        case "listening_completed":
+          this.trackByTrigger("listening_completed", event.questId);
+          this.forEachObjective(event.questId, ["listening", "arrival_listening", "departure_listening"], (quest, obj3) => {
+            this.completeObjective(quest.id, obj3.id);
+          });
+          break;
+        case "npc_talked":
+          this.trackByTrigger("npc_talked", event.questId);
+          this.forEachObjective(event.questId, ["initiate_conversation", "arrival_initiate_conversation"], (quest, obj3) => {
+            if (obj3.npcId && obj3.npcId !== event.npcId) return;
+            this.completeObjective(quest.id, obj3.id);
+          });
+          break;
+        case "conversation_assessment_completed":
+          this.forEachObjective(event.questId, ["conversation", "arrival_conversation", "departure_conversation", "periodic_conversational"], (quest, obj3) => {
+            if (obj3.npcId && obj3.npcId !== event.npcId) return;
+            obj3.currentCount = event.turnCount;
+            const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
+            if (event.turnCount >= required2) {
+              this.completeObjective(quest.id, obj3.id);
+            }
+          });
+          break;
+        case "conversational_action":
+          this.trackConversationalAction(event.action, event.npcId, event.topic, event.questId);
+          break;
+        case "conversation_turn_counted":
+          this.trackConversationTurnCounted(event.npcId, event.totalTurns, event.meaningfulTurns, event.questId);
+          break;
+        case "physical_action":
+          this.trackPhysicalAction(event.actionType, event.itemsProduced, event.questId);
+          break;
+        case "activity_observed":
+          this.trackActivityObserved(event.npcId, event.npcName, event.activity, event.durationSeconds, event.questId);
+          break;
+        case "activity_photographed":
+          this.trackActivityPhotographed(event.npcId, event.npcName, event.activity, event.questId);
+          break;
+        case "conversation_goal_evaluated":
+          this.trackConversationGoalResult(event.questId, event.objectiveId, event.goalMet, event.confidence, event.extractedInfo);
+          break;
+        case "eavesdrop":
+          this.trackEavesdrop(event.npcId1, event.npcId2, event.topic, event.languageUsed, event.questId);
+          break;
+        case "assessment_completed_event":
+          this.forEachObjective(event.questId, "complete_assessment", (quest, obj3) => {
+            this.completeObjective(quest.id, obj3.id);
+          });
+          break;
+        case "grammar_demonstrated":
+          this.trackGrammarDemonstrated(event.patternCount, event.questId);
+          break;
+        case "item_purchased":
+          this.trackItemPurchased(event.itemName, event.merchantId, event.questId);
+          break;
+        case "item_sold":
+          this.trackItemSold(event.itemName, event.questId);
+          break;
+        case "listen_and_repeat_passed":
+          this.trackListenAndRepeat(event.passed, event.phrase, event.questId);
+          break;
+        case "friendship_changed":
+          this.trackFriendshipBuilt(event.npcId, event.relationshipStrength, event.questId);
+          break;
+        case "listening_graded":
+          this.trackListeningGraded(event.questId, event.passed);
+          break;
+      }
+      this.handleGameEvent(event, QUEST_EVENT_TYPE_HANDLED[event.type]);
+    }
+    /**
+     * Evaluate several dispatched events as ONE host event (P3.core). Every objective that is locked
+     * (`dependsOn`, `order`) before the first dispatch stays locked, neither completed nor counted,
+     * until the last dispatch has run, whatever the dispatch order and whichever path handles an
+     * event (a type handler, `trackByTrigger`, the generic QAM pass). So one host event never
+     * completes an objective and the one it unlocks, even when it is dispatched as several events
+     * or one event reaches several paths. `trackEvent` on its own keeps its existing behaviour.
+     */
+    trackHostEvent(events) {
+      if (this.lockedAtEventStart !== null) {
+        for (const event of events) this.trackEvent(event);
+        return;
+      }
+      const locked = /* @__PURE__ */ new Set();
+      for (const quest of this.quests) {
+        for (const obj3 of quest.objectives || []) {
+          if (!obj3.completed && this.isObjectiveLocked(quest, obj3)) locked.add(obj3);
+        }
+      }
+      this.lockedAtEventStart = locked;
+      try {
+        for (const event of events) this.trackEvent(event);
+      } finally {
+        this.lockedAtEventStart = null;
+      }
+    }
+    // ── Core completion logic ───────────────────────────────────────────────
+    completeObjective(questId, objectiveId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return false;
+      const objective = quest.objectives?.find((o) => o.id === objectiveId);
+      if (!objective || objective.completed) return false;
+      if (this.isObjectiveLocked(quest, objective)) return false;
+      objective.completed = true;
+      const required2 = objective.requiredCount ?? 1;
+      objective.currentCount = Math.max(objective.currentCount ?? 0, required2);
+      this.onObjectiveCompleted?.(questId, objectiveId);
+      const allComplete = quest.objectives?.every((o) => o.completed);
+      if (allComplete) {
+        this.onQuestCompleted?.(questId);
+      }
+      return true;
+    }
+    /**
+     * Check if an objective is locked due to unmet dependencies.
+     * An objective is locked if:
+     * 1. It has `dependsOn` IDs and any of those objectives are incomplete, OR
+     * 2. It has an `order` value and any objective with a lower `order` is incomplete.
+     */
+    isObjectiveLocked(quest, objective) {
+      if (this.lockedAtEventStart?.has(objective)) return true;
+      const objectives = quest.objectives || [];
+      if (objective.dependsOn && objective.dependsOn.length > 0) {
+        for (const depId of objective.dependsOn) {
+          const dep = objectives.find((o) => o.id === depId);
+          if (dep && !dep.completed) return true;
+        }
+      }
+      if (objective.order != null) {
+        for (const other of objectives) {
+          if (other.id === objective.id) continue;
+          if (other.order != null && other.order < objective.order && !other.completed) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    /**
+     * Get all currently available (unlocked, incomplete) objectives for a quest.
+     */
+    getAvailableObjectives(questId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return [];
+      return (quest.objectives || []).filter(
+        (o) => !o.completed && !this.isObjectiveLocked(quest, o)
+      );
+    }
+    /**
+     * Unified check: is a specific objective complete?
+     * All UI components should use this instead of reading objective fields directly.
+     */
+    isObjectiveComplete(questId, objectiveId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return false;
+      const objective = quest.objectives?.find((o) => o.id === objectiveId);
+      return !!objective?.completed;
+    }
+    /**
+     * Check if all objectives for a quest are complete.
+     */
+    isQuestComplete(questId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest?.objectives?.length) return false;
+      return quest.objectives.every((o) => o.completed);
+    }
+    /**
+     * Get all locked (incomplete, dependencies not met) objectives for a quest.
+     */
+    getLockedObjectives(questId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return [];
+      return (quest.objectives || []).filter(
+        (o) => !o.completed && this.isObjectiveLocked(quest, o)
+      );
+    }
+    // ── Type-specific tracking methods ──────────────────────────────────────
+    trackNPCConversation(npcId, questId) {
+      this.forEachObjective(questId, ["talk_to_npc", "introduce_self", "ask_for_directions"], (quest, obj3) => {
+        if (obj3.npcId === npcId) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackConversationInitiation(npcId, accepted, responseQuality, questId) {
+      if (!accepted) return;
+      this.forEachObjective(questId, "conversation_initiation", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (responseQuality !== void 0) {
+          obj3.responseQuality = responseQuality;
+        }
+        const minQuality = obj3.minResponseQuality ?? 0;
+        const meetsQuality = (responseQuality ?? 100) >= minQuality;
+        if (obj3.currentCount >= (obj3.requiredCount || 1) && meetsQuality) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // Also track against 'vocabulary' objective type (alias used in some quests)
+    trackVocabularyUsage(word, questId) {
+      const lowerWord = word.toLowerCase();
+      this.forEachObjective(questId, ["use_vocabulary", "collect_vocabulary", "vocabulary"], (quest, obj3) => {
+        if (obj3.targetWords && obj3.targetWords.length > 0) {
+          if (!obj3.targetWords.some((w) => String(w).toLowerCase() === lowerWord)) return;
+        }
+        obj3.wordsUsed = obj3.wordsUsed || [];
+        if (obj3.wordsUsed.includes(lowerWord)) return;
+        obj3.wordsUsed.push(lowerWord);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        const required2 = obj3.requiredCount || getDefaultRequiredCount("use_vocabulary");
+        if (obj3.currentCount >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
+        }
+      });
+    }
+    trackConversationTurn(keywords, questId) {
+      this.forEachObjective(questId, ["complete_conversation", "conversation"], (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
+        if (obj3.currentCount >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
+        }
+      });
+    }
+    // ── Missing objective type handlers (added for full quest coverage) ────
+    trackGrammarDemonstrated(patternCount, questId) {
+      this.forEachObjective(questId, "grammar", (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + patternCount;
+        const required2 = obj3.requiredCount || getDefaultRequiredCount("grammar");
+        if (obj3.currentCount >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
+        }
+      });
+    }
+    trackItemPurchased(itemName, merchantId, questId) {
+      this.forEachObjective(questId, "buy_item", (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackItemSold(itemName, questId) {
+      this.forEachObjective(questId, "sell_item", (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackListenAndRepeat(passed, phrase, questId) {
+      this.forEachObjective(questId, "listen_and_repeat", (quest, obj3) => {
+        if (!passed) return;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || getDefaultRequiredCount("listen_and_repeat"))) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackFriendshipBuilt(npcId, relationshipStrength, questId) {
+      this.forEachObjective(questId, "build_friendship", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        const threshold = obj3.requiredStrength ?? OBJECTIVE_TYPE_DEFAULTS["build_friendship"]?.requiredStrength ?? 0.5;
+        if (relationshipStrength >= threshold) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    /**
+     * Track a collected item against collect_item objectives.
+     * Supports exact match, partial match (objective 'herbs' matches 'Healing Herbs'),
+     * and category match. Handles quantity-based objectives (itemCount/collectedCount).
+     * Returns matched quest/objective info for notification display.
+     */
+    trackCollectedItemByName(itemName, questId, category) {
+      const key = itemName.toLowerCase();
+      const catKey = category?.toLowerCase();
+      const matches = [];
+      this.forEachObjective(questId, "collect_item", (quest, obj3) => {
+        const objName = (obj3.itemName || "").toLowerCase();
+        if (!objName) return;
+        const exactMatch = objName === key;
+        const substringMatch = key.includes(objName) || objName.includes(key);
+        const categoryExact = catKey ? objName === catKey : false;
+        const categorySubstring = catKey ? catKey.includes(objName) || objName.includes(catKey) : false;
+        const objWords = objName.split(/\s+/);
+        const keyWords = key.split(/\s+/);
+        const wordOverlap = objWords.some((w) => w.length >= 3 && keyWords.includes(w)) || keyWords.some((w) => w.length >= 3 && objWords.includes(w));
+        if (!exactMatch && !substringMatch && !categoryExact && !categorySubstring && !wordOverlap) return;
+        const required2 = obj3.itemCount || 1;
+        obj3.collectedCount = (obj3.collectedCount || 0) + 1;
+        if (obj3.collectedCount >= required2) {
+          if (this.completeObjective(quest.id, obj3.id)) {
+            matches.push({ questId: quest.id, objectiveId: obj3.id, questName: "", objectiveDescription: obj3.description, completed: true, current: obj3.collectedCount, required: required2 });
+          }
+        } else {
+          matches.push({ questId: quest.id, objectiveId: obj3.id, questName: "", objectiveDescription: obj3.description, completed: false, current: obj3.collectedCount, required: required2 });
+        }
+      });
+      return matches;
+    }
+    trackItemDelivery(npcId, playerItemNames, questId) {
+      const normalizedItems = playerItemNames.map((n) => n.toLowerCase());
+      this.forEachObjective(questId, "deliver_item", (quest, obj3) => {
+        const matchesNpc = obj3.npcId === npcId || !obj3.npcId;
+        const matchesItem = obj3.itemName && normalizedItems.includes(obj3.itemName.toLowerCase());
+        if (matchesNpc && matchesItem) {
+          obj3.delivered = true;
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    checkInventoryObjectives(playerItemNames, questId) {
+      const normalizedItems = playerItemNames.map((n) => n.toLowerCase());
+      this.forEachObjective(questId, ["collect_item", "collect_items"], (quest, obj3) => {
+        const objName = (obj3.itemName || "").toLowerCase();
+        if (!objName) return;
+        const matched2 = normalizedItems.some((n) => n === objName || n.includes(objName) || objName.includes(n));
+        if (matched2) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackEnemyDefeat(enemyType, questId) {
+      this.forEachObjective(questId, "defeat_enemies", (quest, obj3) => {
+        if (obj3.enemyType === enemyType || !obj3.enemyType) {
+          obj3.enemiesDefeated = (obj3.enemiesDefeated || 0) + 1;
+          if (obj3.enemiesDefeated >= (obj3.enemiesRequired || 1)) {
+            this.completeObjective(quest.id, obj3.id);
+          }
+        }
+      });
+    }
+    trackItemCrafted(itemId, questId) {
+      this.forEachObjective(questId, "craft_item", (quest, obj3) => {
+        if (obj3.craftedItemId === itemId) {
+          obj3.craftedCount = (obj3.craftedCount || 0) + 1;
+          if (obj3.craftedCount >= (obj3.requiredCount || 1)) {
+            this.completeObjective(quest.id, obj3.id);
+          }
+        }
+      });
+    }
+    trackPhysicalAction(actionType, itemsProduced, questId) {
+      this.forEachObjective(questId, ["perform_physical_action", "physical_action"], (quest, obj3) => {
+        if (obj3.actionType && obj3.actionType !== actionType) return;
+        obj3.actionsCompleted = (obj3.actionsCompleted || 0) + 1;
+        if (obj3.actionsCompleted >= (obj3.actionsRequired || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+      for (const itemName of itemsProduced) {
+        this.trackCollectedItemByName(itemName, questId);
+      }
+      for (const itemName of itemsProduced) {
+        this.forEachObjective(questId, "craft_item", (quest, obj3) => {
+          if (obj3.craftedItemId === itemName || obj3.itemName === itemName) {
+            obj3.craftedCount = (obj3.craftedCount || 0) + 1;
+            if (obj3.craftedCount >= (obj3.requiredCount || 1)) {
+              this.completeObjective(quest.id, obj3.id);
+            }
+          }
+        });
+      }
+    }
+    trackLocationVisit(locationId, locationName, questId) {
+      const lowerName = locationName.toLowerCase();
+      const lowerId = locationId.toLowerCase();
+      this.forEachObjective(questId, ["visit_location", "discover_location"], (quest, obj3) => {
+        const objName = (obj3.locationName || "").toLowerCase();
+        if (!objName) return;
+        if (objName === lowerId || objName === lowerName || lowerName.includes(objName) || objName.includes(lowerName)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    /** @deprecated Use trackLocationVisit instead */
+    trackLocationDiscovery(locationId, questId) {
+      this.trackLocationVisit(locationId, locationId, questId);
+    }
+    trackArrival(npcOrItemId, destinationReached, questId) {
+      this.forEachObjective(questId, ["escort_npc", "deliver_item"], (quest, obj3) => {
+        if (destinationReached) {
+          if (obj3.type === "escort_npc") {
+            obj3.arrived = true;
+          } else {
+            obj3.delivered = true;
+          }
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackReputationGain(factionId, amount, questId) {
+      this.forEachObjective(questId, "gain_reputation", (quest, obj3) => {
+        if (obj3.factionId === factionId) {
+          obj3.reputationGained = (obj3.reputationGained || 0) + amount;
+          if (obj3.reputationGained >= (obj3.reputationRequired || OBJECTIVE_TYPE_DEFAULTS["gain_reputation"]?.reputationRequired || 100)) {
+            this.completeObjective(quest.id, obj3.id);
+          }
+        }
+      });
+    }
+    trackListeningAnswer(isCorrect, questId) {
+      this.forEachObjective(questId, "listening_comprehension", (quest, obj3) => {
+        obj3.questionsAnswered = (obj3.questionsAnswered || 0) + 1;
+        if (isCorrect) {
+          obj3.questionsCorrect = (obj3.questionsCorrect || 0) + 1;
+        }
+        obj3.currentCount = obj3.questionsAnswered;
+        const required2 = obj3.requiredCount || obj3.comprehensionQuestions?.length || getDefaultRequiredCount("listening_comprehension");
+        if (obj3.questionsCorrect >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackTranslationAttempt(isCorrect, questId) {
+      this.forEachObjective(questId, "translation_challenge", (quest, obj3) => {
+        if (isCorrect) {
+          obj3.translationsCorrect = (obj3.translationsCorrect || 0) + 1;
+        }
+        obj3.translationsCompleted = (obj3.translationsCompleted || 0) + 1;
+        obj3.currentCount = obj3.translationsCorrect || 0;
+        const required2 = obj3.requiredCount || obj3.translationPhrases?.length || getDefaultRequiredCount("translation_challenge");
+        if (obj3.translationsCorrect >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackNavigationWaypoint(questId) {
+      let result2 = null;
+      this.forEachObjective(questId, "navigate_language", (quest, obj3) => {
+        obj3.waypointsReached = (obj3.waypointsReached || 0) + 1;
+        obj3.stepsCompleted = obj3.waypointsReached;
+        const waypoints = obj3.navigationWaypoints || [];
+        const nextIdx = obj3.waypointsReached;
+        if (nextIdx >= (obj3.stepsRequired || waypoints.length)) {
+          this.completeObjective(quest.id, obj3.id);
+          result2 = { nextWaypointIndex: nextIdx, completed: true, objective: obj3 };
+        } else {
+          result2 = { nextWaypointIndex: nextIdx, completed: false, objective: obj3 };
+        }
+      });
+      return result2;
+    }
+    trackPronunciationAttempt(passed, questId, score, phrase, options) {
+      const pronunciationTypes = ["pronunciation_check", "listen_and_repeat", "speak_phrase"];
+      this.forEachObjective(questId, pronunciationTypes, (quest, obj3) => {
+        if (obj3.completed || obj3.failed) return;
+        let effectivePassed = passed;
+        if (obj3.difficulty && score !== void 0) {
+          const threshold = DIFFICULTY_CONFIGS[obj3.difficulty].passThreshold;
+          effectivePassed = score >= threshold;
+        }
+        const isPronunciationRetry = !effectivePassed && score !== void 0 && score < PRONUNCIATION_RETRY_THRESHOLD;
+        const effectiveScore = score === void 0 ? 0 : applyHintPenalty(score, obj3.hints, obj3.hintsRevealed ?? 0);
+        if (score !== void 0) {
+          if (!obj3.pronunciationScores) obj3.pronunciationScores = [];
+          obj3.pronunciationScores.push(score);
+          if (score > (obj3.pronunciationBestScore ?? 0)) {
+            obj3.pronunciationBestScore = score;
+          }
+        }
+        if (options?.wordResults && options.wordResults.length > 0) {
+          obj3.wordFeedback = wordResultsToFeedback(options.wordResults);
+        }
+        if (!isPronunciationRetry) {
+          obj3.attempts = (obj3.attempts ?? 0) + 1;
+          if (!effectivePassed && obj3.maxAttempts && obj3.maxAttempts > 0 && obj3.attempts >= obj3.maxAttempts) {
+            obj3.failed = true;
+          }
+          if (effectivePassed) {
+            obj3.currentCount = (obj3.currentCount || 0) + 1;
+            obj3.totalScore = (obj3.totalScore ?? 0) + effectiveScore;
+            const required2 = obj3.requiredCount || getDefaultRequiredCount("pronunciation_check");
+            if (obj3.currentCount >= required2) {
+              const scores = obj3.pronunciationScores || [];
+              if (obj3.minAverageScore && obj3.minAverageScore > 0 && scores.length > 0) {
+                const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+                if (avg >= obj3.minAverageScore) {
+                  this.completeObjective(quest.id, obj3.id);
+                }
+              } else {
+                this.completeObjective(quest.id, obj3.id);
+              }
+            }
+          }
+        }
+        if (this.onPronunciationFeedback) {
+          const targetPhrase = options?.targetPhrase ?? phrase ?? "";
+          const input = options?.input ?? "";
+          let npcResponse;
+          if (this.correctionContext && score !== void 0) {
+            npcResponse = effectivePassed ? generatePraiseResponse(score, this.correctionContext) : generateCorrectionResponse(input, targetPhrase, score, this.correctionContext);
+          }
+          this.onPronunciationFeedback(quest.id, obj3.id, {
+            npcResponse,
+            isPronunciationRetry,
+            effectiveScore,
+            passed: effectivePassed
+          });
+        }
+      });
+    }
+    getPronunciationStats(questId, objectiveId) {
+      const quest = this.quests.find((q) => q.id === questId);
+      const obj3 = quest?.objectives?.find((o) => o.id === objectiveId);
+      if (!obj3 || obj3.type !== "pronunciation_check") return null;
+      const scores = obj3.pronunciationScores || [];
+      const average = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+      return { scores, average, passed: scores.length };
+    }
+    // ── Additional language-learning objective types (ported from UQS) ──────
+    //
+    // Note: `listen_to_conversation` (UQS terminology) normalizes to `eavesdrop`
+    // in this engine (see quest-objective-types.ts). Callers should emit an
+    // `eavesdrop` event or invoke `trackEavesdrop()` directly.
+    /**
+     * Complete any `romance_stage_reach` objective whose target stage has been
+     * met (comparing via the standard romance stage progression).
+     *
+     * Target stage is read from `obj.targetRomanceStage`, falling back to
+     * `obj.targetPhrase`.
+     */
+    trackRomanceStageReach(currentStage, questId) {
+      const stageOrder = [
+        "none",
+        "attracted",
+        "flirting",
+        "dating",
+        "committed",
+        "engaged",
+        "married"
+      ];
+      const currentIdx = stageOrder.indexOf(currentStage.toLowerCase());
+      if (currentIdx < 0) return;
+      this.forEachObjective(questId, "romance_stage_reach", (quest, obj3) => {
+        const target = (obj3.targetRomanceStage ?? obj3.targetPhrase ?? "").toLowerCase();
+        const targetIdx = stageOrder.indexOf(target);
+        if (targetIdx < 0) return;
+        if (currentIdx >= targetIdx) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    /**
+     * Complete any `romance_gift` objective when the player gives a gift. If
+     * the objective constrains the recipient via `romanceGiftRecipientNpcId`,
+     * only matching recipients count.
+     */
+    trackRomanceGift(npcId, questId) {
+      this.forEachObjective(questId, "romance_gift", (quest, obj3) => {
+        if (obj3.romanceGiftRecipientNpcId && obj3.romanceGiftRecipientNpcId !== npcId) return;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        const required2 = obj3.requiredCount ?? 1;
+        if (obj3.currentCount >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
+        }
+      });
+    }
+    trackWritingSubmission(text4, wordCount, questId) {
+      this.trackByTrigger("writing_submitted", questId);
+      this.forEachObjective(questId, ["writing", "arrival_writing", "departure_writing"], (quest, obj3) => {
+        const minWords = obj3.minWordCount || OBJECTIVE_TYPE_DEFAULTS[obj3.type]?.minWordCount || OBJECTIVE_TYPE_DEFAULTS["writing"]?.minWordCount || 20;
+        if (wordCount >= minWords) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+      this.forEachObjective(questId, ["write_response", "describe_scene"], (quest, obj3) => {
+        if (!obj3.writtenResponses) obj3.writtenResponses = [];
+        obj3.writtenResponses.push(text4);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        const minWords = obj3.minWordCount || 0;
+        if (minWords > 0 && wordCount < minWords) return;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Timed objectives ────────────────────────────────────────────────────
+    checkTimedObjectives() {
+      const expired = [];
+      const now = Date.now();
+      for (const quest of this.quests) {
+        for (const obj3 of quest.objectives || []) {
+          if (obj3.completed) continue;
+          if (!obj3.timeLimitSeconds || !obj3.startedAt) continue;
+          const elapsedSec = (now - obj3.startedAt) / 1e3;
+          if (elapsedSec > obj3.timeLimitSeconds) {
+            obj3.completed = true;
+            const required2 = obj3.requiredCount ?? 1;
+            obj3.currentCount = Math.max(obj3.currentCount ?? 0, required2);
+            expired.push(`Time expired: ${obj3.description}`);
+          }
+        }
+      }
+      return expired;
+    }
+    getObjectiveTimeRemaining(objectiveId) {
+      for (const quest of this.quests) {
+        const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
+        if (obj3?.timeLimitSeconds && obj3.startedAt) {
+          const elapsed = (Date.now() - obj3.startedAt) / 1e3;
+          return Math.max(0, obj3.timeLimitSeconds - elapsed);
+        }
+      }
+      return null;
+    }
+    // ── Teaching tracking ──────────────────────────────────────────────────
+    trackTeachWord(npcId, word, questId) {
+      const lowerWord = word.toLowerCase();
+      this.forEachObjective(questId, "teach_vocabulary", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        obj3.wordsTaught = obj3.wordsTaught || [];
+        if (obj3.wordsTaught.includes(lowerWord)) return;
+        obj3.wordsTaught.push(lowerWord);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || getDefaultRequiredCount("teach_vocabulary"))) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackTeachPhrase(npcId, phrase, questId) {
+      const lowerPhrase = phrase.toLowerCase();
+      this.forEachObjective(questId, "teach_phrase", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        obj3.phrasesTaught = obj3.phrasesTaught || [];
+        if (obj3.phrasesTaught.includes(lowerPhrase)) return;
+        obj3.phrasesTaught.push(lowerPhrase);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Object interaction tracking ─────────────────────────────────────
+    /**
+     * An object was identified (core's identification `answerIdentification` and point-and-name
+     * `submitName` raise `object_identified` on a pass). Every `identify_object` objective counts it
+     * toward `requiredCount` (default 1): the converter's `identify_object(Count)` names no object.
+     * With an `objectId` (PL.core-language-host-event), each objective counts an object once
+     * (`objectsIdentified`), as the kernel's `questIdentification` counts each target once: an object
+     * identified and then named raises `object_identified` twice. Without one, every report counts.
+     */
+    trackObjectIdentified(objectName, questId, objectId) {
+      this.forEachObjective(questId, "identify_object", (quest, obj3) => {
+        if (objectId !== void 0) {
+          obj3.objectsIdentified = obj3.objectsIdentified || [];
+          if (obj3.objectsIdentified.includes(objectId)) return;
+          obj3.objectsIdentified.push(objectId);
+        }
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        const required2 = obj3.requiredCount || 1;
+        if (obj3.currentCount >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
+        }
+      });
+    }
+    /**
+     * A quest's listening comprehension was graded (core's `gradeListening`, the server's score or
+     * the local fallback; a quest grades once). PL.core-language-host-event (U110(4) Q5): a passed
+     * grade completes every `listening_comprehension` objective of THAT quest, whatever its
+     * `requiredCount` or `comprehensionQuestions` say, since the grade is the quest's one verdict
+     * (the server grade names no per-question result, and `trackListeningAnswer`'s per-answer count
+     * could never reach the default 3 from one grade). A failed grade completes and counts nothing.
+     */
+    trackListeningGraded(questId, passed) {
+      if (!passed || !questId) return;
+      this.forEachObjective(questId, "listening_comprehension", (quest, obj3) => {
+        this.completeObjective(quest.id, obj3.id);
+      });
+    }
+    trackObjectExamined(objectName, questId) {
+      this.forEachObjective(questId, "examine_object", (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    /**
+     * A sign was read (PL.find-text-events). Every `read_sign` objective counts it (the converter's
+     * `read_sign(Count)` names no sign), each sign once per objective (`signsRead`), toward
+     * `requiredCount` (default 1). Before, re-reading one sign counted again each time.
+     */
+    trackSignRead(signId, questId) {
+      this.forEachObjective(questId, "read_sign", (quest, obj3) => {
+        obj3.signsRead = obj3.signsRead || [];
+        if (obj3.signsRead.includes(signId)) return;
+        obj3.signsRead.push(signId);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
+        }
+      });
+    }
+    trackPointAndName(objectName, questId) {
+      this.forEachObjective(questId, "point_and_name", (quest, obj3) => {
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Conversation-based objective tracking ──────────────────────────
+    /**
+     * Track conversation turns with NPCs for objectives that complete through
+     * sustained dialogue: ask_for_directions, order_food, haggle_price,
+     * introduce_self, build_friendship.
+     * The topicTag helps match the right objective type (e.g. 'directions', 'order', 'haggle', 'introduction').
+     */
+    trackNpcConversationTurn(npcId, topicTag, questId) {
+      const tagToTypes = {
+        directions: ["ask_for_directions"],
+        order: ["order_food"],
+        haggle: ["haggle_price"],
+        introduction: ["introduce_self"],
+        friendship: ["build_friendship"]
+      };
+      const targetTypes = topicTag && tagToTypes[topicTag] ? tagToTypes[topicTag] : ["ask_for_directions", "order_food", "haggle_price", "introduce_self", "build_friendship"];
+      this.forEachObjective(questId, targetTypes, (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackGiftGiven(npcId, itemName, questId) {
+      this.forEachObjective(questId, "give_gift", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        this.completeObjective(quest.id, obj3.id);
+      });
+    }
+    trackDirectionStep(questId) {
+      this.forEachObjective(questId, "follow_directions", (quest, obj3) => {
+        obj3.stepsCompleted = (obj3.stepsCompleted || 0) + 1;
+        obj3.currentCount = obj3.stepsCompleted;
+        if (obj3.stepsCompleted >= (obj3.stepsRequired || obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Mercantile objective tracking ──────────────────────────────────
+    trackFoodOrdered(itemName, merchantId, businessType, questId) {
+      this.forEachObjective(questId, "order_food", (quest, obj3) => {
+        if (obj3.merchantId && obj3.merchantId !== merchantId) return;
+        obj3.itemsPurchased = obj3.itemsPurchased || [];
+        obj3.itemsPurchased.push(itemName);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackPriceHaggled(itemName, merchantId, typedWord, questId) {
+      this.forEachObjective(questId, "haggle_price", (quest, obj3) => {
+        if (obj3.merchantId && obj3.merchantId !== merchantId) return;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Text / reading / comprehension tracking ──────────────────────────
+    /**
+     * A text was found (PL.find-text-events). It matches a `find_text`/`collect_text` objective by the
+     * quest-action mapping's rules (the objective's `textId` and `textCategory`, each exactly, when it
+     * names them) and by this handler's own name rule (an `itemName` it names must equal the text's
+     * name, case-folded, or its id). Each objective counts a text once (`textsFound`), toward
+     * `requiredCount` (default 1); the mapping's generic pass skips these types for `text_found`
+     * (`QUEST_EVENT_TYPE_HANDLED`), so one find counts once.
+     */
+    trackTextFound(textId, textName, questId, textCategory) {
+      const lowerName = (textName ?? "").toLowerCase();
+      const event = { textId, textCategory };
+      this.forEachObjective(questId, ["find_text", "collect_text"], (quest, obj3) => {
+        const mapping = getMappingForObjective(obj3.type);
+        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
+        const targetName = (obj3.itemName || "").toLowerCase();
+        if (targetName && targetName !== lowerName && targetName !== textId) return;
+        obj3.textsFound = obj3.textsFound || [];
+        if (obj3.textsFound.includes(textId)) return;
+        obj3.textsFound.push(textId);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
+        }
+      });
+    }
+    /**
+     * A text was read (PL.read-clue-events). It matches a `read_text`/`read_document` objective by the
+     * quest-action mapping's rules: the objective's `textId`, else its `target`, equal to the text id,
+     * where `any` (the converter's `read_text(any)`) or no text at all takes every text; and its
+     * `textTitle`, when it names one, against the title. Each objective counts a text once
+     * (`textsRead`), toward `requiredCount` (default 1).
+     */
+    trackTextRead(textId, questId, textTitle) {
+      const event = { textId, textTitle };
+      this.forEachObjective(questId, ["read_text", "read_document"], (quest, obj3) => {
+        const mapping = getMappingForObjective(obj3.type);
+        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
+        obj3.textsRead = obj3.textsRead || [];
+        if (obj3.textsRead.includes(textId)) return;
+        obj3.textsRead.push(textId);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
+        }
+      });
+    }
+    /**
+     * A clue was found (PL.read-clue-events). A `completionTrigger: clue_discovered` objective
+     * completes; a `collect_clue` objective matching the mapping's `clueCategory`/`clueSource` rules
+     * counts one toward `requiredCount` (default 1). With a `clueId`, each objective counts a clue
+     * once (`cluesFound`); without one (an older host), every report counts.
+     */
+    trackClueFound(clueId, clueCategory, clueSource, questId) {
+      this.trackByTrigger("clue_discovered", questId);
+      const event = { clueCategory, clueSource };
+      this.forEachObjective(questId, "collect_clue", (quest, obj3) => {
+        const mapping = getMappingForObjective(obj3.type);
+        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
+        if (clueId !== void 0) {
+          obj3.cluesFound = obj3.cluesFound || [];
+          if (obj3.cluesFound.includes(clueId)) return;
+          obj3.cluesFound.push(clueId);
+        }
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        } else {
+          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
+        }
+      });
+    }
+    trackComprehensionAnswer(isCorrect, questId) {
+      this.forEachObjective(questId, "comprehension_quiz", (quest, obj3) => {
+        obj3.quizAnswered = (obj3.quizAnswered || 0) + 1;
+        if (isCorrect) {
+          obj3.quizCorrect = (obj3.quizCorrect || 0) + 1;
+        }
+        obj3.currentCount = obj3.quizCorrect || 0;
+        const required2 = obj3.requiredCount || obj3.quizQuestions?.length || getDefaultRequiredCount("comprehension_quiz");
+        const threshold = obj3.quizPassThreshold ?? required2;
+        if (obj3.quizCorrect >= threshold) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackPhotoTaken(subjectName, subjectCategory, subjectActivity, questId) {
+      const lowerName = subjectName.toLowerCase();
+      const lowerActivity = subjectActivity?.toLowerCase();
+      this.forEachObjective(questId, "photograph_subject", (quest, obj3) => {
+        if (obj3.targetCategory && obj3.targetCategory !== subjectCategory) return;
+        if (obj3.targetSubject && obj3.targetSubject.toLowerCase() !== lowerName) return;
+        if (obj3.targetActivity) {
+          if (!lowerActivity) return;
+          if (!lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
+        }
+        const trackingKey = obj3.targetActivity ? `${lowerName}:${lowerActivity}` : lowerName;
+        obj3.photographedSubjects = obj3.photographedSubjects || [];
+        if (obj3.photographedSubjects.includes(trackingKey)) return;
+        obj3.photographedSubjects.push(trackingKey);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackActivityPhotographed(npcId, npcName, activity, questId) {
+      const lowerName = npcName.toLowerCase();
+      const lowerActivity = activity.toLowerCase();
+      this.forEachObjective(questId, "photograph_activity", (quest, obj3) => {
+        if (obj3.npcName && obj3.npcName.toLowerCase() !== lowerName) return;
+        if (obj3.targetActivity && !lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
+        const trackingKey = `${lowerName}:${lowerActivity}`;
+        obj3.photographedSubjects = obj3.photographedSubjects || [];
+        if (obj3.photographedSubjects.includes(trackingKey)) return;
+        obj3.photographedSubjects.push(trackingKey);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    trackActivityObserved(npcId, npcName, activity, durationSeconds, questId) {
+      const lowerName = npcName.toLowerCase();
+      const lowerActivity = activity.toLowerCase();
+      const defaultDuration = OBJECTIVE_TYPE_DEFAULTS["observe_activity"]?.observeDurationSeconds ?? 5;
+      this.forEachObjective(questId, "observe_activity", (quest, obj3) => {
+        if (obj3.npcName && obj3.npcName.toLowerCase() !== lowerName) return;
+        if (obj3.targetActivity && !lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
+        const required2 = obj3.observeDurationRequired || defaultDuration;
+        if (durationSeconds < required2) return;
+        const trackingKey = `${lowerName}:${lowerActivity}`;
+        obj3.observedActivities = obj3.observedActivities || [];
+        if (obj3.observedActivities.includes(trackingKey)) return;
+        obj3.observedActivities.push(trackingKey);
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Conversation goal evaluation ────────────────────────────────────────
+    /**
+     * Track the result of a conversation goal evaluation (from LLM or keyword fallback).
+     * Completes the objective if goalMet is true and confidence > 0.7.
+     */
+    trackConversationGoalResult(questId, objectiveId, goalMet, confidence, extractedInfo) {
+      const quest = this.quests.find((q) => q.id === questId);
+      if (!quest) return;
+      const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
+      if (!obj3 || obj3.completed) return;
+      obj3.conversationGoalConfidence = confidence;
+      obj3.conversationGoalExtractedInfo = extractedInfo;
+      if (goalMet && confidence >= MIN_CONVERSATION_GOAL_CONFIDENCE) {
+        obj3.conversationGoalMet = true;
+        this.completeObjective(questId, objectiveId);
+      }
+    }
+    /**
+     * Get objectives with conversation goals for a specific quest or all quests.
+     * Used by the conversation system to know which goals to evaluate after a conversation ends.
+     */
+    getConversationGoalObjectives(questId) {
+      const results = [];
+      for (const quest of this.quests) {
+        if (questId && quest.id !== questId) continue;
+        for (const obj3 of quest.objectives || []) {
+          if (obj3.completed) continue;
+          if (obj3.conversationGoal && !this.isObjectiveLocked(quest, obj3)) {
+            results.push({ questId: quest.id, objective: obj3 });
+          }
+        }
+      }
+      return results;
+    }
+    // ── Eavesdrop tracking ──────────────────────────────────────────────────
+    /**
+     * Track an overheard conversation event against eavesdrop objectives.
+     * Completes eavesdrop objectives when the topic matches.
+     */
+    trackEavesdrop(npcId1, npcId2, topic, languageUsed, questId) {
+      const lowerTopic = topic.toLowerCase();
+      this.forEachObjective(questId, "eavesdrop", (quest, obj3) => {
+        if (obj3.eavesdropTopic) {
+          const targetTopic = obj3.eavesdropTopic.toLowerCase();
+          if (!lowerTopic.includes(targetTopic) && !targetTopic.includes(lowerTopic)) return;
+        }
+        obj3.eavesdropCompleted = true;
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    /**
+     * Export mutable objective progress for all quests.
+     * Returns a map of questId → array of { id, ...progressFields }.
+     */
+    serializeObjectiveStates() {
+      const result2 = {};
+      for (const quest of this.quests) {
+        if (!quest.objectives?.length) continue;
+        const objectiveStates = [];
+        for (const obj3 of quest.objectives) {
+          const state = { id: obj3.id };
+          let hasProgress = false;
+          for (const field of _QuestCompletionEngine.PROGRESS_FIELDS) {
+            const value = obj3[field];
+            if (value !== void 0 && value !== false && value !== null && value !== 0) {
+              state[field] = value;
+              hasProgress = true;
+            }
+          }
+          if (hasProgress) {
+            objectiveStates.push(state);
+          }
+        }
+        if (objectiveStates.length > 0) {
+          result2[quest.id] = objectiveStates;
+        }
+      }
+      return result2;
+    }
+    /**
+     * Restore objective progress from previously serialized state.
+     * Merges saved progress into existing quest objectives by matching objective IDs.
+     */
+    restoreObjectiveStates(states) {
+      if (!states) return;
+      for (const [questId, savedObjectives] of Object.entries(states)) {
+        const quest = this.quests.find((q) => q.id === questId);
+        if (!quest?.objectives) continue;
+        for (const saved of savedObjectives) {
+          const obj3 = quest.objectives.find((o) => o.id === saved.id);
+          if (!obj3) continue;
+          for (const [key, value] of Object.entries(saved)) {
+            if (key === "id") continue;
+            obj3[key] = value;
+          }
+        }
+      }
+    }
+    // ── Conversational action tracking ─────────────────────────────────────
+    /**
+     * Track a detected conversational action against matching quest objectives.
+     * Objective types that can be completed by conversational actions:
+     * - asked_about_topic: player asked about a quest-relevant topic
+     * - used_target_language: player wrote in the target language
+     * - answered_question: player answered an NPC's question
+     * - requested_information: player asked for directions/help
+     * - made_introduction: player introduced themselves
+     * - arrival_initiate_conversation: completed when any action fires (conversation started)
+     * - arrival_conversation: completed via conversation_turn_counted
+     */
+    trackConversationalAction(action, npcId, topic, questId) {
+      const actionToObjectiveTypes = {
+        asked_about_topic: ["asked_about_topic"],
+        used_target_language: ["used_target_language", "arrival_writing"],
+        answered_question: ["answered_question"],
+        requested_information: ["requested_information", "ask_for_directions"],
+        made_introduction: ["made_introduction", "introduce_self"]
+      };
+      const targetTypes = actionToObjectiveTypes[action] || [action];
+      this.forEachObjective(questId, targetTypes, (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        if (obj3.type === "asked_about_topic" && obj3.targetWords && obj3.targetWords.length > 0) {
+          if (topic && !obj3.targetWords.includes(topic)) return;
+        }
+        obj3.currentCount = (obj3.currentCount || 0) + 1;
+        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+      this.forEachObjective(questId, "arrival_initiate_conversation", (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        this.completeObjective(quest.id, obj3.id);
+      });
+    }
+    /**
+     * Track accumulated conversation turns per NPC.
+     * Completes assessment conversation objectives when meaningful turn count
+     * meets the required threshold (arrival, departure, periodic).
+     */
+    trackConversationTurnCounted(npcId, totalTurns, meaningfulTurns, questId) {
+      this.forEachObjective(questId, ["conversation", "arrival_conversation", "departure_conversation", "periodic_conversational"], (quest, obj3) => {
+        if (obj3.npcId && obj3.npcId !== npcId) return;
+        obj3.currentCount = meaningfulTurns;
+        const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
+        if (meaningfulTurns >= required2) {
+          this.completeObjective(quest.id, obj3.id);
+        }
+      });
+    }
+    // ── Declarative trigger-based completion ────────────────────────────────
+    /**
+     * Complete any objectives whose `completionTrigger` matches the given trigger string.
+     * This enables declarative event-to-objective mapping: quest authors set
+     * `completionTrigger: 'reading_completed'` on an objective, and any event
+     * that calls `trackByTrigger('reading_completed')` will complete it.
+     */
+    trackByTrigger(trigger, questId) {
+      for (const quest of this.quests) {
+        if (questId && quest.id !== questId) continue;
+        if (quest.status && quest.status !== "active") continue;
+        for (const obj3 of quest.objectives || []) {
+          if (obj3.completed) continue;
+          if (obj3.completionTrigger === trigger && !this.isObjectiveLocked(quest, obj3)) {
+            this.completeObjective(quest.id, obj3.id);
+          }
+        }
+      }
+    }
+    // ── Declarative game-event matcher ──────────────────────────────────────
+    /**
+     * Generic event matcher that uses the declarative quest-action mapping.
+     *
+     * Receives any game event object (must have a `type` string field),
+     * looks up which objective types can be satisfied by that event type,
+     * checks if any active (unlocked, incomplete) objective matches the
+     * event's fields, and completes or increments matching objectives.
+     *
+     * Supports:
+     * - Simple field matching (exact, contains, case-insensitive)
+     * - Quantity objectives (increments progress, completes at threshold)
+     * - Compound objectives (all match fields must pass simultaneously)
+     *
+     * Returns the number of objectives that were completed or progressed.
+     *
+     * `skipObjectiveTypes`: objective types a type handler already decided for this event
+     * (`trackEvent` passes `QUEST_EVENT_TYPE_HANDLED[event.type]`); they are not matched again.
+     */
+    handleGameEvent(event, skipObjectiveTypes) {
+      const eventType = event.type;
+      if (!eventType) return 0;
+      const mappings = getMappingsForEvent(eventType);
+      if (mappings.length === 0) return 0;
+      let affected = 0;
+      for (const mapping of mappings) {
+        if (skipObjectiveTypes?.includes(mapping.objectiveType)) continue;
+        this.forEachObjective(void 0, mapping.objectiveType, (quest, obj3) => {
+          if (!matchesAllFields(mapping, event, obj3)) {
+            return;
+          }
+          if (mapping.objectiveType === "photograph_activity") {
+            const objActivity = (obj3.targetActivity || "").toLowerCase();
+            const eventActivity = String(event.subjectActivity || event.activity || "").toLowerCase();
+            if (objActivity && (!eventActivity || !eventActivity.includes(objActivity))) {
+              return;
+            }
+          }
+          affected++;
+          if (mapping.quantity) {
+            const { currentField, requiredField, defaultRequired } = mapping.quantity;
+            const objAny = obj3;
+            objAny[currentField] = (objAny[currentField] || 0) + 1;
+            const required2 = objAny[requiredField] || defaultRequired;
+            if (objAny[currentField] >= required2) {
+              this.completeObjective(quest.id, obj3.id);
+            } else {
+              this.onObjectiveProgress?.(quest.id, obj3.id, objAny[currentField], required2, obj3.type);
+            }
+          } else {
+            this.completeObjective(quest.id, obj3.id);
+          }
+        });
+      }
+      return affected;
+    }
+    /**
+     * Get all mappings registered in the event catalog for a given event type.
+     * Useful for tooling and quest designer UIs.
+     */
+    static getMappingsForEvent(eventType) {
+      return getMappingsForEvent(eventType);
+    }
+    // ── Internal helper ─────────────────────────────────────────────────────
+    forEachObjective(questId, type, callback) {
+      const types = Array.isArray(type) ? type : [type];
+      for (const quest of this.quests) {
+        if (questId && quest.id !== questId) continue;
+        if (quest.status && quest.status !== "active") continue;
+        const eligible = (quest.objectives || []).filter(
+          (obj3) => !obj3.completed && types.includes(obj3.type) && !this.isObjectiveLocked(quest, obj3)
+        );
+        for (const obj3 of eligible) {
+          if (obj3.completed) continue;
+          callback(quest, obj3);
+        }
+      }
+    }
+  };
+  // ── Serialization ──────────────────────────────────────────────────────
+  /** Progress-relevant fields that change at runtime and need persistence. */
+  __publicField(_QuestCompletionEngine, "PROGRESS_FIELDS", [
+    "completed",
+    "collectedCount",
+    "wordsUsed",
+    "currentCount",
+    "npcInitiated",
+    "responseQuality",
+    "pronunciationScores",
+    "pronunciationBestScore",
+    "writtenResponses",
+    "enemiesDefeated",
+    "craftedCount",
+    "arrived",
+    "delivered",
+    "reputationGained",
+    "questionsAnswered",
+    "questionsCorrect",
+    "translationsCompleted",
+    "translationsCorrect",
+    "waypointsReached",
+    "stepsCompleted",
+    "wordsTaught",
+    "phrasesTaught",
+    "startedAt",
+    "itemsPurchased",
+    "textsFound",
+    "textsRead",
+    "quizAnswered",
+    "quizCorrect",
+    // The per-objective ledgers of PL.read-clue-events and PL.find-text-events, so a restored game
+    // still counts each clue and sign once.
+    "cluesFound",
+    "signsRead",
+    // PL.core-language-host-event: identify_object's ledger, so a restored game counts an object once.
+    "objectsIdentified",
+    "photographedSubjects",
+    "observedActivities",
+    "conversationGoalMet",
+    "conversationGoalConfidence",
+    "conversationGoalExtractedInfo",
+    "eavesdropCompleted"
+  ]);
+  var QuestCompletionEngine = _QuestCompletionEngine;
+
+  // @insimul/core/src/quest-bonus-calculator.ts
+  function completionStreakXp(baseXP, completedBefore) {
+    const streakCount = completedBefore + 1;
+    const streakBonus = Math.min(0.5, streakCount * 0.1);
+    const bonusXP = Math.round(baseXP * streakBonus);
+    return { streakCount, bonusXP, totalXP: baseXP + bonusXP };
+  }
+
+  // @insimul/core/src/quests/quest-lifecycle.ts
+  var QUEST_LIFECYCLE_STATUSES = ["unavailable", "available", "active", "completed"];
+  var QUEST_HOST_EVENTS = [
+    "talk_to",
+    "reach",
+    "pick_up",
+    "deliver",
+    "read",
+    "find_clue",
+    "find_text",
+    "read_sign",
+    "use_word",
+    "pronounce",
+    "identify",
+    "answer_listening",
+    "use_grammar"
+  ];
+  var QUEST_LIFECYCLE_OPS = ["offer", "accept", ...QUEST_HOST_EVENTS];
+  var QUEST_HOST_EVENT_DISPATCH = {
+    talk_to: ["npc_talked", "npc_conversation"],
+    reach: ["location_visited", "location_discovered"],
+    pick_up: ["item_collected"],
+    deliver: ["item_delivered"],
+    read: ["text_read"],
+    find_clue: ["clue_discovered"],
+    find_text: ["text_found"],
+    read_sign: ["sign_read"],
+    use_word: ["vocabulary_usage"],
+    pronounce: ["pronunciation_attempt"],
+    identify: ["object_identified"],
+    answer_listening: ["listening_graded"],
+    use_grammar: ["grammar_demonstrated"]
+  };
+  var QUEST_COMPLETION_CRITERIA_TYPES = ["all_objectives", "conversation_turns"];
+  var QUEST_LIFECYCLE_REFUSALS = [
+    "missing_field",
+    "duplicate_quest",
+    "duplicate_objective",
+    "bad_status",
+    "unknown_op",
+    "unknown_quest",
+    "not_available",
+    "prerequisites_unmet",
+    "not_giver",
+    "bad_count",
+    "bad_criteria",
+    "bad_score",
+    "bad_time",
+    "conflicting_facts",
+    "bad_offer",
+    "bad_objective",
+    "bad_progress",
+    "bad_turns",
+    "bad_grant"
+  ];
+  var DEFAULT_QUEST_PLAYER = "player";
+  var QUEST_PICK_UP_MAX_COUNT = 1e3;
+  var QUEST_PRONOUNCE_SCORE_MAX = 100;
+  var LANGUAGE_PROGRESS = {
+    use_vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
+    collect_vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
+    vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
+    pronunciation_check: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
+    listen_and_repeat: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
+    speak_phrase: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
+    identify_object: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
+    grammar: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("grammar") }
+  };
+  var QUEST_LIFECYCLE_PREDICATES = [
+    "quest_status",
+    "quest_offered",
+    "objective_complete",
+    "objective_progress",
+    "quest_progress",
+    "experience_granted",
+    "item_granted"
+  ];
+  var QUEST_LIFECYCLE_FACT_ARITY = {
+    quest_status: 3,
+    quest_offered: 3,
+    objective_complete: 3,
+    objective_progress: 5,
+    quest_progress: 3,
+    experience_granted: 3,
+    item_granted: 4
+  };
+  function readCompletionCriteria(criteria) {
+    if (criteria === void 0 || criteria === null) return { ok: true, rule: { type: "all_objectives" } };
+    if (typeof criteria !== "object" || Array.isArray(criteria)) return { ok: false, field: "" };
+    const c = criteria;
+    if ("allObjectives" in c && (c.allObjectives !== true || c.type !== void 0 && c.type !== "all_objectives")) {
+      return { ok: false, field: ".allObjectives" };
+    }
+    if (c.type === void 0) {
+      if (Object.keys(c).length === 0 || c.allObjectives === true) return { ok: true, rule: { type: "all_objectives" } };
+      return { ok: false, field: ".type" };
+    }
+    if (c.type === "all_objectives") return { ok: true, rule: { type: "all_objectives" } };
+    if (c.type === "conversation_turns") {
+      const n = c.requiredTurns;
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 1) return { ok: false, field: ".requiredTurns" };
+      return { ok: true, rule: { type: "conversation_turns", requiredTurns: n } };
+    }
+    return { ok: false, field: ".type" };
+  }
+  var isNonEmptyString = (v) => typeof v === "string" && v.length > 0;
+  var isCompletionTimeMs = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0;
+  function createQuestLifecycle(input) {
+    if (!Array.isArray(input?.quests)) return { ok: false, refusal: { code: "missing_field", field: "quests" } };
+    if (input.player !== void 0 && !isNonEmptyString(input.player)) {
+      return { ok: false, refusal: { code: "missing_field", field: "player" } };
+    }
+    const seen = /* @__PURE__ */ new Set();
+    for (let i = 0; i < input.quests.length; i++) {
+      const q = input.quests[i];
+      if (!isNonEmptyString(q?.id)) return { ok: false, refusal: { code: "missing_field", field: `quests[${i}].id` } };
+      if (seen.has(q.id)) return { ok: false, refusal: { code: "duplicate_quest", field: `quests[${i}].id` } };
+      seen.add(q.id);
+      if (!QUEST_LIFECYCLE_STATUSES.includes(q.status)) {
+        return { ok: false, refusal: { code: "bad_status", field: `quests[${i}].status` } };
+      }
+      const objIds = /* @__PURE__ */ new Set();
+      const objectives = q.objectives ?? [];
+      for (let j = 0; j < objectives.length; j++) {
+        const o = objectives[j];
+        const at = `quests[${i}].objectives[${j}]`;
+        if (!isNonEmptyString(o?.id)) return { ok: false, refusal: { code: "missing_field", field: `${at}.id` } };
+        if (objIds.has(o.id)) return { ok: false, refusal: { code: "duplicate_objective", field: `${at}.id` } };
+        objIds.add(o.id);
+        if (!isNonEmptyString(o.type)) return { ok: false, refusal: { code: "missing_field", field: `${at}.type` } };
+      }
+      const criteria = readCompletionCriteria(q.completionCriteria);
+      if (!criteria.ok) {
+        return { ok: false, refusal: { code: "bad_criteria", field: `quests[${i}].completionCriteria${criteria.field}` } };
+      }
+    }
+    return { ok: true, session: new QuestLifecycle(input) };
+  }
+  var QuestLifecycle = class {
+    /** Prefer {@link createQuestLifecycle}, which refuses a malformed set instead of trusting it. */
+    constructor(input) {
+      __publicField(this, "player");
+      __publicField(this, "records");
+      __publicField(this, "engine", new QuestCompletionEngine());
+      this.player = input.player ?? DEFAULT_QUEST_PLAYER;
+      this.records = input.quests.map((q) => {
+        const objectives = (q.objectives ?? []).map(
+          (o) => ({
+            ...o,
+            ...Array.isArray(o.textsRead) ? { textsRead: [...o.textsRead] } : {},
+            ...Array.isArray(o.cluesFound) ? { cluesFound: [...o.cluesFound] } : {},
+            ...Array.isArray(o.textsFound) ? { textsFound: [...o.textsFound] } : {},
+            ...Array.isArray(o.signsRead) ? { signsRead: [...o.signsRead] } : {},
+            ...Array.isArray(o.wordsUsed) ? { wordsUsed: [...o.wordsUsed] } : {},
+            ...Array.isArray(o.pronunciationScores) ? { pronunciationScores: [...o.pronunciationScores] } : {},
+            ...Array.isArray(o.objectsIdentified) ? { objectsIdentified: [...o.objectsIdentified] } : {},
+            questId: q.id,
+            description: o.description ?? "",
+            completed: o.completed === true
+          })
+        );
+        const criteria = readCompletionCriteria(q.completionCriteria);
+        if (!criteria.ok) throw new Error(`quest ${q.id}: unreadable completionCriteria${criteria.field} (bad_criteria)`);
+        return {
+          id: q.id,
+          status: q.status,
+          objectives,
+          input: q,
+          offeredBy: null,
+          grants: [],
+          rule: criteria.rule,
+          turns: 0,
+          // Only a quest that opens completed keeps the time it came with (PL.core-lifecycle-completed-at).
+          completedAtMs: q.status === "completed" && isCompletionTimeMs(q.completedAtMs) ? q.completedAtMs : null
+        };
+      });
+      for (const r of this.records) this.engine.addQuest(r);
+    }
+    /** {@link restoreQuestLifecycle}, which states the rules. */
+    static restore(input) {
+      const opened = createQuestLifecycle(input);
+      if (!opened.ok) return opened;
+      if (!Array.isArray(input.facts)) return { ok: false, refusal: { code: "missing_field", field: "facts" } };
+      const put = opened.session.putBack(input.facts, input.completedTimes);
+      return put.ok ? { ok: true, session: opened.session, deltas: put.deltas } : put;
+    }
+    /** Every quest's state, in input order. */
+    state() {
+      const out = {};
+      for (const r of this.records) {
+        const view2 = { status: r.status, done: [], progress: [] };
+        r.objectives.forEach((o, index) => {
+          if (o.completed) view2.done.push(index);
+          else {
+            const p = this.progressOf(o);
+            if (p !== null) view2.progress.push({ index, ...p });
+          }
+        });
+        if (r.offeredBy !== null) view2.offeredBy = r.offeredBy;
+        if (r.rule.type === "conversation_turns") {
+          view2.criteria = { type: "conversation_turns", current: r.turns, required: r.rule.requiredTurns };
+        }
+        if (r.completedAtMs !== null) view2.completedAtMs = r.completedAtMs;
+        out[r.id] = view2;
+      }
+      return out;
+    }
+    /** The fact set, in its stated order. */
+    facts() {
+      const P = this.player;
+      const facts = [];
+      for (const r of this.records) {
+        facts.push({ predicate: "quest_status", args: [P, r.id, r.status] });
+        if (r.offeredBy !== null) facts.push({ predicate: "quest_offered", args: [P, r.id, r.offeredBy] });
+        r.objectives.forEach((o, index) => {
+          if (o.completed) facts.push({ predicate: "objective_complete", args: [P, r.id, index] });
+        });
+        r.objectives.forEach((o, index) => {
+          if (o.completed) return;
+          const p = this.progressOf(o);
+          if (p !== null) facts.push({ predicate: "objective_progress", args: [P, r.id, index, p.current, p.required] });
+        });
+        if (r.rule.type === "conversation_turns" && r.turns > 0) {
+          facts.push({ predicate: "quest_progress", args: [P, r.id, r.turns] });
+        }
+        for (const g of r.grants) facts.push({ predicate: g.predicate, args: [P, r.id, ...g.args] });
+      }
+      return facts;
+    }
+    /**
+     * Every quest's completion time, in input order, null for one that has none: what a save keeps beside
+     * the facts (`GameSaveState.questTimes`, `./quest-times-save`) and {@link restoreQuestLifecycle} takes back.
+     */
+    completedTimes() {
+      return Object.fromEntries(this.records.map((r) => [r.id, r.completedAtMs]));
+    }
+    /**
+     * The quests with their current status and objective records, for `quest-markers.ts` and a
+     * learning history (`learningHistory`). `completedAtMs` is the lifecycle's own (state()'s): present
+     * only once the quest has a completion time, whatever the input carried.
+     */
+    quests() {
+      return this.records.map((r) => {
+        const { completedAtMs: _input, ...rest } = r.input;
+        return { ...rest, status: r.status, objectives: r.objectives, ...r.completedAtMs !== null ? { completedAtMs: r.completedAtMs } : {} };
+      });
+    }
+    /** Apply one step. A refused step changes nothing. */
+    step(step) {
+      const refusal3 = this.validate(step);
+      if (refusal3 !== null) return { ok: false, refusal: refusal3 };
+      const before = this.facts();
+      const s = step;
+      const atMs = step.atMs ?? null;
+      switch (step.op) {
+        case "offer":
+          this.record(step.quest).offeredBy = step.npc;
+          break;
+        case "accept": {
+          const r = this.record(step.quest);
+          r.status = "active";
+          r.offeredBy = null;
+          break;
+        }
+        case "talk_to":
+          this.dispatch("talk_to", { npcId: step.npc });
+          for (const r of this.records) {
+            if (r.status === "active" && r.rule.type === "conversation_turns") r.turns += 1;
+          }
+          break;
+        case "reach":
+          this.dispatch("reach", { locationId: step.location, locationName: s.name ?? step.location });
+          break;
+        case "pick_up": {
+          const completed2 = [];
+          const opened2 = [];
+          for (let k = 0; k < (step.count ?? 1); k++) {
+            this.dispatch("pick_up", { itemName: step.item });
+            const settled = this.settle(atMs);
+            completed2.push(...settled.completed);
+            opened2.push(...settled.opened);
+          }
+          return { ok: true, deltas: diffFacts(before, this.facts()), completed: completed2, opened: opened2 };
+        }
+        case "deliver":
+          this.dispatch("deliver", { npcId: step.npc, itemName: step.item });
+          break;
+        case "read":
+          this.dispatch("read", { textId: step.text, ...step.title !== void 0 ? { textTitle: step.title } : {} });
+          break;
+        case "find_clue":
+          this.dispatch("find_clue", {
+            clueId: step.clue,
+            ...step.category !== void 0 ? { clueCategory: step.category } : {},
+            ...step.source !== void 0 ? { clueSource: step.source } : {}
+          });
+          break;
+        case "find_text":
+          this.dispatch("find_text", {
+            textId: step.text,
+            ...step.title !== void 0 ? { textName: step.title } : {},
+            ...step.category !== void 0 ? { textCategory: step.category } : {}
+          });
+          break;
+        case "read_sign":
+          this.dispatch("read_sign", { signId: step.sign });
+          break;
+        case "use_word":
+          if (step.correct) this.dispatch("use_word", { word: step.word });
+          break;
+        case "pronounce":
+          this.dispatch("pronounce", { phrase: step.phrase, score: step.score, passed: step.passed });
+          break;
+        case "identify":
+          this.dispatch("identify", { objectId: step.object, objectName: step.object });
+          break;
+        case "answer_listening":
+          this.dispatch("answer_listening", { questId: step.quest, passed: step.passed });
+          break;
+        case "use_grammar":
+          if (step.correct) this.dispatch("use_grammar", { patternCount: 1 });
+          break;
+      }
+      const { completed, opened } = this.settle(atMs);
+      return { ok: true, deltas: diffFacts(before, this.facts()), completed, opened };
+    }
+    // ── Internals ──────────────────────────────────────────────────────────────
+    /** Put saved facts and times into this newly opened session, or say why not. */
+    putBack(saved, times) {
+      const byId = new Map(this.records.map((r) => [r.id, r]));
+      const own = [];
+      saved.forEach((entry, i) => {
+        const { predicate, args } = entry ?? {};
+        if (!QUEST_LIFECYCLE_PREDICATES.includes(predicate) || !Array.isArray(args)) return;
+        const p = predicate;
+        const r = byId.get(args[1]);
+        if (args.length !== QUEST_LIFECYCLE_FACT_ARITY[p] || args[0] !== this.player || r === void 0) return;
+        if (p === "quest_progress" && r.rule.type !== "conversation_turns") return;
+        own.push({ at: `facts[${i}]`, predicate: p, r, args });
+      });
+      const objectives = /* @__PURE__ */ new Map();
+      for (const f of own) if (!objectives.has(f.r)) objectives.set(f.r, { done: /* @__PURE__ */ new Set(), counts: /* @__PURE__ */ new Map() });
+      const refuse5 = (code, field) => ({ ok: false, refusal: { code, field } });
+      const stated2 = /* @__PURE__ */ new Map();
+      const conflicts = (f) => {
+        const key = JSON.stringify([f.predicate, f.r.id]);
+        const says = JSON.stringify(f.args);
+        if (!stated2.has(key)) stated2.set(key, says);
+        return stated2.get(key) !== says;
+      };
+      const hasObjective = (f) => typeof f.args[2] === "number" && Number.isInteger(f.args[2]) && f.args[2] >= 0 && f.args[2] < f.r.objectives.length;
+      for (const predicate of QUEST_LIFECYCLE_PREDICATES) {
+        for (const f of own) {
+          if (f.predicate !== predicate) continue;
+          const { r, args, at } = f;
+          const value = args[2];
+          switch (predicate) {
+            case "quest_status":
+              if (!QUEST_LIFECYCLE_STATUSES.includes(value)) return refuse5("bad_status", `${at}.args[2]`);
+              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              r.status = value;
+              break;
+            case "quest_offered":
+              if (!isNonEmptyString(value)) return refuse5("bad_offer", `${at}.args[2]`);
+              if (r.status !== "available") return refuse5("bad_offer", at);
+              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              r.offeredBy = value;
+              break;
+            case "objective_complete":
+              if (!hasObjective(f)) return refuse5("bad_objective", `${at}.args[2]`);
+              objectives.get(r).done.add(value);
+              break;
+            case "objective_progress": {
+              if (!hasObjective(f)) return refuse5("bad_objective", `${at}.args[2]`);
+              if (!this.counterOf(r.objectives[value])) return refuse5("bad_progress", `${at}.args[2]`);
+              const count = args[3];
+              if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return refuse5("bad_progress", `${at}.args[3]`);
+              const { counts } = objectives.get(r);
+              counts.set(value, Math.max(counts.get(value) ?? 0, count));
+              break;
+            }
+            case "quest_progress":
+              if (typeof value !== "number" || !Number.isInteger(value) || value < 1) return refuse5("bad_turns", `${at}.args[2]`);
+              if (r.status !== "active" && r.status !== "completed") return refuse5("bad_turns", at);
+              r.turns = Math.max(r.turns, value);
+              break;
+            case "experience_granted":
+              if (r.status !== "completed") return refuse5("bad_grant", at);
+              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              r.grants = [{ predicate, args: args.slice(2) }];
+              break;
+            case "item_granted":
+              if (r.status !== "completed") return refuse5("bad_grant", at);
+              r.grants.push({ predicate, args: args.slice(2) });
+              break;
+          }
+        }
+      }
+      for (const [r, { done, counts }] of objectives) {
+        r.objectives.forEach((o, index) => {
+          const counter = this.counterOf(o);
+          const fields = o;
+          if (!done.has(index)) {
+            o.completed = false;
+            if (counter && (counts.has(index) || fields[counter.currentField] !== void 0)) {
+              fields[counter.currentField] = counts.get(index) ?? 0;
+            }
+          } else if (!o.completed) {
+            o.completed = true;
+            if (counter) fields[counter.currentField] = fields[counter.requiredField] || counter.defaultRequired;
+            o.currentCount = Math.max(o.currentCount ?? 0, o.requiredCount ?? 1);
+          }
+        });
+      }
+      const timeOf2 = (id4) => typeof times === "object" && times !== null && !Array.isArray(times) && Object.prototype.hasOwnProperty.call(times, id4) ? times[id4] : void 0;
+      for (const r of this.records) {
+        const time = timeOf2(r.id);
+        r.completedAtMs = r.status === "completed" && isCompletionTimeMs(time) ? time : null;
+      }
+      const before = new Map(own.map(({ predicate, args }) => {
+        const f = { predicate, args };
+        return [factKey(f), f];
+      }));
+      return { ok: true, deltas: diffFacts([...before.values()], this.facts()) };
+    }
+    record(id4) {
+      return this.records.find((r) => r.id === id4);
+    }
+    prerequisitesMet(r) {
+      return (r.input.prerequisiteQuestIds ?? []).every((id4) => this.record(id4)?.status === "completed");
+    }
+    /**
+     * The counter of a quantity objective, or undefined: a language objective's (`LANGUAGE_PROGRESS`),
+     * else the quest-action mapping's quantity fields. A restore writes the field `progressOf` reads.
+     */
+    counterOf(o) {
+      return LANGUAGE_PROGRESS[o.type] ?? getMappingForObjective(o.type)?.quantity;
+    }
+    /** Progress of a quantity objective, or null. */
+    progressOf(o) {
+      const q = this.counterOf(o);
+      if (!q) return null;
+      const any = o;
+      const current = typeof any[q.currentField] === "number" ? any[q.currentField] : 0;
+      if (current <= 0) return null;
+      const required2 = any[q.requiredField] || q.defaultRequired;
+      return { current, required: required2 };
+    }
+    /** The op's own checks, then the step's time (`bad_time`, last). */
+    validate(step) {
+      const refusal3 = this.validateOp(step);
+      if (refusal3 !== null) return refusal3;
+      const atMs = step.atMs;
+      return atMs === void 0 || isCompletionTimeMs(atMs) ? null : { code: "bad_time", field: "atMs" };
+    }
+    validateOp(step) {
+      const s = step;
+      if (!QUEST_LIFECYCLE_OPS.includes(s?.op)) return { code: "unknown_op", field: "op" };
+      const need = (field) => isNonEmptyString(s[field]) ? null : { code: "missing_field", field };
+      const optional = (field) => s[field] === void 0 || isNonEmptyString(s[field]) ? null : { code: "missing_field", field };
+      const flag = (field) => typeof s[field] === "boolean" ? null : { code: "missing_field", field };
+      switch (step.op) {
+        case "offer":
+        case "accept": {
+          const missing = need("quest") ?? (step.op === "offer" ? need("npc") : null);
+          if (missing) return missing;
+          const r = this.record(step.quest);
+          if (!r) return { code: "unknown_quest", field: "quest" };
+          if (r.status !== "available") return { code: "not_available", field: "quest" };
+          if (!this.prerequisitesMet(r)) return { code: "prerequisites_unmet", field: "quest" };
+          if (step.op === "offer" && isNonEmptyString(r.input.assignedByCharacterId) && r.input.assignedByCharacterId !== step.npc) {
+            return { code: "not_giver", field: "npc" };
+          }
+          return null;
+        }
+        case "talk_to":
+          return need("npc");
+        case "reach":
+          if (need("location")) return need("location");
+          return s.name === void 0 || isNonEmptyString(s.name) ? null : { code: "missing_field", field: "name" };
+        case "pick_up":
+          if (need("item")) return need("item");
+          if (s.count !== void 0 && !(Number.isInteger(s.count) && s.count >= 1 && s.count <= QUEST_PICK_UP_MAX_COUNT)) {
+            return { code: "bad_count", field: "count" };
+          }
+          return null;
+        case "deliver":
+          return need("npc") ?? need("item");
+        case "read":
+          return need("text") ?? optional("title");
+        case "find_clue":
+          return need("clue") ?? optional("category") ?? optional("source");
+        case "find_text":
+          return need("text") ?? optional("title") ?? optional("category");
+        case "read_sign":
+          return need("sign");
+        case "use_word":
+          return need("word") ?? flag("correct");
+        case "pronounce": {
+          const missing = need("phrase");
+          if (missing) return missing;
+          if (typeof s.score !== "number") return { code: "missing_field", field: "score" };
+          if (!Number.isFinite(s.score) || s.score < 0 || s.score > QUEST_PRONOUNCE_SCORE_MAX) return { code: "bad_score", field: "score" };
+          return flag("passed");
+        }
+        case "identify":
+          return need("object");
+        case "answer_listening":
+          return need("quest") ?? flag("passed");
+        case "use_grammar":
+          return flag("correct");
+      }
+    }
+    /** One host event: its dispatched events, evaluated against the locks before it. */
+    dispatch(event, fields) {
+      const events = QUEST_HOST_EVENT_DISPATCH[event].map(
+        (type) => ({ type, ...fields })
+      );
+      this.engine.trackHostEvent(events);
+    }
+    /** Whether a quest's completion criterion holds (`readCompletionCriteria`'s rule). */
+    criterionMet(r) {
+      if (r.rule.type === "conversation_turns") return r.turns >= r.rule.requiredTurns;
+      return this.engine.isQuestComplete(r.id);
+    }
+    /**
+     * Complete every active quest whose criterion holds, then promote, until nothing moves. Each quest
+     * completed here is stamped with the step's time (`atMs`, or none).
+     */
+    settle(atMs) {
+      const completed = [];
+      const opened = [];
+      for (let moved2 = true; moved2; ) {
+        moved2 = false;
+        for (const r of this.records) {
+          if (r.status !== "active" || !this.criterionMet(r)) continue;
+          const completedBefore = this.records.filter((x) => x.status === "completed").length;
+          r.status = "completed";
+          const experience = completionStreakXp(r.input.experienceReward ?? 0, completedBefore).totalXP;
+          r.grants = [
+            ...experience > 0 ? [{ predicate: "experience_granted", args: [experience] }] : [],
+            ...(r.input.itemRewards ?? []).map((i) => ({ predicate: "item_granted", args: [i.itemId, i.quantity] }))
+          ];
+          r.completedAtMs = atMs;
+          completed.push(r.id);
+          moved2 = true;
+        }
+        for (const r of this.records) {
+          if (r.status !== "unavailable") continue;
+          const prereqs = r.input.prerequisiteQuestIds ?? [];
+          if (prereqs.length === 0 || !this.prerequisitesMet(r)) continue;
+          const activated2 = this.records.some(
+            (x) => x.status === "completed" && (x.input.activatesQuestIds ?? []).includes(r.id)
+          );
+          r.status = activated2 ? "active" : "available";
+          opened.push({ quest: r.id, status: r.status });
+          moved2 = true;
+        }
+      }
+      return { completed, opened };
+    }
+  };
+  var factKey = (f) => JSON.stringify([f.predicate, f.args]);
+  function diffFacts(before, after) {
+    const a = new Set(after.map(factKey));
+    const b = new Set(before.map(factKey));
+    return [
+      ...before.filter((f) => !a.has(factKey(f))).map((f) => ({ op: "retract", ...f })),
+      ...after.filter((f) => !b.has(factKey(f))).map((f) => ({ op: "assert", ...f }))
+    ];
+  }
+
+  // @insimul/core/src/quests/quest-times-save.ts
+  var QUEST_TIMES_KEY = "completedTimes";
+  var recordOf = (v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
+  function readQuestTimes(quests) {
+    const times = /* @__PURE__ */ new Map();
+    const said = /* @__PURE__ */ new Set();
+    const q = recordOf(quests);
+    for (const [id4, row] of Object.entries(recordOf(q?.[QUEST_TIMES_KEY]) ?? {})) {
+      const at = recordOf(row)?.completedAtMs;
+      if (isCompletionTimeMs(at)) times.set(id4, at);
+      else if (at !== null) continue;
+      said.add(id4);
+    }
+    for (const [id4, row] of Object.entries(recordOf(q?.progress) ?? {})) {
+      const r = recordOf(row);
+      if (!said.has(id4) && r?.status === "completed" && isCompletionTimeMs(r.completedAtMs)) times.set(id4, r.completedAtMs);
+    }
+    return Object.fromEntries(times);
+  }
+  function writeQuestTimes(quests, times) {
+    const entries = Object.entries(recordOf(times) ?? {}).filter(([, at]) => at === null || isCompletionTimeMs(at));
+    if (entries.length === 0) return quests;
+    const q = recordOf(quests);
+    const rows = new Map(Object.entries(recordOf(q?.[QUEST_TIMES_KEY]) ?? {}));
+    for (const [id4, completedAtMs] of entries) rows.set(id4, { ...recordOf(rows.get(id4)), completedAtMs });
+    return { ...q, [QUEST_TIMES_KEY]: Object.fromEntries(rows) };
+  }
+
   // @insimul/core/src/quests/tutorial-save.ts
   var TUTORIAL_EXTENSION_KEY = "tutorial";
   var TUTORIAL_BLOCK_MEMBERS = Object.freeze(["completed", "skipped", "current", "endedBySkip"]);
@@ -6777,6 +9526,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         cefrLevel: gs.player.cefrLevel ?? prevPlayer.cefrLevel ?? null
       };
     }
+    const quests = writeQuestTimes(cs.quests, gs.questTimes);
+    if (quests !== cs.quests) cs.quests = quests;
     const npcs = isRec2(cs.npcs) ? cs.npcs : { relationships: {}, romance: {}, merchantStates: {} };
     npcs.relationships = { ...isRec2(npcs.relationships) ? npcs.relationships : {}, ...gs.relationships ? clone(gs.relationships) : {} };
     cs.npcs = npcs;
@@ -6936,6 +9687,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       const r = b.read(isRec2(cs.extensions) ? cs.extensions[b.key] : void 0);
       if (r.ok && r.value) genreRuns[b.gs] = r.value;
     }
+    const questTimes = readQuestTimes(cs.quests);
     const conversations = conversationRecordsOf(save.conversations);
     const interiorState = readInteriorState(cs.interiorState);
     return {
@@ -6969,6 +9721,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       ...npcLife ? { npcLife } : {},
       ...progression ? { progression } : {},
       ...tutorial ? { tutorial } : {},
+      ...Object.keys(questTimes).length > 0 ? { questTimes } : {},
       ...genreRuns,
       ...conversations.length > 0 ? { conversations } : {}
     };
@@ -8905,1950 +11658,6 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
   };
 
-  // @insimul/core/src/game-engine/quest-action-mapping.ts
-  var QUEST_ACTION_MAPPINGS = [
-    {
-      objectiveType: "collect_item",
-      eventType: "item_collected",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", fallbackObjectiveField: "target", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "collectedCount", requiredField: "itemCount", defaultRequired: 1 },
-      description: "Player collects an item into inventory"
-    },
-    {
-      objectiveType: "visit_location",
-      eventType: "location_visited",
-      matchFields: [
-        { eventField: "locationName", objectiveField: "locationName", comparison: "contains_lower", optional: true }
-      ],
-      description: "Player visits a named location"
-    },
-    {
-      objectiveType: "discover_location",
-      eventType: "location_discovered",
-      matchFields: [
-        { eventField: "locationName", objectiveField: "locationName", comparison: "contains_lower", optional: true }
-      ],
-      description: "Player discovers a new location"
-    },
-    {
-      objectiveType: "talk_to_npc",
-      eventType: "npc_talked",
-      matchFields: [
-        { eventField: "npcId", objectiveField: "npcId", comparison: "exact", optional: true }
-      ],
-      description: "Player talks to an NPC"
-    },
-    {
-      objectiveType: "complete_reading",
-      eventType: "reading_completed",
-      matchFields: [
-        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
-      ],
-      description: "Player completes reading a text"
-    },
-    {
-      objectiveType: "answer_questions",
-      eventType: "questions_answered",
-      matchFields: [
-        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
-      ],
-      description: "Player answers comprehension questions"
-    },
-    {
-      objectiveType: "photograph_subject",
-      eventType: "photo_taken",
-      matchFields: [
-        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true },
-        { eventField: "subjectCategory", objectiveField: "targetCategory", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player photographs a subject"
-    },
-    {
-      objectiveType: "photograph_activity",
-      eventType: "photo_taken",
-      matchFields: [
-        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true },
-        { eventField: "subjectCategory", objectiveField: "targetCategory", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player photographs an activity (compound: requires matching subject activity)"
-    },
-    {
-      objectiveType: "physical_action",
-      eventType: "physical_action_completed",
-      matchFields: [
-        { eventField: "actionType", objectiveField: "actionType", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "actionsCompleted", requiredField: "actionsRequired", defaultRequired: 1 },
-      description: "Player performs a physical action at a hotspot"
-    },
-    {
-      objectiveType: "craft_item",
-      eventType: "item_crafted",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "craftedCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player crafts an item"
-    },
-    {
-      objectiveType: "eavesdrop",
-      eventType: "conversation_overheard",
-      matchFields: [
-        { eventField: "topic", objectiveField: "eavesdropTopic", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player overhears an NPC-to-NPC conversation about a topic"
-    },
-    {
-      objectiveType: "observe_activity",
-      eventType: "activity_observed",
-      matchFields: [
-        { eventField: "activity", objectiveField: "activityType", comparison: "exact", optional: true },
-        { eventField: "npcName", objectiveField: "npcName", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player observes an NPC performing an activity"
-    },
-    // ─── Inventory action mappings ──────────────────────────────────────────────
-    {
-      objectiveType: "use_item",
-      eventType: "item_used",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player uses an item from inventory"
-    },
-    {
-      objectiveType: "equip_item",
-      eventType: "item_equipped",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      description: "Player equips an item"
-    },
-    {
-      objectiveType: "drop_item",
-      eventType: "item_dropped",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      description: "Player drops an item"
-    },
-    {
-      objectiveType: "deliver_item",
-      eventType: "item_delivered",
-      matchFields: [
-        { eventField: "npcId", objectiveField: "npcId", comparison: "exact", optional: true },
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      description: "Player delivers an item to an NPC"
-    },
-    {
-      objectiveType: "buy_item",
-      eventType: "item_purchased",
-      matchFields: [
-        { eventField: "itemName", objectiveField: "itemName", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player purchases an item from a merchant"
-    },
-    // ─── Text/document objective mappings ──────────────────────────────────────
-    {
-      objectiveType: "read_document",
-      eventType: "text_read",
-      matchFields: [
-        // PL.read-clue-events: the text is the objective's textId, else its target (the hydrator
-        // writes read_text(X) as target X); `any` (the converter's read_text(any)) takes every text.
-        { eventField: "textId", objectiveField: "textId", fallbackObjectiveField: "target", anyValue: "any", comparison: "exact", optional: true },
-        { eventField: "textTitle", objectiveField: "textTitle", comparison: "contains_lower", optional: true }
-      ],
-      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextRead counts them.
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player reads a document/text in the world"
-    },
-    {
-      objectiveType: "read_text",
-      eventType: "text_read",
-      matchFields: [
-        // PL.read-clue-events: the text is the objective's textId, else its target (the hydrator
-        // writes read_text(X) as target X); `any` (the converter's read_text(any)) takes every text.
-        { eventField: "textId", objectiveField: "textId", fallbackObjectiveField: "target", anyValue: "any", comparison: "exact", optional: true },
-        { eventField: "textTitle", objectiveField: "textTitle", comparison: "contains_lower", optional: true }
-      ],
-      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextRead counts them.
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player reads a text (alias for read_document)"
-    },
-    {
-      objectiveType: "find_text",
-      eventType: "text_found",
-      matchFields: [
-        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true },
-        { eventField: "textCategory", objectiveField: "textCategory", comparison: "exact", optional: true }
-      ],
-      // Distinct texts toward requiredCount (default 1); QuestCompletionEngine.trackTextFound counts them
-      // (PL.find-text-events: the generic pass skips find_text and collect_text for text_found).
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player finds/collects a text document"
-    },
-    {
-      objectiveType: "collect_text",
-      eventType: "text_found",
-      matchFields: [
-        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true },
-        { eventField: "textCategory", objectiveField: "textCategory", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player collects a text document (alias for find_text)"
-    },
-    {
-      // PL.find-text-events: the converter's read_sign(Count) names no sign, so every sign counts;
-      // QuestCompletionEngine.trackSignRead counts each sign once per objective. The quantity states
-      // progress (objective_progress/5) below requiredCount.
-      objectiveType: "read_sign",
-      eventType: "sign_read",
-      matchFields: [],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player reads a sign or other readable surface"
-    },
-    {
-      objectiveType: "comprehension_quiz",
-      eventType: "comprehension_answer",
-      matchFields: [
-        { eventField: "textId", objectiveField: "textId", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "correctAnswers", requiredField: "requiredCorrect", defaultRequired: 1 },
-      description: "Player answers comprehension questions correctly"
-    },
-    {
-      objectiveType: "collect_clue",
-      eventType: "clue_discovered",
-      matchFields: [
-        { eventField: "clueCategory", objectiveField: "clueCategory", comparison: "exact", optional: true },
-        { eventField: "clueSource", objectiveField: "clueSource", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player discovers an investigation clue"
-    },
-    // ─── Meta-objective aliases (chapter quests use generic category names) ─────
-    {
-      objectiveType: "vocabulary",
-      eventType: "vocabulary_usage",
-      matchFields: [],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player completes a vocabulary activity (meta-objective for chapter quests)"
-    },
-    {
-      objectiveType: "conversation",
-      eventType: "npc_talked",
-      matchFields: [],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player has a conversation with an NPC (meta-objective for chapter quests)"
-    },
-    {
-      objectiveType: "grammar",
-      eventType: "grammar_demonstrated",
-      matchFields: [],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player demonstrates grammar knowledge (meta-objective for chapter quests)"
-    },
-    // ─── Pronunciation objectives ──────────────────────────────────────────────
-    {
-      objectiveType: "pronunciation_check",
-      eventType: "pronunciation_attempt",
-      matchFields: [],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player pronounces a phrase and gets scored"
-    },
-    // ─── Photography alias (photograph → photograph_subject) ──────────────────
-    {
-      objectiveType: "photograph",
-      eventType: "photo_taken",
-      matchFields: [
-        { eventField: "subjectName", objectiveField: "targetSubject", comparison: "contains_lower", optional: true }
-      ],
-      quantity: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-      description: "Player photographs a subject (alias for photograph_subject)"
-    },
-    // ─── Generic action_executed mapping (catches any action for flexible quests) ─
-    {
-      objectiveType: "perform_action",
-      eventType: "action_executed",
-      matchFields: [
-        { eventField: "actionName", objectiveField: "actionName", comparison: "exact", optional: true }
-      ],
-      quantity: { currentField: "actionsCompleted", requiredField: "actionsRequired", defaultRequired: 1 },
-      description: "Player performs a specific action (generic)"
-    },
-    // ─── NPC speech act mapping ──────────────────────────────────────────────────
-    {
-      objectiveType: "receive_directions",
-      eventType: "npc_speech_act",
-      matchFields: [
-        { eventField: "npcId", objectiveField: "npcId", comparison: "exact", optional: true },
-        { eventField: "actionType", objectiveField: "speechActType", comparison: "exact", optional: true }
-      ],
-      description: "NPC performs a speech act (gives directions, teaches vocabulary, etc.)"
-    }
-  ];
-  var eventTypeIndex = /* @__PURE__ */ new Map();
-  var objectiveTypeIndex = /* @__PURE__ */ new Map();
-  function rebuildIndexes(mappings) {
-    eventTypeIndex = /* @__PURE__ */ new Map();
-    objectiveTypeIndex = /* @__PURE__ */ new Map();
-    for (const mapping of mappings) {
-      const list3 = eventTypeIndex.get(mapping.eventType) || [];
-      list3.push(mapping);
-      eventTypeIndex.set(mapping.eventType, list3);
-      if (!objectiveTypeIndex.has(mapping.objectiveType)) {
-        objectiveTypeIndex.set(mapping.objectiveType, mapping);
-      }
-    }
-  }
-  rebuildIndexes(QUEST_ACTION_MAPPINGS);
-  function getMappingsForEvent(eventType) {
-    return eventTypeIndex.get(eventType) || [];
-  }
-  function getMappingForObjective(objectiveType) {
-    return objectiveTypeIndex.get(objectiveType);
-  }
-  function matchesField(rule2, eventValue, objectiveValue) {
-    if ((objectiveValue === void 0 || objectiveValue === null || objectiveValue === "") && rule2.optional) {
-      return true;
-    }
-    if (rule2.anyValue !== void 0 && objectiveValue === rule2.anyValue) return true;
-    if (eventValue === void 0 || eventValue === null) return false;
-    if (objectiveValue === void 0 || objectiveValue === null) return false;
-    const comparison = rule2.comparison || "exact";
-    const ev = String(eventValue);
-    const ov = String(objectiveValue);
-    switch (comparison) {
-      case "exact":
-        return ev === ov;
-      case "contains":
-        return ev.includes(ov) || ov.includes(ev);
-      case "contains_lower":
-        return ev.toLowerCase().includes(ov.toLowerCase()) || ov.toLowerCase().includes(ev.toLowerCase());
-      default:
-        return ev === ov;
-    }
-  }
-  function matchesAllFields(mapping, event, objective) {
-    for (const rule2 of mapping.matchFields) {
-      if (!matchesField(rule2, event[rule2.eventField], objectiveValueFor(rule2, objective))) {
-        return false;
-      }
-    }
-    return true;
-  }
-  var isAbsent = (v) => v === void 0 || v === null || v === "";
-  function objectiveValueFor(rule2, objective) {
-    const primary = objective[rule2.objectiveField];
-    if (!isAbsent(primary) || rule2.fallbackObjectiveField === void 0) return primary;
-    return objective[rule2.fallbackObjectiveField];
-  }
-
-  // @insimul/core/src/game-engine/logic/ConversationQuestBridge.ts
-  var MIN_CONVERSATION_GOAL_CONFIDENCE = 0.7;
-
-  // @insimul/core/src/game-engine/logic/pronunciation-helpers.ts
-  var DIFFICULTY_CONFIGS = {
-    beginner: {
-      maxDistanceRatio: 0.4,
-      passThreshold: 40,
-      ignoreAccents: true,
-      ignorePunctuation: true
-    },
-    intermediate: {
-      maxDistanceRatio: 0.25,
-      passThreshold: 55,
-      ignoreAccents: true,
-      ignorePunctuation: false
-    },
-    advanced: {
-      maxDistanceRatio: 0.15,
-      passThreshold: 70,
-      ignoreAccents: false,
-      ignorePunctuation: false
-    },
-    native: {
-      maxDistanceRatio: 0.08,
-      passThreshold: 85,
-      ignoreAccents: false,
-      ignorePunctuation: false
-    }
-  };
-  var PRONUNCIATION_RETRY_THRESHOLD = 60;
-  function hintPenaltyMultiplier(hints, hintsRevealed) {
-    if (!hints || hints.length === 0 || hintsRevealed <= 0) return 1;
-    let totalPenalty = 0;
-    for (let i = 0; i < hintsRevealed && i < hints.length; i++) {
-      totalPenalty += hints[i].scorePenalty;
-    }
-    return Math.max(0, 1 - totalPenalty);
-  }
-  function applyHintPenalty(rawScore, hints, hintsRevealed) {
-    return Math.max(0, rawScore * hintPenaltyMultiplier(hints, hintsRevealed));
-  }
-  function wordResultsToFeedback(wordResults) {
-    return wordResults.filter((w) => w.match !== "extra").map((w) => ({
-      word: w.expected,
-      status: w.match === "missed" ? "missed" : w.similarity >= 0.9 ? "good" : w.similarity >= 0.6 ? "acceptable" : "needs_work",
-      similarity: w.similarity
-    }));
-  }
-  var CORRECTION_TEMPLATES = {
-    encouraging: {
-      close: [
-        `"{npc} smiles warmly" Almost! You said "{input}" \u2014 try "{correct}" instead. You're so close!`,
-        '"{npc} nods encouragingly" Good try! The right way to say it is "{correct}". Keep it up!',
-        '"{npc} tilts their head" Not quite, but I can see what you meant. It should be "{correct}".'
-      ],
-      far: [
-        `"{npc} smiles patiently" That's not quite right, but don't worry! The word you're looking for is "{correct}".`,
-        '"{npc} gestures kindly" Let me help \u2014 you want to say "{correct}". Try again!'
-      ],
-      generic: [
-        `"{npc} gives a reassuring look" Not quite, but you're learning! Try again.`,
-        `"{npc} encourages you" Keep trying, you'll get it!`
-      ]
-    },
-    strict: {
-      close: [
-        `"{npc} shakes their head" No. It's "{correct}", not "{input}". Pay attention to the details.`,
-        '"{npc} corrects you firmly" Close, but incorrect. The proper form is "{correct}".'
-      ],
-      far: [
-        '"{npc} frowns" That is wrong. The correct answer is "{correct}". Study harder.',
-        '"{npc} crosses their arms" Incorrect. You need to say "{correct}". Practice more.'
-      ],
-      generic: [
-        `"{npc} looks unimpressed" That's not right. Try again, and think carefully this time.`,
-        '"{npc} taps their foot" Incorrect. Focus and try once more.'
-      ]
-    },
-    humorous: {
-      close: [
-        `"{npc} chuckles" Ha! Close, but you just said something funny. It's "{correct}", not "{input}"!`,
-        '"{npc} grins" Almost! But what you said means... well, never mind. Try "{correct}".'
-      ],
-      far: [
-        `"{npc} laughs" Oh my! That's... creative, but the word is "{correct}". Let me teach you!`,
-        `"{npc} wipes a tear of laughter" You just asked for a dancing goat! It's "{correct}".`
-      ],
-      generic: [
-        '"{npc} smirks" Nice try, but not quite! Want to give it another shot?',
-        `"{npc} laughs good-naturedly" That was entertaining, but let's try again!`
-      ]
-    },
-    patient: {
-      close: [
-        `"{npc} speaks slowly" You're very close. Listen carefully: "{correct}". Can you hear the difference?`,
-        '"{npc} repeats gently" Almost right. Let me say it again: "{correct}". The key part is slightly different.'
-      ],
-      far: [
-        '"{npc} pauses thoughtfully" Let me show you step by step. The phrase is "{correct}". Try saying it with me.',
-        '"{npc} sits down beside you" No rush. The word is "{correct}". Take your time and try again.'
-      ],
-      generic: [
-        `"{npc} waits patiently" That wasn't quite right, but learning takes time. Shall we try again?`,
-        `"{npc} gives a gentle nod" Not yet, but you're on the right path. Let's keep going.`
-      ]
-    },
-    scholarly: {
-      close: [
-        '"{npc} adjusts their glasses" Interesting attempt. Linguistically, the correct form is "{correct}" \u2014 note the morphological difference from "{input}".',
-        '"{npc} strokes their chin" Close! "{correct}" follows the conjugation pattern of this verb class. Your "{input}" was off by the suffix.'
-      ],
-      far: [
-        '"{npc} consults a book" The etymologically correct form is "{correct}". This derives from the root that means...',
-        '"{npc} points to a chart" The proper term is "{correct}". In this language family, the phonemic structure requires...'
-      ],
-      generic: [
-        '"{npc} looks scholarly" Not quite. Consider the grammatical rules we discussed. Try once more.',
-        '"{npc} taps the textbook" Review the pattern and attempt it again.'
-      ]
-    }
-  };
-  var PRAISE_TEMPLATES = {
-    encouraging: {
-      excellent: ['"{npc} beams with pride" Perfect! You said it beautifully!', '"{npc} claps" Wonderful! That was flawless!'],
-      good: [`"{npc} smiles" Very good! You're making great progress!`, '"{npc} nods approvingly" Nice work! Keep it up!'],
-      okay: [`"{npc} gives a thumbs up" That works! You're getting there!`, '"{npc} nods" Good enough to be understood. Keep practicing!']
-    },
-    strict: {
-      excellent: ['"{npc} gives a rare nod of approval" Correct. Well done.', '"{npc} looks satisfied" Precisely right.'],
-      good: ['"{npc} nods curtly" Acceptable. Your pronunciation could still improve.', '"{npc}" Adequate. Continue practicing.'],
-      okay: ['"{npc} sighs" It will do. But strive for perfection.', '"{npc}" Barely passable. Do better next time.']
-    },
-    humorous: {
-      excellent: [`"{npc} does a little dance" You nailed it! I'm out of a job!`, '"{npc} gasps" Wait, did you just say that perfectly?!'],
-      good: [`"{npc} grins" Hey, that was pretty good! Maybe you'll be fluent by next century.`, '"{npc} applauds" Not bad at all!'],
-      okay: ['"{npc} shrugs with a smile" Close enough! At least nobody will run away screaming.', `"{npc} winks" That'll do!`]
-    },
-    patient: {
-      excellent: [`"{npc} smiles warmly" Beautiful. You've been practicing, haven't you?`, `"{npc} nods slowly" Perfect. I'm very proud of you.`],
-      good: [`"{npc} looks pleased" Very good. You're making steady progress.`, '"{npc} smiles" Well done. Each time it gets easier.'],
-      okay: [`"{npc} nods gently" That's coming along nicely. Keep at it.`, `"{npc}" You're improving. Every attempt counts.`]
-    },
-    scholarly: {
-      excellent: ['"{npc} marks their notes" Exemplary. Your phonemic accuracy is remarkable.', '"{npc} nods" Textbook perfect. You have an ear for this.'],
-      good: ['"{npc} scribbles a note" Good command of the morphology. Minor improvements possible.', '"{npc}" Solid performance. Your grasp of the syntax is evident.'],
-      okay: ['"{npc} adjusts their glasses" Functionally correct. The prosody needs refinement.', '"{npc}" Understandable. Work on the tonal patterns.']
-    }
-  };
-  function pick(arr6, rng = Math.random) {
-    return arr6[Math.floor(rng() * arr6.length)];
-  }
-  function generateCorrectionResponse(input, correct, score, ctx, rng = Math.random) {
-    const templates = CORRECTION_TEMPLATES[ctx.style];
-    const bucket = score >= 30 && correct ? templates.close : correct ? templates.far : templates.generic;
-    return pick(bucket, rng).replace("{npc}", ctx.npcName).replace("{correct}", correct).replace("{input}", input);
-  }
-  function generatePraiseResponse(score, ctx, rng = Math.random) {
-    const templates = PRAISE_TEMPLATES[ctx.style];
-    const bucket = score >= 90 ? templates.excellent : score >= 70 ? templates.good : templates.okay;
-    return pick(bucket, rng).replace("{npc}", ctx.npcName);
-  }
-
-  // @insimul/core/src/game-engine/logic/QuestCompletionEngine.ts
-  var QUEST_EVENT_TYPE_HANDLED = {
-    text_read: ["read_text", "read_document"],
-    clue_discovered: ["collect_clue"],
-    // PL.find-text-events: one text_found put a find_text of requiredCount 3 at 2 (trackTextFound and
-    // the mapping's quantity each added one); sign_read is decided by trackSignRead alone.
-    text_found: ["find_text", "collect_text"],
-    sign_read: ["read_sign"],
-    // PL.core-language-host-event (U110(4) Q5): one pronunciation_attempt put a pronunciation_check
-    // of requiredCount 2 at 2 (trackPronunciationAttempt and the mapping's quantity each added one),
-    // and a FAILED attempt completed one of requiredCount 1 (the mapping reads no `passed`).
-    pronunciation_attempt: ["pronunciation_check"],
-    // PL.core-language-host-event round 2 (M1): one vocabulary_usage put a 'vocabulary' (chapter-quest
-    // meta) objective of requiredCount 4 at 2 (trackVocabularyUsage and the mapping's quantity each
-    // added one); trackVocabularyUsage alone decides it, each word once, with its default (10).
-    vocabulary_usage: ["vocabulary"],
-    // PL.core-grammar-objective-type (U120(4)): one grammar_demonstrated put a grammar objective of
-    // requiredCount 2 at 2 and completed one with no requiredCount at once (trackGrammarDemonstrated
-    // added its patternCount and the mapping's quantity, default 1, added one more);
-    // trackGrammarDemonstrated alone decides it, with its default (2).
-    grammar_demonstrated: ["grammar"]
-  };
-  var _QuestCompletionEngine = class _QuestCompletionEngine {
-    constructor() {
-      __publicField(this, "quests", []);
-      __publicField(this, "onObjectiveCompleted", null);
-      __publicField(this, "onObjectiveProgress", null);
-      __publicField(this, "onQuestCompleted", null);
-      __publicField(this, "onPronunciationFeedback", null);
-      __publicField(this, "correctionContext", null);
-      /** The objectives that were locked when the current host event began (`trackHostEvent`); null outside one. */
-      __publicField(this, "lockedAtEventStart", null);
-    }
-    // ── Quest management ────────────────────────────────────────────────────
-    addQuest(quest) {
-      if (quest.objectives) {
-        for (const obj3 of quest.objectives) {
-          const normalized = normalizeObjectiveType(obj3.type);
-          if (normalized) obj3.type = normalized;
-        }
-      }
-      this.quests.push(quest);
-    }
-    removeQuest(questId) {
-      const idx = this.quests.findIndex((q) => q.id === questId);
-      if (idx !== -1) this.quests.splice(idx, 1);
-    }
-    getQuests() {
-      return this.quests;
-    }
-    clear() {
-      this.quests = [];
-    }
-    // ── Callbacks ───────────────────────────────────────────────────────────
-    setOnObjectiveCompleted(cb) {
-      this.onObjectiveCompleted = cb;
-    }
-    setOnObjectiveProgress(cb) {
-      this.onObjectiveProgress = cb;
-    }
-    setOnQuestCompleted(cb) {
-      this.onQuestCompleted = cb;
-    }
-    setOnPronunciationFeedback(cb) {
-      this.onPronunciationFeedback = cb;
-    }
-    // ── Correction context (for NPC correction/praise responses) ────────────
-    /** Set the active NPC context for generating correction responses during
-     *  pronunciation/utterance evaluation. */
-    setCorrectionContext(ctx) {
-      this.correctionContext = ctx;
-    }
-    /** Clear the active correction context (e.g. when leaving a conversation). */
-    clearCorrectionContext() {
-      this.correctionContext = null;
-    }
-    /** Read the current correction context (null if none). */
-    getCorrectionContext() {
-      return this.correctionContext;
-    }
-    // ── Hints ───────────────────────────────────────────────────────────────
-    /**
-     * Reveal the next hint on an objective, incrementing the reveal count.
-     * Returns the hint text (or null if no more hints available). Each revealed
-     * hint applies its `scorePenalty` to the effective score of future
-     * successful attempts.
-     */
-    revealHint(questId, objectiveId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return null;
-      const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
-      if (!obj3) return null;
-      const hints = obj3.hints ?? [];
-      const revealed = obj3.hintsRevealed ?? 0;
-      if (revealed >= hints.length) return null;
-      const hint = hints[revealed];
-      obj3.hintsRevealed = revealed + 1;
-      return hint.text;
-    }
-    // ── Unified event dispatch ──────────────────────────────────────────────
-    trackEvent(event) {
-      switch (event.type) {
-        case "npc_conversation":
-          this.trackNPCConversation(event.npcId, event.questId);
-          break;
-        case "vocabulary_usage":
-          this.trackVocabularyUsage(event.word, event.questId);
-          break;
-        case "conversation_turn":
-          this.trackConversationTurn(event.keywords, event.questId);
-          break;
-        case "collect_item_by_name":
-          this.trackCollectedItemByName(event.itemName, event.questId);
-          break;
-        case "item_delivery":
-          this.trackItemDelivery(event.npcId, event.playerItemNames, event.questId);
-          break;
-        case "inventory_check":
-          this.checkInventoryObjectives(event.playerItemNames, event.questId);
-          break;
-        case "enemy_defeat":
-          this.trackEnemyDefeat(event.enemyType, event.questId);
-          break;
-        case "item_crafted":
-          this.trackItemCrafted(event.itemId, event.questId);
-          break;
-        case "location_discovery":
-          this.trackLocationVisit(event.locationId, event.locationName || event.locationId, event.questId);
-          break;
-        case "arrival":
-          this.trackArrival(event.npcOrItemId, event.destinationReached, event.questId);
-          break;
-        case "reputation_gain":
-          this.trackReputationGain(event.factionId, event.amount, event.questId);
-          break;
-        case "listening_answer":
-          this.trackListeningAnswer(event.isCorrect, event.questId);
-          break;
-        case "translation_attempt":
-          this.trackTranslationAttempt(event.isCorrect, event.questId);
-          break;
-        case "navigation_waypoint":
-          this.trackNavigationWaypoint(event.questId);
-          break;
-        case "pronunciation_attempt":
-          this.trackPronunciationAttempt(event.passed, event.questId, event.score, event.phrase);
-          break;
-        case "location_visit":
-          this.completeObjective(event.questId, event.objectiveId);
-          break;
-        case "objective_direct_complete":
-          this.completeObjective(event.questId, event.objectiveId);
-          break;
-        case "conversation_initiation":
-          this.trackConversationInitiation(event.npcId, event.accepted, event.responseQuality, event.questId);
-          break;
-        case "writing_submitted":
-          this.trackWritingSubmission(event.text, event.wordCount, event.questId);
-          break;
-        case "teach_word":
-          this.trackTeachWord(event.npcId, event.word, event.questId);
-          break;
-        case "teach_phrase_to_npc":
-          this.trackTeachPhrase(event.npcId, event.phrase, event.questId);
-          break;
-        case "object_identified":
-          this.trackObjectIdentified(event.objectName, event.questId, event.objectId);
-          break;
-        case "object_examined":
-          this.trackObjectExamined(event.objectName, event.questId);
-          break;
-        case "sign_read":
-          this.trackSignRead(event.signId, event.questId);
-          break;
-        case "object_pointed_and_named":
-          this.trackPointAndName(event.objectName, event.questId);
-          break;
-        case "npc_conversation_turn":
-          this.trackNpcConversationTurn(event.npcId, event.topicTag, event.questId);
-          break;
-        case "gift_given":
-          this.trackGiftGiven(event.npcId, event.itemName, event.questId);
-          break;
-        case "direction_step_completed":
-          this.trackDirectionStep(event.questId);
-          break;
-        case "food_ordered":
-          this.trackFoodOrdered(event.itemName, event.merchantId, event.businessType, event.questId);
-          break;
-        case "price_haggled":
-          this.trackPriceHaggled(event.itemName, event.merchantId, event.typedWord, event.questId);
-          break;
-        case "text_found":
-          this.trackTextFound(event.textId, event.textName, event.questId, event.textCategory);
-          break;
-        case "text_read":
-          this.trackTextRead(event.textId, event.questId, event.textTitle);
-          break;
-        case "comprehension_answer":
-          this.trackComprehensionAnswer(event.isCorrect, event.questId);
-          break;
-        case "clue_discovered":
-          this.trackClueFound(event.clueId, event.clueCategory, event.clueSource, event.questId);
-          break;
-        case "photo_taken":
-          this.trackPhotoTaken(event.subjectName, event.subjectCategory, event.subjectActivity, event.questId);
-          break;
-        case "assessment_phase_completed":
-          this.completeObjective(event.questId, event.objectiveId);
-          break;
-        case "reading_completed":
-          this.trackByTrigger("reading_completed", event.questId);
-          this.forEachObjective(event.questId, ["reading", "arrival_reading", "departure_reading"], (quest, obj3) => {
-            this.completeObjective(quest.id, obj3.id);
-          });
-          break;
-        case "listening_completed":
-          this.trackByTrigger("listening_completed", event.questId);
-          this.forEachObjective(event.questId, ["listening", "arrival_listening", "departure_listening"], (quest, obj3) => {
-            this.completeObjective(quest.id, obj3.id);
-          });
-          break;
-        case "npc_talked":
-          this.trackByTrigger("npc_talked", event.questId);
-          this.forEachObjective(event.questId, ["initiate_conversation", "arrival_initiate_conversation"], (quest, obj3) => {
-            if (obj3.npcId && obj3.npcId !== event.npcId) return;
-            this.completeObjective(quest.id, obj3.id);
-          });
-          break;
-        case "conversation_assessment_completed":
-          this.forEachObjective(event.questId, ["conversation", "arrival_conversation", "departure_conversation", "periodic_conversational"], (quest, obj3) => {
-            if (obj3.npcId && obj3.npcId !== event.npcId) return;
-            obj3.currentCount = event.turnCount;
-            const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
-            if (event.turnCount >= required2) {
-              this.completeObjective(quest.id, obj3.id);
-            }
-          });
-          break;
-        case "conversational_action":
-          this.trackConversationalAction(event.action, event.npcId, event.topic, event.questId);
-          break;
-        case "conversation_turn_counted":
-          this.trackConversationTurnCounted(event.npcId, event.totalTurns, event.meaningfulTurns, event.questId);
-          break;
-        case "physical_action":
-          this.trackPhysicalAction(event.actionType, event.itemsProduced, event.questId);
-          break;
-        case "activity_observed":
-          this.trackActivityObserved(event.npcId, event.npcName, event.activity, event.durationSeconds, event.questId);
-          break;
-        case "activity_photographed":
-          this.trackActivityPhotographed(event.npcId, event.npcName, event.activity, event.questId);
-          break;
-        case "conversation_goal_evaluated":
-          this.trackConversationGoalResult(event.questId, event.objectiveId, event.goalMet, event.confidence, event.extractedInfo);
-          break;
-        case "eavesdrop":
-          this.trackEavesdrop(event.npcId1, event.npcId2, event.topic, event.languageUsed, event.questId);
-          break;
-        case "assessment_completed_event":
-          this.forEachObjective(event.questId, "complete_assessment", (quest, obj3) => {
-            this.completeObjective(quest.id, obj3.id);
-          });
-          break;
-        case "grammar_demonstrated":
-          this.trackGrammarDemonstrated(event.patternCount, event.questId);
-          break;
-        case "item_purchased":
-          this.trackItemPurchased(event.itemName, event.merchantId, event.questId);
-          break;
-        case "item_sold":
-          this.trackItemSold(event.itemName, event.questId);
-          break;
-        case "listen_and_repeat_passed":
-          this.trackListenAndRepeat(event.passed, event.phrase, event.questId);
-          break;
-        case "friendship_changed":
-          this.trackFriendshipBuilt(event.npcId, event.relationshipStrength, event.questId);
-          break;
-        case "listening_graded":
-          this.trackListeningGraded(event.questId, event.passed);
-          break;
-      }
-      this.handleGameEvent(event, QUEST_EVENT_TYPE_HANDLED[event.type]);
-    }
-    /**
-     * Evaluate several dispatched events as ONE host event (P3.core). Every objective that is locked
-     * (`dependsOn`, `order`) before the first dispatch stays locked, neither completed nor counted,
-     * until the last dispatch has run, whatever the dispatch order and whichever path handles an
-     * event (a type handler, `trackByTrigger`, the generic QAM pass). So one host event never
-     * completes an objective and the one it unlocks, even when it is dispatched as several events
-     * or one event reaches several paths. `trackEvent` on its own keeps its existing behaviour.
-     */
-    trackHostEvent(events) {
-      if (this.lockedAtEventStart !== null) {
-        for (const event of events) this.trackEvent(event);
-        return;
-      }
-      const locked = /* @__PURE__ */ new Set();
-      for (const quest of this.quests) {
-        for (const obj3 of quest.objectives || []) {
-          if (!obj3.completed && this.isObjectiveLocked(quest, obj3)) locked.add(obj3);
-        }
-      }
-      this.lockedAtEventStart = locked;
-      try {
-        for (const event of events) this.trackEvent(event);
-      } finally {
-        this.lockedAtEventStart = null;
-      }
-    }
-    // ── Core completion logic ───────────────────────────────────────────────
-    completeObjective(questId, objectiveId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return false;
-      const objective = quest.objectives?.find((o) => o.id === objectiveId);
-      if (!objective || objective.completed) return false;
-      if (this.isObjectiveLocked(quest, objective)) return false;
-      objective.completed = true;
-      const required2 = objective.requiredCount ?? 1;
-      objective.currentCount = Math.max(objective.currentCount ?? 0, required2);
-      this.onObjectiveCompleted?.(questId, objectiveId);
-      const allComplete = quest.objectives?.every((o) => o.completed);
-      if (allComplete) {
-        this.onQuestCompleted?.(questId);
-      }
-      return true;
-    }
-    /**
-     * Check if an objective is locked due to unmet dependencies.
-     * An objective is locked if:
-     * 1. It has `dependsOn` IDs and any of those objectives are incomplete, OR
-     * 2. It has an `order` value and any objective with a lower `order` is incomplete.
-     */
-    isObjectiveLocked(quest, objective) {
-      if (this.lockedAtEventStart?.has(objective)) return true;
-      const objectives = quest.objectives || [];
-      if (objective.dependsOn && objective.dependsOn.length > 0) {
-        for (const depId of objective.dependsOn) {
-          const dep = objectives.find((o) => o.id === depId);
-          if (dep && !dep.completed) return true;
-        }
-      }
-      if (objective.order != null) {
-        for (const other of objectives) {
-          if (other.id === objective.id) continue;
-          if (other.order != null && other.order < objective.order && !other.completed) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-    /**
-     * Get all currently available (unlocked, incomplete) objectives for a quest.
-     */
-    getAvailableObjectives(questId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return [];
-      return (quest.objectives || []).filter(
-        (o) => !o.completed && !this.isObjectiveLocked(quest, o)
-      );
-    }
-    /**
-     * Unified check: is a specific objective complete?
-     * All UI components should use this instead of reading objective fields directly.
-     */
-    isObjectiveComplete(questId, objectiveId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return false;
-      const objective = quest.objectives?.find((o) => o.id === objectiveId);
-      return !!objective?.completed;
-    }
-    /**
-     * Check if all objectives for a quest are complete.
-     */
-    isQuestComplete(questId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest?.objectives?.length) return false;
-      return quest.objectives.every((o) => o.completed);
-    }
-    /**
-     * Get all locked (incomplete, dependencies not met) objectives for a quest.
-     */
-    getLockedObjectives(questId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return [];
-      return (quest.objectives || []).filter(
-        (o) => !o.completed && this.isObjectiveLocked(quest, o)
-      );
-    }
-    // ── Type-specific tracking methods ──────────────────────────────────────
-    trackNPCConversation(npcId, questId) {
-      this.forEachObjective(questId, ["talk_to_npc", "introduce_self", "ask_for_directions"], (quest, obj3) => {
-        if (obj3.npcId === npcId) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackConversationInitiation(npcId, accepted, responseQuality, questId) {
-      if (!accepted) return;
-      this.forEachObjective(questId, "conversation_initiation", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (responseQuality !== void 0) {
-          obj3.responseQuality = responseQuality;
-        }
-        const minQuality = obj3.minResponseQuality ?? 0;
-        const meetsQuality = (responseQuality ?? 100) >= minQuality;
-        if (obj3.currentCount >= (obj3.requiredCount || 1) && meetsQuality) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // Also track against 'vocabulary' objective type (alias used in some quests)
-    trackVocabularyUsage(word, questId) {
-      const lowerWord = word.toLowerCase();
-      this.forEachObjective(questId, ["use_vocabulary", "collect_vocabulary", "vocabulary"], (quest, obj3) => {
-        if (obj3.targetWords && obj3.targetWords.length > 0) {
-          if (!obj3.targetWords.some((w) => String(w).toLowerCase() === lowerWord)) return;
-        }
-        obj3.wordsUsed = obj3.wordsUsed || [];
-        if (obj3.wordsUsed.includes(lowerWord)) return;
-        obj3.wordsUsed.push(lowerWord);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        const required2 = obj3.requiredCount || getDefaultRequiredCount("use_vocabulary");
-        if (obj3.currentCount >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
-        }
-      });
-    }
-    trackConversationTurn(keywords, questId) {
-      this.forEachObjective(questId, ["complete_conversation", "conversation"], (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
-        if (obj3.currentCount >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
-        }
-      });
-    }
-    // ── Missing objective type handlers (added for full quest coverage) ────
-    trackGrammarDemonstrated(patternCount, questId) {
-      this.forEachObjective(questId, "grammar", (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + patternCount;
-        const required2 = obj3.requiredCount || getDefaultRequiredCount("grammar");
-        if (obj3.currentCount >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
-        }
-      });
-    }
-    trackItemPurchased(itemName, merchantId, questId) {
-      this.forEachObjective(questId, "buy_item", (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackItemSold(itemName, questId) {
-      this.forEachObjective(questId, "sell_item", (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackListenAndRepeat(passed, phrase, questId) {
-      this.forEachObjective(questId, "listen_and_repeat", (quest, obj3) => {
-        if (!passed) return;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || getDefaultRequiredCount("listen_and_repeat"))) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackFriendshipBuilt(npcId, relationshipStrength, questId) {
-      this.forEachObjective(questId, "build_friendship", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        const threshold = obj3.requiredStrength ?? OBJECTIVE_TYPE_DEFAULTS["build_friendship"]?.requiredStrength ?? 0.5;
-        if (relationshipStrength >= threshold) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    /**
-     * Track a collected item against collect_item objectives.
-     * Supports exact match, partial match (objective 'herbs' matches 'Healing Herbs'),
-     * and category match. Handles quantity-based objectives (itemCount/collectedCount).
-     * Returns matched quest/objective info for notification display.
-     */
-    trackCollectedItemByName(itemName, questId, category) {
-      const key = itemName.toLowerCase();
-      const catKey = category?.toLowerCase();
-      const matches = [];
-      this.forEachObjective(questId, "collect_item", (quest, obj3) => {
-        const objName = (obj3.itemName || "").toLowerCase();
-        if (!objName) return;
-        const exactMatch = objName === key;
-        const substringMatch = key.includes(objName) || objName.includes(key);
-        const categoryExact = catKey ? objName === catKey : false;
-        const categorySubstring = catKey ? catKey.includes(objName) || objName.includes(catKey) : false;
-        const objWords = objName.split(/\s+/);
-        const keyWords = key.split(/\s+/);
-        const wordOverlap = objWords.some((w) => w.length >= 3 && keyWords.includes(w)) || keyWords.some((w) => w.length >= 3 && objWords.includes(w));
-        if (!exactMatch && !substringMatch && !categoryExact && !categorySubstring && !wordOverlap) return;
-        const required2 = obj3.itemCount || 1;
-        obj3.collectedCount = (obj3.collectedCount || 0) + 1;
-        if (obj3.collectedCount >= required2) {
-          if (this.completeObjective(quest.id, obj3.id)) {
-            matches.push({ questId: quest.id, objectiveId: obj3.id, questName: "", objectiveDescription: obj3.description, completed: true, current: obj3.collectedCount, required: required2 });
-          }
-        } else {
-          matches.push({ questId: quest.id, objectiveId: obj3.id, questName: "", objectiveDescription: obj3.description, completed: false, current: obj3.collectedCount, required: required2 });
-        }
-      });
-      return matches;
-    }
-    trackItemDelivery(npcId, playerItemNames, questId) {
-      const normalizedItems = playerItemNames.map((n) => n.toLowerCase());
-      this.forEachObjective(questId, "deliver_item", (quest, obj3) => {
-        const matchesNpc = obj3.npcId === npcId || !obj3.npcId;
-        const matchesItem = obj3.itemName && normalizedItems.includes(obj3.itemName.toLowerCase());
-        if (matchesNpc && matchesItem) {
-          obj3.delivered = true;
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    checkInventoryObjectives(playerItemNames, questId) {
-      const normalizedItems = playerItemNames.map((n) => n.toLowerCase());
-      this.forEachObjective(questId, ["collect_item", "collect_items"], (quest, obj3) => {
-        const objName = (obj3.itemName || "").toLowerCase();
-        if (!objName) return;
-        const matched2 = normalizedItems.some((n) => n === objName || n.includes(objName) || objName.includes(n));
-        if (matched2) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackEnemyDefeat(enemyType, questId) {
-      this.forEachObjective(questId, "defeat_enemies", (quest, obj3) => {
-        if (obj3.enemyType === enemyType || !obj3.enemyType) {
-          obj3.enemiesDefeated = (obj3.enemiesDefeated || 0) + 1;
-          if (obj3.enemiesDefeated >= (obj3.enemiesRequired || 1)) {
-            this.completeObjective(quest.id, obj3.id);
-          }
-        }
-      });
-    }
-    trackItemCrafted(itemId, questId) {
-      this.forEachObjective(questId, "craft_item", (quest, obj3) => {
-        if (obj3.craftedItemId === itemId) {
-          obj3.craftedCount = (obj3.craftedCount || 0) + 1;
-          if (obj3.craftedCount >= (obj3.requiredCount || 1)) {
-            this.completeObjective(quest.id, obj3.id);
-          }
-        }
-      });
-    }
-    trackPhysicalAction(actionType, itemsProduced, questId) {
-      this.forEachObjective(questId, ["perform_physical_action", "physical_action"], (quest, obj3) => {
-        if (obj3.actionType && obj3.actionType !== actionType) return;
-        obj3.actionsCompleted = (obj3.actionsCompleted || 0) + 1;
-        if (obj3.actionsCompleted >= (obj3.actionsRequired || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-      for (const itemName of itemsProduced) {
-        this.trackCollectedItemByName(itemName, questId);
-      }
-      for (const itemName of itemsProduced) {
-        this.forEachObjective(questId, "craft_item", (quest, obj3) => {
-          if (obj3.craftedItemId === itemName || obj3.itemName === itemName) {
-            obj3.craftedCount = (obj3.craftedCount || 0) + 1;
-            if (obj3.craftedCount >= (obj3.requiredCount || 1)) {
-              this.completeObjective(quest.id, obj3.id);
-            }
-          }
-        });
-      }
-    }
-    trackLocationVisit(locationId, locationName, questId) {
-      const lowerName = locationName.toLowerCase();
-      const lowerId = locationId.toLowerCase();
-      this.forEachObjective(questId, ["visit_location", "discover_location"], (quest, obj3) => {
-        const objName = (obj3.locationName || "").toLowerCase();
-        if (!objName) return;
-        if (objName === lowerId || objName === lowerName || lowerName.includes(objName) || objName.includes(lowerName)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    /** @deprecated Use trackLocationVisit instead */
-    trackLocationDiscovery(locationId, questId) {
-      this.trackLocationVisit(locationId, locationId, questId);
-    }
-    trackArrival(npcOrItemId, destinationReached, questId) {
-      this.forEachObjective(questId, ["escort_npc", "deliver_item"], (quest, obj3) => {
-        if (destinationReached) {
-          if (obj3.type === "escort_npc") {
-            obj3.arrived = true;
-          } else {
-            obj3.delivered = true;
-          }
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackReputationGain(factionId, amount, questId) {
-      this.forEachObjective(questId, "gain_reputation", (quest, obj3) => {
-        if (obj3.factionId === factionId) {
-          obj3.reputationGained = (obj3.reputationGained || 0) + amount;
-          if (obj3.reputationGained >= (obj3.reputationRequired || OBJECTIVE_TYPE_DEFAULTS["gain_reputation"]?.reputationRequired || 100)) {
-            this.completeObjective(quest.id, obj3.id);
-          }
-        }
-      });
-    }
-    trackListeningAnswer(isCorrect, questId) {
-      this.forEachObjective(questId, "listening_comprehension", (quest, obj3) => {
-        obj3.questionsAnswered = (obj3.questionsAnswered || 0) + 1;
-        if (isCorrect) {
-          obj3.questionsCorrect = (obj3.questionsCorrect || 0) + 1;
-        }
-        obj3.currentCount = obj3.questionsAnswered;
-        const required2 = obj3.requiredCount || obj3.comprehensionQuestions?.length || getDefaultRequiredCount("listening_comprehension");
-        if (obj3.questionsCorrect >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackTranslationAttempt(isCorrect, questId) {
-      this.forEachObjective(questId, "translation_challenge", (quest, obj3) => {
-        if (isCorrect) {
-          obj3.translationsCorrect = (obj3.translationsCorrect || 0) + 1;
-        }
-        obj3.translationsCompleted = (obj3.translationsCompleted || 0) + 1;
-        obj3.currentCount = obj3.translationsCorrect || 0;
-        const required2 = obj3.requiredCount || obj3.translationPhrases?.length || getDefaultRequiredCount("translation_challenge");
-        if (obj3.translationsCorrect >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackNavigationWaypoint(questId) {
-      let result2 = null;
-      this.forEachObjective(questId, "navigate_language", (quest, obj3) => {
-        obj3.waypointsReached = (obj3.waypointsReached || 0) + 1;
-        obj3.stepsCompleted = obj3.waypointsReached;
-        const waypoints = obj3.navigationWaypoints || [];
-        const nextIdx = obj3.waypointsReached;
-        if (nextIdx >= (obj3.stepsRequired || waypoints.length)) {
-          this.completeObjective(quest.id, obj3.id);
-          result2 = { nextWaypointIndex: nextIdx, completed: true, objective: obj3 };
-        } else {
-          result2 = { nextWaypointIndex: nextIdx, completed: false, objective: obj3 };
-        }
-      });
-      return result2;
-    }
-    trackPronunciationAttempt(passed, questId, score, phrase, options) {
-      const pronunciationTypes = ["pronunciation_check", "listen_and_repeat", "speak_phrase"];
-      this.forEachObjective(questId, pronunciationTypes, (quest, obj3) => {
-        if (obj3.completed || obj3.failed) return;
-        let effectivePassed = passed;
-        if (obj3.difficulty && score !== void 0) {
-          const threshold = DIFFICULTY_CONFIGS[obj3.difficulty].passThreshold;
-          effectivePassed = score >= threshold;
-        }
-        const isPronunciationRetry = !effectivePassed && score !== void 0 && score < PRONUNCIATION_RETRY_THRESHOLD;
-        const effectiveScore = score === void 0 ? 0 : applyHintPenalty(score, obj3.hints, obj3.hintsRevealed ?? 0);
-        if (score !== void 0) {
-          if (!obj3.pronunciationScores) obj3.pronunciationScores = [];
-          obj3.pronunciationScores.push(score);
-          if (score > (obj3.pronunciationBestScore ?? 0)) {
-            obj3.pronunciationBestScore = score;
-          }
-        }
-        if (options?.wordResults && options.wordResults.length > 0) {
-          obj3.wordFeedback = wordResultsToFeedback(options.wordResults);
-        }
-        if (!isPronunciationRetry) {
-          obj3.attempts = (obj3.attempts ?? 0) + 1;
-          if (!effectivePassed && obj3.maxAttempts && obj3.maxAttempts > 0 && obj3.attempts >= obj3.maxAttempts) {
-            obj3.failed = true;
-          }
-          if (effectivePassed) {
-            obj3.currentCount = (obj3.currentCount || 0) + 1;
-            obj3.totalScore = (obj3.totalScore ?? 0) + effectiveScore;
-            const required2 = obj3.requiredCount || getDefaultRequiredCount("pronunciation_check");
-            if (obj3.currentCount >= required2) {
-              const scores = obj3.pronunciationScores || [];
-              if (obj3.minAverageScore && obj3.minAverageScore > 0 && scores.length > 0) {
-                const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-                if (avg >= obj3.minAverageScore) {
-                  this.completeObjective(quest.id, obj3.id);
-                }
-              } else {
-                this.completeObjective(quest.id, obj3.id);
-              }
-            }
-          }
-        }
-        if (this.onPronunciationFeedback) {
-          const targetPhrase = options?.targetPhrase ?? phrase ?? "";
-          const input = options?.input ?? "";
-          let npcResponse;
-          if (this.correctionContext && score !== void 0) {
-            npcResponse = effectivePassed ? generatePraiseResponse(score, this.correctionContext) : generateCorrectionResponse(input, targetPhrase, score, this.correctionContext);
-          }
-          this.onPronunciationFeedback(quest.id, obj3.id, {
-            npcResponse,
-            isPronunciationRetry,
-            effectiveScore,
-            passed: effectivePassed
-          });
-        }
-      });
-    }
-    getPronunciationStats(questId, objectiveId) {
-      const quest = this.quests.find((q) => q.id === questId);
-      const obj3 = quest?.objectives?.find((o) => o.id === objectiveId);
-      if (!obj3 || obj3.type !== "pronunciation_check") return null;
-      const scores = obj3.pronunciationScores || [];
-      const average = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
-      return { scores, average, passed: scores.length };
-    }
-    // ── Additional language-learning objective types (ported from UQS) ──────
-    //
-    // Note: `listen_to_conversation` (UQS terminology) normalizes to `eavesdrop`
-    // in this engine (see quest-objective-types.ts). Callers should emit an
-    // `eavesdrop` event or invoke `trackEavesdrop()` directly.
-    /**
-     * Complete any `romance_stage_reach` objective whose target stage has been
-     * met (comparing via the standard romance stage progression).
-     *
-     * Target stage is read from `obj.targetRomanceStage`, falling back to
-     * `obj.targetPhrase`.
-     */
-    trackRomanceStageReach(currentStage, questId) {
-      const stageOrder = [
-        "none",
-        "attracted",
-        "flirting",
-        "dating",
-        "committed",
-        "engaged",
-        "married"
-      ];
-      const currentIdx = stageOrder.indexOf(currentStage.toLowerCase());
-      if (currentIdx < 0) return;
-      this.forEachObjective(questId, "romance_stage_reach", (quest, obj3) => {
-        const target = (obj3.targetRomanceStage ?? obj3.targetPhrase ?? "").toLowerCase();
-        const targetIdx = stageOrder.indexOf(target);
-        if (targetIdx < 0) return;
-        if (currentIdx >= targetIdx) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    /**
-     * Complete any `romance_gift` objective when the player gives a gift. If
-     * the objective constrains the recipient via `romanceGiftRecipientNpcId`,
-     * only matching recipients count.
-     */
-    trackRomanceGift(npcId, questId) {
-      this.forEachObjective(questId, "romance_gift", (quest, obj3) => {
-        if (obj3.romanceGiftRecipientNpcId && obj3.romanceGiftRecipientNpcId !== npcId) return;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        const required2 = obj3.requiredCount ?? 1;
-        if (obj3.currentCount >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
-        }
-      });
-    }
-    trackWritingSubmission(text4, wordCount, questId) {
-      this.trackByTrigger("writing_submitted", questId);
-      this.forEachObjective(questId, ["writing", "arrival_writing", "departure_writing"], (quest, obj3) => {
-        const minWords = obj3.minWordCount || OBJECTIVE_TYPE_DEFAULTS[obj3.type]?.minWordCount || OBJECTIVE_TYPE_DEFAULTS["writing"]?.minWordCount || 20;
-        if (wordCount >= minWords) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-      this.forEachObjective(questId, ["write_response", "describe_scene"], (quest, obj3) => {
-        if (!obj3.writtenResponses) obj3.writtenResponses = [];
-        obj3.writtenResponses.push(text4);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        const minWords = obj3.minWordCount || 0;
-        if (minWords > 0 && wordCount < minWords) return;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Timed objectives ────────────────────────────────────────────────────
-    checkTimedObjectives() {
-      const expired = [];
-      const now = Date.now();
-      for (const quest of this.quests) {
-        for (const obj3 of quest.objectives || []) {
-          if (obj3.completed) continue;
-          if (!obj3.timeLimitSeconds || !obj3.startedAt) continue;
-          const elapsedSec = (now - obj3.startedAt) / 1e3;
-          if (elapsedSec > obj3.timeLimitSeconds) {
-            obj3.completed = true;
-            const required2 = obj3.requiredCount ?? 1;
-            obj3.currentCount = Math.max(obj3.currentCount ?? 0, required2);
-            expired.push(`Time expired: ${obj3.description}`);
-          }
-        }
-      }
-      return expired;
-    }
-    getObjectiveTimeRemaining(objectiveId) {
-      for (const quest of this.quests) {
-        const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
-        if (obj3?.timeLimitSeconds && obj3.startedAt) {
-          const elapsed = (Date.now() - obj3.startedAt) / 1e3;
-          return Math.max(0, obj3.timeLimitSeconds - elapsed);
-        }
-      }
-      return null;
-    }
-    // ── Teaching tracking ──────────────────────────────────────────────────
-    trackTeachWord(npcId, word, questId) {
-      const lowerWord = word.toLowerCase();
-      this.forEachObjective(questId, "teach_vocabulary", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        obj3.wordsTaught = obj3.wordsTaught || [];
-        if (obj3.wordsTaught.includes(lowerWord)) return;
-        obj3.wordsTaught.push(lowerWord);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || getDefaultRequiredCount("teach_vocabulary"))) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackTeachPhrase(npcId, phrase, questId) {
-      const lowerPhrase = phrase.toLowerCase();
-      this.forEachObjective(questId, "teach_phrase", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        obj3.phrasesTaught = obj3.phrasesTaught || [];
-        if (obj3.phrasesTaught.includes(lowerPhrase)) return;
-        obj3.phrasesTaught.push(lowerPhrase);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Object interaction tracking ─────────────────────────────────────
-    /**
-     * An object was identified (core's identification `answerIdentification` and point-and-name
-     * `submitName` raise `object_identified` on a pass). Every `identify_object` objective counts it
-     * toward `requiredCount` (default 1): the converter's `identify_object(Count)` names no object.
-     * With an `objectId` (PL.core-language-host-event), each objective counts an object once
-     * (`objectsIdentified`), as the kernel's `questIdentification` counts each target once: an object
-     * identified and then named raises `object_identified` twice. Without one, every report counts.
-     */
-    trackObjectIdentified(objectName, questId, objectId) {
-      this.forEachObjective(questId, "identify_object", (quest, obj3) => {
-        if (objectId !== void 0) {
-          obj3.objectsIdentified = obj3.objectsIdentified || [];
-          if (obj3.objectsIdentified.includes(objectId)) return;
-          obj3.objectsIdentified.push(objectId);
-        }
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        const required2 = obj3.requiredCount || 1;
-        if (obj3.currentCount >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, required2, obj3.type);
-        }
-      });
-    }
-    /**
-     * A quest's listening comprehension was graded (core's `gradeListening`, the server's score or
-     * the local fallback; a quest grades once). PL.core-language-host-event (U110(4) Q5): a passed
-     * grade completes every `listening_comprehension` objective of THAT quest, whatever its
-     * `requiredCount` or `comprehensionQuestions` say, since the grade is the quest's one verdict
-     * (the server grade names no per-question result, and `trackListeningAnswer`'s per-answer count
-     * could never reach the default 3 from one grade). A failed grade completes and counts nothing.
-     */
-    trackListeningGraded(questId, passed) {
-      if (!passed || !questId) return;
-      this.forEachObjective(questId, "listening_comprehension", (quest, obj3) => {
-        this.completeObjective(quest.id, obj3.id);
-      });
-    }
-    trackObjectExamined(objectName, questId) {
-      this.forEachObjective(questId, "examine_object", (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    /**
-     * A sign was read (PL.find-text-events). Every `read_sign` objective counts it (the converter's
-     * `read_sign(Count)` names no sign), each sign once per objective (`signsRead`), toward
-     * `requiredCount` (default 1). Before, re-reading one sign counted again each time.
-     */
-    trackSignRead(signId, questId) {
-      this.forEachObjective(questId, "read_sign", (quest, obj3) => {
-        obj3.signsRead = obj3.signsRead || [];
-        if (obj3.signsRead.includes(signId)) return;
-        obj3.signsRead.push(signId);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
-        }
-      });
-    }
-    trackPointAndName(objectName, questId) {
-      this.forEachObjective(questId, "point_and_name", (quest, obj3) => {
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Conversation-based objective tracking ──────────────────────────
-    /**
-     * Track conversation turns with NPCs for objectives that complete through
-     * sustained dialogue: ask_for_directions, order_food, haggle_price,
-     * introduce_self, build_friendship.
-     * The topicTag helps match the right objective type (e.g. 'directions', 'order', 'haggle', 'introduction').
-     */
-    trackNpcConversationTurn(npcId, topicTag, questId) {
-      const tagToTypes = {
-        directions: ["ask_for_directions"],
-        order: ["order_food"],
-        haggle: ["haggle_price"],
-        introduction: ["introduce_self"],
-        friendship: ["build_friendship"]
-      };
-      const targetTypes = topicTag && tagToTypes[topicTag] ? tagToTypes[topicTag] : ["ask_for_directions", "order_food", "haggle_price", "introduce_self", "build_friendship"];
-      this.forEachObjective(questId, targetTypes, (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackGiftGiven(npcId, itemName, questId) {
-      this.forEachObjective(questId, "give_gift", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        this.completeObjective(quest.id, obj3.id);
-      });
-    }
-    trackDirectionStep(questId) {
-      this.forEachObjective(questId, "follow_directions", (quest, obj3) => {
-        obj3.stepsCompleted = (obj3.stepsCompleted || 0) + 1;
-        obj3.currentCount = obj3.stepsCompleted;
-        if (obj3.stepsCompleted >= (obj3.stepsRequired || obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Mercantile objective tracking ──────────────────────────────────
-    trackFoodOrdered(itemName, merchantId, businessType, questId) {
-      this.forEachObjective(questId, "order_food", (quest, obj3) => {
-        if (obj3.merchantId && obj3.merchantId !== merchantId) return;
-        obj3.itemsPurchased = obj3.itemsPurchased || [];
-        obj3.itemsPurchased.push(itemName);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackPriceHaggled(itemName, merchantId, typedWord, questId) {
-      this.forEachObjective(questId, "haggle_price", (quest, obj3) => {
-        if (obj3.merchantId && obj3.merchantId !== merchantId) return;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Text / reading / comprehension tracking ──────────────────────────
-    /**
-     * A text was found (PL.find-text-events). It matches a `find_text`/`collect_text` objective by the
-     * quest-action mapping's rules (the objective's `textId` and `textCategory`, each exactly, when it
-     * names them) and by this handler's own name rule (an `itemName` it names must equal the text's
-     * name, case-folded, or its id). Each objective counts a text once (`textsFound`), toward
-     * `requiredCount` (default 1); the mapping's generic pass skips these types for `text_found`
-     * (`QUEST_EVENT_TYPE_HANDLED`), so one find counts once.
-     */
-    trackTextFound(textId, textName, questId, textCategory) {
-      const lowerName = (textName ?? "").toLowerCase();
-      const event = { textId, textCategory };
-      this.forEachObjective(questId, ["find_text", "collect_text"], (quest, obj3) => {
-        const mapping = getMappingForObjective(obj3.type);
-        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
-        const targetName = (obj3.itemName || "").toLowerCase();
-        if (targetName && targetName !== lowerName && targetName !== textId) return;
-        obj3.textsFound = obj3.textsFound || [];
-        if (obj3.textsFound.includes(textId)) return;
-        obj3.textsFound.push(textId);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
-        }
-      });
-    }
-    /**
-     * A text was read (PL.read-clue-events). It matches a `read_text`/`read_document` objective by the
-     * quest-action mapping's rules: the objective's `textId`, else its `target`, equal to the text id,
-     * where `any` (the converter's `read_text(any)`) or no text at all takes every text; and its
-     * `textTitle`, when it names one, against the title. Each objective counts a text once
-     * (`textsRead`), toward `requiredCount` (default 1).
-     */
-    trackTextRead(textId, questId, textTitle) {
-      const event = { textId, textTitle };
-      this.forEachObjective(questId, ["read_text", "read_document"], (quest, obj3) => {
-        const mapping = getMappingForObjective(obj3.type);
-        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
-        obj3.textsRead = obj3.textsRead || [];
-        if (obj3.textsRead.includes(textId)) return;
-        obj3.textsRead.push(textId);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
-        }
-      });
-    }
-    /**
-     * A clue was found (PL.read-clue-events). A `completionTrigger: clue_discovered` objective
-     * completes; a `collect_clue` objective matching the mapping's `clueCategory`/`clueSource` rules
-     * counts one toward `requiredCount` (default 1). With a `clueId`, each objective counts a clue
-     * once (`cluesFound`); without one (an older host), every report counts.
-     */
-    trackClueFound(clueId, clueCategory, clueSource, questId) {
-      this.trackByTrigger("clue_discovered", questId);
-      const event = { clueCategory, clueSource };
-      this.forEachObjective(questId, "collect_clue", (quest, obj3) => {
-        const mapping = getMappingForObjective(obj3.type);
-        if (mapping && !matchesAllFields(mapping, event, obj3)) return;
-        if (clueId !== void 0) {
-          obj3.cluesFound = obj3.cluesFound || [];
-          if (obj3.cluesFound.includes(clueId)) return;
-          obj3.cluesFound.push(clueId);
-        }
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        } else {
-          this.onObjectiveProgress?.(quest.id, obj3.id, obj3.currentCount, obj3.requiredCount || 1, obj3.type);
-        }
-      });
-    }
-    trackComprehensionAnswer(isCorrect, questId) {
-      this.forEachObjective(questId, "comprehension_quiz", (quest, obj3) => {
-        obj3.quizAnswered = (obj3.quizAnswered || 0) + 1;
-        if (isCorrect) {
-          obj3.quizCorrect = (obj3.quizCorrect || 0) + 1;
-        }
-        obj3.currentCount = obj3.quizCorrect || 0;
-        const required2 = obj3.requiredCount || obj3.quizQuestions?.length || getDefaultRequiredCount("comprehension_quiz");
-        const threshold = obj3.quizPassThreshold ?? required2;
-        if (obj3.quizCorrect >= threshold) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackPhotoTaken(subjectName, subjectCategory, subjectActivity, questId) {
-      const lowerName = subjectName.toLowerCase();
-      const lowerActivity = subjectActivity?.toLowerCase();
-      this.forEachObjective(questId, "photograph_subject", (quest, obj3) => {
-        if (obj3.targetCategory && obj3.targetCategory !== subjectCategory) return;
-        if (obj3.targetSubject && obj3.targetSubject.toLowerCase() !== lowerName) return;
-        if (obj3.targetActivity) {
-          if (!lowerActivity) return;
-          if (!lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
-        }
-        const trackingKey = obj3.targetActivity ? `${lowerName}:${lowerActivity}` : lowerName;
-        obj3.photographedSubjects = obj3.photographedSubjects || [];
-        if (obj3.photographedSubjects.includes(trackingKey)) return;
-        obj3.photographedSubjects.push(trackingKey);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackActivityPhotographed(npcId, npcName, activity, questId) {
-      const lowerName = npcName.toLowerCase();
-      const lowerActivity = activity.toLowerCase();
-      this.forEachObjective(questId, "photograph_activity", (quest, obj3) => {
-        if (obj3.npcName && obj3.npcName.toLowerCase() !== lowerName) return;
-        if (obj3.targetActivity && !lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
-        const trackingKey = `${lowerName}:${lowerActivity}`;
-        obj3.photographedSubjects = obj3.photographedSubjects || [];
-        if (obj3.photographedSubjects.includes(trackingKey)) return;
-        obj3.photographedSubjects.push(trackingKey);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    trackActivityObserved(npcId, npcName, activity, durationSeconds, questId) {
-      const lowerName = npcName.toLowerCase();
-      const lowerActivity = activity.toLowerCase();
-      const defaultDuration = OBJECTIVE_TYPE_DEFAULTS["observe_activity"]?.observeDurationSeconds ?? 5;
-      this.forEachObjective(questId, "observe_activity", (quest, obj3) => {
-        if (obj3.npcName && obj3.npcName.toLowerCase() !== lowerName) return;
-        if (obj3.targetActivity && !lowerActivity.includes(obj3.targetActivity.toLowerCase())) return;
-        const required2 = obj3.observeDurationRequired || defaultDuration;
-        if (durationSeconds < required2) return;
-        const trackingKey = `${lowerName}:${lowerActivity}`;
-        obj3.observedActivities = obj3.observedActivities || [];
-        if (obj3.observedActivities.includes(trackingKey)) return;
-        obj3.observedActivities.push(trackingKey);
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Conversation goal evaluation ────────────────────────────────────────
-    /**
-     * Track the result of a conversation goal evaluation (from LLM or keyword fallback).
-     * Completes the objective if goalMet is true and confidence > 0.7.
-     */
-    trackConversationGoalResult(questId, objectiveId, goalMet, confidence, extractedInfo) {
-      const quest = this.quests.find((q) => q.id === questId);
-      if (!quest) return;
-      const obj3 = quest.objectives?.find((o) => o.id === objectiveId);
-      if (!obj3 || obj3.completed) return;
-      obj3.conversationGoalConfidence = confidence;
-      obj3.conversationGoalExtractedInfo = extractedInfo;
-      if (goalMet && confidence >= MIN_CONVERSATION_GOAL_CONFIDENCE) {
-        obj3.conversationGoalMet = true;
-        this.completeObjective(questId, objectiveId);
-      }
-    }
-    /**
-     * Get objectives with conversation goals for a specific quest or all quests.
-     * Used by the conversation system to know which goals to evaluate after a conversation ends.
-     */
-    getConversationGoalObjectives(questId) {
-      const results = [];
-      for (const quest of this.quests) {
-        if (questId && quest.id !== questId) continue;
-        for (const obj3 of quest.objectives || []) {
-          if (obj3.completed) continue;
-          if (obj3.conversationGoal && !this.isObjectiveLocked(quest, obj3)) {
-            results.push({ questId: quest.id, objective: obj3 });
-          }
-        }
-      }
-      return results;
-    }
-    // ── Eavesdrop tracking ──────────────────────────────────────────────────
-    /**
-     * Track an overheard conversation event against eavesdrop objectives.
-     * Completes eavesdrop objectives when the topic matches.
-     */
-    trackEavesdrop(npcId1, npcId2, topic, languageUsed, questId) {
-      const lowerTopic = topic.toLowerCase();
-      this.forEachObjective(questId, "eavesdrop", (quest, obj3) => {
-        if (obj3.eavesdropTopic) {
-          const targetTopic = obj3.eavesdropTopic.toLowerCase();
-          if (!lowerTopic.includes(targetTopic) && !targetTopic.includes(lowerTopic)) return;
-        }
-        obj3.eavesdropCompleted = true;
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    /**
-     * Export mutable objective progress for all quests.
-     * Returns a map of questId → array of { id, ...progressFields }.
-     */
-    serializeObjectiveStates() {
-      const result2 = {};
-      for (const quest of this.quests) {
-        if (!quest.objectives?.length) continue;
-        const objectiveStates = [];
-        for (const obj3 of quest.objectives) {
-          const state = { id: obj3.id };
-          let hasProgress = false;
-          for (const field of _QuestCompletionEngine.PROGRESS_FIELDS) {
-            const value = obj3[field];
-            if (value !== void 0 && value !== false && value !== null && value !== 0) {
-              state[field] = value;
-              hasProgress = true;
-            }
-          }
-          if (hasProgress) {
-            objectiveStates.push(state);
-          }
-        }
-        if (objectiveStates.length > 0) {
-          result2[quest.id] = objectiveStates;
-        }
-      }
-      return result2;
-    }
-    /**
-     * Restore objective progress from previously serialized state.
-     * Merges saved progress into existing quest objectives by matching objective IDs.
-     */
-    restoreObjectiveStates(states) {
-      if (!states) return;
-      for (const [questId, savedObjectives] of Object.entries(states)) {
-        const quest = this.quests.find((q) => q.id === questId);
-        if (!quest?.objectives) continue;
-        for (const saved of savedObjectives) {
-          const obj3 = quest.objectives.find((o) => o.id === saved.id);
-          if (!obj3) continue;
-          for (const [key, value] of Object.entries(saved)) {
-            if (key === "id") continue;
-            obj3[key] = value;
-          }
-        }
-      }
-    }
-    // ── Conversational action tracking ─────────────────────────────────────
-    /**
-     * Track a detected conversational action against matching quest objectives.
-     * Objective types that can be completed by conversational actions:
-     * - asked_about_topic: player asked about a quest-relevant topic
-     * - used_target_language: player wrote in the target language
-     * - answered_question: player answered an NPC's question
-     * - requested_information: player asked for directions/help
-     * - made_introduction: player introduced themselves
-     * - arrival_initiate_conversation: completed when any action fires (conversation started)
-     * - arrival_conversation: completed via conversation_turn_counted
-     */
-    trackConversationalAction(action, npcId, topic, questId) {
-      const actionToObjectiveTypes = {
-        asked_about_topic: ["asked_about_topic"],
-        used_target_language: ["used_target_language", "arrival_writing"],
-        answered_question: ["answered_question"],
-        requested_information: ["requested_information", "ask_for_directions"],
-        made_introduction: ["made_introduction", "introduce_self"]
-      };
-      const targetTypes = actionToObjectiveTypes[action] || [action];
-      this.forEachObjective(questId, targetTypes, (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        if (obj3.type === "asked_about_topic" && obj3.targetWords && obj3.targetWords.length > 0) {
-          if (topic && !obj3.targetWords.includes(topic)) return;
-        }
-        obj3.currentCount = (obj3.currentCount || 0) + 1;
-        if (obj3.currentCount >= (obj3.requiredCount || 1)) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-      this.forEachObjective(questId, "arrival_initiate_conversation", (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        this.completeObjective(quest.id, obj3.id);
-      });
-    }
-    /**
-     * Track accumulated conversation turns per NPC.
-     * Completes assessment conversation objectives when meaningful turn count
-     * meets the required threshold (arrival, departure, periodic).
-     */
-    trackConversationTurnCounted(npcId, totalTurns, meaningfulTurns, questId) {
-      this.forEachObjective(questId, ["conversation", "arrival_conversation", "departure_conversation", "periodic_conversational"], (quest, obj3) => {
-        if (obj3.npcId && obj3.npcId !== npcId) return;
-        obj3.currentCount = meaningfulTurns;
-        const required2 = obj3.requiredCount || getDefaultRequiredCount(obj3.type);
-        if (meaningfulTurns >= required2) {
-          this.completeObjective(quest.id, obj3.id);
-        }
-      });
-    }
-    // ── Declarative trigger-based completion ────────────────────────────────
-    /**
-     * Complete any objectives whose `completionTrigger` matches the given trigger string.
-     * This enables declarative event-to-objective mapping: quest authors set
-     * `completionTrigger: 'reading_completed'` on an objective, and any event
-     * that calls `trackByTrigger('reading_completed')` will complete it.
-     */
-    trackByTrigger(trigger, questId) {
-      for (const quest of this.quests) {
-        if (questId && quest.id !== questId) continue;
-        if (quest.status && quest.status !== "active") continue;
-        for (const obj3 of quest.objectives || []) {
-          if (obj3.completed) continue;
-          if (obj3.completionTrigger === trigger && !this.isObjectiveLocked(quest, obj3)) {
-            this.completeObjective(quest.id, obj3.id);
-          }
-        }
-      }
-    }
-    // ── Declarative game-event matcher ──────────────────────────────────────
-    /**
-     * Generic event matcher that uses the declarative quest-action mapping.
-     *
-     * Receives any game event object (must have a `type` string field),
-     * looks up which objective types can be satisfied by that event type,
-     * checks if any active (unlocked, incomplete) objective matches the
-     * event's fields, and completes or increments matching objectives.
-     *
-     * Supports:
-     * - Simple field matching (exact, contains, case-insensitive)
-     * - Quantity objectives (increments progress, completes at threshold)
-     * - Compound objectives (all match fields must pass simultaneously)
-     *
-     * Returns the number of objectives that were completed or progressed.
-     *
-     * `skipObjectiveTypes`: objective types a type handler already decided for this event
-     * (`trackEvent` passes `QUEST_EVENT_TYPE_HANDLED[event.type]`); they are not matched again.
-     */
-    handleGameEvent(event, skipObjectiveTypes) {
-      const eventType = event.type;
-      if (!eventType) return 0;
-      const mappings = getMappingsForEvent(eventType);
-      if (mappings.length === 0) return 0;
-      let affected = 0;
-      for (const mapping of mappings) {
-        if (skipObjectiveTypes?.includes(mapping.objectiveType)) continue;
-        this.forEachObjective(void 0, mapping.objectiveType, (quest, obj3) => {
-          if (!matchesAllFields(mapping, event, obj3)) {
-            return;
-          }
-          if (mapping.objectiveType === "photograph_activity") {
-            const objActivity = (obj3.targetActivity || "").toLowerCase();
-            const eventActivity = String(event.subjectActivity || event.activity || "").toLowerCase();
-            if (objActivity && (!eventActivity || !eventActivity.includes(objActivity))) {
-              return;
-            }
-          }
-          affected++;
-          if (mapping.quantity) {
-            const { currentField, requiredField, defaultRequired } = mapping.quantity;
-            const objAny = obj3;
-            objAny[currentField] = (objAny[currentField] || 0) + 1;
-            const required2 = objAny[requiredField] || defaultRequired;
-            if (objAny[currentField] >= required2) {
-              this.completeObjective(quest.id, obj3.id);
-            } else {
-              this.onObjectiveProgress?.(quest.id, obj3.id, objAny[currentField], required2, obj3.type);
-            }
-          } else {
-            this.completeObjective(quest.id, obj3.id);
-          }
-        });
-      }
-      return affected;
-    }
-    /**
-     * Get all mappings registered in the event catalog for a given event type.
-     * Useful for tooling and quest designer UIs.
-     */
-    static getMappingsForEvent(eventType) {
-      return getMappingsForEvent(eventType);
-    }
-    // ── Internal helper ─────────────────────────────────────────────────────
-    forEachObjective(questId, type, callback) {
-      const types = Array.isArray(type) ? type : [type];
-      for (const quest of this.quests) {
-        if (questId && quest.id !== questId) continue;
-        if (quest.status && quest.status !== "active") continue;
-        const eligible = (quest.objectives || []).filter(
-          (obj3) => !obj3.completed && types.includes(obj3.type) && !this.isObjectiveLocked(quest, obj3)
-        );
-        for (const obj3 of eligible) {
-          if (obj3.completed) continue;
-          callback(quest, obj3);
-        }
-      }
-    }
-  };
-  // ── Serialization ──────────────────────────────────────────────────────
-  /** Progress-relevant fields that change at runtime and need persistence. */
-  __publicField(_QuestCompletionEngine, "PROGRESS_FIELDS", [
-    "completed",
-    "collectedCount",
-    "wordsUsed",
-    "currentCount",
-    "npcInitiated",
-    "responseQuality",
-    "pronunciationScores",
-    "pronunciationBestScore",
-    "writtenResponses",
-    "enemiesDefeated",
-    "craftedCount",
-    "arrived",
-    "delivered",
-    "reputationGained",
-    "questionsAnswered",
-    "questionsCorrect",
-    "translationsCompleted",
-    "translationsCorrect",
-    "waypointsReached",
-    "stepsCompleted",
-    "wordsTaught",
-    "phrasesTaught",
-    "startedAt",
-    "itemsPurchased",
-    "textsFound",
-    "textsRead",
-    "quizAnswered",
-    "quizCorrect",
-    // The per-objective ledgers of PL.read-clue-events and PL.find-text-events, so a restored game
-    // still counts each clue and sign once.
-    "cluesFound",
-    "signsRead",
-    // PL.core-language-host-event: identify_object's ledger, so a restored game counts an object once.
-    "objectsIdentified",
-    "photographedSubjects",
-    "observedActivities",
-    "conversationGoalMet",
-    "conversationGoalConfidence",
-    "conversationGoalExtractedInfo",
-    "eavesdropCompleted"
-  ]);
-  var QuestCompletionEngine = _QuestCompletionEngine;
-
   // @insimul/core/src/game-engine/logic/QuestMarkerService.ts
   var MARKER_STYLES = {
     turn_in: {
@@ -10959,6 +11768,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const objLoc = objective.objectiveLocation ?? "";
     if (typeof objLoc === "string" && objLoc.startsWith("npc(")) return null;
     if (objective.npcId || objective.targetNpcId) return null;
+    if (objective.type === "talk_to_npc" && objective.npcName) return null;
     return "active_objective";
   }
   function firstIncompleteObjective(quest) {
@@ -10974,14 +11784,21 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (objective.npcId && objective.npcId === npcId) return true;
     if (objective.targetNpcId && objective.targetNpcId === npcId) return true;
     const locRef = typeof objective.objectiveLocation === "string" ? objective.objectiveLocation : "";
-    if (!locRef) return false;
-    const match = locRef.match(/^npc\(\s*'?([^')]+)'?\s*\)$/);
-    if (!match) return false;
-    const refName = match[1];
+    const refName = npcLocationRef(locRef);
     if (!refName) return false;
     if (refName === npcId) return true;
     if (npcFullName && refName.toLowerCase() === npcFullName.toLowerCase()) return true;
     return false;
+  }
+  function quotedLocationTerm(location) {
+    const quoted = location.match(/^(\w+)\(\s*'(.*)'\s*\)$/s);
+    if (!quoted) return void 0;
+    return { kind: quoted[1], name: quoted[2].replace(/\\([\\'])|''/g, (_, escaped) => escaped ?? "'") };
+  }
+  function npcLocationRef(location) {
+    const quoted = quotedLocationTerm(location);
+    if (quoted) return quoted.kind === "npc" ? quoted.name : void 0;
+    return location.match(/^npc\(\s*'?([^')]+)'?\s*\)$/)?.[1];
   }
   function npcGaveQuest(quest, npcId, npcFullName) {
     if (quest.assignedByCharacterId && quest.assignedByCharacterId === npcId) return true;
@@ -11003,6 +11820,12 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       default:
         return "circle";
     }
+  }
+  var NAMED_LOCATION_TERMS = ["location", "npc", "merchant", "settlement"];
+  function namedLocationPosition(location, namedLocations) {
+    const term4 = quotedLocationTerm(location);
+    const named = term4 && NAMED_LOCATION_TERMS.includes(term4.kind) && term4.name ? namedLocations.get(term4.name) : void 0;
+    return named ?? namedLocations.get(location.match(/^(?:location|npc|merchant|settlement)\(\s*'?([^')]+)'?\s*\)$/)?.[1] ?? location);
   }
   function extractObjectiveMarkers(quests, resolvedPositions, namedLocations, activeObjectiveNpcId) {
     const markers = [];
@@ -11027,10 +11850,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
           }
         }
         if (!pos && namedLocations && obj3.objectiveLocation) {
-          let locKey = obj3.objectiveLocation;
-          const termMatch = locKey.match(/^(?:location|npc|merchant|settlement)\(\s*'?([^')]+)'?\s*\)$/);
-          if (termMatch) locKey = termMatch[1];
-          const namedPos = namedLocations.get(locKey);
+          const namedPos = namedLocationPosition(obj3.objectiveLocation, namedLocations);
           if (namedPos) {
             pos = { x: namedPos.x, y: 0, z: namedPos.z };
           }
@@ -11380,455 +12200,6 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       return angle;
     }
   };
-
-  // @insimul/core/src/quest-bonus-calculator.ts
-  function completionStreakXp(baseXP, completedBefore) {
-    const streakCount = completedBefore + 1;
-    const streakBonus = Math.min(0.5, streakCount * 0.1);
-    const bonusXP = Math.round(baseXP * streakBonus);
-    return { streakCount, bonusXP, totalXP: baseXP + bonusXP };
-  }
-
-  // @insimul/core/src/quests/quest-lifecycle.ts
-  var QUEST_LIFECYCLE_STATUSES = ["unavailable", "available", "active", "completed"];
-  var QUEST_HOST_EVENTS = [
-    "talk_to",
-    "reach",
-    "pick_up",
-    "deliver",
-    "read",
-    "find_clue",
-    "find_text",
-    "read_sign",
-    "use_word",
-    "pronounce",
-    "identify",
-    "answer_listening",
-    "use_grammar"
-  ];
-  var QUEST_LIFECYCLE_OPS = ["offer", "accept", ...QUEST_HOST_EVENTS];
-  var QUEST_HOST_EVENT_DISPATCH = {
-    talk_to: ["npc_talked", "npc_conversation"],
-    reach: ["location_visited", "location_discovered"],
-    pick_up: ["item_collected"],
-    deliver: ["item_delivered"],
-    read: ["text_read"],
-    find_clue: ["clue_discovered"],
-    find_text: ["text_found"],
-    read_sign: ["sign_read"],
-    use_word: ["vocabulary_usage"],
-    pronounce: ["pronunciation_attempt"],
-    identify: ["object_identified"],
-    answer_listening: ["listening_graded"],
-    use_grammar: ["grammar_demonstrated"]
-  };
-  var QUEST_COMPLETION_CRITERIA_TYPES = ["all_objectives", "conversation_turns"];
-  var QUEST_LIFECYCLE_REFUSALS = [
-    "missing_field",
-    "duplicate_quest",
-    "duplicate_objective",
-    "bad_status",
-    "unknown_op",
-    "unknown_quest",
-    "not_available",
-    "prerequisites_unmet",
-    "not_giver",
-    "bad_count",
-    "bad_criteria",
-    "bad_score",
-    "bad_time"
-  ];
-  var DEFAULT_QUEST_PLAYER = "player";
-  var QUEST_PICK_UP_MAX_COUNT = 1e3;
-  var QUEST_PRONOUNCE_SCORE_MAX = 100;
-  var LANGUAGE_PROGRESS = {
-    use_vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
-    collect_vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
-    vocabulary: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("use_vocabulary") },
-    pronunciation_check: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
-    listen_and_repeat: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
-    speak_phrase: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("pronunciation_check") },
-    identify_object: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: 1 },
-    grammar: { currentField: "currentCount", requiredField: "requiredCount", defaultRequired: getDefaultRequiredCount("grammar") }
-  };
-  var QUEST_LIFECYCLE_PREDICATES = [
-    "quest_status",
-    "quest_offered",
-    "objective_complete",
-    "objective_progress",
-    "quest_progress",
-    "experience_granted",
-    "item_granted"
-  ];
-  function readCompletionCriteria(criteria) {
-    if (criteria === void 0 || criteria === null) return { ok: true, rule: { type: "all_objectives" } };
-    if (typeof criteria !== "object" || Array.isArray(criteria)) return { ok: false, field: "" };
-    const c = criteria;
-    if ("allObjectives" in c && (c.allObjectives !== true || c.type !== void 0 && c.type !== "all_objectives")) {
-      return { ok: false, field: ".allObjectives" };
-    }
-    if (c.type === void 0) {
-      if (Object.keys(c).length === 0 || c.allObjectives === true) return { ok: true, rule: { type: "all_objectives" } };
-      return { ok: false, field: ".type" };
-    }
-    if (c.type === "all_objectives") return { ok: true, rule: { type: "all_objectives" } };
-    if (c.type === "conversation_turns") {
-      const n = c.requiredTurns;
-      if (typeof n !== "number" || !Number.isInteger(n) || n < 1) return { ok: false, field: ".requiredTurns" };
-      return { ok: true, rule: { type: "conversation_turns", requiredTurns: n } };
-    }
-    return { ok: false, field: ".type" };
-  }
-  var isNonEmptyString = (v) => typeof v === "string" && v.length > 0;
-  var isTimeMs = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0;
-  function createQuestLifecycle(input) {
-    if (!Array.isArray(input?.quests)) return { ok: false, refusal: { code: "missing_field", field: "quests" } };
-    if (input.player !== void 0 && !isNonEmptyString(input.player)) {
-      return { ok: false, refusal: { code: "missing_field", field: "player" } };
-    }
-    const seen = /* @__PURE__ */ new Set();
-    for (let i = 0; i < input.quests.length; i++) {
-      const q = input.quests[i];
-      if (!isNonEmptyString(q?.id)) return { ok: false, refusal: { code: "missing_field", field: `quests[${i}].id` } };
-      if (seen.has(q.id)) return { ok: false, refusal: { code: "duplicate_quest", field: `quests[${i}].id` } };
-      seen.add(q.id);
-      if (!QUEST_LIFECYCLE_STATUSES.includes(q.status)) {
-        return { ok: false, refusal: { code: "bad_status", field: `quests[${i}].status` } };
-      }
-      const objIds = /* @__PURE__ */ new Set();
-      const objectives = q.objectives ?? [];
-      for (let j = 0; j < objectives.length; j++) {
-        const o = objectives[j];
-        const at = `quests[${i}].objectives[${j}]`;
-        if (!isNonEmptyString(o?.id)) return { ok: false, refusal: { code: "missing_field", field: `${at}.id` } };
-        if (objIds.has(o.id)) return { ok: false, refusal: { code: "duplicate_objective", field: `${at}.id` } };
-        objIds.add(o.id);
-        if (!isNonEmptyString(o.type)) return { ok: false, refusal: { code: "missing_field", field: `${at}.type` } };
-      }
-      const criteria = readCompletionCriteria(q.completionCriteria);
-      if (!criteria.ok) {
-        return { ok: false, refusal: { code: "bad_criteria", field: `quests[${i}].completionCriteria${criteria.field}` } };
-      }
-    }
-    return { ok: true, session: new QuestLifecycle(input) };
-  }
-  var QuestLifecycle = class {
-    /** Prefer {@link createQuestLifecycle}, which refuses a malformed set instead of trusting it. */
-    constructor(input) {
-      __publicField(this, "player");
-      __publicField(this, "records");
-      __publicField(this, "engine", new QuestCompletionEngine());
-      this.player = input.player ?? DEFAULT_QUEST_PLAYER;
-      this.records = input.quests.map((q) => {
-        const objectives = (q.objectives ?? []).map(
-          (o) => ({
-            ...o,
-            ...Array.isArray(o.textsRead) ? { textsRead: [...o.textsRead] } : {},
-            ...Array.isArray(o.cluesFound) ? { cluesFound: [...o.cluesFound] } : {},
-            ...Array.isArray(o.textsFound) ? { textsFound: [...o.textsFound] } : {},
-            ...Array.isArray(o.signsRead) ? { signsRead: [...o.signsRead] } : {},
-            ...Array.isArray(o.wordsUsed) ? { wordsUsed: [...o.wordsUsed] } : {},
-            ...Array.isArray(o.pronunciationScores) ? { pronunciationScores: [...o.pronunciationScores] } : {},
-            ...Array.isArray(o.objectsIdentified) ? { objectsIdentified: [...o.objectsIdentified] } : {},
-            questId: q.id,
-            description: o.description ?? "",
-            completed: o.completed === true
-          })
-        );
-        const criteria = readCompletionCriteria(q.completionCriteria);
-        if (!criteria.ok) throw new Error(`quest ${q.id}: unreadable completionCriteria${criteria.field} (bad_criteria)`);
-        return {
-          id: q.id,
-          status: q.status,
-          objectives,
-          input: q,
-          offeredBy: null,
-          grant: null,
-          rule: criteria.rule,
-          turns: 0,
-          // Only a quest that opens completed keeps the time it came with (PL.core-lifecycle-completed-at).
-          completedAtMs: q.status === "completed" && isTimeMs(q.completedAtMs) ? q.completedAtMs : null
-        };
-      });
-      for (const r of this.records) this.engine.addQuest(r);
-    }
-    /** Every quest's state, in input order. */
-    state() {
-      const out = {};
-      for (const r of this.records) {
-        const view2 = { status: r.status, done: [], progress: [] };
-        r.objectives.forEach((o, index) => {
-          if (o.completed) view2.done.push(index);
-          else {
-            const p = this.progressOf(o);
-            if (p !== null) view2.progress.push({ index, ...p });
-          }
-        });
-        if (r.offeredBy !== null) view2.offeredBy = r.offeredBy;
-        if (r.rule.type === "conversation_turns") {
-          view2.criteria = { type: "conversation_turns", current: r.turns, required: r.rule.requiredTurns };
-        }
-        if (r.completedAtMs !== null) view2.completedAtMs = r.completedAtMs;
-        out[r.id] = view2;
-      }
-      return out;
-    }
-    /** The fact set, in its stated order. */
-    facts() {
-      const P = this.player;
-      const facts = [];
-      for (const r of this.records) {
-        facts.push({ predicate: "quest_status", args: [P, r.id, r.status] });
-        if (r.offeredBy !== null) facts.push({ predicate: "quest_offered", args: [P, r.id, r.offeredBy] });
-        r.objectives.forEach((o, index) => {
-          if (o.completed) facts.push({ predicate: "objective_complete", args: [P, r.id, index] });
-        });
-        r.objectives.forEach((o, index) => {
-          if (o.completed) return;
-          const p = this.progressOf(o);
-          if (p !== null) facts.push({ predicate: "objective_progress", args: [P, r.id, index, p.current, p.required] });
-        });
-        if (r.rule.type === "conversation_turns" && r.turns > 0) {
-          facts.push({ predicate: "quest_progress", args: [P, r.id, r.turns] });
-        }
-        if (r.grant !== null) {
-          if (r.grant.experience > 0) facts.push({ predicate: "experience_granted", args: [P, r.id, r.grant.experience] });
-          for (const item2 of r.input.itemRewards ?? []) {
-            facts.push({ predicate: "item_granted", args: [P, r.id, item2.itemId, item2.quantity] });
-          }
-        }
-      }
-      return facts;
-    }
-    /**
-     * The quests with their current status and objective records, for `quest-markers.ts` and a
-     * learning history (`learningHistory`). `completedAtMs` is the lifecycle's own (state()'s): present
-     * only once the quest has a completion time, whatever the input carried.
-     */
-    quests() {
-      return this.records.map((r) => {
-        const { completedAtMs: _input, ...rest } = r.input;
-        return { ...rest, status: r.status, objectives: r.objectives, ...r.completedAtMs !== null ? { completedAtMs: r.completedAtMs } : {} };
-      });
-    }
-    /** Apply one step. A refused step changes nothing. */
-    step(step) {
-      const refusal3 = this.validate(step);
-      if (refusal3 !== null) return { ok: false, refusal: refusal3 };
-      const before = this.facts();
-      const s = step;
-      const atMs = step.atMs ?? null;
-      switch (step.op) {
-        case "offer":
-          this.record(step.quest).offeredBy = step.npc;
-          break;
-        case "accept": {
-          const r = this.record(step.quest);
-          r.status = "active";
-          r.offeredBy = null;
-          break;
-        }
-        case "talk_to":
-          this.dispatch("talk_to", { npcId: step.npc });
-          for (const r of this.records) {
-            if (r.status === "active" && r.rule.type === "conversation_turns") r.turns += 1;
-          }
-          break;
-        case "reach":
-          this.dispatch("reach", { locationId: step.location, locationName: s.name ?? step.location });
-          break;
-        case "pick_up": {
-          const completed2 = [];
-          const opened2 = [];
-          for (let k = 0; k < (step.count ?? 1); k++) {
-            this.dispatch("pick_up", { itemName: step.item });
-            const settled = this.settle(atMs);
-            completed2.push(...settled.completed);
-            opened2.push(...settled.opened);
-          }
-          return { ok: true, deltas: diffFacts(before, this.facts()), completed: completed2, opened: opened2 };
-        }
-        case "deliver":
-          this.dispatch("deliver", { npcId: step.npc, itemName: step.item });
-          break;
-        case "read":
-          this.dispatch("read", { textId: step.text, ...step.title !== void 0 ? { textTitle: step.title } : {} });
-          break;
-        case "find_clue":
-          this.dispatch("find_clue", {
-            clueId: step.clue,
-            ...step.category !== void 0 ? { clueCategory: step.category } : {},
-            ...step.source !== void 0 ? { clueSource: step.source } : {}
-          });
-          break;
-        case "find_text":
-          this.dispatch("find_text", {
-            textId: step.text,
-            ...step.title !== void 0 ? { textName: step.title } : {},
-            ...step.category !== void 0 ? { textCategory: step.category } : {}
-          });
-          break;
-        case "read_sign":
-          this.dispatch("read_sign", { signId: step.sign });
-          break;
-        case "use_word":
-          if (step.correct) this.dispatch("use_word", { word: step.word });
-          break;
-        case "pronounce":
-          this.dispatch("pronounce", { phrase: step.phrase, score: step.score, passed: step.passed });
-          break;
-        case "identify":
-          this.dispatch("identify", { objectId: step.object, objectName: step.object });
-          break;
-        case "answer_listening":
-          this.dispatch("answer_listening", { questId: step.quest, passed: step.passed });
-          break;
-        case "use_grammar":
-          if (step.correct) this.dispatch("use_grammar", { patternCount: 1 });
-          break;
-      }
-      const { completed, opened } = this.settle(atMs);
-      return { ok: true, deltas: diffFacts(before, this.facts()), completed, opened };
-    }
-    // ── Internals ──────────────────────────────────────────────────────────────
-    record(id4) {
-      return this.records.find((r) => r.id === id4);
-    }
-    prerequisitesMet(r) {
-      return (r.input.prerequisiteQuestIds ?? []).every((id4) => this.record(id4)?.status === "completed");
-    }
-    /**
-     * Progress of a quantity objective, or null: a language objective's counter
-     * (`LANGUAGE_PROGRESS`), else the quest-action mapping's quantity fields.
-     */
-    progressOf(o) {
-      const q = LANGUAGE_PROGRESS[o.type] ?? getMappingForObjective(o.type)?.quantity;
-      if (!q) return null;
-      const any = o;
-      const current = typeof any[q.currentField] === "number" ? any[q.currentField] : 0;
-      if (current <= 0) return null;
-      const required2 = any[q.requiredField] || q.defaultRequired;
-      return { current, required: required2 };
-    }
-    /** The op's own checks, then the step's time (`bad_time`, last). */
-    validate(step) {
-      const refusal3 = this.validateOp(step);
-      if (refusal3 !== null) return refusal3;
-      const atMs = step.atMs;
-      return atMs === void 0 || isTimeMs(atMs) ? null : { code: "bad_time", field: "atMs" };
-    }
-    validateOp(step) {
-      const s = step;
-      if (!QUEST_LIFECYCLE_OPS.includes(s?.op)) return { code: "unknown_op", field: "op" };
-      const need = (field) => isNonEmptyString(s[field]) ? null : { code: "missing_field", field };
-      const optional = (field) => s[field] === void 0 || isNonEmptyString(s[field]) ? null : { code: "missing_field", field };
-      const flag = (field) => typeof s[field] === "boolean" ? null : { code: "missing_field", field };
-      switch (step.op) {
-        case "offer":
-        case "accept": {
-          const missing = need("quest") ?? (step.op === "offer" ? need("npc") : null);
-          if (missing) return missing;
-          const r = this.record(step.quest);
-          if (!r) return { code: "unknown_quest", field: "quest" };
-          if (r.status !== "available") return { code: "not_available", field: "quest" };
-          if (!this.prerequisitesMet(r)) return { code: "prerequisites_unmet", field: "quest" };
-          if (step.op === "offer" && isNonEmptyString(r.input.assignedByCharacterId) && r.input.assignedByCharacterId !== step.npc) {
-            return { code: "not_giver", field: "npc" };
-          }
-          return null;
-        }
-        case "talk_to":
-          return need("npc");
-        case "reach":
-          if (need("location")) return need("location");
-          return s.name === void 0 || isNonEmptyString(s.name) ? null : { code: "missing_field", field: "name" };
-        case "pick_up":
-          if (need("item")) return need("item");
-          if (s.count !== void 0 && !(Number.isInteger(s.count) && s.count >= 1 && s.count <= QUEST_PICK_UP_MAX_COUNT)) {
-            return { code: "bad_count", field: "count" };
-          }
-          return null;
-        case "deliver":
-          return need("npc") ?? need("item");
-        case "read":
-          return need("text") ?? optional("title");
-        case "find_clue":
-          return need("clue") ?? optional("category") ?? optional("source");
-        case "find_text":
-          return need("text") ?? optional("title") ?? optional("category");
-        case "read_sign":
-          return need("sign");
-        case "use_word":
-          return need("word") ?? flag("correct");
-        case "pronounce": {
-          const missing = need("phrase");
-          if (missing) return missing;
-          if (typeof s.score !== "number") return { code: "missing_field", field: "score" };
-          if (!Number.isFinite(s.score) || s.score < 0 || s.score > QUEST_PRONOUNCE_SCORE_MAX) return { code: "bad_score", field: "score" };
-          return flag("passed");
-        }
-        case "identify":
-          return need("object");
-        case "answer_listening":
-          return need("quest") ?? flag("passed");
-        case "use_grammar":
-          return flag("correct");
-      }
-    }
-    /** One host event: its dispatched events, evaluated against the locks before it. */
-    dispatch(event, fields) {
-      const events = QUEST_HOST_EVENT_DISPATCH[event].map(
-        (type) => ({ type, ...fields })
-      );
-      this.engine.trackHostEvent(events);
-    }
-    /** Whether a quest's completion criterion holds (`readCompletionCriteria`'s rule). */
-    criterionMet(r) {
-      if (r.rule.type === "conversation_turns") return r.turns >= r.rule.requiredTurns;
-      return this.engine.isQuestComplete(r.id);
-    }
-    /**
-     * Complete every active quest whose criterion holds, then promote, until nothing moves. Each quest
-     * completed here is stamped with the step's time (`atMs`, or none).
-     */
-    settle(atMs) {
-      const completed = [];
-      const opened = [];
-      for (let moved2 = true; moved2; ) {
-        moved2 = false;
-        for (const r of this.records) {
-          if (r.status !== "active" || !this.criterionMet(r)) continue;
-          const completedBefore = this.records.filter((x) => x.status === "completed").length;
-          r.status = "completed";
-          r.grant = { experience: completionStreakXp(r.input.experienceReward ?? 0, completedBefore).totalXP };
-          r.completedAtMs = atMs;
-          completed.push(r.id);
-          moved2 = true;
-        }
-        for (const r of this.records) {
-          if (r.status !== "unavailable") continue;
-          const prereqs = r.input.prerequisiteQuestIds ?? [];
-          if (prereqs.length === 0 || !this.prerequisitesMet(r)) continue;
-          const activated2 = this.records.some(
-            (x) => x.status === "completed" && (x.input.activatesQuestIds ?? []).includes(r.id)
-          );
-          r.status = activated2 ? "active" : "available";
-          opened.push({ quest: r.id, status: r.status });
-          moved2 = true;
-        }
-      }
-      return { completed, opened };
-    }
-  };
-  var factKey = (f) => JSON.stringify([f.predicate, f.args]);
-  function diffFacts(before, after) {
-    const a = new Set(after.map(factKey));
-    const b = new Set(before.map(factKey));
-    return [
-      ...before.filter((f) => !a.has(factKey(f))).map((f) => ({ op: "retract", ...f })),
-      ...after.filter((f) => !b.has(factKey(f))).map((f) => ({ op: "assert", ...f }))
-    ];
-  }
 
   // @insimul/core/src/game-engine/logic/GameTimeManager.ts
   var getTimeOfDay = timeOfDayOf;
@@ -22400,6 +22771,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   var SYSTEM_PACK_SCHEMA = "insimul.pack/1";
   var SYSTEM_PACK_BINDING_SCHEMA = "insimul.pack-binding/1";
   var SYSTEM_PACKS_LOCK_SCHEMA = "insimul.packs-lock/1";
+  var PACK_PARAMS_SCHEMA = "insimul.pack-params/1";
   var PACK_ID_RE = /^[a-z][a-z0-9-]*$/;
   var SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
   var SHA256_TAGGED_RE = /^sha256:[0-9a-f]{64}$/;
@@ -22414,9 +22786,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     /** A variant of that pack this one needs. */
     variant: nonEmpty.optional()
   }).strict();
+  var parameterType = external_exports.enum(["number", "integer", "boolean", "enum", "string"]);
+  var parameterSource = external_exports.enum(["core-default", "world", "game"]);
   var packParameterSchema = external_exports.object({
     id: nonEmpty,
-    type: external_exports.enum(["number", "integer", "boolean", "enum", "string"]),
+    type: parameterType,
     default: external_exports.unknown().optional(),
     min: external_exports.number().optional(),
     max: external_exports.number().optional(),
@@ -22427,7 +22801,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
      * `field` or `features.field`), or `binding` (read by the binding layer only).
      */
     maps: nonEmpty,
-    source: external_exports.enum(["core-default", "world", "game"]).optional(),
+    /** Who supplies the value when neither the game nor the project sets it (`params.ts`). */
+    source: parameterSource.optional(),
     doc: external_exports.string().optional()
   }).strict();
   var EXTENSION_POINT_KINDS = [
@@ -22565,11 +22940,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   var lockFileEntrySchema = external_exports.object({
     target: nonEmpty,
     merge: external_exports.enum(BINDING_MERGE_KINDS),
-    /** The bytes the pack shipped for the installed version. */
+    /**
+     * The bytes the pack shipped for the installed version. For a `params` file: the canonical form of the
+     * parameter values it was last written from (`packParamsSha256`), whoever wrote the file.
+     */
     base: external_exports.string().regex(SHA256_TAGGED_RE, "sha256:<64 hex>"),
     /**
      * The pack bytes the file was last brought to (written, adopted, or merged in by
      * an accepted proposal). The file is untouched only while its bytes equal these.
+     * For a `params` file: the bytes core or the engine's asset writer wrote, never those of a file that was left
+     * as it is (U158). This and `base` are 64 zeros while the pack has never written it (`PACK_NEVER_WRITTEN`).
      */
     installed: external_exports.string().regex(SHA256_TAGGED_RE, "sha256:<64 hex>"),
     /** Who last changed it, when the tool knows (§4.4). */
@@ -22623,6 +23003,24 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }).strict(),
     plugin: external_exports.object({ engine: external_exports.enum(PACK_ENGINES), version: semver }).strict(),
     packs: external_exports.record(lockPackSchema)
+  }).strict();
+  var paramsEntryHead = { id: nonEmpty, type: parameterType, maps: nonEmpty, source: parameterSource.optional() };
+  var parameterValue = external_exports.union([external_exports.string(), external_exports.number(), external_exports.boolean()]);
+  var packParamsDocumentSchema = external_exports.object({
+    schema: external_exports.literal(PACK_PARAMS_SCHEMA),
+    comment: external_exports.string(),
+    pack: packId,
+    /** Every declared parameter, sorted by id. */
+    parameters: external_exports.array(
+      external_exports.discriminatedUnion("state", [
+        /** The project's value, from the lockfile. */
+        external_exports.object({ ...paramsEntryHead, state: external_exports.literal("set"), value: parameterValue }).strict(),
+        /** The project sets none, and the manifest's default is this (a `binding` parameter only). */
+        external_exports.object({ ...paramsEntryHead, state: external_exports.literal("default"), value: parameterValue }).strict(),
+        /** No value: the world, core or the genre decides, or nobody does. Never 0, false or "". */
+        external_exports.object({ ...paramsEntryHead, state: external_exports.literal("unset") }).strict()
+      ])
+    )
   }).strict();
   function variantSetsOf(manifest) {
     const v = manifest.variants;
@@ -23942,6 +24340,20 @@ objective_complete(Player, QuestId, Idx) :-
 objective_complete(Player, QuestId, Idx) :-
     quest_objective(QuestId, Idx, talk_to('')),
     talked_to(Player, _, _).
+
+% talk_to('', RequiredTurns) \u2014 the converter's form for a talk_to_npc that
+% names no NPC: one conversation with any NPC, with the minimum turns a named
+% NPC needs (PL.core-cleanup-r4). For a talk that names an NPC, no clause
+% compared either count before this one, so one that isn't a number is no
+% match, never an error. A talk whose NPC is '' is also taken by the
+% talk_to(NPC, RequiredTurns) clause above, which compares both counts, so
+% there such a count is still an error.
+objective_complete(Player, QuestId, Idx) :-
+    quest_objective(QuestId, Idx, talk_to('', RequiredTurns)),
+    number(RequiredTurns),
+    talked_to(Player, _, Turns),
+    number(Turns),
+    Turns >= RequiredTurns.
 
 % \u2500\u2500 Conversation turns (aggregate) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 objective_complete(Player, QuestId, Idx) :-
@@ -48794,6 +49206,17 @@ Return JSON format:
     };
   }
 
+  // @insimul/core/src/system-packs/params.ts
+  function packParameterProblem(p, value) {
+    const numeric = p.type === "number" || p.type === "integer";
+    const ok = p.type === "number" && typeof value === "number" && Number.isFinite(value) || p.type === "integer" && Number.isInteger(value) || p.type === "boolean" && typeof value === "boolean" || p.type === "string" && typeof value === "string" || p.type === "enum" && typeof value === "string" && (p.values ?? []).includes(value);
+    if (!ok) return `${JSON.stringify(value)} is not a valid ${p.type}`;
+    if (numeric && (p.min !== void 0 && value < p.min || p.max !== void 0 && value > p.max)) {
+      return `${String(value)} is outside [${p.min ?? "-inf"}, ${p.max ?? "inf"}]`;
+    }
+    return null;
+  }
+
   // @insimul/core/src/system-packs/composer.ts
   var WORLD_DEFAULT_VARIANT = "world-default";
   function preset(p) {
@@ -48876,6 +49299,10 @@ Return JSON format:
       gate: {}
     })
   });
+  var VILLAGE_GAME_PRESET = preset({ preset: [{ id: "shops" }], offered: [], gate: {} });
+  function isVillageGame(game) {
+    return game.recipe === null && game.configSource === "world" && RECIPE_GENRE_BINDINGS["rpg-adventure"].keepWorldConfigFor.includes(game.genre.id);
+  }
   function getRecipePackPreset(recipeId) {
     return Object.prototype.hasOwnProperty.call(RECIPE_PACK_PRESETS, recipeId) ? RECIPE_PACK_PRESETS[recipeId] : void 0;
   }
@@ -48965,16 +49392,10 @@ Return JSON format:
       gate: o.gate ?? {}
     };
   }
-  function parameterProblem(p, value) {
-    const numeric = p.type === "number" || p.type === "integer";
-    const ok = p.type === "number" && typeof value === "number" && Number.isFinite(value) || p.type === "integer" && Number.isInteger(value) || p.type === "boolean" && typeof value === "boolean" || p.type === "string" && typeof value === "string" || p.type === "enum" && typeof value === "string" && (p.values ?? []).includes(value);
-    if (!ok) return `${JSON.stringify(value)} is not a valid ${p.type}`;
-    if (numeric && (p.min !== void 0 && value < p.min || p.max !== void 0 && value > p.max)) {
-      return `${String(value)} is outside [${p.min ?? "-inf"}, ${p.max ?? "inf"}]`;
-    }
-    return null;
-  }
   function resolveComposition(request, catalog) {
+    return compose(request, catalog).composition;
+  }
+  function compose(request, catalog) {
     if (request === null || typeof request !== "object") throw new CompositionError("invalid-request", "a request is an object");
     const refusals = [];
     const notes = [];
@@ -49000,12 +49421,14 @@ Return JSON format:
         presetDoc = core ?? checked;
       } else if (core) presetDoc = core;
     }
+    const game = request.game?.packs ?? {};
+    const villageRule = isVillageGame(base) && VILLAGE_GAME_PRESET.preset.every((c) => game[c.id]?.enabled !== true);
+    if (villageRule) presetDoc = VILLAGE_GAME_PRESET;
     checkPresetShape(presetDoc, "preset", known);
     const engine = request.engine ?? null;
     if (engine !== null && !PACK_ENGINES.includes(engine.id)) {
       throw new CompositionError("unknown-engine", `'${String(engine.id)}' is not one of ${PACK_ENGINES.join(", ")}`);
     }
-    const game = request.game?.packs ?? {};
     const presetIds = presetDoc.preset.map((c) => c.id);
     const choice = /* @__PURE__ */ new Map();
     const source = /* @__PURE__ */ new Map();
@@ -49060,6 +49483,14 @@ Return JSON format:
       return m ? (m.requires ?? []).map((r) => r.id) : [...rows.get(id4)?.dependsOn ?? []];
     };
     const installed = new Set([...source.keys()].filter((id4) => !disabled.has(id4)));
+    const withRequired = (ids) => {
+      const all = new Set(ids);
+      for (const id4 of all) for (const dep of requiresOf(id4)) if (known.has(dep)) all.add(dep);
+      return all;
+    };
+    const fromRule = (id4) => villageRule && source.get(id4) === "preset";
+    const ruleBrings = withRequired([...installed].filter(fromRule));
+    const withoutRule = withRequired([...installed].filter((id4) => !fromRule(id4)));
     const requiredBy = /* @__PURE__ */ new Map();
     const queue = [...installed].sort((a, b) => (order2.get(a) ?? 0) - (order2.get(b) ?? 0));
     while (queue.length > 0) {
@@ -49079,6 +49510,12 @@ Return JSON format:
           installed.add(dep);
           queue.push(dep);
         }
+      }
+    }
+    const inOrder = (ids) => [...ids].sort((a, b) => (order2.get(a) ?? 0) - (order2.get(b) ?? 0));
+    for (const id4 of inOrder(ruleBrings)) {
+      if (game[id4]?.enabled === false && source.get(id4) === "dependency") {
+        refuse5("required-by", id4, `'${id4}' cannot be switched off: '${inOrder(requiredBy.get(id4) ?? [])[0]}' requires it`);
       }
     }
     let changes = 0;
@@ -49179,7 +49616,7 @@ Return JSON format:
             refuseHere("unknown-parameter", id4, `'${id4}' has no parameter '${k}'`);
             continue;
           }
-          const problem = parameterProblem(p, v);
+          const problem = packParameterProblem(p, v);
           if (problem) {
             refuseHere("invalid-parameter", id4, `'${id4}' parameter '${k}': ${problem}`);
             continue;
@@ -49339,9 +49776,9 @@ Return JSON format:
     refusals.push(...pass.refusals);
     notes.push(...pass.notes);
     const modulesOf = (id4) => manifests.get(id4)?.core.modules ?? [];
-    const runningModules = (list3) => new Set(list3.filter((p) => p.active).flatMap((p) => modulesOf(p.id)));
+    const runningModules = (list3) => new Set(list3.filter((p) => p.active && withoutRule.has(p.id)).flatMap((p) => modulesOf(p.id)));
     const now = runningModules(packs);
-    const before = Object.keys(game).length === 0 ? now : runningModules(resolveComposition({ recipe: request.recipe, world: request.world }, catalog).packs);
+    const before = Object.keys(game).length === 0 ? now : compose({ recipe: request.recipe, world: request.world }, catalog).moving;
     const moduleIds = [...base.activation.modules.filter((mod) => now.has(mod) || !before.has(mod)), ...[...now].filter((mod) => !before.has(mod))];
     const set = resolveModuleSet(base.activation.genre, moduleIds);
     const activation = {
@@ -49370,7 +49807,7 @@ Return JSON format:
       }
     }
     const cameraByGame = applied.some((o) => o.path === "cameraMode");
-    return {
+    const composition = {
       recipe: base.recipe,
       engine: engine?.id ?? null,
       preset: { recipe: base.recipe?.id ?? null, packs: presetIds, changes },
@@ -49390,6 +49827,7 @@ Return JSON format:
       refusals,
       notes
     };
+    return { composition, moving: now };
   }
 
   // @insimul/core/src/game-engine/ir-types.ts
@@ -50300,20 +50738,20 @@ Return JSON format:
   function finiteNumber(v) {
     return typeof v === "number" && Number.isFinite(v);
   }
-  function recordOf(v) {
+  function recordOf2(v) {
     return typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
   }
   function planPointOf(v) {
-    const o = recordOf(v);
+    const o = recordOf2(v);
     return o !== null && finiteNumber(o.x) && finiteNumber(o.z) ? [o.x, o.z] : null;
   }
   function buildingAreaOf(lot, building) {
-    const l = recordOf(lot);
-    const bd = recordOf(building);
+    const l = recordOf2(lot);
+    const bd = recordOf2(building);
     if (l === null || bd === null) return null;
-    const buildTo = recordOf(l.buildTo);
+    const buildTo = recordOf2(l.buildTo);
     if (buildTo === null || !finiteNumber(buildTo.front) || buildTo.front < 0) return null;
-    const spec = recordOf(bd.spec);
+    const spec = recordOf2(bd.spec);
     if (spec === null || !finiteNumber(spec.width) || !finiteNumber(spec.depth) || spec.width <= 0 || spec.depth <= 0) return null;
     const centre = planPointOf(bd.position);
     if (centre === null) return null;

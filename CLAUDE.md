@@ -295,7 +295,7 @@
   submodule. Re-sync it with the recorder (`tests/prolog_mirror_digest.cmake`
   `MODE=record`, from core's git objects at `corebridge/core-pin.json`'s
   `coreCommit`), never a hand copy; see `conformance/VENDORED.md`. It holds **all 37
-  of core's files** at ea57ec4 (728 cases, unchanged since 45409ed; the row is complete) (PL.native-prolog-mirror-full slice 1 added `geo-map`,
+  of core's files** at b67a459 (741 cases: `quest-count-goals` gained 13 there; the row is complete) (PL.native-prolog-mirror-full slice 1 added `geo-map`,
   `mechanic-farming` and `mechanic-strategy`; slice 2 `mechanic-puzzle`,
   `mechanic-platformer`, `mechanic-business`, `mechanic-crafting` and
   `mechanic-equipment`; slice 3 `mechanic-combat`, `mechanic-dialogue`,
@@ -353,15 +353,18 @@
   conformance.rs` and `tests/wasm_conformance.mjs` must stay in lockstep; all three
   print an `[AMEND]` line and the same
   `files / cases / passed / failed / amended` summary, so the legs are
-  directly comparable (currently 37 files, 728 cases, 728 passed, 1 amended, since
-  PL.native-prolog-mirror-full slice 5, the whole of core's corpus at the pin;
+  directly comparable (currently 37 files, 741 cases, 741 passed, 1 amended, since
+  PL.native-bundle-core-r4; 728 cases since PL.native-prolog-mirror-full slice 5, which
+  mirrored the whole of core's corpus;
   32 files and 631 cases after slice 4; 26 files and 513 cases after slice 3;
   20 files and 420 cases after slice 2;
   15 files and 261 cases after slice 1;
   12 files and 181 cases before it; 10 files
   and 76 cases until PL.native-bundle-core re-copied the mirror at core d88b6f0;
   PL.native-bundle-core-r2 re-copied the same 12 at core 45409ed;
-  PL.native-bundle-core-r3 re-recorded all 37 at core ea57ec4, no file changed). The
+  PL.native-bundle-core-r3 re-recorded all 37 at core ea57ec4, no file changed;
+  PL.native-bundle-core-r4 re-recorded them at core b67a459, where only
+  `quest-count-goals.json` changed). The
   legs compare a binding's JSON numbers as NUMBERS (C `jv_equal`, wasm `deepEqual`,
   Rust `terms_match`): core states `83` where Trealla's `Total / Count` binds `83.0`.
 - **Cross-leg parity is a diff, not three green checkmarks.** Every leg supports
@@ -373,7 +376,7 @@
   wording or number formatting fails even when every leg still satisfies
   `expected`. A missing toolchain is a hard failure, not a skip (`--no-rust`
   makes skipping explicit). A new leg should emit the same records. Result
-  today: 728/728 byte-identical on all three — see `conformance/WASM_PARITY.md`,
+  today: 741/741 byte-identical on all three — see `conformance/WASM_PARITY.md`,
   which is where any future divergence gets documented (never skipped).
 - The corpus carries the **KINP identity layer** (`identity.json`,
   `equivalence.json`, `worlds.json`, and a rewritten `gameplay.json`): entity
@@ -568,7 +571,7 @@
 - **`core_vendor` also pins `save.rules`' `extensionKeys`** (PL.native-save-extension-keys,
   U110): it evaluates the vendored bundle and fails unless every `save.rules` step under
   `corebridge/tests/cases/` naming `extensionKeys` states exactly the sorted registry
-  keys (22 at ea57ec4, unchanged since 6cd4b4e); `--check --core` also holds them to core's `extensionRegistry`
+  keys (22 at b67a459, unchanged since 6cd4b4e); `--check --core` also holds them to core's `extensionRegistry`
   source at the pin. A re-pin that registers an extension must update those cases on
   purpose. `core_vendor_extension_keys_negative` (`tests/save-extension-keys-negative/`)
   must see five wrong statements named.
@@ -580,7 +583,14 @@
   never the checkout's working tree — with the checkout's `node_modules` as
   `nodePaths`, and refuses any other installed esbuild. VENDORED.json's
   `coreCommit` is the RECORD (still what CMake reads); `--check` fails when record
-  and pin disagree. The pin today is core `main` ea57ec4 (2026-11-28,
+  and pin disagree. The pin today is core `main` b67a459 (2026-12-01,
+  PL.native-bundle-core-r4, U150(5): five more packs (composition.json 79 -> 122 cases over 44
+  manifests), shops in a village game (PL.core-village-shop, so `packs.compose` answers more
+  packs there), quest completion times (`questTimes`, through `save.village.write` and `.read`),
+  who a talk names (talk-npc.json's marker cases, through `quest.markers` and
+  `quest.minimapMarkers`) and PL.core-cleanup-r4's quest text rules (`quest.hydrate`). No row
+  is new. `core-pin.json`'s `coreRefNote` lists the corpora that no row answers).
+  Before that, core `main` ea57ec4 (2026-11-28,
   PL.native-bundle-core-r3, U150(1): the 13 packs core landed after 45409ed
   (composition.json 44 -> 79 cases over 39 manifests, 39 earlier answers changed only in
   `authored` and `version`; a manifest's `variants` may be a LIST, one axis per set, which
@@ -1249,7 +1259,8 @@
   interim copy these rows retire (`P2.unreal.retire-hud-copy`; `corebridge/ENGINE_BINDINGS.md`
   maps it).
 - **The quest lifecycle rows (PL.native-quest-lifecycle-rows, U143(2), U128) run core's
-  `conformance/quests/lifecycle.json` UNCHANGED** (147 cases at 45409ed), copied as their own
+  `conformance/quests/lifecycle.json` UNCHANGED** (229 cases at b67a459: 149 of op `session`,
+  and 80 of op `restore`, which no row answers), copied as their own
   set (`QUEST_LIFECYCLE_CORPUS_FILES`; it shares `conformance/quests/` with the P8 set's
   `tutorial.json`, both directories listed in `SHARED_COPY_DIRS`, and a file belongs to one) and
   driven by `tests/quests_lifecycle_corpus.cpp` as `quests_lifecycle_corpus` (+ `_negative`, and
@@ -1258,18 +1269,33 @@
   (`quest.lifecycle.create` with the input but its steps, then ONE `quest.lifecycle.apply` per
   step, the step as given), compared by `compareHudValue`'s rule. The contract block is held
   WHOLE (seven keys `quest.lifecycle.contract` states from core's exports, `deltaRule` measured
-  through `quest.lifecycle.facts`, twenty rule keys the cases pin; an unknown key fails), and the
-  stated codes, predicates, statuses and ops must each be answered over the cases.
+  through `quest.lifecycle.facts`, twenty rule keys the cases pin and four that only the `restore`
+  cases pin; an unknown key fails), and the stated predicates, statuses and ops must each be
+  answered over the cases. So must the stated codes, except the six that only `restore` answers.
   `emit-bridge-cases.mjs` transcribes it into `vendor/core/cases/core-quests-lifecycle.json` and
   `core_vendor` holds that to the corpus by its own derivation (`core_vendor_quest_lifecycle_negative`:
-  thirteen perturbations named). Every refusal core states is a VALUE (`create`'s, with no
+  eighteen perturbations named). Every refusal core states is a VALUE (`create`'s, with no
   session; `apply`'s per step, the batch going on); `[invalid-input]` is only a member core reads
   unchecked (objectives, prerequisite and activation ids, the giver, the rewards), and only when
   core does not refuse the same set itself. The rows read no clock: a step's `atMs` is the host's.
   Never import `quests/quest-corpus` (core's runner). Core's marker targets
-  (`quests/quest-markers.ts`) and a restore from a saved fact set are not rows. Unreal's
+  (`quests/quest-markers.ts`) and a restore from a saved fact set (core's `restoreQuestLifecycle`)
+  are not rows (PL.native-quest-restore-and-marker-rows). Unreal's
   `Portable/InsimulQuestLifecycle` is the interim copy these rows retire
   (`P9h.unreal.retire-lifecycle-copy`; `corebridge/ENGINE_BINDINGS.md` maps it).
+- **A case no row answers is NAMED, never skipped (PL.native-bundle-core-r4).** When a
+  transcribed corpus has an op this library has no row for, `emit-bridge-cases.mjs`'s
+  `UNBOUND_OPS` gives the reason, and the case file's `unbound` (`{ corpus, op, why, cases }`)
+  names every case of it. An op with neither a row nor an entry fails the emit, and so does an
+  entry with no case. `core_vendor` holds each list to `vendor-core-bundle.mjs`'s own
+  `UNBOUND_CASES` (how many cases each op has at the pin). Where the corpus is vendored, it
+  holds the names to it too. Today there are 105: lifecycle.json `restore` 80, village-state.json
+  `questLoad` 11, and talk-npc.json `conversation` 3 and `uncompletable` 11.
+  `quests_lifecycle_corpus` and `village_save_corpus` print each of their unbound cases
+  (`[UNBOUND]`) and count them apart from passes and failures, and the ctests pin the counts. If
+  a re-pin adds one, or a new row starts to answer an op, change these on purpose.
+  `cases/core-quests.json` (the hydration, radiant and talk-npc cases) has no vendored corpus, so
+  `--check --core` holds it to core's own files: every case's name, call, arguments and answer.
 - **The bundle carries one npm package, `zod`** (core's `system-packs/schema`
   builds its schemas with it at module scope, and the composer imports that
   module). npm imports resolve along the core checkout's `node_modules` chain

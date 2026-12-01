@@ -3,7 +3,7 @@
  "description": "core's genre systems corpus conformance/puzzle/save.json (P9j.core) through the genre.world.of and puzzle.* rows, each op as core's reference runner (src/genre-systems/systems-corpus.ts, runGenreSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/genre-mechanics/thistlecombe.world-slice.json": "2dccd06611aa6325c6a7ea9d3c4ae18135252f039a8cb3ba61173d95608376cb",
    "conformance/puzzle/save.json": "3ca6d63e5bb2fbb2f9836f9c4ce5c74c2f8b5212941b222aad6c443af323d49f"

@@ -1,0 +1,33 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "woodcutting",
+  "version": "1.0.0",
+  "name": "Woodcutting",
+  "summary": "Woodcutting as a craft of its own (gathering-woodcutting, port-later, core D): the gathering profession that only Unreal's old exporter had. Core has no woodcutting module, so the system waits until after parity (after NX.A1a), and the pack claims no rule, setting, corpus, hook or binding. Getting wood in a game today is the gathering pack's: its chopping action, its chopping hotspots and its wood nodes.",
+  "kind": "optional",
+  "phase": "P9d",
+  "catalog": ["gathering-woodcutting"],
+  "core": {},
+  "requires": [{ "id": "gathering" }],
+  "checks": [{ "id": "compile", "kind": "compile" }],
+  "assistant": {
+    "summary": "This pack adds no behaviour and has nothing to set or extend. The gathering pack it requires has the working ways to get wood: a timed chopping action with keyed rewards, hotspots where a player reaches it, and wood nodes that run out and come back. Use the gathering pack's settings and extension points to change them.",
+    "notes": [
+      "The woodcutting system (gathering-woodcutting, core D) is port-later, approved for after parity (after NX.A1a). Core has no woodcutting module, rule pack, tuning, genre flag, save block, panel or event, so a world's enabledModules that names 'woodcutting' is refused (refused-unknown-module). It doesn't need the herbalism pack.",
+      "The chopping physical action belongs to gathering (src/gathering/physical-actions.ts, conformance/gathering/actions.json): 6 seconds, 7 energy, 12 XP, at a wood_pile, lumber_yard, tree_stump or forest, with a keyed roll each for firewood and timber. Its tool is an axe. Starting it is refused (no_tool) only when the host passes the tools the actor carries and no axe is among them. With no tools passed, it starts.",
+      "The chopping hotspots belong to gathering (src/gathering/hotspots.ts, conformance/gathering/hotspots.json). Their words to teach include the axe (hache), but placing a hotspot and reaching one with E read no tool. The check comes when the action starts.",
+      "The wood resource nodes belong to gathering (src/gathering/resource-nodes.ts, conformance/gathering/nodes.json). Each gather takes one unit, and an empty node comes back full after its respawn time, unless that is 0. No tree is felled. A wood node asks for an axe in the same way: beginGather refuses (no_tool) only when the host passes tools with no axe. Gathering's toolsRequired set to false clears every node's tool, but not the chopping action's.",
+      "The saved nodes and completed counts ride in gathering's save block, and the event is gathering's physical_action_completed with actionType chopping. This pack owns neither.",
+      "The chop_tree and chop_wood actions are a third thing. The effects of each (src/prolog/action-effects.ts) give wood, cost 15 energy and add 1 to a woodcutting skill (modify_skill_xp(Actor, woodcutting, 1)). An action converted to Prolog carries them unless it has its own. That isn't a woodcutting system, and nothing in core reads the skill. Only chop_tree is in the action matrix. src/prolog/action-prerequisites.ts lists an axe for chop_tree and nothing for chop_wood, and the converter adds that list only when its caller passes it, so neither effect checks for an axe.",
+      "Unreal's old exporter began and cancelled a gathering profession at a node. Core's rules for beginning and cancelling a gather or an action are gathering's, and differ. Use those.",
+      "No corpus is listed. The cases that cover chopping and wood nodes check gathering's code, the gathering pack lists all three files, and it is always installed under this one.",
+      "The supported customization points are gathering's, not this pack's: action-table (physicalActionTuning({actions}): the action's time, energy, XP, tool, places and rewards), hotspot-rules (generateHotspots(locations, rules)), resource-kinds-and-nodes (WorldIR.resources: where the nodes are, how much they hold, and their times, but not a kind's tool), and its parameters, such as toolsRequired. Core reads none of the files an engine installs with this pack. They are the project's own to edit, and an update keeps the edits (docs/gathering-systems.md says why each candidate setting is not offered)."
+    ],
+    "doNot": [
+      "Copy the begin, cancel or profession behaviour of Unreal's old exporter into the binding, or fell a tree: core has no rule for either.",
+      "Add a woodcutting module, profession, skill rule, parameter, event or save block under this pack's name: core has none, and the system waits for NX.A1a.",
+      "Take over the chopping action, its hotspots, the wood nodes, physical_action_completed or the gathering save block: they are the gathering pack's.",
+      "Treat the woodcutting skill named in the chop_tree and chop_wood effects as a working skill, or as an axe check."
+    ]
+  }
+}

@@ -584,6 +584,100 @@ function statedExtensionKeyLists(dir) {
 // every other check green, so --check holds the derived file to carry them (and, with
 // --core, exactly as many as core states at the pin).
 const LOAD_REFUSAL_CASES = path.join(CASES_DIR, 'core-ui-save-slots.json');
+// The cases NO ROW ANSWERS (PL.native-bundle-core-r4). A transcribed corpus may hold ops this library has no
+// row for. Their cases are not transcribed as calls: the case file's `unbound` names every one of them, with
+// its corpus, its op and the reason, so none passes silently. This table says which files have them and how
+// many cases each op has AT THE PIN, stated here apart from the emitter. A re-pin that adds one, a row that
+// starts to answer an op, and an emitter that drops or hides one each fail `--check`.
+const UNBOUND_CASES = {
+  'core-quests.json': { corpus: 'conformance/quests/talk-npc.json', ops: { conversation: 3, uncompletable: 11 } },
+  'core-quests-lifecycle.json': { corpus: 'conformance/quests/lifecycle.json', ops: { restore: 80 } },
+  'core-saves-village.json': { corpus: 'conformance/saves/village-state.json', ops: { questLoad: 11 } },
+};
+
+/**
+ * What is wrong with case file `name`'s `unbound`, given its document; with `corpus` (the corpus's cases, where
+ * they are at hand), each op's names must also be exactly the corpus's, in order, and no other op left out.
+ */
+function unboundProblems(name, doc, corpus = null) {
+  const t = UNBOUND_CASES[name];
+  const entries = doc.unbound ?? [];
+  if (!t) return entries.length ? [`${name}: it names unbound cases, but UNBOUND_CASES does not list it`] : [];
+  const problems = [];
+  const bad = (what) => problems.push(`${name}: unbound cases: ${what}`);
+  const ops = entries.map((u) => u.op);
+  if (JSON.stringify(ops) !== JSON.stringify(Object.keys(t.ops))) bad(`it names the ops [${ops.join(', ')}], not [${Object.keys(t.ops).join(', ')}]`);
+  const transcribed = new Set(doc.cases.map((c) => c.name));
+  for (const u of entries) {
+    const names = Array.isArray(u.cases) ? u.cases : [];
+    if (u.corpus !== t.corpus) bad(`${u.op} names the corpus ${u.corpus}, not ${t.corpus}`);
+    if (typeof u.why !== 'string' || u.why === '') bad(`${u.op} gives no reason`);
+    if (names.length !== t.ops[u.op] || new Set(names).size !== names.length) bad(`${u.op} names ${names.length} case(s), not the ${t.ops[u.op]} at the pin`);
+    const also = names.find((n) => [...transcribed].some((x) => x === n || x.endsWith(` ${u.op}: ${n}`)));
+    if (also !== undefined) bad(`${u.op} names a case that is transcribed too: ${also}`);
+    if (corpus) {
+      const want = corpus.filter((c) => c.op === u.op).map((c) => c.name);
+      if (JSON.stringify(names) !== JSON.stringify(want)) bad(`${u.op}'s names are not the corpus's ${want.length} case(s) of that op`);
+    }
+  }
+  return problems;
+}
+
+/** Every case file's `unbound`, held by count; the files whose corpus is vendored are held by name by their own guards. */
+function allUnboundProblems() {
+  const problems = [];
+  let count = 0;
+  const counts = [];
+  for (const name of fs.readdirSync(CASES_DIR).filter((f) => f.endsWith('.json')).sort()) {
+    const doc = JSON.parse(fs.readFileSync(path.join(CASES_DIR, name), 'utf8'));
+    problems.push(...unboundProblems(name, doc));
+    for (const u of doc.unbound ?? []) {
+      count += u.cases?.length ?? 0;
+      counts.push(`${u.corpus} ${u.op} ${u.cases?.length ?? 0}`);
+    }
+  }
+  return { problems, count, counts };
+}
+
+/**
+ * cases/core-quests.json against core's own quest corpora at the pin, which are not vendored (so this needs core):
+ * one case per hydration, radiant and bound talk-npc.json case, by name, in order, with the call, the arguments
+ * and the answer core's runner's case is, and nothing else. Derived here apart from the emitter, so an emitter
+ * that drops or weakens a case does not pass `--check --core`.
+ */
+function questsTranscriptionProblems(json, doc) {
+  const talk = json('conformance/quests/talk-npc.json').cases;
+  const ops = UNBOUND_CASES['core-quests.json'].ops;
+  const talkCall = (c) => {
+    const i = c.input;
+    const e = c.expected;
+    if (c.op === 'location_markers') {
+      return { call: 'quest.markers', args: { quests: [i.quest] }, expect: { $subset: { locations: e.kinds.map((kind, objectiveIndex) => ({ $subset: { objectiveIndex, kind } })) } } };
+    }
+    if (c.op === 'npc_markers') {
+      return { call: 'quest.markers', args: { quests: i.quests, npcs: i.npcs }, expect: { $subset: { npcs: e.kinds.map((kind, n) => ({ $subset: { id: i.npcs[n].id, kind } })) } } };
+    }
+    if (c.op === 'minimap_markers') return { call: 'quest.minimapMarkers', args: { quests: i.quests, namedLocations: i.namedLocations }, expect: e };
+    return null;
+  };
+  const want = [
+    ...json('conformance/quests/hydration-cases.json').cases.map((c) => [`hydrate ${c.name}`, { call: 'quest.hydrate', args: c.input, expect: { quest: c.expected } }]),
+    ...json('conformance/quests/radiant-cases.json').cases.map((c) => [
+      `radiant tick ${c.name}`,
+      { call: 'quest.radiantTick', args: { quests: c.quests, maxOffering: c.maxOffering, ticks: c.ticks }, expect: { facts: { $multiset: c.expected } } },
+    ]),
+    ...talk.filter((c) => !Object.prototype.hasOwnProperty.call(ops, c.op)).map((c) => [`talk-npc ${c.op}: ${c.name}`, talkCall(c)]),
+  ];
+  const problems = unboundProblems('core-quests.json', doc, talk);
+  const byName = new Map(doc.cases.map((c) => [c.name, c]));
+  const missing = want.filter(([name]) => !byName.has(name)).map(([name]) => name);
+  const wrong = want.filter(([name, call]) => byName.has(name) && (call === null || canonJson({ name, steps: [call] }) !== canonJson(byName.get(name)))).map(([name]) => name);
+  if (missing.length) problems.push(`core-quests.json: ${missing.length} corpus case(s) not transcribed, first: ${missing[0]}`);
+  if (wrong.length) problems.push(`core-quests.json: ${wrong.length} case(s) not transcribed as core's runner calls and answers them, first: ${wrong[0]}`);
+  if (doc.cases.length !== want.length) problems.push(`core-quests.json: it carries ${doc.cases.length} case(s), not the corpora's ${want.length}`);
+  return { problems, count: want.length };
+}
+
 // The village-state transcription (PL.native-village-save-rows): cases/core-saves-village.json
 // must carry one case per case of the vendored conformance/saves/village-state.json, by name
 // (`village-state <op>: <name>`), plus its contract case. A self-consistent re-vendor with an
@@ -605,8 +699,10 @@ const VILLAGE_FIRST_CALL = {
 };
 const VILLAGE_CORPUS = path.join(OUT_DIR, 'conformance/saves/village-state.json');
 function villageTranscriptionProblems() {
-  const corpus = JSON.parse(fs.readFileSync(VILLAGE_CORPUS, 'utf8')).cases;
-  const transcribed = JSON.parse(fs.readFileSync(VILLAGE_CASES, 'utf8')).cases;
+  const all = JSON.parse(fs.readFileSync(VILLAGE_CORPUS, 'utf8')).cases;
+  const doc = JSON.parse(fs.readFileSync(VILLAGE_CASES, 'utf8'));
+  const corpus = all.filter((c) => !Object.prototype.hasOwnProperty.call(UNBOUND_CASES['core-saves-village.json'].ops, c.op));
+  const transcribed = doc.cases;
   const byName = new Map(transcribed.map((c) => [c.name, c]));
   const names = new Set(byName.keys());
   const missing = corpus.filter((c) => !names.has(`village-state ${c.op}: ${c.name}`)).map((c) => c.name);
@@ -619,11 +715,11 @@ function villageTranscriptionProblems() {
     return c.op === 'skillKb' && c.expected?.ok !== false && calls.join(' ') !== 'save.village.read skill.kb.loadJson';
   }).map((c) => c.name);
   const want = corpus.length + 1;
-  const problems = [];
+  const problems = unboundProblems('core-saves-village.json', doc, all);
   if (missing.length) problems.push(`${missing.length} corpus case(s) not transcribed, first: ${missing[0]}`);
   if (wrongCalls.length) problems.push(`${wrongCalls.length} case(s) not transcribed as core's runner calls their op, first: ${wrongCalls[0]}`);
-  if (names.size !== want) problems.push(`it carries ${names.size} case(s), not the corpus's ${corpus.length} and the contract case`);
-  return { problems, count: corpus.length };
+  if (names.size !== want) problems.push(`it carries ${names.size} case(s), not the corpus's ${corpus.length} bound case(s) and the contract case`);
+  return { problems, count: corpus.length, unbound: all.length - corpus.length };
 }
 
 // The pass-by transcription (PL.native-pass-by-rows): cases/core-villagers-pass-by.json must
@@ -1013,7 +1109,7 @@ function hudTranscriptionNegative() {
 // quest.lifecycle.create of the case's input but its steps, answered with the corpus's refusal as it stands; an accepted
 // one that create, answered { ok: true, session: 1, state, facts } (the corpus's initial), then ONE quest.lifecycle.apply
 // per step, the step exactly as the corpus gives it, answered { results: [the step's result], state: the state after it }.
-// Derived here independently of the emitter, so a self-consistent re-vendor with an emitter that dropped, merged or
+// The op restore has no row: every case of it must be named in the file's `unbound`, and none transcribed. Derived here independently of the emitter, so a self-consistent re-vendor with an emitter that dropped, merged or
 // weakened a case would not pass `--check --core`.
 const LIFECYCLE_TRANSCRIPTION = {
   area: 'quests-lifecycle',
@@ -1039,13 +1135,14 @@ function lifecycleCallsOf(c) {
 
 function lifecycleTranscriptionProblems(doc = null) {
   const t = LIFECYCLE_TRANSCRIPTION;
-  const problems = [];
   const file = JSON.parse(fs.readFileSync(path.join(OUT_DIR, t.corpus), 'utf8'));
   const got = doc ?? JSON.parse(fs.readFileSync(path.join(CASES_DIR, t.cases), 'utf8'));
+  const problems = unboundProblems(t.cases, got, file.cases);
+  const bound = file.cases.filter((c) => !Object.prototype.hasOwnProperty.call(UNBOUND_CASES[t.cases].ops, c.op));
   const byName = new Map(got.cases.map((c) => [c.name, c]));
   const missing = [];
   const wrong = [];
-  for (const c of file.cases) {
+  for (const c of bound) {
     const g = byName.get(`${t.area} ${c.op}: ${c.name}`);
     if (!g) {
       missing.push(c.name);
@@ -1061,10 +1158,10 @@ function lifecycleTranscriptionProblems(doc = null) {
   if (!contract || contract.steps?.length !== 1 || contract.steps[0].call !== t.contractRow || canonJson(contract.steps[0].expect) !== canonJson(wantContract) || contract.legs !== undefined) {
     problems.push(`${t.cases}: the contract case does not hold ${t.contractRow} to the corpus's ${t.rowKeys.join(', ')}`);
   }
-  if (got.cases.length !== file.cases.length + 1 || byName.size !== got.cases.length) {
-    problems.push(`${t.cases}: it carries ${got.cases.length} case(s), not the corpus's ${file.cases.length} and the contract case`);
+  if (got.cases.length !== bound.length + 1 || byName.size !== got.cases.length) {
+    problems.push(`${t.cases}: it carries ${got.cases.length} case(s), not the corpus's ${bound.length} bound case(s) and the contract case`);
   }
-  return { problems, count: file.cases.length };
+  return { problems, count: bound.length, unbound: file.cases.length - bound.length };
 }
 
 /** The lifecycle guard's negative control: each perturbation of the transcription must be named. */
@@ -1102,6 +1199,13 @@ function lifecycleTranscriptionNegative() {
     ['a case put on one leg only', (d) => { Object.assign(accepted(d), { legs: ['c'], why: 'perturbed' }); }, "not transcribed as core's runner"],
     ['a contract key dropped', (d) => { delete d.cases[0].steps[0].expect.predicates; }, 'the contract case'],
     ['a contract value changed', (d) => { d.cases[0].steps[0].expect.defaultPlayer = 'hero'; }, 'the contract case'],
+    ['an unbound case no longer named', (d) => { d.unbound[0].cases.splice(3, 1); }, 'not the 80 at the pin'],
+    ['an unbound case named by another name', (d) => { d.unbound[0].cases[3] += ' (invented)'; }, "names are not the corpus's"],
+    ['the unbound cases not named at all', (d) => { delete d.unbound; }, 'it names the ops []'],
+    ["an unbound op's reason dropped", (d) => { delete d.unbound[0].why; }, 'gives no reason'],
+    ['an unbound case that passes as transcribed', (d) => {
+      d.cases.push({ ...accepted(d), name: `quests-lifecycle restore: ${d.unbound[0].cases[3]}` });
+    }, 'names a case that is transcribed too'],
   ];
   let named = 0;
   for (const [what, perturb, want] of perturbations) {
@@ -3616,8 +3720,14 @@ async function check(coreDir) {
     fail(`cases/core-saves-village.json does not transcribe vendor/core/conformance/saves/village-state.json: ${village.problems.join('; ')}`);
   }
   console.log(
-    `vendor-core-bundle: village state — cases/core-saves-village.json transcribes all ${village.count} case(s) of ` +
-      'conformance/saves/village-state.json, by name and by the calls core\'s runner makes, and its contract',
+    `vendor-core-bundle: village state — cases/core-saves-village.json transcribes all ${village.count} bound case(s) of ` +
+      `conformance/saves/village-state.json, by name and by the calls core's runner makes, and its contract, and names its ${village.unbound} unbound one(s)`,
+  );
+  const unboundGuard = allUnboundProblems();
+  if (unboundGuard.problems.length) fail(`the cases no row answers are not all named: ${unboundGuard.problems.join('; ')}`);
+  console.log(
+    `vendor-core-bundle: unbound — ${unboundGuard.count} case(s) of the transcribed corpora that no row answers, each named with its reason ` +
+      `in its case file's \`unbound\` (${unboundGuard.counts.join('; ')})`,
   );
   const runtimeGuard = runtimeSaveTranscriptionProblems();
   if (runtimeGuard.problems.length) {
@@ -3668,9 +3778,9 @@ async function check(coreDir) {
   const lifecycleGuard = lifecycleTranscriptionProblems();
   if (lifecycleGuard.problems.length) fail(`the quest lifecycle transcription does not hold the vendored lifecycle corpus: ${lifecycleGuard.problems.join('; ')}`);
   console.log(
-    `vendor-core-bundle: quest lifecycle — cases/core-quests-lifecycle.json transcribes all ${lifecycleGuard.count} case(s) of ` +
+    `vendor-core-bundle: quest lifecycle — cases/core-quests-lifecycle.json transcribes all ${lifecycleGuard.count} bound case(s) of ` +
       "the vendored conformance/quests/lifecycle.json, by name, by the calls core's runner makes through the rows (create, then one apply per step), " +
-      'with every answer stated, and the contract row held to the keys it states',
+      `with every answer stated, and the contract row held to the keys it states, and names its ${lifecycleGuard.unbound} unbound one(s)`,
   );
   const genreGuard = genreTranscriptionProblems();
   if (genreGuard.problems.length) fail(`the genre transcription does not hold the vendored genre systems corpora: ${genreGuard.problems.join('; ')}`);
@@ -3699,6 +3809,15 @@ async function check(coreDir) {
       if (stated.length !== refusalCases) {
         fail(`core ${pin.coreCommit} states ${stated.length} load_refusals; cases/core-ui-save-slots.json carries ${refusalCases}`);
       }
+      const questsGuard = questsTranscriptionProblems(
+        (rel) => JSON.parse(fs.readFileSync(path.join(src.root, rel), 'utf8')),
+        JSON.parse(fs.readFileSync(path.join(CASES_DIR, 'core-quests.json'), 'utf8')),
+      );
+      if (questsGuard.problems.length) fail(`cases/core-quests.json does not transcribe core ${pin.coreCommit}'s quest corpora: ${questsGuard.problems.join('; ')}`);
+      console.log(
+        `vendor-core-bundle: quests — cases/core-quests.json transcribes all ${questsGuard.count} bound case(s) of core's ` +
+          'conformance/quests/{hydration-cases,radiant-cases,talk-npc}.json at the pin, by name, call, arguments and answer, and names the unbound ones',
+      );
       const cases = await emitCases(src, pin);
       const names = Object.keys(cases).sort();
       const onDisk = caseFiles.map((f) => path.basename(f));

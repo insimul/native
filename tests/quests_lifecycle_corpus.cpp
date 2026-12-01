@@ -28,6 +28,12 @@
 // else is. After every accepted session `quest.lifecycle.quests` must agree with the state (each quest's status and
 // completedAtMs).
 //
+// Op `restore` (core's restoreQuestLifecycle, PL.core-lifecycle-completed-at-save-field) is UNBOUND: no row opens a
+// session from saved facts (PL.native-quest-restore-and-marker-rows). Each of its cases is printed by name and counted
+// apart, neither passed nor failed, and the ctest pins how many there are. The contract keys only those cases pin are
+// named here, and a refusal code no row answers must be one of their answers' codes. An unbound op with no case fails
+// the run (the list is out of date).
+//
 // An op this runner does not know fails its case (never a skip); the refusal probes prove it on every start, and
 // prove that what core refuses (a malformed set, a step it will not take) comes back as core's VALUE, while the
 // members of a quest core reads unchecked are the rows' [invalid-input] ERROR, unless core refuses that same set
@@ -70,6 +76,9 @@ struct Area {
 	std::vector<std::string> row_keys;   // the contract keys the contract row states
 	std::vector<std::string> measured;   // the contract keys this run measures
 	std::vector<std::string> by_cases;   // the contract keys the file's cases pin (rules in words, orders)
+	std::string unbound_op;              // the op no row answers: its cases are named and counted, never driven
+	const char *unbound_why;
+	std::vector<std::string> by_unbound; // the contract keys only that op's cases pin
 };
 
 const Area kLifecycle = {
@@ -81,6 +90,9 @@ const Area kLifecycle = {
     {"sessionRefusalOrder", "stepRefusalOrder", "facts", "factOrder", "eventRule", "pickUpRule", "collectRule", "readRule",
      "clueRule", "findTextRule", "signRule", "languageRule", "talkRule", "typeRule", "grammarRule", "completionRule",
      "criteriaRule", "acceptRule", "timeRule", "experienceRule"},
+    "restore",
+    "no row opens a session from saved facts (PL.native-quest-restore-and-marker-rows)",
+    {"factArity", "restoreRefusalOrder", "restoreRule", "restoreLimit"},
 };
 
 // Every row this runner calls.
@@ -368,11 +380,13 @@ std::vector<std::string> contract_problems(const Area &a, const JsonValue &contr
 		if (!listed(a.row_keys, kv.first)) out.push_back(std::string(a.contract_row) + " states " + kv.first + ", which this runner does not hold");
 	}
 	for (const auto &kv : contract.object_items) {
-		if (!listed(a.row_keys, kv.first) && !listed(a.measured, kv.first) && !listed(a.by_cases, kv.first)) {
-			out.push_back("the file's contract key " + kv.first + " is not one this runner holds (stated, measured or pinned by the cases)");
+		if (!listed(a.row_keys, kv.first) && !listed(a.measured, kv.first) && !listed(a.by_cases, kv.first) &&
+		    !listed(a.by_unbound, kv.first)) {
+			out.push_back("the file's contract key " + kv.first +
+			              " is not one this runner holds (stated, measured, or pinned by the cases or the unbound ones)");
 		}
 	}
-	for (const std::vector<std::string> *list : {&a.measured, &a.by_cases}) {
+	for (const std::vector<std::string> *list : {&a.measured, &a.by_cases, &a.by_unbound}) {
 		for (const std::string &k : *list) {
 			if (!contract.find(k)) out.push_back("the file's contract has no " + k);
 		}
@@ -388,7 +402,7 @@ bool contract_self_test() {
 	    "\"statuses\":[\"active\"],\"ops\":[\"talk_to\"],\"hostEventDispatch\":{\"talk_to\":[\"npc_talked\"]},\"refusalCodes\":[\"bad_time\"],"
 	    "\"defaultPlayer\":\"player\",\"predicates\":[\"quest_status\"],\"criteriaTypes\":[\"all_objectives\"]";
 	std::string contract = "{" + sound;
-	for (const std::vector<std::string> *list : {&a.measured, &a.by_cases}) {
+	for (const std::vector<std::string> *list : {&a.measured, &a.by_cases, &a.by_unbound}) {
 		for (const std::string &k : *list) contract += ",\"" + k + "\":\"x\"";
 	}
 	const std::string doc = contract + "}";
@@ -466,6 +480,7 @@ long long session_of(const JsonValuePtr &created, const char *row) {
 // What the run saw the rows answer over the file's cases, and what it checked after each accepted session.
 struct Seen {
 	std::set<std::string> codes, predicates, statuses, ops;
+	std::set<std::string> unbound_codes; // the refusal codes the unbound cases' own answers state
 	int delta_sessions = 0, quests_sessions = 0;
 	std::vector<std::string> problems;
 };
@@ -649,7 +664,10 @@ std::vector<std::string> measured_problems(const JsonValue &contract, const Seen
 			answered++;
 		}
 	};
-	same_set("refusalCodes", seen.codes, "answered");
+	// A code the rows did not answer must be one an unbound case is refused with, and nothing else.
+	std::set<std::string> codes = seen.codes;
+	codes.insert(seen.unbound_codes.begin(), seen.unbound_codes.end());
+	same_set("refusalCodes", codes, "or the unbound cases answered");
 	same_set("predicates", seen.predicates, "stated facts of");
 	same_set("statuses", seen.statuses, "answered");
 	same_set("ops", seen.ops, "took steps of");
@@ -798,7 +816,7 @@ int main(int argc, char **argv) {
 	            "fails its case)\n",
 	            probes.passed, probes.total);
 
-	int total_all = 0, driven_all = 0, failed_cases = 0;
+	int total_all = 0, driven_all = 0, unbound_all = 0, failed_cases = 0;
 	const auto t0 = std::chrono::steady_clock::now();
 	for (const std::string &file : files) {
 		bool read_ok = false;
@@ -845,7 +863,7 @@ int main(int argc, char **argv) {
 		}
 
 		std::map<std::string, int> driven;
-		int refused = 0, accepted = 0, total = 0, bit_exact = 0, case_failed = 0, sessions = 0;
+		int refused = 0, accepted = 0, total = 0, bit_exact = 0, case_failed = 0, sessions = 0, unbound = 0;
 		Seen seen;
 		for (const auto &cp : case_list->array_items) {
 			const JsonValue &cs = *cp;
@@ -857,6 +875,13 @@ int main(int argc, char **argv) {
 			if (!input || !input->is_object() || !expected) {
 				std::printf("  [FAIL] %s — needs an input object and an expected answer\n", name.c_str());
 				case_failed++;
+				continue;
+			}
+			if (op == a.unbound_op) {
+				unbound++;
+				const JsonValue *refusal = expected->find("refusal");
+				if (refusal) seen.unbound_codes.insert(refusal->get_string("code"));
+				if (!negative) std::printf("  [UNBOUND] %s: %s\n", op.c_str(), name.c_str());
 				continue;
 			}
 			JsonValuePtr actual;
@@ -905,12 +930,19 @@ int main(int argc, char **argv) {
 		if (seen.quests_sessions != sessions) failed++;
 		std::string by_cases;
 		for (const std::string &k : a.by_cases) by_cases += (by_cases.empty() ? "" : ", ") + k;
+		std::string by_unbound;
+		for (const std::string &k : a.by_unbound) by_unbound += (by_unbound.empty() ? "" : ", ") + k;
+		std::set<std::string> only_unbound;
+		for (const std::string &k : seen.unbound_codes) {
+			if (!seen.codes.count(k)) only_unbound.insert(k);
+		}
 		std::printf("%s contract: %zu key(s), whole: %d of %zu stated by %s agree; %d of %zu measured hold (deltaRule over %d "
-		            "accepted session(s)); %d of 4 stated tables answered exactly over the cases (refusalCodes %zu, predicates %zu, "
-		            "statuses %zu, ops %zu); pinned by the cases: %s\n",
+		            "accepted session(s)); %d of 4 stated tables answered exactly over the cases (refusalCodes %zu and %zu only in "
+		            "unbound cases, predicates %zu, statuses %zu, ops %zu); pinned by the cases: %s; only by the unbound cases: %s\n",
 		            a.area, contract->object_items.size(), row_agree, a.row_keys.size(), a.contract_row, measured_held, a.measured.size(),
-		            seen.delta_sessions, answered, seen.codes.size(), seen.predicates.size(), seen.statuses.size(), seen.ops.size(),
-		            by_cases.c_str());
+		            seen.delta_sessions, answered, seen.codes.size(), only_unbound.size(), seen.predicates.size(), seen.statuses.size(),
+		            seen.ops.size(), by_cases.c_str(), by_unbound.c_str());
+		if (!only_unbound.empty()) std::printf("%s: refusal codes only in unbound cases: %s\n", a.area, joined(only_unbound).c_str());
 		std::printf("%s: quest.lifecycle.quests agrees with the state after %d of %d accepted session(s)\n", a.area, seen.quests_sessions, sessions);
 
 		// Every op of core's runner is driven by at least one case.
@@ -928,15 +960,21 @@ int main(int argc, char **argv) {
 			}
 		}
 		std::printf("%s: driven %s. %d undriven\n", a.area, by_op.c_str(), undriven);
+		std::printf("%s: unbound %s %d, neither passed nor failed: %s\n", a.area, a.unbound_op.c_str(), unbound, a.unbound_why);
+		if (unbound == 0) {
+			std::printf("  [FAIL] %s op %s: it is listed as unbound, but the file has no case of it\n", a.area, a.unbound_op.c_str());
+			failed++;
+		}
 		if (negative) {
-			std::printf("%s: %d of %d perturbed case(s) refused, %d accepted\n", a.area, refused, total, accepted);
+			std::printf("%s: %d of %d perturbed case(s) refused, %d accepted, %d unbound\n", a.area, refused, total, accepted, unbound);
 		} else {
-			std::printf("%s: %d of %d case(s) driven through the rows, %d failed (within the file's tolerance %g; %d of them identical to "
-			            "the last bit)\n",
-			            a.area, file_driven, total, case_failed, tol, bit_exact);
+			std::printf("%s: %d of %d case(s) driven through the rows, %d unbound, %d failed (within the file's tolerance %g; %d of them "
+			            "identical to the last bit)\n",
+			            a.area, file_driven, total, unbound, case_failed, tol, bit_exact);
 		}
 		total_all += total;
 		driven_all += file_driven;
+		unbound_all += unbound;
 	}
 
 	// No session left open.
@@ -951,9 +989,9 @@ int main(int argc, char **argv) {
 	insimul_core_destroy(core);
 
 	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-	std::printf("%s: %zu file(s), %d of %d case(s) driven, %d case(s) failed, %d failure(s), %.0f ms\n", tag, files.size(), driven_all,
-	            total_all, failed_cases, failed, ms);
-	if (failed || driven_all == 0 || driven_all != total_all) {
+	std::printf("%s: %zu file(s), %d of %d case(s) driven, %d unbound, %d case(s) failed, %d failure(s), %.0f ms\n", tag, files.size(),
+	            driven_all, total_all, unbound_all, failed_cases, failed, ms);
+	if (failed || driven_all == 0 || driven_all + unbound_all != total_all) {
 		std::printf("%s: FAIL\n", tag);
 		return 1;
 	}

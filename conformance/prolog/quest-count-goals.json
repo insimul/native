@@ -1,6 +1,6 @@
 {
   "area": "quest-count-goals",
-  "description": "The count clauses of core's quest helper program (src/prolog/helper-predicates.ts, HELPER_PREDICATES_PROLOG): each objective_complete/3 clause that counts or totals facts, plus reputation/3's total, run in the shared engine to success at exactly its count and to failure one short of it, with a fact it must not count in the KB where the clause filters. Each case's kb opens with its dynamic declarations and the ONE clause under test, verbatim (comments dropped, whitespace collapsed). They count with findall/3 + length/2 and total with findall/3 + sum_list/2 because the shared engine has no library(aggregate): before PL.core-helper-aggregate-all every one of them called that library's counting predicate, raised existence_error and could never succeed. Two cases pin player_avg_pronunciation/2 alone, beside no other pack: the mean of one player's pronunciation_score/4 scores, and failure (not an error) with none; it called insimul_sum_list/2, which only the advanced pack defines, until PL.core-helper-sum-list. The last two cases pin convertQuestToProlog's quest_complete/2 rule for a defeat_enemies completion, which called the same missing predicate. Emitted by scripts/emit-quest-count-goals-corpus.ts (npm run quest-count-goals-corpus; :check fails when this file is stale).",
+  "description": "The count clauses of core's quest helper program (src/prolog/helper-predicates.ts, HELPER_PREDICATES_PROLOG): each objective_complete/3 clause that counts or totals facts, plus reputation/3's total, run in the shared engine to success at exactly its count and to failure one short of it, with a fact it must not count in the KB where the clause filters. Each case's kb opens with its dynamic declarations and the ONE clause under test, verbatim (comments dropped, whitespace collapsed). They count with findall/3 + length/2 and total with findall/3 + sum_list/2 because the shared engine has no library(aggregate): before PL.core-helper-aggregate-all every one of them called that library's counting predicate, raised existence_error and could never succeed. Two cases pin player_avg_pronunciation/2 alone, beside no other pack: the mean of one player's pronunciation_score/4 scores, and failure (not an error) with none; it called insimul_sum_list/2, which only the advanced pack defines, until PL.core-helper-sum-list. Two cases pin convertQuestToProlog's quest_complete/2 rule for a defeat_enemies completion, which called the same missing predicate. The last thirteen (talk-*, PL.core-cleanup-r4) are not count clauses: each kb has all four talk_to clauses, verbatim. talk_to('', N), as the converter writes a talk_to_npc that names no NPC, takes one conversation of at least N turns with any NPC; before, no clause took it. After a talk that names an NPC, it skips a goal or a talk whose turns are not a number, without an error, because before no clause compared them there. After a talk whose NPC is '', talk_to(Npc, N) compares them and raises, as before (no case). talk_to(''), talk_to(Npc) and talk_to(Npc, N) answer as before. Emitted by scripts/emit-quest-count-goals-corpus.ts (npm run quest-count-goals-corpus; :check fails when this file is stale).",
   "cases": [
     {
       "name": "collect-any-reached",
@@ -1260,6 +1260,230 @@
       ],
       "query": "quest_complete(player, wolves_at_the_fold)",
       "expected": []
+    },
+    {
+      "name": "talk-any-one-turn",
+      "description": "talk_to('', 1), as the converter writes a talk_to_npc that names no NPC, holds after one talk with any NPC",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', 1)).",
+        "talked_to(player, anna, 1)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
+    },
+    {
+      "name": "talk-any-one-turn-none",
+      "description": "talk_to('', 1) fails when only another player has talked",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', 1)).",
+        "talked_to(someone_else, anna, 4)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-any-turns-reached",
+      "description": "talk_to('', 3) holds when one NPC's conversation has three turns",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', 3)).",
+        "talked_to(player, anna, 1).",
+        "talked_to(player, ben, 3)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
+    },
+    {
+      "name": "talk-any-turns-short",
+      "description": "talk_to('', 3) fails when no one NPC's conversation has three turns, though the turns add up to four",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', 3)).",
+        "talked_to(player, anna, 2).",
+        "talked_to(player, ben, 2)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-any-no-count",
+      "description": "talk_to('') holds after any talk, whatever its turns, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('')).",
+        "talked_to(player, anna, 0)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
+    },
+    {
+      "name": "talk-any-no-count-none",
+      "description": "talk_to('') fails when only another player has talked, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('')).",
+        "talked_to(someone_else, anna, 4)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-named",
+      "description": "talk_to(anna) holds after a talk with anna, whatever its turns, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to(anna)).",
+        "talked_to(player, anna, 0)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
+    },
+    {
+      "name": "talk-named-other-npc",
+      "description": "talk_to(anna) fails after a talk with another NPC, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to(anna)).",
+        "talked_to(player, ben, 9)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-named-turns-reached",
+      "description": "talk_to(anna, 2) holds when anna's conversation has two turns, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to(anna, 2)).",
+        "talked_to(player, anna, 2)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
+    },
+    {
+      "name": "talk-named-turns-short",
+      "description": "talk_to(anna, 2) fails one turn short, though another NPC's conversation has nine, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to(anna, 2)).",
+        "talked_to(player, anna, 1).",
+        "talked_to(player, ben, 9)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-any-turns-not-a-number",
+      "description": "talk_to('', true) fails without an error after a talk that names an NPC, as before: its turns aren't a number, so no clause compares them",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', true)).",
+        "talked_to(player, anna, 9)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-any-turns-unbound",
+      "description": "talk_to('', Two), whose turns are a variable, fails without an error after a talk that names an NPC, as before",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', Two)).",
+        "talked_to(player, anna, 9)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": []
+    },
+    {
+      "name": "talk-any-talk-turns-not-a-number",
+      "description": "talk_to('', 3) skips, without an error, a talk that names an NPC and whose turns aren't a number, and holds by the talk after it",
+      "kb": [
+        ":- dynamic(quest_objective/3).",
+        ":- dynamic(talked_to/3).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC)), talked_to(Player, NPC, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to(NPC, RequiredTurns)), talked_to(Player, NPC, Turns), Turns >= RequiredTurns.",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('')), talked_to(Player, _, _).",
+        "objective_complete(Player, QuestId, Idx) :- quest_objective(QuestId, Idx, talk_to('', RequiredTurns)), number(RequiredTurns), talked_to(Player, _, Turns), number(Turns), Turns >= RequiredTurns.",
+        "quest_objective(q1, 0, talk_to('', 3)).",
+        "talked_to(player, anna, many).",
+        "talked_to(player, ben, 3)."
+      ],
+      "query": "objective_complete(player, q1, 0)",
+      "expected": [
+        {}
+      ]
     }
   ]
 }

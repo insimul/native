@@ -1,0 +1,69 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "audio",
+  "version": "1.0.0",
+  "name": "Audio",
+  "summary": "Which sound plays and how loud: the ambience of a place at an hour under a sky, the step a surface and a gait make, and the music state with its track, its duck under a voice and how it changes. Core answers keys, volumes and lengths, and never holds a sound. The engine owns the files, the mixers and playback, spatial attenuation, occlusion and reverb, and the voice. The pack also names the spatial sources and door sounds core does not hold yet, so that no engine ships its own as core's.",
+  "kind": "base",
+  "phase": "P5",
+  "catalog": [
+    "audio-ambient-soundscape",
+    "audio-music",
+    "audio-sfx-footsteps",
+    "audio-spatial-door-sounds",
+    "audio-npc-voice-tts"
+  ],
+  "core": {
+    "corpus": [
+      "conformance/audio/cues.json",
+      "conformance/audio/ground.json"
+    ]
+  },
+  "requires": [{ "id": "foundation" }],
+  "extensionPoints": [
+    { "id": "ambience", "kind": "binding-hook", "signature": "ambienceOfTheme(theme), which gives AmbienceStatement[] { key, level, at?, radius? } (src/audio/ambient-cues.ts), to new AmbientSoundSystem(callbacks, { ambience, hour, condition }) or its setAmbience(ambience) (src/game-engine/logic/AmbientSoundSystem.ts)", "doc": "What is heard, and how loud each sound is beside the rest. The world states it in theme.ambience. A game changes the soundscape by giving other statements, and giving none is silence. ambientIssues(ambience, conditions) names every mistake in them (conformance/audio/cues.json ops ambientRun and ambientIssues)." },
+    { "id": "ambient-cues", "kind": "binding-hook", "signature": "ambientCues({ ambience, place, hour, condition }) (src/audio/ambient-cues.ts)", "doc": "The cues to play now, each with its volume. place (wilderness, settlement or indoor), hour and condition are the host's inputs. A game with no weather passes no condition, and a game with no clock passes the hour it wants heard (conformance/audio/cues.json op ambient)." },
+    { "id": "ambient-playback", "kind": "binding-hook", "signature": "AmbientSoundCallbacks { onLayerStart, onLayerStop, onLayerVolumeChange, onLayerMuffledChange? } with connectEventBus(eventBus), setEnvironment(env), setHour(hour), setWeather(condition), start(), stop() (src/game-engine/logic/AmbientSoundSystem.ts)", "doc": "The same cues as calls: start, stop and volume as the inputs move, and muffled when the listener goes indoors. The engine plays each layer's key on its own ambience bus." },
+    { "id": "footsteps", "kind": "binding-hook", "signature": "stepFootsteps(state, { dtSec, gait, surface }) from INITIAL_FOOTSTEP_STATE, and footstepCue({ surface, gait }) (src/audio/footsteps.ts)", "doc": "When each step falls, and its key, volume and foot. A game changes the step by naming another surface under the foot: a floor is stone, grass, wood, snow or carpet (conformance/audio/cues.json ops footstep and footstepRun)." },
+    { "id": "place-and-ground", "kind": "binding-hook", "signature": "placeAt(world, at), groundSurfaceAt(world, at) and footstepAt(world, at, gait) (src/audio/ground-from-ir.ts)", "doc": "How the host reads the place and the ground underfoot from the World IR, at a point in metres. Indoors is never read from it: the host says so (conformance/audio/ground.json)." },
+    { "id": "music-bindings", "kind": "binding-hook", "signature": "new MusicDirector(bindings) with MusicBinding[] { state, settlementId?, key } (src/audio/music-director.ts)", "doc": "The game's own tracks. state is a MusicState (explore, explore_night, settlement, settlement_night, interior, tension, combat), or stinger.quest_complete, stinger.quest_failed or stinger.level_up. A binding for the settlement comes before one for them all. Core binds nothing, and what nothing binds stays silent (conformance/audio/cues.json ops music and musicRun)." },
+    { "id": "music", "kind": "binding-hook", "signature": "MusicDirector.update({ place, hour, settlementId?, alert?, combat?, speaking? }), which gives { decision, transition }, with stinger(event) and reset() (src/audio/music-director.ts)", "doc": "Call update whenever an input moves, and do what transition says: none, fade_in, crossfade or volume, over fadeSec seconds. alert is the host's reading that something searches for or has seen the player." },
+    { "id": "npc-voice", "kind": "host-slot", "signature": "ISpeechSynthesizer.synthesize({ text, language, rate?, voiceId? }), which gives SynthesizedSpeech or null (src/game-engine/host-contracts.ts)", "doc": "Speech on the device. The host owns the voice and the audio device, and null is no voice: show the text. Core itself calls it only to read assessment passages." },
+    { "id": "voice-prosody", "kind": "binding-hook", "signature": "wrapWithEmotionalProsody(text, tone) and getProsodyForEmotion(tone) (src/emotional-tone.ts)", "doc": "A line as SSML for its tone, for a voice that reads SSML. A neutral or unknown tone stays plain text (isSSML false). No corpus pins it." }
+  ],
+  "events": { "consumes": ["hour_changed", "time_of_day_changed", "weather_changed", "settlement_entered", "quest_completed", "quest_failed", "level_up"] },
+  "styles": {
+    "art": [
+      "terrain.ambience.birds",
+      "terrain.ambience.murmur",
+      "terrain.ambience.wind",
+      "terrain.footstep.carpet",
+      "terrain.footstep.grass",
+      "terrain.footstep.snow",
+      "terrain.footstep.stone",
+      "terrain.footstep.wood"
+    ]
+  },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core answers cue keys and volumes (ambientCues and AmbientSoundSystem), footsteps (stepFootsteps), and music states and how they change (MusicDirector). The engine owns the files, the mixers and buses, playback, spatial attenuation, occlusion, reverb and the voice.",
+    "notes": [
+      "This pack has no parameters. To change what a game sounds like, give other ambience statements, other music bindings or another surface under the foot, or bind other files to the same keys. The step intervals, gains, state volumes, fades, duck and stinger volume are constants that core's functions read directly, and those functions take no other value.",
+      "The hour and the weather condition are inputs. With time-weather, pass its clock's fractionalHour and weatherView().condition, at the start, as they change and after a load (a load raises no clock or weather event). Without it, pass an hour of the game's own and no condition. connectEventBus follows hour_changed, time_of_day_changed, weather_changed and settlement_entered when something raises them.",
+      "settlement_entered only turns the place to settlement. Call setEnvironment when the listener leaves one, or goes indoors or comes out. placeAt reads settlement and wilderness, and never indoor.",
+      "Play a cue's key from the pack that binds it. The only keys are atelier's: terrain.ambience.birds, .wind and .murmur, and terrain.footstep.stone, .grass, .wood, .snow and .carpet.",
+      "Music is silent until the game binds a track: no pack ships one, because atelier has no music keys. Call MusicDirector.stinger on quest_completed, quest_failed and level_up, and play its key when there is one.",
+      "Bus volumes are the player's settings (settings-audio-graphics-controls, the menus-settings pack). Every core volume is 0 to 1 on the engine's own bus. Pitch jitter and the frame a heel lands are the engine's.",
+      "Core has no spatial sources and no door, rain, interaction, combat or UI sound (audio-spatial-door-sounds), and atelier has no keys for them. Attenuate a positioned ambience cue (at, radius) with the engine's own curve.",
+      "While an NPC's line plays, pass speaking: true to MusicDirector.update, and the music drops to 35%. Core has no rule for streaming, queueing or placing a spoken line, and no model of an NPC's voice (audio-npc-voice-tts). The microphone, push to talk and the listening levels are the dialogue pack's (voiceStep, VoiceTuning), and it pauses hands-free listening while an NPC speaks."
+    ],
+    "doNot": [
+      "Invent an audio key, a door sound or a track: a key atelier does not bind never plays.",
+      "Change a step interval, a gain, a fade or the duck in engine code: every engine replays them.",
+      "Use the dialogue pack's VoiceTuning or its voice corpus for spoken lines: they are for the microphone."
+    ]
+  }
+}

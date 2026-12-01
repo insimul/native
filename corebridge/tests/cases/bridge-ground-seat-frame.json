@@ -3,7 +3,7 @@
  "description": "Hand cases for the traversal.groundSeating.frame row (PL.native-ground-seat-batch, U115): one call settles every carried body of a frame, exactly as the single rows composed body by body. Core's five settle cases (conformance/traversal/ground-seating.json) played as five bodies of one frame per step, in order and reversed, each answer held to the corpus's expected; a mixed frame next to the single rows called one by one; an empty frame, one body, a body's own params over the frame's; and the row's [invalid-input] refusals. Every expectation is core's own answer at the pin, computed by tools/hand-cases/ground-seat-frame.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/ground-seat-frame.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "spec": "ground-seat-frame.mjs"
  },
  "cases": [

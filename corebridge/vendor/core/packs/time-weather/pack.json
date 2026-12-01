@@ -1,0 +1,73 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "time-weather",
+  "version": "1.0.0",
+  "name": "Time and weather",
+  "summary": "The game clock (hours, days, time-of-day bands, rate and pause), the world's seasons and seeded weather, and how much each condition changes the look. The engine draws the sun, the sky, the particles, the fog and the lamps. The pack also names the systems core does not hold yet (the day/night look, the hourly world look, night lights and cultural events), so that no engine ships its own as core's.",
+  "kind": "base",
+  "phase": "P4",
+  "catalog": [
+    "time-game-clock",
+    "time-day-night-visuals",
+    "time-world-look-driver",
+    "time-night-lights",
+    "weather-seasons",
+    "world-cultural-events"
+  ],
+  "core": {
+    "modules": ["weather"],
+    "predicatePacks": ["weather"],
+    "hostInterfaces": ["IWeatherSink"],
+    "corpus": [
+      "conformance/time/clock.json",
+      "conformance/weather/progression.json",
+      "conformance/weather/look.json",
+      "conformance/prolog/mechanic-weather.json"
+    ],
+    "saveExtensions": ["weather"]
+  },
+  "requires": [{ "id": "foundation" }],
+  "parameters": [
+    { "id": "msPerGameHour", "type": "number", "min": 1000, "maps": "binding", "source": "core-default", "doc": "Real milliseconds per game hour. The binding calls GameTimeManager.setMsPerGameHour with it, and update() moves the clock at that rate. 1000 is the least the setter takes (it would raise a lower value, so the pack refuses one). The constructor option of the same name checks nothing, and a rate of 0 there never ends update(), so do not pass it there. Unset: call nothing, and the clock keeps its own rate (60,000). A village save carries no rate, so this applies to a loaded game too." },
+    { "id": "startHour", "type": "integer", "min": 0, "max": 23, "maps": "binding", "source": "core-default", "doc": "The hour a new game starts at: GameTimeManager.setTime's hour. 0 and 23 are setTime's own clamp, and it floors a fraction, so the pack takes whole hours. Unset: the clock's own hour (8). A loaded game starts where it was saved." },
+    { "id": "startMinute", "type": "integer", "min": 0, "max": 59, "maps": "binding", "source": "core-default", "doc": "The minute a new game starts at: GameTimeManager.setTime's minute. 0 and 59 are setTime's own clamp. Unset: the clock's own minute (0). A loaded game starts where it was saved." },
+    { "id": "startDay", "type": "integer", "min": 1, "maps": "binding", "source": "core-default", "doc": "The day a new game starts on, counted from 1: GameTimeManager.setTime's day, whose least is 1. Where the world has a calendar, it is also the day WeatherDirector.advanceTo rolls first, so it picks the season a new game opens in. Unset: the clock's own day (1). A loaded game starts where it was saved." }
+  ],
+  "extensionPoints": [
+    { "id": "clock", "kind": "binding-hook", "signature": "new GameTimeManager() with setMsPerGameHour(ms), setTime(hour, minute, day), setEventBus(bus), update(deltaTimeMs), pause(), resume(), setTimeScale(scale), advanceHours(hours), getState() and restoreState(state) (src/game-engine/logic/GameTimeManager.ts)", "doc": "The one game clock. Build it with no options, then make the calls the set parameters ask for, before setEventBus. For the start, that is one call: setTime(startHour ?? hour, startMinute ?? minute, startDay ?? day), from the clock's own values. Call update every frame with real milliseconds (conformance/time/clock.json op run)." },
+    { "id": "climate", "kind": "prolog-facts", "signature": "WorldIR.weather (season_order/2, season_length/2, weather_kind/1, weather_chance/3, weather_severity/2, weather_bars/2, weather_harsh_above/1; published by WeatherDirector.publishClimate)", "doc": "The world's seasons, what each can bring, how severe each condition is and the actions it closes. How long a sky holds, what is harsh and how long a season lasts come from here too (weatherTuningFromIR), and from nowhere else." },
+    { "id": "forbid-in-weather", "kind": "prolog-forbid", "signature": "forbids/4 (Rule, Actor, Act, Target) over weather/1, season/1 and weather_harsh/1", "doc": "A world rule that closes an action in some weather or season, beside weather_bars/2. The substrate's permissible/3 is the one gate." },
+    { "id": "story-weather", "kind": "binding-hook", "signature": "WeatherDirector.impose(condition) (src/game-engine/logic/WeatherDirector.ts)", "doc": "A quest or a cutscene brings a condition the world declares, whatever the season. Any other condition is refused (false) and the sky stays. The next day rolls on from it." },
+    { "id": "weather-look", "kind": "binding-hook", "signature": "weatherLookTable(authored), weatherLook(sky, table), surfaceWetness(from, look, hours) and weatherLookIssues(climate, authored) (src/atmosphere/weather-look.ts)", "doc": "A row { condition, fog?, exposure?, directLight?, cloudCover?, wetness?, wettingRate?, dryingRate? } for a condition of the world's own (a blizzard), or in place of one of core's five. A value left out is neutral, every value is clamped to WEATHER_LOOK_BOUNDS, and a condition with no row leaves the engine's own look as it is (conformance/weather/look.json)." },
+    { "id": "weather-host", "kind": "host-slot", "signature": "IWeatherSink.applyWeather(report)", "doc": "Told the whole sky once per change, as { day, season, condition, dayOfSeason, severity, harsh }, and never asked. The engine draws it." },
+    { "id": "weather-save", "kind": "save-extension", "signature": "weather", "doc": "{ director, surfaceWetness }: weatherSaveState writes it and restoreWeatherFromSave restores it (src/save-file-game-state.ts), so a game saved in a storm loads in that storm and its ground dries on from there." },
+    { "id": "on-hour-changed", "kind": "event-handler", "signature": "hour_changed" },
+    { "id": "on-day-changed", "kind": "event-handler", "signature": "day_changed", "doc": "Hand the new day to WeatherDirector.advanceTo, one awaited call per day." },
+    { "id": "on-time-of-day-changed", "kind": "event-handler", "signature": "time_of_day_changed", "doc": "From one band to another (dawn, morning, midday, afternoon, evening, night): where an engine switches its lamps." },
+    { "id": "on-weather-changed", "kind": "event-handler", "signature": "weather_changed" }
+  ],
+  "events": { "emits": ["hour_changed", "day_changed", "time_of_day_changed", "weather_changed"] },
+  "checks": [
+    { "id": "corpus", "kind": "corpus" },
+    { "id": "compile", "kind": "compile" }
+  ],
+  "assistant": {
+    "summary": "Core owns the clock (GameTimeManager over src/time/clock.ts), the calendar and the seeded weather (WeatherDirector over src/weather/weather.ts) and how much a condition changes the look (weatherLook and surfaceWetness, src/atmosphere/weather-look.ts). The engine owns the sun, the sky, the particles, how the fog is drawn and the lamps.",
+    "notes": [
+      "There is one clock. GameTimeManager raises hour_changed, day_changed and time_of_day_changed. The weather advances no clock of its own: hand WeatherDirector.advanceTo the clock's day at the start and after a load, then each new day on day_changed. Make one call per day and await it before the next. A call that rolls several days raises weather_changed, and tells the sink, only when the last of them changed the sky or the season.",
+      "The start parameters are for a new game. On a load, call restoreState with the save's timeState ({ gameHour, gameMinute, dayNumber, timeScale, isPaused }) as hour, minute, day, timeScale and paused. A village save has no rate, so pass the clock's own msPerGameHour. restoreState checks neither the rate nor the scale, and raises no event. Then restore the sky with restoreWeatherFromSave.",
+      "setTime and restoreState raise no event, so at the start and after a load the host gives the clock's time to the systems that keep their own. Besides WeatherDirector.advanceTo(day), call GameTruthSync.initializeTime(hour, day), which asserts time_of_day/1 and day_number/1 in place of any that GameTruthSync asserted or restored before, and, where the game has one, ProductionDirector.setDay(day), whose day starts at 0, and AmbientSoundSystem.setHour(hour), whose hour starts at 8 (pass fractionalHour, as the audio pack's notes say). BusinessDirector has no such call, because its day is the last one it settled: pass the clock's day to its calls that take one. On a load, make GameTruthSync's and ProductionDirector's calls after GameTruthSync.restore and ProductionDirector.restore, which bring back the saved hour and day. initializeTime can't retract a fact that GameTruthSync doesn't know about, such as one the host or the world's own program asserted, so first retract any time_of_day or day_number fact like that which differs from the clock. From then on GameTruthSync follows hour_changed and day_changed. ProductionDirector follows no event, so also call setDay on each day_changed. AmbientSoundSystem follows hour_changed and time_of_day_changed only after connectEventBus, so without it call setHour as the hour changes. Without these calls, GameTruthSync asserts no day in a new game until the first midnight, and with a late startDay the first day ProductionDirector is given is a jump from 0.",
+      "The world states no time of day: WorldIR has no clock section. It states its seasons and conditions in WorldIR.weather, and a world without seasons has no weather. WeatherDirector's seed is the world's.",
+      "This pack can run where the weather module does not (the strategy preset, for one). Run the clock either way, and WeatherDirector only when the composition's activation lists weather.",
+      "The time scale is a control during play (setTimeScale, 0.25 to 16) and is saved, so it is not a parameter. Change the pace of every day with msPerGameHour.",
+      "Drive the sun and the sky from fractionalHour and isDaytime, and multiply fog, exposure and directLight from weatherLook into your own for the hour. Carry the wetness through a weather change with surfaceWetness, over the game hours that passed (time-day-night-visuals; core has no curve for it).",
+      "The hourly world look (time-world-look-driver) and night lights (time-night-lights) have no core rule. The engine grades the hour and lights its lamps as it already does, from the clock, and nothing it ships for them is core's.",
+      "Cultural events (world-cultural-events) are port-later. CulturalEventManager draws from a built-in list with a random roll on real time, has no corpus and raises no bus event, so do not port it or build festivals on it."
+    ],
+    "doNot": [
+      "Run a second clock, or a second source of the climate: persistence, harshAbove, the season length and the severity are WorldIR.weather's.",
+      "Edit the time-of-day bands, the daytime hours, the clamps or core's table of five looks (CORE_WEATHER_LOOK): core pins them, and every engine replays them. To give a condition another look, give weatherLookTable an authored row. It may be for a world's own condition, or replace one of core's five.",
+      "Let the engine decide the weather, or read it back from the sky it drew."
+    ]
+  }
+}

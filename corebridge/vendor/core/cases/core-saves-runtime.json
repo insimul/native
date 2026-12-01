@@ -3,7 +3,7 @@
  "description": "core's runtime save corpus (conformance/saves/runtime-save.json, PL.core-load-refused-message and PL.core-load-refusal-codes) through the save.runtime.* rows, each run the calls core's reference runner (src/runtime-save-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly (tests/runtime_save_corpus.cpp replays the file itself within its tolerance, 1e-9).",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/saves/runtime-save.json": "e9145c108f5bcaaf6d15cdc50d0843288c2a8dd324e96c1041dca4645a81b840"
   }

@@ -1,13 +1,33 @@
 {
  "area": "saves-village",
- "description": "core's village-state save corpus (conformance/saves/village-state.json, P1.core and PL.core-save-conversations-projection) through the save.village.* rows and skill.kb.loadJson, each op as core's reference runner (save-file-game-state-corpus.ts) composes it.",
+ "description": "core's village-state save corpus (conformance/saves/village-state.json, P1.core and PL.core-save-conversations-projection) through the save.village.* rows and skill.kb.loadJson, each op as core's reference runner (save-file-game-state-corpus.ts) composes it. `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
-   "conformance/saves/village-state.json": "177a477ffbddb1df8ae5ce51e6f76c4dcf7a5d0f656c7dbefc7c0d93790fc28d"
+   "conformance/saves/village-state.json": "70aea400549b57dd6a71fc8e58262080a46999147ca4d8b1821de97b07a8672c"
   }
  },
+ "unbound": [
+  {
+   "corpus": "conformance/saves/village-state.json",
+   "op": "questLoad",
+   "why": "no row opens a quest lifecycle session from saved facts (PL.native-quest-restore-and-marker-rows)",
+   "cases": [
+    "questLoad: a game loaded, played and saved again: every quest goes on from where it was and is granted only once, the times are saved, and every fact, row, dynamic quest and extension of another writer is still there (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: the save that game ends with loads again, and the next steps go on from it, with nothing granted twice (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: the times an older Unreal kept in the progress rows are loaded, and saving puts them in completedTimes and leaves those rows; a quest with no time now can't get its old one back (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: a save of Unreal's since c4fd1ceb has these rows already (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: an old save with none of the lifecycle's facts and no times opens every quest as the set gives it, and deltas gives the host their facts (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: prologFacts that is null is no fact (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: prologFacts that is missing is no fact (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: a player other than the default has its own facts (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad refused: the checked read refuses first (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad refused: prologFacts that isn't a list is never read as no facts, which would start every quest again (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad refused: a fact the quests can't be restored from refuses the load (PL.core-lifecycle-completed-at-save-field)"
+   ]
+  }
+ ],
  "cases": [
   {
    "name": "village-state: the contract keys the save.village.contract row states",
@@ -109130,6 +109150,8264 @@
        "skill_points(player, french_ladder, 1).",
        "skill_unlocked(player, french_a1)."
       ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): each quest the game names gets its time, or null for none, beside the progress rows; every other row, the progress rows, the dynamic quests and any other member stay as they are",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": {
+          "q_gone": {
+           "completedAtMs": 3
+          },
+          "q_done": {
+           "completedAtMs": 4
+          },
+          "q_open": {
+           "completedAtMs": 6
+          }
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 1794823200000,
+        "q_open": null,
+        "q_zero": 0,
+        "q_new": null
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_gone": {
+          "completedAtMs": 3
+         },
+         "q_done": {
+          "completedAtMs": 1794823200000
+         },
+         "q_open": {
+          "completedAtMs": null
+         },
+         "q_zero": {
+          "completedAtMs": 0
+         },
+         "q_new": {
+          "completedAtMs": null
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): a game that names no quest's time leaves the stored times and rows untouched",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": {
+          "q_done": {
+           "completedAtMs": 4
+          },
+          "q_odd": "x"
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "bjs-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 4
+         },
+         "q_odd": "x"
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "bjs-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "bjs-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "bjs-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): questTimes that is null names no quest, so nothing is written",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": null
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unity",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {},
+        "dynamicQuests": []
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): questTimes that is an empty object names no quest, so nothing is written",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {}
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unity",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {},
+        "dynamicQuests": []
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): questTimes that is a list names no quest, so nothing is written",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": [
+        5
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unity",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {},
+        "dynamicQuests": []
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): questTimes that is a number names no quest, so nothing is written",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": 5
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unity",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {},
+        "dynamicQuests": []
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unity",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): an entry that is neither a whole number of ms from 0 nor null is skipped, so its quest keeps the row it had, or still has none",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": {
+          "q_neg": {
+           "completedAtMs": 1
+          },
+          "q_frac": {
+           "completedAtMs": 2
+          },
+          "q_str": {
+           "completedAtMs": 3
+          }
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_neg": -1,
+        "q_frac": 1.5,
+        "q_str": "1794823200000",
+        "q_bool": true,
+        "q_obj": {
+         "completedAtMs": 5
+        },
+        "q_ok": 7
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "godot",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_neg": {
+          "completedAtMs": 1
+         },
+         "q_frac": {
+          "completedAtMs": 2
+         },
+         "q_str": {
+          "completedAtMs": 3
+         },
+         "q_ok": {
+          "completedAtMs": 7
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): entries that are all skipped write nothing",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_neg": -1
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "godot",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "godot",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): a quest's own row keeps its other members, and a row that isn't an object is replaced only for a quest the game names",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": [],
+         "completedTimes": {
+          "q_a": {
+           "completedAtMs": 1,
+           "by": "another writer"
+          },
+          "q_b": "lost",
+          "q_c": [
+           2
+          ],
+          "q_d": "lost"
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_a": null,
+        "q_b": 8,
+        "q_c": 9
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {},
+        "dynamicQuests": [],
+        "completedTimes": {
+         "q_a": {
+          "completedAtMs": null,
+          "by": "another writer"
+         },
+         "q_b": {
+          "completedAtMs": 8
+         },
+         "q_c": {
+          "completedAtMs": 9
+         },
+         "q_d": "lost"
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): completedTimes that is null holds no row, so a new one takes its place and the rows beside it stay",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": null
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 8
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 8
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): completedTimes that is a list holds no row, so a new one takes its place and the rows beside it stay",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": [
+          {
+           "completedAtMs": 5
+          }
+         ]
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 8
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 8
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): completedTimes that is a string holds no row, so a new one takes its place and the rows beside it stay",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": "lost"
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 8
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ],
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 8
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): a save with no quests at all (a new game's, as the server stores it) gets only the times",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 8,
+        "q_open": null
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       },
+       "quests": {
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 8
+         },
+         "q_open": {
+          "completedAtMs": null
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-completed-at-save-field): quests that is null holds nothing, so one with the times takes its place",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": null,
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 8
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "completedTimes": {
+         "q_done": {
+          "completedAtMs": 8
+         }
+        }
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "met",
+         "args": [
+          "a"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): each row's time when it is a whole number of ms from 0; a null, missing, negative, fractional, string or boolean one, and a row that isn't an object, give none and refuse nothing",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {},
+         "dynamicQuests": [],
+         "completedTimes": {
+          "q_time": {
+           "completedAtMs": 1794823200000
+          },
+          "q_zero": {
+           "completedAtMs": 0
+          },
+          "q_more": {
+           "completedAtMs": 6,
+           "by": "another writer"
+          },
+          "q_null": {
+           "completedAtMs": null
+          },
+          "q_none": {},
+          "q_neg": {
+           "completedAtMs": -1
+          },
+          "q_frac": {
+           "completedAtMs": 1.5
+          },
+          "q_str": {
+           "completedAtMs": "1794823200000"
+          },
+          "q_bool": {
+           "completedAtMs": true
+          },
+          "q_iso": {
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_bare": 5,
+          "q_list": [
+           5
+          ],
+          "q_nothing": null
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "questTimes": {
+        "q_time": 1794823200000,
+        "q_zero": 0,
+        "q_more": 6
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): an old save with no completedTimes reads no questTimes, and the overlay's ISO completedAt is not a time",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          }
+         },
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): quests that is null reads no questTimes",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": null,
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): quests that is a list reads no questTimes",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": [
+         {
+          "progress": {
+           "overlay": {
+            "status": "completed",
+            "currentStageIndex": 2,
+            "stageData": {
+             "branch_fork": "left"
+            },
+            "completedAt": "2026-11-16T10:00:00.000Z"
+           },
+           "q_done": {
+            "status": "completed",
+            "completedAtMs": 5
+           },
+           "q_open": {
+            "status": "active",
+            "currentStageIndex": 0,
+            "stageData": {},
+            "completedAt": null
+           }
+          },
+          "dynamicQuests": [
+           {
+            "id": "q_dynamic",
+            "name": "Lost Goat",
+            "status": "active"
+           }
+          ],
+          "boardNotes": [
+           "left by another writer"
+          ]
+         }
+        ],
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): quests that is a string reads no questTimes",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": "lost",
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): with completedTimes null, the times an older Unreal wrote into the progress rows are read",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": null
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_done": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_open": {
+         "status": "active",
+         "currentStageIndex": 0,
+         "stageData": {},
+         "completedAt": null
+        }
+       },
+       "questTimes": {
+        "q_done": 5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): with completedTimes a list, the times an older Unreal wrote into the progress rows are read",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": [
+          {
+           "completedAtMs": 9
+          }
+         ]
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_done": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_open": {
+         "status": "active",
+         "currentStageIndex": 0,
+         "stageData": {},
+         "completedAt": null
+        }
+       },
+       "questTimes": {
+        "q_done": 5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): with completedTimes empty, the times an older Unreal wrote into the progress rows are read",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": {}
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_done": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_open": {
+         "status": "active",
+         "currentStageIndex": 0,
+         "stageData": {},
+         "completedAt": null
+        }
+       },
+       "questTimes": {
+        "q_done": 5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): an older Unreal's progress row gives a time only when its status is completed and its completedAtMs is a whole number of ms from 0 (0 is a time)",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "q_time": {
+           "status": "completed",
+           "completedAtMs": 1794823200000
+          },
+          "q_zero": {
+           "status": "completed",
+           "completedAtMs": 0
+          },
+          "q_both": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z",
+           "completedAtMs": 7
+          },
+          "q_active": {
+           "status": "active",
+           "completedAtMs": 1
+          },
+          "q_failed": {
+           "status": "failed",
+           "completedAtMs": 2
+          },
+          "q_nostatus": {
+           "completedAtMs": 3
+          },
+          "q_neg": {
+           "status": "completed",
+           "completedAtMs": -1
+          },
+          "q_frac": {
+           "status": "completed",
+           "completedAtMs": 1.5
+          },
+          "q_str": {
+           "status": "completed",
+           "completedAtMs": "5"
+          },
+          "q_null": {
+           "status": "completed",
+           "completedAtMs": null
+          },
+          "q_iso": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_bare": 5,
+          "q_nothing": null
+         },
+         "dynamicQuests": []
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "q_time": {
+         "status": "completed",
+         "completedAtMs": 1794823200000
+        },
+        "q_zero": {
+         "status": "completed",
+         "completedAtMs": 0
+        },
+        "q_both": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z",
+         "completedAtMs": 7
+        },
+        "q_active": {
+         "status": "active",
+         "completedAtMs": 1
+        },
+        "q_failed": {
+         "status": "failed",
+         "completedAtMs": 2
+        },
+        "q_nostatus": {
+         "completedAtMs": 3
+        },
+        "q_neg": {
+         "status": "completed",
+         "completedAtMs": -1
+        },
+        "q_frac": {
+         "status": "completed",
+         "completedAtMs": 1.5
+        },
+        "q_str": {
+         "status": "completed",
+         "completedAtMs": "5"
+        },
+        "q_null": {
+         "status": "completed",
+         "completedAtMs": null
+        },
+        "q_iso": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_bare": 5,
+        "q_nothing": null
+       },
+       "questTimes": {
+        "q_time": 1794823200000,
+        "q_zero": 0,
+        "q_both": 7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): a quest's row in completedTimes decides when it has a time or null; one that says neither leaves the older progress row to decide",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "q_time": {
+           "status": "completed",
+           "completedAtMs": 1
+          },
+          "q_null": {
+           "status": "completed",
+           "completedAtMs": 2
+          },
+          "q_bad": {
+           "status": "completed",
+           "completedAtMs": 3
+          },
+          "q_empty": {
+           "status": "completed",
+           "completedAtMs": 4
+          },
+          "q_odd": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_old": {
+           "status": "completed",
+           "completedAtMs": 6
+          }
+         },
+         "dynamicQuests": [],
+         "completedTimes": {
+          "q_time": {
+           "completedAtMs": 10
+          },
+          "q_null": {
+           "completedAtMs": null
+          },
+          "q_bad": {
+           "completedAtMs": "lost"
+          },
+          "q_empty": {},
+          "q_odd": "lost"
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "q_time": {
+         "status": "completed",
+         "completedAtMs": 1
+        },
+        "q_null": {
+         "status": "completed",
+         "completedAtMs": 2
+        },
+        "q_bad": {
+         "status": "completed",
+         "completedAtMs": 3
+        },
+        "q_empty": {
+         "status": "completed",
+         "completedAtMs": 4
+        },
+        "q_odd": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_old": {
+         "status": "completed",
+         "completedAtMs": 6
+        }
+       },
+       "questTimes": {
+        "q_time": 10,
+        "q_bad": 3,
+        "q_empty": 4,
+        "q_odd": 5,
+        "q_old": 6
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state read: read (PL.core-lifecycle-completed-at-save-field): a time is read only under its own quest id, never an object's built-in member",
+   "steps": [
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "constructor": {
+           "status": "completed",
+           "completedAtMs": 3
+          },
+          "toString": {
+           "status": "completed",
+           "completedAtMs": 4
+          }
+         },
+         "dynamicQuests": [],
+         "completedTimes": {
+          "toString": {
+           "completedAtMs": 8
+          }
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 0,
+       "player": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "constructor": {
+         "status": "completed",
+         "completedAtMs": 3
+        },
+        "toString": {
+         "status": "completed",
+         "completedAtMs": 4
+        }
+       },
+       "questTimes": {
+        "toString": 8,
+        "constructor": 3
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state roundTrip: round trip (PL.core-lifecycle-completed-at-save-field): the times come back as written, with the saved ones of quests the game doesn't name; a null gives none, even over an older Unreal's row",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_other": {
+           "status": "completed",
+           "completedAtMs": 11
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ],
+         "completedTimes": {
+          "q_gone": {
+           "completedAtMs": 3
+          }
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 1794823200000,
+        "q_zero": 0,
+        "q_open": null
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "$subset": {
+       "ok": true
+      }
+     },
+     "bind": "written"
+    },
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "$ref": "written.currentState"
+       },
+       "conversations": {
+        "$ref": "written.conversations"
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "isInsideBuilding": false,
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active"
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "insideBuildingId": "bld-2",
+         "isInsideBuilding": true,
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside"
+        }
+       ],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_done": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_open": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_other": {
+         "status": "completed",
+         "completedAtMs": 11
+        }
+       },
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_gone": 3,
+        "q_done": 1794823200000,
+        "q_zero": 0,
+        "q_other": 11
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state roundTrip: round trip (PL.core-lifecycle-completed-at-save-field): an engine that reports no times gives back every one another engine saved",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 20.25,
+          "y": 0.4,
+          "z": -7
+         },
+         "rotation": {
+          "x": -0.2,
+          "y": 1.25,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "old": {
+           "status": "done"
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "dq"
+          }
+         ],
+         "completedTimes": {
+          "q_done": {
+           "completedAtMs": 1794823200000
+          },
+          "q_open": {
+           "completedAtMs": null
+          }
+         }
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "met",
+          "args": [
+           "a"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1,
+         "gameHour": 9,
+         "gameMinute": 45,
+         "dayNumber": 2,
+         "timeScale": 1,
+         "isPaused": false
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {
+          "insimul:world:0123456789abcdef01234567:ent:player": {
+           "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+           "updatedTick": 33,
+           "slots": {
+            "runtime": "unreal-village",
+            "positionFrame": "world-ir-m"
+           }
+          },
+          "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+           "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+           "updatedTick": 33,
+           "slots": {
+            "runtime": "unreal-village",
+            "x": 12.5,
+            "y": 0,
+            "z": -3.25,
+            "state": "idle",
+            "block": "npc-a_2_work",
+            "activity": "work",
+            "destination": "bld-7",
+            "runtimeState": "active",
+            "inside": null,
+            "indoors": false,
+            "disposition": 0
+           }
+          },
+          "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+           "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+           "updatedTick": 33,
+           "slots": {
+            "runtime": "unreal-village",
+            "x": 1,
+            "y": 0,
+            "z": 2,
+            "state": "idle",
+            "block": "npc-b_0_sleep",
+            "activity": "sleep",
+            "destination": "bld-2",
+            "runtimeState": "inside",
+            "inside": "bld-2",
+            "indoors": true,
+            "disposition": 0
+           }
+          }
+         }
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "godot",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "$subset": {
+       "ok": true
+      }
+     },
+     "bind": "written"
+    },
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "$ref": "written.currentState"
+       },
+       "conversations": {
+        "$ref": "written.conversations"
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "isInsideBuilding": false,
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active"
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "insideBuildingId": "bld-2",
+         "isInsideBuilding": true,
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside"
+        }
+       ],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "old": {
+         "status": "done"
+        }
+       },
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 1794823200000
+       }
+      }
      }
     }
    ]

@@ -48,6 +48,22 @@
    ]
   },
   {
+   "name": "completion: a talk_to_npc that names its NPC only by name is completed by that name, and by no NPC's id (core's lifecycle.json pins the rule; before core b67a459 any talk completed it)",
+   "steps": [
+    {"call": "quest.completion.create", "args": {"quests": [{"id": "q7", "status": "active", "objectives": [{"id": "talk", "questId": "q7", "type": "talk_to_npc", "description": "Talk to Marie Bergeron", "completed": false, "npcName": "Marie Bergeron"}]}]}},
+    {
+     "call": "quest.completion.apply",
+     "args": {"session": 1, "ops": [{"op": "handleGameEvent", "event": {"type": "npc_talked", "npcId": "npc_paul"}}, {"op": "handleGameEvent", "event": {"type": "npc_talked", "npcId": "npc_marie"}}]},
+     "expect": {"results": [0, 0], "events": [], "view": {"$subset": {"quests": [{"$subset": {"complete": false, "available": ["talk"]}}]}}}
+    },
+    {
+     "call": "quest.completion.apply",
+     "args": {"session": 1, "ops": [{"op": "handleGameEvent", "event": {"type": "npc_talked", "npcId": "Marie Bergeron"}}]},
+     "expect": {"results": [1], "events": [{"type": "objectiveCompleted", "questId": "q7", "objectiveId": "talk"}, {"type": "questCompleted", "questId": "q7"}], "view": {"$subset": {"quests": [{"$subset": {"complete": true}}]}}}
+    }
+   ]
+  },
+  {
    "name": "completion: dependsOn, triggers, hints, a quest that is not active, timed objectives",
    "steps": [
     {"call": "quest.completion.create", "args": {"quests": [

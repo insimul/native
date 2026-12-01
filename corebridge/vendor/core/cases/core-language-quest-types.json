@@ -3,7 +3,7 @@
  "description": "core's language corpus conformance/language/quest-types.json (P9h.core) through the language.* rows, each op as core's reference runner (src/language-learning/systems-corpus.ts, runLanguageSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/language/quest-types.json": "d50d9aca3364229e185bbd291d0ec632b3e8bcf43d4fda52d443b449c740c5ec"
   }

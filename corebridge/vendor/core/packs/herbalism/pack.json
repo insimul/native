@@ -1,0 +1,31 @@
+{
+  "schema": "insimul.pack/1",
+  "id": "herbalism",
+  "version": "1.0.0",
+  "name": "Herbalism",
+  "summary": "Herbalism as a craft of its own (gathering-herbalism, port-later, core P): the old HerbalismSystem's plants, basket and skill bonuses, and one-day respawn. Core keeps that class but nothing uses it, so the system waits until after parity (after NX.A1a), and the pack claims no rule, setting, corpus, hook or binding. Picking herbs in a game today is the gathering pack's: its herbalism action and its herb hotspots.",
+  "kind": "optional",
+  "phase": "P9d",
+  "catalog": ["gathering-herbalism"],
+  "core": {},
+  "requires": [{ "id": "gathering" }],
+  "checks": [{ "id": "compile", "kind": "compile" }],
+  "assistant": {
+    "summary": "This pack adds no behaviour and has nothing to set or extend. The gathering pack it requires has the working herb picking: a timed herbalism action with keyed rewards, and hotspots where a player reaches it. Use the gathering pack's extension points to change either.",
+    "notes": [
+      "The herbalism system (gathering-herbalism, core P) is port-later, approved for after parity (after NX.A1a). Core has no herbalism module, rule pack, tuning, genre flag, save block, panel or event: 'herbalism' is the id of a physical action, and no module id, so a world's enabledModules that names it is refused (refused-unknown-module).",
+      "The herbalism physical action belongs to gathering (src/gathering/physical-actions.ts, conformance/gathering/actions.json): 4 seconds, 5 energy, 8 XP, no tool, at a garden, forest, meadow, farm, herb_shop, greenhouse or grove. Each of its eight plants has its own keyed roll, so one picking may give several plants or none. It names no production craft, so its own items are the result.",
+      "The herb hotspots belong to gathering too (src/gathering/hotspots.ts, conformance/gathering/hotspots.json): a location with a forest or garden flag, of one of six types, or that is a HerbShop gets one, with five words to teach. Core keeps no count for a hotspot, so picking there doesn't use it up and it has nothing to respawn. E performs at a hotspot within 2.5 m (INTERACT_RANGES_M.perform), by the same rule as every other action.",
+      "The completed count rides in gathering's save block, and the event is gathering's physical_action_completed with actionType herbalism. This pack owns neither.",
+      "src/game-engine/logic/HerbalismSystem.ts is kept and not ported (merge decision 4). No code in core uses it and it has no corpus. Its plant table and chances, basket bonus, ten skill levels, 5 m radius and one-day respawn are not behaviour or settings of this pack, although its plants have the same ids as the action's rows. It rolls with Math.random. On a bus it listens for the same physical_action_completed and gives plants of its own, on top of those the action already gave.",
+      "The gather_herb action is a third thing. It is core's own action, not one a world has to author: it is in core's action matrix (src/game-engine/action-matrix.ts, under gather). Its effects (src/prolog/action-effects.ts) give one herbs item, cost 10 energy and add 1 to a herbalism skill (modify_skill_xp(Actor, herbalism, 1)). An action converted to Prolog carries them unless it has its own. src/prolog/action-prerequisites.ts lists a forest for it, and from gather at least 10 energy and any location type. The converter adds that list only when its caller passes it, and gather's only when the action also names gather as its parent. It is not the physical action, and core has no herbalism skill system that reads it.",
+      "No corpus is listed. The cases that cover herbs check gathering's action and hotspots, the gathering pack lists both files, and it is always installed under this one. No corpus covers HerbalismSystem.",
+      "The supported customization points are gathering's, not this pack's: action-table (physicalActionTuning({actions}): the action's time, energy, XP, tool, places and plants), hotspot-rules (generateHotspots(locations, rules): where the patches are and what they teach), and its energyCostPercent and energyGate parameters, which apply to every action. Core reads none of the files an engine installs with this pack. They are the project's own to edit, and an update keeps the edits (docs/gathering-systems.md says why each candidate setting is not offered)."
+    ],
+    "doNot": [
+      "Start or wire up HerbalismSystem, or copy its plant table, basket or skill bonuses, radius or respawn into the binding: core doesn't use them, and the player would get plants twice.",
+      "Add a herbalism module, skill, parameter, event or save block under this pack's name: core has none, and the system waits for NX.A1a.",
+      "Take over the herbalism action, its hotspots, physical_action_completed or the gathering save block: they are the gathering pack's."
+    ]
+  }
+}

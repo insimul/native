@@ -88,7 +88,13 @@
               "bad_count",
               "bad_criteria",
               "bad_score",
-              "bad_time"
+              "bad_time",
+              "conflicting_facts",
+              "bad_offer",
+              "bad_objective",
+              "bad_progress",
+              "bad_turns",
+              "bad_grant"
             ],
             "defaultPlayer": "player",
             "predicates": [

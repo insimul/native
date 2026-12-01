@@ -3,7 +3,7 @@
  "description": "core's interior save corpus (conformance/saves/interior-state.json, PL.core-interior-save-state) through the save.interior.* and save.runtime.* rows, each op the calls core's reference runner (src/interior-save-corpus.ts) makes, through them; numbers held exactly (tests/runtime_save_corpus.cpp replays the file itself within its tolerance, 1e-9, and refuses its controls).",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
    "conformance/saves/interior-state.json": "d4c3b74fdc404790b16d6f58614f2c8959586bf18152ab4719d84ecae4f3a3f9"
   }

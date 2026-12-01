@@ -1,14 +1,45 @@
 {
  "area": "quests",
- "description": "core's quest-golden corpora through quest.hydrate and quest.radiantTick (the engines' parity surface); the radiant facts are an order-independent multiset, as core declares them",
+ "description": "core's quest-golden corpora through quest.hydrate and quest.radiantTick (the engines' parity surface), and who a talk names (talk-npc.json) through quest.markers and quest.minimapMarkers; the radiant facts are an order-independent multiset, as core declares them. `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "ea57ec4e28773687a41ce292b84a768584916894",
+  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
   "files": {
-   "conformance/quests/hydration-cases.json": "a20e251badfe1e035f877f0ff039b0653271bae1800278f90f9c8276411df69a",
-   "conformance/quests/radiant-cases.json": "d09e08e434fb1c4adcc09c2bb7727f5719a3352052b81b2ebb8eae840ed448d5"
+   "conformance/quests/hydration-cases.json": "17ae8eb6f157a127b74974a5143b238956fa56d2d49809f2755ad79a03129179",
+   "conformance/quests/radiant-cases.json": "d09e08e434fb1c4adcc09c2bb7727f5719a3352052b81b2ebb8eae840ed448d5",
+   "conformance/quests/talk-npc.json": "a7213dbc3d79f87451b8e14302c399424f4e32cdd21f90cdb3a6128e2d974079"
   }
  },
+ "unbound": [
+  {
+   "corpus": "conformance/quests/talk-npc.json",
+   "op": "conversation",
+   "why": "no row runs core's ConversationQuestBridge",
+   "cases": [
+    "conversation: a talk_to_npc with only a name is offered when the current NPC is exactly that name, never by an NPC's id, hers included; one that names no NPC is offered to all, and with no current NPC both are",
+    "conversation: a talk_to_npc with an id and a name goes by its id: offered to that NPC, not to another and not to the bare name",
+    "conversation: the name counts for talk_to_npc only: an introduce_self with a name and no npcId is offered to all; an unfilled {npcId} for a name or an id also is"
+   ]
+  },
+  {
+   "corpus": "conformance/quests/talk-npc.json",
+   "op": "uncompletable",
+   "why": "no row runs core's detectUncompletableObjective",
+   "cases": [
+    "uncompletable: a talk_to_npc whose npcId is 24 hex digits, as a stored character's is, is kept, with a name beside it or not",
+    "uncompletable: the name checked beside such an npcId is flagged when it is itself unfilled; any other npcId is checked itself, and a name only or no NPC is kept",
+    "uncompletable: another type's 24-hex npcId is kept too, with a name beside it or not",
+    "uncompletable: every other type whose target is an NPC keeps a 24-hex npcId that has no name beside it",
+    "uncompletable: an unfilled target is still flagged for another type: a {npc} name beside a 24-hex npcId, and a {...} npcId, name or target",
+    "uncompletable: 24 hex digits are still flagged anywhere but in an NPC's npcId or an escort_npc's or a deliver_item's target: a name or a target with no npcId beside it, a location and an item",
+    "uncompletable: an escort_npc whose target is 24 hex digits, with no npcId or npcName, is kept: that is how a converted one names a stored character",
+    "uncompletable: an unfilled escort_npc is still flagged: a {...} target, and a {...} npcId or npcName or a 24-hex npcName beside a 24-hex target",
+    "uncompletable: a 24-hex target with nothing beside it is still flagged for other types: an NPC, a location and an item. A deliver_item's is kept",
+    "uncompletable: a deliver_item whose target is 24 hex digits, with no npcId or npcName, is kept too: that is how a deliver, or a deliver_item that names its NPC in to, comes back",
+    "uncompletable: an unfilled deliver_item is still flagged: a {...} target, and a {...} npcId or npcName or a 24-hex npcName beside a 24-hex target. Its item is never checked"
+   ]
+  }
+ ],
  "cases": [
   {
    "name": "hydrate full_quest5",
@@ -345,6 +376,1433 @@
    ]
   },
   {
+   "name": "hydrate talk_npc_name_field",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_cooper, 'The Cooper', social, easy, active).\nquest_objective(q_cooper, 0, talk_to('npc_ysolt', 1)).\nquest_objective(q_cooper, 1, talk_to('Ysolt Quarrow', 2)).\nquest_objective(q_cooper, 2, talk_to('Tobren O\\'Fell', 1)).\nquest_objective(q_cooper, 3, talk_to('npc_tobren', 3)).\nquest_objective(q_cooper, 4, talk_to('npc_ysolt')).\nquest_objective(q_cooper, 5, talk_to('npc_tobren', 1)).\nquest_objective(q_cooper, 6, talk_to('npc_ysolt', 1)).\nquest_objective(q_cooper, 7, visit_location('Old Mill')).\nquest_objective(q_cooper, 8, talk_to('npc_ysolt', 1)).\nquest_objective_location(q_cooper, 0, npc('Ysolt Quarrow')).\nquest_objective_location(q_cooper, 1, npc('Ysolt Quarrow')).\nquest_objective_location(q_cooper, 2, npc('Tobren O\\'Fell')).\nquest_objective_location(q_cooper, 3, any_npc).\nquest_objective_location(q_cooper, 5, npc('npc_tobren')).\nquest_objective_field(q_cooper, 0, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_cooper, 1, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_cooper, 2, npc_name, 'Tobren O\\'Fell').\nquest_objective_field(q_cooper, 3, npc_name, 'Tobren O\\'Fell').\nquest_objective_field(q_cooper, 4, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_cooper, 5, npc_name, 'clerk').\nquest_objective_field(q_cooper, 6, npc_name, 'any').\nquest_objective_field(q_cooper, 7, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_cooper, 8, npc_name, '')."
+     },
+     "expect": {
+      "quest": {
+       "title": "The Cooper",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to_npc",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to_npc",
+         "description": "Talk to Ysolt Quarrow (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to_npc",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcName": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to_npc",
+         "description": "Talk to Tobren O'Fell (at least 3 turns)",
+         "requiredCount": 3,
+         "target": "npc_tobren",
+         "npcId": "npc_tobren",
+         "npcName": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to_npc",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_5",
+         "type": "talk_to_npc",
+         "description": "Talk to clerk",
+         "requiredCount": 1,
+         "target": "npc_tobren",
+         "npcId": "npc_tobren",
+         "npcName": "clerk"
+        },
+        {
+         "id": "obj_6",
+         "type": "talk_to_npc",
+         "description": "Talk to",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "any"
+        },
+        {
+         "id": "obj_7",
+         "type": "visit_location",
+         "description": "Visit Old Mill",
+         "requiredCount": 1,
+         "target": "Old Mill",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_8",
+         "type": "talk_to_npc",
+         "description": "Talk to npc_ysolt",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": ""
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate talk_npc_stored_without_name_field",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_stored, 'Stored Talks', social, easy, active).\nquest_objective(q_stored, 0, talk_to('npc_ysolt', 1)).\nquest_objective(q_stored, 1, talk_to('clerk', 1)).\nquest_objective(q_stored, 2, talk_to('Ysolt Quarrow', 2)).\nquest_objective(q_stored, 3, talk_to('npc_tobren', 1)).\nquest_objective(q_stored, 4, talk_to('', 1)).\nquest_objective(q_stored, 5, introduce_self).\nquest_objective(q_stored, 6, talk_to('Ysolt Quarrow', 1)).\nquest_objective_location(q_stored, 0, npc('npc_ysolt')).\nquest_objective_location(q_stored, 1, npc('clerk')).\nquest_objective_location(q_stored, 2, npc('Ysolt Quarrow')).\nquest_objective_location(q_stored, 3, npc('Tobren O\\'Fell')).\nquest_objective_location(q_stored, 4, any_npc).\nquest_objective_location(q_stored, 5, npc('Ysolt Quarrow')).\nquest_objective_location(q_stored, 6, npc('Ysolt Quarrow')).\nquest_objective_field(q_stored, 6, completion_trigger, 'npc_talked')."
+     },
+     "expect": {
+      "quest": {
+       "title": "Stored Talks",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to_npc",
+         "description": "Talk to npc_ysolt",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "npc_ysolt"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to_npc",
+         "description": "Talk to clerk",
+         "requiredCount": 1,
+         "target": "clerk",
+         "npcId": "clerk",
+         "npcName": "clerk"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to_npc",
+         "description": "Talk to Ysolt Quarrow (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "Ysolt Quarrow",
+         "npcId": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to_npc",
+         "description": "Talk to npc_tobren",
+         "requiredCount": 1,
+         "target": "npc_tobren",
+         "npcId": "npc_tobren",
+         "npcName": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to_npc",
+         "description": "Talk to",
+         "requiredCount": 1,
+         "target": "",
+         "npcId": ""
+        },
+        {
+         "id": "obj_5",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1,
+         "npcId": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_6",
+         "type": "talk_to_npc",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "Ysolt Quarrow",
+         "npcId": "Ysolt Quarrow",
+         "completionTrigger": "npc_talked",
+         "npcName": "Ysolt Quarrow"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate goal_unmatched_bracket",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest_objective(q, 0, talk_to('', 1)). x(()).\nquest_completion(q, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to_npc",
+         "description": "Talk to",
+         "requiredCount": 1,
+         "target": "",
+         "npcId": ""
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate goal_badly_formed",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_bent, 'Bent Goals', social, easy, active).\nquest_objective(q_bent, 0, talk_to('npc_ysolt', 3), x)).\nquest_objective(q_bent, 1, deliver('bread', 'Old Mill'), 'x'), 'y')).\nquest_objective(q_bent, 2, craft_item(tool(axe), 2)).\nquest_objective(q_bent, 3, use_item(tool(axe), 2)).\nquest_objective(q_bent, 4, vocabulary())).\nquest_objective(q_bent, 5, learn_words([pain, sel)).\nquest_objective(q_bent, 6, give_gift('Ysolt Quarrow', [a, 'b')).\nquest_objective(q_bent, 7, visit_location('Old Mill, 2)).\nquest_objective(q_bent, 8, collect('a) (b], [c', 3)).\nquest_objective(q_bent, 9, learn_words(['pain', 'sel (gros)'])).\nquest_completion(q_bent, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Bent Goals",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to_npc",
+         "description": "Talk to npc_ysolt (at least 3 turns)",
+         "requiredCount": 3,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_1",
+         "type": "deliver_item",
+         "description": "Deliver bread to Old Mill",
+         "requiredCount": 1,
+         "target": "Old Mill"
+        },
+        {
+         "id": "obj_2",
+         "type": "craft_item",
+         "description": "Craft item",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_3",
+         "type": "use_item",
+         "description": "Use tool(axe",
+         "requiredCount": 1,
+         "target": "tool(axe"
+        },
+        {
+         "id": "obj_4",
+         "type": "vocabulary",
+         "description": "Vocabulary",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_5",
+         "type": "learn_words",
+         "description": "Learn words",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_6",
+         "type": "give_gift",
+         "description": "Give a gift to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_7",
+         "type": "visit_location",
+         "description": "Visit Old Mill, 2",
+         "requiredCount": 1,
+         "target": "Old Mill, 2"
+        },
+        {
+         "id": "obj_8",
+         "type": "collect_item",
+         "description": "Collect 3 a) (b], [c",
+         "requiredCount": 3,
+         "target": "a) (b], [c"
+        },
+        {
+         "id": "obj_9",
+         "type": "use_vocabulary",
+         "description": "Learn words: pain, sel (gros)",
+         "requiredCount": 2,
+         "targetWords": [
+          "pain",
+          "sel (gros)"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate escaped_text",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_slash, 'a\\\\\\'b', social, easy, active).\nquest_objective(q_slash, 0, talk_to('a\\\\\\'b', 1)).\nquest_objective(q_slash, 1, talk_to('a\\\\\\\\b', 2)).\nquest_objective(q_slash, 2, talk_to('\\\\\\'', 1)).\nquest_objective(q_slash, 3, talk_to('a\\\\\\'b', 1)).\nquest_objective(q_slash, 4, visit_location('The \\\\\\'Old\\\\\\\\Mill\\\\')).\nquest_objective(q_slash, 5, collect('\\'a\\\\\\'', 2)).\nquest_objective(q_slash, 6, read_text(any)).\nquest_objective(q_slash, 7, use_item(a\\\\'b)).\nquest_objective_location(q_slash, 0, npc('a\\\\\\'b')).\nquest_objective_location(q_slash, 1, npc('a\\\\\\\\b')).\nquest_objective_details(q_slash, 0, 'Say \\'a\\\\\\'b\\', then \\\\\\\\').\nquest_objective_details(q_slash, 5, '\\\\').\nquest_objective_details(q_slash, 6, 'Ysolt\\'s notes').\nquest_objective_field(q_slash, 2, npc_name, 'a\\\\\\'b').\nquest_objective_field(q_slash, 3, npc_name, 'a\\\\\\'b').\nquest_objective_field(q_slash, 6, text_title, 'a\\\\\\'b').\nquest_completion(q_slash, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "a\\'b",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to_npc",
+         "description": "Talk to a\\'b",
+         "requiredCount": 1,
+         "target": "a\\'b",
+         "npcId": "a\\'b",
+         "npcName": "a\\'b",
+         "details": "Say 'a\\'b', then \\\\"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to_npc",
+         "description": "Talk to a\\\\b (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "a\\\\b",
+         "npcId": "a\\\\b",
+         "npcName": "a\\\\b"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to_npc",
+         "description": "Talk to a\\'b",
+         "requiredCount": 1,
+         "target": "\\'",
+         "npcId": "\\'",
+         "npcName": "a\\'b"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to_npc",
+         "description": "Talk to a\\'b",
+         "requiredCount": 1,
+         "target": "a\\'b",
+         "npcName": "a\\'b"
+        },
+        {
+         "id": "obj_4",
+         "type": "visit_location",
+         "description": "Visit The \\'Old\\\\Mill\\",
+         "requiredCount": 1,
+         "target": "The \\'Old\\\\Mill\\"
+        },
+        {
+         "id": "obj_5",
+         "type": "collect_item",
+         "description": "Collect 2 'a\\'",
+         "requiredCount": 2,
+         "target": "'a\\'",
+         "details": "\\"
+        },
+        {
+         "id": "obj_6",
+         "type": "read_text",
+         "description": "Read",
+         "requiredCount": 1,
+         "target": "any",
+         "textTitle": "a\\'b",
+         "details": "Ysolt's notes"
+        },
+        {
+         "id": "obj_7",
+         "type": "use_item",
+         "description": "Use a\\'b",
+         "requiredCount": 1,
+         "target": "a\\'b"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate old_objective_talk_goals",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_old, 'Old Talks', social, easy, active).\nquest_objective(q_old, 0, objective('talk_to(\\'npc_ysolt\\')')).\nquest_objective(q_old, 1, objective('talk_to(\\'npc_ysolt\\', 3)')).\nquest_objective(q_old, 2, objective('talk_to(\\'Ysolt Quarrow\\')')).\nquest_objective(q_old, 3, objective('talk_to(\\'npc_tobren\\', 2)')).\nquest_objective(q_old, 4, objective('talk_to(\\'Tobren O\\\\\\'Fell\\')')).\nquest_objective(q_old, 5, objective('objective(\\'talk_to(\\\\\\'npc_o\\\\\\\\\\\\\\'fell\\\\\\', 2)\\')')).\nquest_objective(q_old, 6, objective('Talk to(Ysolt Quarrow)')).\nquest_objective(q_old, 7, objective('talk_to(npc_ysolt, 2)')).\nquest_objective(q_old, 8, objective('talk_to(\\'\\', 1)')).\nquest_objective(q_old, 9, objective('talk_to(\\'\\')')).\nquest_objective(q_old, 10, objective('talk_to(any)')).\nquest_objective(q_old, 11, objective('talk_to(\\'{npc}\\', 1)')).\nquest_objective(q_old, 12, objective('Talk to (the baker) about bread')).\nquest_objective(q_old, 13, objective('visit_location(\\'Jos\\\\\\'s Mill\\')')).\nquest_objective(q_old, 14, objective('escort(\\'npc_tobren\\')')).\nquest_objective_location(q_old, 1, npc('Ysolt Quarrow')).\nquest_objective_location(q_old, 2, npc('Ysolt Quarrow')).\nquest_objective_location(q_old, 8, any_npc).\nquest_objective_field(q_old, 2, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_old, 3, npc_name, 'Tobren O\\'Fell').\nquest_completion(q_old, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Old Talks",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 3 turns)",
+         "requiredCount": 3,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_tobren",
+         "npcId": "npc_tobren",
+         "npcName": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_5",
+         "type": "talk_to",
+         "description": "Talk to npc_o'fell (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_o'fell",
+         "npcId": "npc_o'fell"
+        },
+        {
+         "id": "obj_6",
+         "type": "talk_to",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "Ysolt Quarrow",
+         "npcId": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_7",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_8",
+         "type": "talk_to",
+         "description": "Talk to ', 1",
+         "requiredCount": 1,
+         "target": "', 1"
+        },
+        {
+         "id": "obj_9",
+         "type": "objective",
+         "description": "Talk_to('')",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_10",
+         "type": "talk_to",
+         "description": "Talk to",
+         "requiredCount": 1,
+         "target": "any"
+        },
+        {
+         "id": "obj_11",
+         "type": "talk_to",
+         "description": "Talk to {npc}', 1",
+         "requiredCount": 1,
+         "target": "{npc}', 1"
+        },
+        {
+         "id": "obj_12",
+         "type": "talk_to",
+         "description": "Talk to the baker) about bread",
+         "requiredCount": 1,
+         "target": "the baker) about bread"
+        },
+        {
+         "id": "obj_13",
+         "type": "visit_location",
+         "description": "Visit Jos's Mill",
+         "requiredCount": 1,
+         "target": "Jos's Mill"
+        },
+        {
+         "id": "obj_14",
+         "type": "escort",
+         "description": "Escort npc_tobren",
+         "requiredCount": 1,
+         "target": "npc_tobren"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate reward_and_unlock_names",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_gifts, 'Gifts', social, easy, active).\nquest_item_reward(q_gifts, 'Tobren O\\'Fell\\'s bread', 2).\nquest_item_reward(q_gifts, 'a\\\\b', 1).\nquest_item_reward(q_gifts, '\\\\', 3).\nquest_item_reward(q_gifts, 'a\\b', 1).\nquest_item_reward(q_gifts, bread, 4).\nquest_skill_reward(q_gifts, 'Baker\\'s hand', 2).\nquest_skill_reward(q_gifts, 'a\\\\\\'b', 1).\nquest_skill_reward(q_gifts, baking, 3).\nquest_unlock(q_gifts, area, 'Jos\\'s Mill').\nquest_unlock(q_gifts, recipe, 'a\\\\\\\\b').\nquest_unlock(q_gifts, area, old_mill).\nquest_completion(q_gifts, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Gifts",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "itemRewards": [
+        {
+         "itemName": "Tobren O'Fell's bread",
+         "quantity": 2
+        },
+        {
+         "itemName": "a\\b",
+         "quantity": 1
+        },
+        {
+         "itemName": "\\",
+         "quantity": 3
+        },
+        {
+         "itemName": "a\\b",
+         "quantity": 1
+        },
+        {
+         "itemName": "bread",
+         "quantity": 4
+        }
+       ],
+       "skillRewards": [
+        {
+         "skillName": "Baker's hand",
+         "level": 2
+        },
+        {
+         "skillName": "a\\'b",
+         "level": 1
+        },
+        {
+         "skillName": "baking",
+         "level": 3
+        }
+       ],
+       "unlocks": [
+        {
+         "type": "area",
+         "name": "Jos's Mill"
+        },
+        {
+         "type": "recipe",
+         "name": "a\\\\b"
+        },
+        {
+         "type": "area",
+         "name": "old_mill"
+        }
+       ],
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate word_lists",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_words, 'Words', social, easy, active).\nquest_objective(q_words, 0, learn_words(['l\\'eau', 'a, b', 'c]d', 'e\\\\f', '\\\\\\'', '(g)'])).\nquest_objective(q_words, 1, learn_words([pain, l'eau, gros sel, a\\\\b])).\nquest_objective(q_words, 2, learn_words([pain, 'd\\'or', l'eau])).\nquest_objective(q_words, 3, learn_words(['pain, 'l'eau', 'sel'])).\nquest_objective(q_words, 4, learn_words([ ' pain ' ,  sel  , ''])).\nquest_objective(q_words, 5, learn_words([])).\nquest_objective(q_words, 6, learn_words(['a]', b)).\nquest_completion(q_words, vocabulary_usage(['l\\'eau', 'a, b', '(c). d], 2)', 'e\\\\f', pain], 4))."
+     },
+     "expect": {
+      "quest": {
+       "title": "Words",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "vocabulary_usage",
+        "requiredWords": [
+         "l'eau",
+         "a, b",
+         "(c). d], 2)",
+         "e\\f",
+         "pain"
+        ],
+        "requiredCount": 4
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "use_vocabulary",
+         "description": "Learn words: l'eau, a, b, c]d, e\\f, \\', (g)",
+         "requiredCount": 6,
+         "targetWords": [
+          "l'eau",
+          "a, b",
+          "c]d",
+          "e\\f",
+          "\\'",
+          "(g)"
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "use_vocabulary",
+         "description": "Learn words: pain, leau, gros sel, a\\b",
+         "requiredCount": 4,
+         "targetWords": [
+          "pain",
+          "leau",
+          "gros sel",
+          "a\\\\b"
+         ]
+        },
+        {
+         "id": "obj_2",
+         "type": "use_vocabulary",
+         "description": "Learn words: pain, d'or, leau",
+         "requiredCount": 3,
+         "targetWords": [
+          "pain",
+          "d'or",
+          "leau"
+         ]
+        },
+        {
+         "id": "obj_3",
+         "type": "use_vocabulary",
+         "description": "Learn words: pain, leau, sel",
+         "requiredCount": 3,
+         "targetWords": [
+          "pain",
+          "leau",
+          "sel"
+         ]
+        },
+        {
+         "id": "obj_4",
+         "type": "use_vocabulary",
+         "description": "Learn words:  pain , sel, ",
+         "requiredCount": 3,
+         "targetWords": [
+          " pain ",
+          "sel",
+          ""
+         ]
+        },
+        {
+         "id": "obj_5",
+         "type": "use_vocabulary",
+         "description": "Learn words: ",
+         "requiredCount": 1,
+         "targetWords": [
+          ""
+         ]
+        },
+        {
+         "id": "obj_6",
+         "type": "learn_words",
+         "description": "Learn words",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate old_objective_talk_turns",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_turns, 'Long Talks', social, easy, active).\nquest_objective(q_turns, 0, objective('talk_to(npc_ysolt, 2.5)')).\nquest_objective(q_turns, 1, objective('talk_to(Quarrow, Ysolt, 0.5)')).\nquest_objective(q_turns, 2, objective('talk_to(\\'Tobren O\\'Fell\\', 3.25)')).\nquest_objective(q_turns, 3, objective('talk_to(\\'npc_ysolt, 2.5)')).\nquest_objective(q_turns, 4, talk_to(npc_ysolt, 2.5)).\nquest_objective(q_turns, 5, objective('talk_to(npc_ysolt, 2.5e3)')).\nquest_objective(q_turns, 6, objective('talk_to(\\'Tobren O\\'Fell\\', 2.5E-3)')).\nquest_objective(q_turns, 7, objective('talk_to(npc_ysolt, 1e3)')).\nquest_objective(q_turns, 8, objective('talk_to(npc_ysolt, 2.)')).\nquest_objective(q_turns, 9, objective('talk_to(npc_ysolt, .5)')).\nquest_objective(q_turns, 10, objective('talk_to(Ysolt, 2.5nd baker)')).\nquest_objective(q_turns, 11, objective('talk_to(any, 2.5)')).\nquest_objective(q_turns, 12, objective('talk_to(\\'npc_ysolt\\', 2) about bread')).\nquest_objective(q_turns, 13, objective('talk_to(npc_ysolt, 2) about bread')).\nquest_objective(q_turns, 14, objective('talk_to(\\'npc_ysolt, 2) about bread')).\nquest_objective(q_turns, 15, objective('talk_to(\\'Tobren O\\'Fell\\', 2) about bread')).\nquest_objective(q_turns, 16, objective('talk_to(\\'Jos\\'s (old) friend\\', 2)')).\nquest_objective(q_turns, 17, objective('talk_to(\\'npc_ysolt, 2) about \\'bread\\', 3)')).\nquest_objective(q_turns, 18, objective('talk_to(\\'npc_a, 2) about bread')).\nquest_objective(q_turns, 19, objective('objective(\\'talk_to(\\\\\\'npc_a, 2) about bread\\')')).\nquest_completion(q_turns, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Long Talks",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to",
+         "description": "Talk to Quarrow, Ysolt",
+         "requiredCount": 1,
+         "target": "Quarrow, Ysolt",
+         "npcId": "Quarrow, Ysolt"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell (at least 3 turns)",
+         "requiredCount": 3,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to_npc",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_5",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_6",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_7",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, 1e3",
+         "requiredCount": 1,
+         "target": "npc_ysolt, 1e3",
+         "npcId": "npc_ysolt, 1e3"
+        },
+        {
+         "id": "obj_8",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, 2.",
+         "requiredCount": 1,
+         "target": "npc_ysolt, 2.",
+         "npcId": "npc_ysolt, 2."
+        },
+        {
+         "id": "obj_9",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, .5",
+         "requiredCount": 1,
+         "target": "npc_ysolt, .5",
+         "npcId": "npc_ysolt, .5"
+        },
+        {
+         "id": "obj_10",
+         "type": "talk_to",
+         "description": "Talk to Ysolt, 2.5nd baker",
+         "requiredCount": 1,
+         "target": "Ysolt, 2.5nd baker",
+         "npcId": "Ysolt, 2.5nd baker"
+        },
+        {
+         "id": "obj_11",
+         "type": "talk_to",
+         "description": "Talk to any, 2.5",
+         "requiredCount": 1,
+         "target": "any, 2.5"
+        },
+        {
+         "id": "obj_12",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt"
+        },
+        {
+         "id": "obj_13",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, 2) about bread",
+         "requiredCount": 1,
+         "target": "npc_ysolt, 2) about bread"
+        },
+        {
+         "id": "obj_14",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, 2) about bread",
+         "requiredCount": 1,
+         "target": "npc_ysolt, 2) about bread"
+        },
+        {
+         "id": "obj_15",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell', 2) about bread",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell', 2) about bread"
+        },
+        {
+         "id": "obj_16",
+         "type": "talk_to",
+         "description": "Talk to Jos's (old) friend (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "Jos's (old) friend",
+         "npcId": "Jos's (old) friend"
+        },
+        {
+         "id": "obj_17",
+         "type": "talk_to",
+         "description": "Talk to npc_ysolt, 2) about 'bread (at least 3 turns)",
+         "requiredCount": 3,
+         "target": "npc_ysolt, 2) about 'bread",
+         "npcId": "npc_ysolt, 2) about 'bread"
+        },
+        {
+         "id": "obj_18",
+         "type": "talk_to",
+         "description": "Talk to npc_a, 2) about bread",
+         "requiredCount": 1,
+         "target": "npc_a, 2) about bread"
+        },
+        {
+         "id": "obj_19",
+         "type": "talk_to",
+         "description": "Talk to npc_a, 2) about bread",
+         "requiredCount": 1,
+         "target": "npc_a, 2) about bread",
+         "npcId": "npc_a, 2) about bread"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate old_objective_talk_no_npc",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_nobody, 'Anyone', social, easy, active).\nquest_objective(q_nobody, 0, objective('Talk to (the baker)')).\nquest_objective(q_nobody, 1, objective('Talk to (the baker)')).\nquest_objective(q_nobody, 2, objective('talk_to(any)')).\nquest_objective(q_nobody, 3, objective('talk_to({npc})')).\nquest_objective(q_nobody, 4, objective('talk_to(\\'npc_ysolt\\')')).\nquest_objective(q_nobody, 5, talk_to('the baker', 1)).\nquest_objective_location(q_nobody, 0, npc('the baker')).\nquest_objective_location(q_nobody, 1, npc('the baker')).\nquest_objective_location(q_nobody, 2, npc('any')).\nquest_objective_location(q_nobody, 3, npc('{npc}')).\nquest_objective_location(q_nobody, 4, npc('npc_ysolt')).\nquest_objective_location(q_nobody, 5, npc('the baker')).\nquest_objective_field(q_nobody, 0, npc_name, 'the baker').\nquest_objective_field(q_nobody, 1, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_nobody, 2, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_nobody, 3, npc_name, '{npc}').\nquest_objective_field(q_nobody, 4, npc_name, 'Ysolt Quarrow').\nquest_objective_field(q_nobody, 5, npc_name, 'the baker').\nquest_completion(q_nobody, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Anyone",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to",
+         "description": "Talk to the baker",
+         "requiredCount": 1,
+         "target": "the baker",
+         "npcId": "the baker",
+         "npcName": "the baker"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to",
+         "description": "Talk to the baker",
+         "requiredCount": 1,
+         "target": "the baker",
+         "npcId": "the baker",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to",
+         "description": "Talk to",
+         "requiredCount": 1,
+         "target": "any",
+         "npcId": "any",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to",
+         "description": "Talk to {npc}",
+         "requiredCount": 1,
+         "target": "{npc}",
+         "npcId": "{npc}",
+         "npcName": "{npc}"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to",
+         "description": "Talk to Ysolt Quarrow",
+         "requiredCount": 1,
+         "target": "npc_ysolt",
+         "npcId": "npc_ysolt",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_5",
+         "type": "talk_to_npc",
+         "description": "Talk to the baker",
+         "requiredCount": 1,
+         "target": "the baker",
+         "npcName": "the baker"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate word_list_end",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_end, 'An End', social, easy, active).\nquest_objective(q_end, 0, introduce_self).\nquest_completion(q_end, vocabulary_usage(['a). b', c). d], 2))."
+     },
+     "expect": {
+      "quest": {
+       "title": "An End",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate old_objective_talk_list",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_lists, 'Talks with Lists', social, easy, active).\nquest_objective(q_lists, 0, objective('talk_to(\\'Tobren O\\'Fell\\', [bread])')).\nquest_objective(q_lists, 1, objective('talk_to(\\'Tobren O\\'Fell\\' ,[ \\'bread\\', salt ], 2)')).\nquest_objective(q_lists, 2, objective('talk_to(\\'Tobren O\\'Fell\\', [])')).\nquest_objective(q_lists, 3, objective('talk_to(\\'Tobren O\\'Fell\\', \\'bread\\', [salt])')).\nquest_objective(q_lists, 4, objective('talk_to(\\'Tobren O\\'Fell\\', 2, [bread])')).\nquest_objective(q_lists, 5, objective('talk_to(\\'Tobren O\\'Fell\\'\\', [bread])')).\nquest_objective(q_lists, 6, objective('talk_to(\\'Tobren O\\'Fell\\\\\\', [bread])')).\nquest_objective(q_lists, 7, objective('talk_to(\\'Tobren O\\'Fell\\'\\'\\', [bread])')).\nquest_objective(q_lists, 8, objective('talk_to(Tobren O\\'Fell\\', [bread])')).\nquest_objective(q_lists, 9, objective('talk_to(\\'Tobren O\\'Fell, [bread])')).\nquest_objective(q_lists, 10, objective('talk_to(\\'Tobren\\', [bread])')).\nquest_objective(q_lists, 11, objective('talk_to(\\'Tobren O\\'Fell\\', \\'bread\\' and salt)')).\nquest_completion(q_lists, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Talks with Lists",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_1",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_3",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_4",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell', 2",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell', 2",
+         "npcId": "Tobren O'Fell', 2"
+        },
+        {
+         "id": "obj_5",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell'",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell'",
+         "npcId": "Tobren O'Fell'"
+        },
+        {
+         "id": "obj_6",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell'",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell'",
+         "npcId": "Tobren O'Fell'"
+        },
+        {
+         "id": "obj_7",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell'",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell'",
+         "npcId": "Tobren O'Fell'"
+        },
+        {
+         "id": "obj_8",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell'",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell'",
+         "npcId": "Tobren O'Fell'"
+        },
+        {
+         "id": "obj_9",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell",
+         "npcId": "Tobren O'Fell"
+        },
+        {
+         "id": "obj_10",
+         "type": "talk_to",
+         "description": "Talk to Tobren",
+         "requiredCount": 1,
+         "target": "Tobren",
+         "npcId": "Tobren"
+        },
+        {
+         "id": "obj_11",
+         "type": "talk_to",
+         "description": "Talk to Tobren O'Fell'",
+         "requiredCount": 1,
+         "target": "Tobren O'Fell'",
+         "npcId": "Tobren O'Fell'"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate goal_line_separators",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_lines, 'Lines', social, easy, active).\nquest_objective(q_lines, 0, learn_words(['eau gazeuse', 'l\\'eau ', sel])).\nquest_objective(q_lines, 1, visit_location('Old  Mill')).\nquest_objective(q_lines, 2, objective('talk_to(\\'npc ysolt\\', 2)')).\nquest_objective(q_lines, 3, introduce_self). quest_objective(q_lines, 4, visit_location('Quay')).\nquest_objective(q_lines, 5, introduce_self). quest_notice_text(q_lines, 'a b').\nquest_objective(q_lines, 6, learn_words([pain, sel])).\nquest_objective(q_lines, 7, learn_words([l'eau, 'gros sel'])).\nquest_objective(q_lines, 8, visit_location('Quay')). quest_objective(q_lines, 9, visit_location('Old Quay')).\nquest_objective(q_lines, 10, unknown_thing('Old (mill).  Road (east). Go\nhome')).\nquest_objective(q_lines, 11, learn_words([sel 'gros '])).\nquest_objective(q_lines, 12, learn_words(['gros ' sel])).\nquest_objective_location(q_lines, 1, location('Old  Mill')).\nquest_objective_location(q_lines, 5, npc('Ysolt Quarrow')).\nquest_completion(q_lines, vocabulary_usage(['eau).  gazeuse', 'sel '], 2)).\nquest_failure_condition(q_lines, failure('Lose heart'))."
+     },
+     "expect": {
+      "quest": {
+       "title": "Lines",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "vocabulary_usage",
+        "requiredWords": [
+         "eau).  gazeuse",
+         "sel "
+        ],
+        "requiredCount": 2
+       },
+       "failureConditions": {
+        "type": "custom",
+        "description": "failure('Lose heart')"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "use_vocabulary",
+         "description": "Learn words: eau gazeuse, l'eau , sel",
+         "requiredCount": 3,
+         "targetWords": [
+          "eau gazeuse",
+          "l'eau ",
+          "sel"
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "visit_location",
+         "description": "Visit Old  Mill",
+         "requiredCount": 1,
+         "target": "Old  Mill"
+        },
+        {
+         "id": "obj_2",
+         "type": "talk_to",
+         "description": "Talk to npc ysolt (at least 2 turns)",
+         "requiredCount": 2,
+         "target": "npc ysolt",
+         "npcId": "npc ysolt"
+        },
+        {
+         "id": "obj_3",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_4",
+         "type": "visit_location",
+         "description": "Visit Quay",
+         "requiredCount": 1,
+         "target": "Quay"
+        },
+        {
+         "id": "obj_5",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1,
+         "npcId": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_8",
+         "type": "visit_location",
+         "description": "Visit Quay",
+         "requiredCount": 1,
+         "target": "Quay"
+        },
+        {
+         "id": "obj_9",
+         "type": "visit_location",
+         "description": "Visit Old Quay",
+         "requiredCount": 1,
+         "target": "Old Quay"
+        },
+        {
+         "id": "obj_10",
+         "type": "unknown_thing",
+         "description": "Unknown thing(Old (mill",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate word_list_separator",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_list_line, 'A List', social, easy, active).\nquest_objective(q_list_line, 0, introduce_self).\nquest_objective(q_list_line, 1, learn_words([ 'a, b' , 'c]' ])).\nquest_objective(q_list_line, 2, learn_words(['a, 'b c])).\nquest_completion(q_list_line, vocabulary_usage(['a). b', 'c'], 2))."
+     },
+     "expect": {
+      "quest": {
+       "title": "A List",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        },
+        {
+         "id": "obj_1",
+         "type": "use_vocabulary",
+         "description": "Learn words: a, b, c]",
+         "requiredCount": 2,
+         "targetWords": [
+          "a, b",
+          "c]"
+         ]
+        },
+        {
+         "id": "obj_2",
+         "type": "use_vocabulary",
+         "description": "Learn words: a, b c",
+         "requiredCount": 2,
+         "targetWords": [
+          "a",
+          "b c"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate failure_condition_quoted_end",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_lose, 'Losing', social, easy, active).\nquest_objective(q_lose, 0, introduce_self).\nquest_failure_condition(q_lose, failure('Don\\'t lose (all). Hurry ) .', ['It''s (late). Go'])).\nquest_completion(q_lose, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Losing",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "failureConditions": {
+        "type": "custom",
+        "description": "failure('Don\\'t lose (all). Hurry ) .', ['It''s (late). Go'])"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate failure_condition_unquoted_end",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_lose, 'Losing', social, easy, active).\nquest_objective(q_lose, 0, introduce_self).\nquest_failure_condition(q_lose, failure(Don't lose (all). It's late)).\nquest_completion(q_lose, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Losing",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "failureConditions": {
+        "type": "custom",
+        "description": "failure(Don't lose (all"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate failure_condition_reputation",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_lose, 'Losing', social, easy, active).\nquest_objective(q_lose, 0, introduce_self).\nquest_failure_condition(q_lose, reputation_below(20)). quest_notice_text(q_lose, 'Low (20). Hurry')).\nquest_completion(q_lose, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Losing",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "failureConditions": {
+        "type": "reputation_below",
+        "threshold": 20
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate unread_fact_line",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_unread, 'Unread', social, easy, active).\n/* quest_objective(Q, 0, G): don't edit */ quest_objective(q_unread, 1, visit_location('Old Mill')). quest_objective(q_unread, 2, visit_location('Old Quay')).\n/* quest_objective(Q, 3, G): don't edit */ quest_objective_location(q_unread, 2, npc('Ysolt Quarrow')).\n/* quest_objective(Q, 4, G): don't edit */ quest_objective(q_unread, 5, introduce_self).\n/* quest_objective_location(Q, 5, G): don't edit */ quest_objective_location(q_unread, 5, npc('Ysolt Quarrow')).\n/* quest_completion(Q, G): don't edit */ quest_completion(q_unread, vocabulary_usage(['gros sel'], 2)).\nquest_completion(q_unread, conversation_turns(3)).\n/* quest_failure_condition(Q, G): don't edit */ quest_failure_condition(q_unread, failure('Lose heart')).\nquest_failure_condition(q_unread, failure('Stay late'))."
+     },
+     "expect": {
+      "quest": {
+       "title": "Unread",
+       "questType": "social",
+       "difficulty": "easy",
+       "status": "active",
+       "completionCriteria": {
+        "type": "conversation_turns",
+        "requiredTurns": 3
+       },
+       "failureConditions": {
+        "type": "custom",
+        "description": "failure('Stay late')"
+       },
+       "objectives": [
+        {
+         "id": "obj_2",
+         "type": "visit_location",
+         "description": "Visit Old Quay",
+         "requiredCount": 1,
+         "target": "Old Quay",
+         "npcId": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        },
+        {
+         "id": "obj_5",
+         "type": "introduce_self",
+         "description": "Introduce yourself",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "radiant tick single_per_tick",
    "steps": [
     {
@@ -496,6 +1954,1546 @@
      "expect": {
       "facts": {
        "$multiset": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc location_markers: location_markers: a talk_to_npc that names its NPC, by id, by id and name or only by name, gets none (an NPC marker shows it); one that names no NPC, or has an empty name, gets active_objective",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "by_name",
+          "type": "talk_to_npc",
+          "npcName": "Ysolt Quarrow"
+         },
+         {
+          "id": "by_nobody",
+          "type": "talk_to_npc"
+         },
+         {
+          "id": "by_empty_name",
+          "type": "talk_to_npc",
+          "npcName": ""
+         },
+         {
+          "id": "by_id",
+          "type": "talk_to_npc",
+          "npcId": "npc_ysolt"
+         },
+         {
+          "id": "by_both",
+          "type": "talk_to_npc",
+          "npcId": "npc_ysolt",
+          "npcName": "Ysolt Quarrow"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "locations": [
+        {
+         "$subset": {
+          "objectiveIndex": 0,
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 1,
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 2,
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 3,
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 4,
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc location_markers: location_markers: a converted talk, as the hydrator gives it back with no npc(...) location: a name only and an id with a name get none",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "target": "Ysolt Quarrow",
+          "npcName": "Ysolt Quarrow",
+          "objectiveLocation": "settlement"
+         },
+         {
+          "id": "obj_1",
+          "type": "talk_to_npc",
+          "npcId": "npc_ysolt",
+          "npcName": "Ysolt Quarrow",
+          "target": "npc_ysolt",
+          "objectiveLocation": "settlement"
+         },
+         {
+          "id": "obj_2",
+          "type": "talk_to_npc",
+          "objectiveLocation": "settlement"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "locations": [
+        {
+         "$subset": {
+          "objectiveIndex": 0,
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 1,
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 2,
+          "kind": "active_objective"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc location_markers: location_markers: the name counts for talk_to_npc only: another type with a name and no npcId gets active_objective",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "greet",
+          "type": "introduce_self",
+          "npcName": "Ysolt Quarrow"
+         },
+         {
+          "id": "visit",
+          "type": "visit_location",
+          "npcName": "Ysolt Quarrow",
+          "locationName": "The Cooperage"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "locations": [
+        {
+         "$subset": {
+          "objectiveIndex": 0,
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "objectiveIndex": 1,
+          "kind": "active_objective"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: a name with an apostrophe, as the converter writes it (\\'), is found whole: that villager and no other, case-folded",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('tobren o\\'fell')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: so is one whose apostrophe is doubled",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc( 'Tobren O''Fell' )"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: so is one whose apostrophe is bare",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('Tobren O'Fell')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: \\\\ is one backslash, also just before an apostrophe; a bracket, or an apostrophe at either end, is part of the name",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('\\'Ysolt\\\\\\'s (elder)\\'')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_quoted",
+        "firstName": "'Ysolt\\'s",
+        "lastName": "(elder)'"
+       },
+       {
+        "id": "npc_unquoted",
+        "firstName": "Ysolt\\'s",
+        "lastName": "(elder)"
+       },
+       {
+        "id": "npc_doubled",
+        "firstName": "'Ysolt\\\\'s",
+        "lastName": "(elder)'"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_quoted",
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_unquoted",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_doubled",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: an id with an apostrophe is found too, exactly",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('npc_o\\'fell')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_o'fell",
+        "firstName": "Tobren"
+       },
+       {
+        "id": "npc_O'Fell",
+        "firstName": "Tobren"
+       },
+       {
+        "id": "npc_o"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_o'fell",
+          "kind": "active_objective"
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_O'Fell",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_o",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: a name with no apostrophe is found as before, in quotes",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('Ysolt Quarrow')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": "active_objective"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: and without them",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc(Ysolt Quarrow)"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": "active_objective"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: an empty name finds no one, as before",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "npc('')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_unnamed"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_unnamed",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: a location, merchant or settlement name with an apostrophe, as the converter writes it (\\'), is found whole",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Jos\\'s Mill')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "merchant('Jos\\'s Mill')"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "settlement('Jos\\'s Mill')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Jos's Mill": {
+        "x": 1,
+        "z": -1
+       },
+       "Jos": {
+        "x": 2,
+        "z": -2
+       },
+       "Old Mill": {
+        "x": 3,
+        "z": -3
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q2_obj_0",
+        "questId": "q2",
+        "questTitle": "q2",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: so is one whose apostrophe is doubled or bare",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location( 'Jos''s Mill' )"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Jos's Mill')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Jos's Mill": {
+        "x": 1,
+        "z": -1
+       },
+       "Jos": {
+        "x": 2,
+        "z": -2
+       },
+       "Old Mill": {
+        "x": 3,
+        "z": -3
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: so is one with a bracket in it, or an apostrophe at either end",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Mill (old)')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "merchant('(Ysolt) Quarrow')"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "settlement('\\'Tis Mill\\'')"
+         }
+        ]
+       },
+       {
+        "id": "q3",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('location(\\'Old Mill\\')')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Mill (old)": {
+        "x": 1,
+        "z": -1
+       },
+       "Mill (old": {
+        "x": 2,
+        "z": -2
+       },
+       "(Ysolt) Quarrow": {
+        "x": 3,
+        "z": -3
+       },
+       "'Tis Mill'": {
+        "x": 4,
+        "z": -4
+       },
+       "Tis Mill": {
+        "x": 5,
+        "z": -5
+       },
+       "location('Old Mill')": {
+        "x": 6,
+        "z": -6
+       },
+       "Old Mill": {
+        "x": 7,
+        "z": -7
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 3,
+         "z": -3
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q2_obj_0",
+        "questId": "q2",
+        "questTitle": "q2",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 4,
+         "z": -4
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q3_obj_0",
+        "questId": "q3",
+        "questTitle": "q3",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 6,
+         "z": -6
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: \\\\ is one backslash, also just before an apostrophe",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Mill\\\\\\'s End')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "merchant('Mill\\\\End')"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "settlement('Mill\\\\')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Mill\\'s End": {
+        "x": 1,
+        "z": -1
+       },
+       "Mill\\\\'s End": {
+        "x": 2,
+        "z": -2
+       },
+       "Mill's End": {
+        "x": 3,
+        "z": -3
+       },
+       "Mill\\End": {
+        "x": 4,
+        "z": -4
+       },
+       "Mill\\": {
+        "x": 5,
+        "z": -5
+       },
+       "Mill": {
+        "x": 6,
+        "z": -6
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 4,
+         "z": -4
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q2_obj_0",
+        "questId": "q2",
+        "questTitle": "q2",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 5,
+         "z": -5
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: an npc(...) term gets no marker here, whatever its name: selectNpcMarker shows it, as before",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "npc('Tobren O\\'Fell')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "npc('Ysolt Quarrow')"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "npc(Ysolt Quarrow)"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Tobren O'Fell": {
+        "x": 1,
+        "z": -1
+       },
+       "Ysolt Quarrow": {
+        "x": 2,
+        "z": -2
+       },
+       "npc('Ysolt Quarrow')": {
+        "x": 3,
+        "z": -3
+       }
+      }
+     },
+     "expect": {
+      "markers": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: a name that was found before still is: with or without quotes, with one quote, an atom, or the whole text",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Old Mill')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location( Old Mill)"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "merchant('Old Mill)"
+         }
+        ]
+       },
+       {
+        "id": "q3",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "settlement"
+         }
+        ]
+       },
+       {
+        "id": "q4",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "photo_subject('Old Mill')"
+         }
+        ]
+       },
+       {
+        "id": "q5",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Old Mill": {
+        "x": 1,
+        "z": -1
+       },
+       "settlement": {
+        "x": 2,
+        "z": -2
+       },
+       "photo_subject('Old Mill')": {
+        "x": 3,
+        "z": -3
+       },
+       "": {
+        "x": 4,
+        "z": -4
+       },
+       "location('')": {
+        "x": 5,
+        "z": -5
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q2_obj_0",
+        "questId": "q2",
+        "questTitle": "q2",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q3_obj_0",
+        "questId": "q3",
+        "questTitle": "q3",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 2,
+         "z": -2
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q4_obj_0",
+        "questId": "q4",
+        "questTitle": "q4",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 3,
+         "z": -3
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q5_obj_0",
+        "questId": "q5",
+        "questTitle": "q5",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 5,
+         "z": -5
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc minimap_markers: minimap_markers: a name that is not in the list is looked up as before, so the text as it was read then is still found",
+   "steps": [
+    {
+     "call": "quest.minimapMarkers",
+     "args": {
+      "quests": [
+       {
+        "id": "q0",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Mill\\\\End')"
+         }
+        ]
+       },
+       {
+        "id": "q1",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Jos\\'s Mill')"
+         }
+        ]
+       },
+       {
+        "id": "q2",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "visit_location",
+          "description": "Go there",
+          "objectiveLocation": "location('Nowhere')"
+         }
+        ]
+       }
+      ],
+      "namedLocations": {
+       "Mill\\\\End": {
+        "x": 1,
+        "z": -1
+       },
+       "location('Jos\\'s Mill')": {
+        "x": 2,
+        "z": -2
+       },
+       "Old Mill": {
+        "x": 3,
+        "z": -3
+       }
+      }
+     },
+     "expect": {
+      "markers": [
+       {
+        "id": "q0_obj_0",
+        "questId": "q0",
+        "questTitle": "q0",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 1,
+         "z": -1
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       },
+       {
+        "id": "q1_obj_0",
+        "questId": "q1",
+        "questTitle": "q1",
+        "objectiveType": "visit_location",
+        "objectiveDescription": "Go there",
+        "position": {
+         "x": 2,
+         "z": -2
+        },
+        "color": "#F44336",
+        "shape": "diamond"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "talk-npc npc_markers: npc_markers: no other term names an NPC, as before: location('Ysolt Quarrow') finds no one",
+   "steps": [
+    {
+     "call": "quest.markers",
+     "args": {
+      "quests": [
+       {
+        "id": "q",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "obj_0",
+          "type": "talk_to_npc",
+          "objectiveLocation": "location('Ysolt Quarrow')"
+         }
+        ]
+       }
+      ],
+      "npcs": [
+       {
+        "id": "npc_tobren",
+        "firstName": "Tobren",
+        "lastName": "O'Fell"
+       },
+       {
+        "id": "npc_tobren_short",
+        "firstName": "Tobren",
+        "lastName": "O"
+       },
+       {
+        "id": "npc_ysolt",
+        "firstName": "Ysolt",
+        "lastName": "Quarrow"
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "npcs": [
+        {
+         "$subset": {
+          "id": "npc_tobren",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_tobren_short",
+          "kind": null
+         }
+        },
+        {
+         "$subset": {
+          "id": "npc_ysolt",
+          "kind": null
+         }
+        }
+       ]
       }
      }
     }
