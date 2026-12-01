@@ -1855,3 +1855,14 @@ add_test(NAME open_boundary COMMAND
 add_test(NAME attribution COMMAND
   bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_attribution.sh
        ${CMAKE_CURRENT_SOURCE_DIR})
+
+# gate_symlink (PL.native-bundle-core-r4): the three pre-open gates and the wasm
+# glue judge each ask whether they are the main module. Until this pin they
+# compared unresolved paths, so under a symlinked directory (macOS's /var, where
+# a throwaway worktree lives) they did nothing and exited 0. Each must run and
+# refuse bad input when named through a symlink, every script that asks must be
+# listed, and a script with the old comparison must be caught. Needs node; a loud
+# [SKIP] without it.
+add_test(NAME gate_symlink COMMAND
+  bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_gate_symlink.sh
+       ${CMAKE_CURRENT_SOURCE_DIR})

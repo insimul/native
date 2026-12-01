@@ -30,7 +30,7 @@
  * expected verdict, so every rule above has a case that turns it red.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -115,7 +115,11 @@ export function replayCases(cases, glueText, wasmBytes) {
 }
 
 /* ------------------------------------------------------------------- CLI */
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// Real paths on both sides: Node resolves symlinks in import.meta.url but not in argv[1], so
+// under a symlinked directory (macOS's /var) the plain comparison was false and this judge did
+// nothing and exited 0. The gate_symlink ctest (tests/run_gate_symlink.sh) holds this.
+const isMain = process.argv[1] !== undefined && existsSync(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = process.argv.slice(2);
   const glueArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--cases');

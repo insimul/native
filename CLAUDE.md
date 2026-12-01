@@ -1359,6 +1359,13 @@
   `history-scan.mjs` is derived with three divergences listed in its own header.
   A second secret scanner is a second thing to keep correct, and the half nobody
   re-reads is the half that reports clean — extend the rules file, not the fleet.
+- **A gate script named through a symlink must still RUN** (PL.native-bundle-core-r4).
+  `isMain` compares real paths. The plain comparison made these gates do nothing and
+  exit 0 under macOS's `/var`, and only their ctests' negative controls noticed.
+  `ctest -R gate_symlink` runs each one through a symlink, and fails on a new `isMain`
+  script it doesn't list. `check-pack-provenance.mjs` still has the old comparison,
+  because it is vendored byte for byte and has to be fixed in core. No gate here runs
+  it as a script.
 - **Every finding is classified by a human in `scripts/history-scan.rules.json`,
   and `--check` fails on one that is not.** `allow` entries key on `path`,
   `blob`, or (native's addition) `pathPrefix` — used for the 39 vendored engine

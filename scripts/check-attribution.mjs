@@ -104,6 +104,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** This repository's own license, as an SPDX identifier. */
 export const REPOSITORY_SPDX = 'Apache-2.0';
@@ -883,9 +884,13 @@ export function unresolvedFindings(result) {
 
 // ─── CLI ─────────────────────────────────────────────────────────────────────
 
+// Real paths on both sides: Node resolves symlinks in import.meta.url but not in argv[1], so
+// under a symlinked directory (macOS's /var) the plain comparison was false and this gate did
+// nothing and exited 0. The gate_symlink ctest (tests/run_gate_symlink.sh) holds this.
 const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+  process.argv[1] !== undefined &&
+  fs.existsSync(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
 
 if (isMain) {
   const argv = process.argv.slice(2);
