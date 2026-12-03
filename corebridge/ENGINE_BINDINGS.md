@@ -1314,9 +1314,11 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   - **`props.vehicle.*`:** `park` takes `parked`; `pass` is new; the contract states
     `vehicleClearM` (5 m) and a seventh deviation, `vehicles-kept-clear`.
   - **`weather.apply`:** one `advanceTo` announces once, for the sky it ends on (item 6 above).
-  - **`quest.lifecycle.*`:** a counted word is a fact, `objective_word_used(Quest, Objective, Word)`,
-    stated after its `objective_progress`, by the word's lower case (core's `wordRule`), so a word
-    used again in any case counts nothing; a word a load restores stays used.
+  - **`quest.lifecycle.*`:** a counted word is a fact,
+    `objective_word_used(Player, Quest, Index, Word)` (Index the objective's position, as in
+    `objective_complete`), stated after its `objective_progress`, by the word's lower case
+    (core's `wordRule`), so a word used again in any case counts nothing; a word a load restores
+    stays used.
     `quest.lifecycle.contract` states 8 predicates and 20 refusal codes (`bad_word`, which only
     core's restore answers). 8 earlier sessions answer the new facts.
   - **`quest.hydrate`:** it reads only the facts core's engine loads: a fact spelled in a `%` or
