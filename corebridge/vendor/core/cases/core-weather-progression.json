@@ -1,11 +1,11 @@
 {
  "area": "weather-progression",
- "description": "core's seeded weather progression through weather.climate and weather.run",
+ "description": "core's seeded weather progression through weather.climate and weather.run, and its advances (what one advanceTo call announces) through a weather.create session and weather.apply",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/weather/progression.json": "201b9fec3d8e1dc0879744a970c5a167fc4df0a0a7588d31e217f2930e0947c6"
+   "conformance/weather/progression.json": "3fac4c6bc77b9de61066ed1166e608c41f01d6f023d42c3ef3ada1fc97352ba6"
   }
  },
  "cases": [
@@ -12660,6 +12660,1297 @@
        "day": 19,
        "season": "wet",
        "condition": "downpour"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "advance one-call-across-three-days-that-ends-on-another-sky-announces-it-once",
+   "steps": [
+    {
+     "call": "weather.create",
+     "args": {
+      "weather": {
+       "harshAbove": 60,
+       "persistence": 60,
+       "seasons": [
+        {
+         "id": "spring",
+         "index": 0,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 50
+          },
+          {
+           "condition": "rain",
+           "weight": 50
+          },
+          {
+           "condition": "blizzard",
+           "weight": 0
+          }
+         ]
+        },
+        {
+         "id": "summer",
+         "index": 1,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 70
+          },
+          {
+           "condition": "rain",
+           "weight": 20
+          },
+          {
+           "condition": "drought",
+           "weight": 10
+          }
+         ]
+        },
+        {
+         "id": "autumn",
+         "index": 2,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 40
+          },
+          {
+           "condition": "rain",
+           "weight": 60
+          }
+         ]
+        },
+        {
+         "id": "winter",
+         "index": 3,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 30
+          },
+          {
+           "condition": "rain",
+           "weight": 10
+          },
+          {
+           "condition": "blizzard",
+           "weight": 60
+          }
+         ]
+        }
+       ],
+       "conditions": [
+        {
+         "id": "clear",
+         "severity": 0
+        },
+        {
+         "id": "rain",
+         "severity": 30,
+         "bars": [
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "blizzard",
+         "severity": 90,
+         "bars": [
+          "cross_the_pass",
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "drought",
+         "severity": 70
+        }
+       ]
+      },
+      "seed": "valley"
+     },
+     "expect": {
+      "$subset": {
+       "state": null
+      }
+     },
+     "bind": "w"
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "restore",
+        "state": {
+         "day": 9,
+         "season": "spring",
+         "condition": "clear"
+        }
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        null
+       ],
+       "events": [],
+       "state": {
+        "day": 9,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 12
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 10,
+              "season": "spring",
+              "condition": "rain"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 11,
+              "season": "spring",
+              "condition": "rain"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 12,
+              "season": "spring",
+              "condition": "rain"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 12,
+         "season": "spring",
+         "condition": "rain",
+         "fromSeason": "spring",
+         "fromCondition": "clear",
+         "seasonTurned": false,
+         "severity": 30,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 12,
+        "season": "spring",
+        "condition": "rain"
+       },
+       "view": {
+        "$subset": {
+         "day": 12,
+         "season": "spring",
+         "condition": "rain",
+         "dayOfSeason": 12,
+         "severity": 30,
+         "harsh": false
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "advance one-call-whose-sky-changes-and-changes-back-announces-nothing",
+   "steps": [
+    {
+     "call": "weather.create",
+     "args": {
+      "weather": {
+       "harshAbove": 60,
+       "persistence": 60,
+       "seasons": [
+        {
+         "id": "spring",
+         "index": 0,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 50
+          },
+          {
+           "condition": "rain",
+           "weight": 50
+          },
+          {
+           "condition": "blizzard",
+           "weight": 0
+          }
+         ]
+        },
+        {
+         "id": "summer",
+         "index": 1,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 70
+          },
+          {
+           "condition": "rain",
+           "weight": 20
+          },
+          {
+           "condition": "drought",
+           "weight": 10
+          }
+         ]
+        },
+        {
+         "id": "autumn",
+         "index": 2,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 40
+          },
+          {
+           "condition": "rain",
+           "weight": 60
+          }
+         ]
+        },
+        {
+         "id": "winter",
+         "index": 3,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 30
+          },
+          {
+           "condition": "rain",
+           "weight": 10
+          },
+          {
+           "condition": "blizzard",
+           "weight": 60
+          }
+         ]
+        }
+       ],
+       "conditions": [
+        {
+         "id": "clear",
+         "severity": 0
+        },
+        {
+         "id": "rain",
+         "severity": 30,
+         "bars": [
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "blizzard",
+         "severity": 90,
+         "bars": [
+          "cross_the_pass",
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "drought",
+         "severity": 70
+        }
+       ]
+      },
+      "seed": "valley"
+     },
+     "expect": {
+      "$subset": {
+       "state": null
+      }
+     },
+     "bind": "w"
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "restore",
+        "state": {
+         "day": 5,
+         "season": "spring",
+         "condition": "clear"
+        }
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        null
+       ],
+       "events": [],
+       "state": {
+        "day": 5,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 7
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 6,
+              "season": "spring",
+              "condition": "rain"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 7,
+              "season": "spring",
+              "condition": "clear"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [],
+       "state": {
+        "day": 7,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "advance one-call-per-day-announces-every-day-the-sky-moved",
+   "steps": [
+    {
+     "call": "weather.create",
+     "args": {
+      "weather": {
+       "harshAbove": 60,
+       "persistence": 60,
+       "seasons": [
+        {
+         "id": "spring",
+         "index": 0,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 50
+          },
+          {
+           "condition": "rain",
+           "weight": 50
+          },
+          {
+           "condition": "blizzard",
+           "weight": 0
+          }
+         ]
+        },
+        {
+         "id": "summer",
+         "index": 1,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 70
+          },
+          {
+           "condition": "rain",
+           "weight": 20
+          },
+          {
+           "condition": "drought",
+           "weight": 10
+          }
+         ]
+        },
+        {
+         "id": "autumn",
+         "index": 2,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 40
+          },
+          {
+           "condition": "rain",
+           "weight": 60
+          }
+         ]
+        },
+        {
+         "id": "winter",
+         "index": 3,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 30
+          },
+          {
+           "condition": "rain",
+           "weight": 10
+          },
+          {
+           "condition": "blizzard",
+           "weight": 60
+          }
+         ]
+        }
+       ],
+       "conditions": [
+        {
+         "id": "clear",
+         "severity": 0
+        },
+        {
+         "id": "rain",
+         "severity": 30,
+         "bars": [
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "blizzard",
+         "severity": 90,
+         "bars": [
+          "cross_the_pass",
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "drought",
+         "severity": 70
+        }
+       ]
+      },
+      "seed": "valley"
+     },
+     "expect": {
+      "$subset": {
+       "state": null
+      }
+     },
+     "bind": "w"
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "restore",
+        "state": {
+         "day": 4,
+         "season": "spring",
+         "condition": "rain"
+        }
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        null
+       ],
+       "events": [],
+       "state": {
+        "day": 4,
+        "season": "spring",
+        "condition": "rain"
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 5
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 5,
+              "season": "spring",
+              "condition": "clear"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 5,
+         "season": "spring",
+         "condition": "clear",
+         "fromSeason": "spring",
+         "fromCondition": "rain",
+         "seasonTurned": false,
+         "severity": 0,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 5,
+        "season": "spring",
+        "condition": "clear"
+       },
+       "view": {
+        "$subset": {
+         "day": 5,
+         "season": "spring",
+         "condition": "clear",
+         "dayOfSeason": 5,
+         "severity": 0,
+         "harsh": false
+        }
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 6
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 6,
+              "season": "spring",
+              "condition": "rain"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 6,
+         "season": "spring",
+         "condition": "rain",
+         "fromSeason": "spring",
+         "fromCondition": "clear",
+         "seasonTurned": false,
+         "severity": 30,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 6,
+        "season": "spring",
+        "condition": "rain"
+       },
+       "view": {
+        "$subset": {
+         "day": 6,
+         "season": "spring",
+         "condition": "rain",
+         "dayOfSeason": 6,
+         "severity": 30,
+         "harsh": false
+        }
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 7
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 7,
+              "season": "spring",
+              "condition": "clear"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 7,
+         "season": "spring",
+         "condition": "clear",
+         "fromSeason": "spring",
+         "fromCondition": "rain",
+         "seasonTurned": false,
+         "severity": 0,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 7,
+        "season": "spring",
+        "condition": "clear"
+       },
+       "view": {
+        "$subset": {
+         "day": 7,
+         "season": "spring",
+         "condition": "clear",
+         "dayOfSeason": 7,
+         "severity": 0,
+         "harsh": false
+        }
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 8
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 8,
+              "season": "spring",
+              "condition": "clear"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [],
+       "state": {
+        "day": 8,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 8
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": []
+         }
+        }
+       ],
+       "events": [],
+       "state": {
+        "day": 8,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "advance a-season-that-turns-under-a-sky-that-holds-is-still-a-change",
+   "steps": [
+    {
+     "call": "weather.create",
+     "args": {
+      "weather": {
+       "harshAbove": 60,
+       "persistence": 60,
+       "seasons": [
+        {
+         "id": "spring",
+         "index": 0,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 50
+          },
+          {
+           "condition": "rain",
+           "weight": 50
+          },
+          {
+           "condition": "blizzard",
+           "weight": 0
+          }
+         ]
+        },
+        {
+         "id": "summer",
+         "index": 1,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 70
+          },
+          {
+           "condition": "rain",
+           "weight": 20
+          },
+          {
+           "condition": "drought",
+           "weight": 10
+          }
+         ]
+        },
+        {
+         "id": "autumn",
+         "index": 2,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 40
+          },
+          {
+           "condition": "rain",
+           "weight": 60
+          }
+         ]
+        },
+        {
+         "id": "winter",
+         "index": 3,
+         "length": 30,
+         "weather": [
+          {
+           "condition": "clear",
+           "weight": 30
+          },
+          {
+           "condition": "rain",
+           "weight": 10
+          },
+          {
+           "condition": "blizzard",
+           "weight": 60
+          }
+         ]
+        }
+       ],
+       "conditions": [
+        {
+         "id": "clear",
+         "severity": 0
+        },
+        {
+         "id": "rain",
+         "severity": 30,
+         "bars": [
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "blizzard",
+         "severity": 90,
+         "bars": [
+          "cross_the_pass",
+          "dry_the_hay"
+         ]
+        },
+        {
+         "id": "drought",
+         "severity": 70
+        }
+       ]
+      },
+      "seed": "valley"
+     },
+     "expect": {
+      "$subset": {
+       "state": null
+      }
+     },
+     "bind": "w"
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "restore",
+        "state": {
+         "day": 28,
+         "season": "spring",
+         "condition": "clear"
+        }
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        null
+       ],
+       "events": [],
+       "state": {
+        "day": 28,
+        "season": "spring",
+        "condition": "clear"
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 31
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 29,
+              "season": "spring",
+              "condition": "clear"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 30,
+              "season": "summer",
+              "condition": "clear"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 31,
+              "season": "summer",
+              "condition": "clear"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 31,
+         "season": "summer",
+         "condition": "clear",
+         "fromSeason": "spring",
+         "fromCondition": "clear",
+         "seasonTurned": true,
+         "severity": 0,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 31,
+        "season": "summer",
+        "condition": "clear"
+       },
+       "view": {
+        "$subset": {
+         "day": 31,
+         "season": "summer",
+         "condition": "clear",
+         "dayOfSeason": 1,
+         "severity": 0,
+         "harsh": false
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "advance a-season-turn-inside-one-call-is-announced-though-the-last-day-held",
+   "steps": [
+    {
+     "call": "weather.create",
+     "args": {
+      "weather": {
+       "harshAbove": 50,
+       "persistence": 90,
+       "seasons": [
+        {
+         "id": "dry",
+         "index": 0,
+         "length": 5,
+         "weather": [
+          {
+           "condition": "dust",
+           "weight": 100
+          }
+         ]
+        },
+        {
+         "id": "wet",
+         "index": 1,
+         "length": 5,
+         "weather": [
+          {
+           "condition": "downpour",
+           "weight": 100
+          }
+         ]
+        }
+       ],
+       "conditions": [
+        {
+         "id": "dust",
+         "severity": 40,
+         "bars": [
+          "fish_the_delta"
+         ]
+        },
+        {
+         "id": "downpour",
+         "severity": 70,
+         "bars": [
+          "fire_the_kiln"
+         ]
+        }
+       ]
+      },
+      "seed": "delta"
+     },
+     "expect": {
+      "$subset": {
+       "state": null
+      }
+     },
+     "bind": "w"
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 2
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 2,
+              "season": "dry",
+              "condition": "dust"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 2,
+         "season": "dry",
+         "condition": "dust",
+         "fromSeason": null,
+         "fromCondition": null,
+         "seasonTurned": true,
+         "severity": 40,
+         "harsh": false
+        }
+       ],
+       "state": {
+        "day": 2,
+        "season": "dry",
+        "condition": "dust"
+       },
+       "view": {
+        "$subset": {
+         "day": 2,
+         "season": "dry",
+         "condition": "dust",
+         "dayOfSeason": 2,
+         "severity": 40,
+         "harsh": false
+        }
+       }
+      }
+     }
+    },
+    {
+     "call": "weather.apply",
+     "args": {
+      "session": {
+       "$ref": "w.session"
+      },
+      "ops": [
+       {
+        "op": "advanceTo",
+        "day": 6
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "results": [
+        {
+         "$subset": {
+          "steps": [
+           {
+            "$subset": {
+             "state": {
+              "day": 3,
+              "season": "dry",
+              "condition": "dust"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 4,
+              "season": "dry",
+              "condition": "dust"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 5,
+              "season": "wet",
+              "condition": "downpour"
+             }
+            }
+           },
+           {
+            "$subset": {
+             "state": {
+              "day": 6,
+              "season": "wet",
+              "condition": "downpour"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "events": [
+        {
+         "type": "weather_changed",
+         "day": 6,
+         "season": "wet",
+         "condition": "downpour",
+         "fromSeason": "dry",
+         "fromCondition": "dust",
+         "seasonTurned": true,
+         "severity": 70,
+         "harsh": true
+        }
+       ],
+       "state": {
+        "day": 6,
+        "season": "wet",
+        "condition": "downpour"
+       },
+       "view": {
+        "$subset": {
+         "day": 6,
+         "season": "wet",
+         "condition": "downpour",
+         "dayOfSeason": 1,
+         "severity": 70,
+         "harsh": true
+        }
+       }
       }
      }
     }

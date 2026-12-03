@@ -3,7 +3,7 @@
  "description": "core's language corpus conformance/language/hover.json (P9h.core) through the language.* rows, each op as core's reference runner (src/language-learning/systems-corpus.ts, runLanguageSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
    "conformance/language/hover.json": "ebd0b11f68d18593218184312117a8ee122a4d703a7e41de6aebb318c5ef825f"
   }

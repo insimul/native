@@ -89,7 +89,7 @@ const Area kLifecycle = {
     {"deltaRule"},
     {"sessionRefusalOrder", "stepRefusalOrder", "facts", "factOrder", "eventRule", "pickUpRule", "collectRule", "readRule",
      "clueRule", "findTextRule", "signRule", "languageRule", "talkRule", "typeRule", "grammarRule", "completionRule",
-     "criteriaRule", "acceptRule", "timeRule", "experienceRule"},
+     "criteriaRule", "acceptRule", "timeRule", "experienceRule", "wordRule"},
     "restore",
     "no row opens a session from saved facts (PL.native-quest-restore-and-marker-rows)",
     {"factArity", "restoreRefusalOrder", "restoreRule", "restoreLimit"},

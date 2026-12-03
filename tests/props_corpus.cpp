@@ -36,7 +36,9 @@
 //                                PL.ground-from-ir, src/audio/ground-from-ir.ts)
 //   audio/cues.json              area audio-cues
 //                                footstep, footstepRun (ambient, ambientIssues,
-//                                ambientRun, music and musicRun reach no row here)
+//                                ambientRun, music, musicRun, and since the
+//                                6a2b0d1 pin thunderRun, doorSound, eventSound,
+//                                attackSound and menuSound reach no row here)
 //                                (PL.native-step-clock-row, U122(1): core's
 //                                P5.core, src/audio/footsteps.ts)
 //
@@ -616,7 +618,8 @@ struct Area {
 	// Tables that mix data and prose: held to the file's on the keys the row states.
 	std::vector<std::string> keyed_tables = {};
 	// Ops of core's corpus that no row here runs: their cases are counted and reported
-	// as not reached, neither failed nor passed (audio-cues: the ambient and music ops).
+	// as not reached, neither failed nor passed (audio-cues: the ambient, music, thunder and
+	// one-shot ops: door, event, attack and menu sounds).
 	std::vector<std::string> unreached = {};
 };
 
@@ -689,7 +692,8 @@ const std::vector<Area> &areas() {
 	     "audio.footsteps.contract",
 	     Order::None,
 	     {"footsteps"},
-	     {"ambient", "ambientIssues", "ambientRun", "music", "musicRun"}},
+	     {"ambient", "ambientIssues", "ambientRun", "music", "musicRun", "thunderRun", "doorSound", "eventSound",
+	      "attackSound", "menuSound"}},
 	};
 	return all;
 }

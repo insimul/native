@@ -3,9 +3,9 @@
  "description": "core's quest lifecycle corpus (conformance/quests/lifecycle.json, P3.core) through the quest.lifecycle.* rows, each session the calls core's reference runner (src/quests/quest-corpus.ts) makes, through them: create, then one apply per step; numbers held exactly (the corpus's tolerance is 1e-9; tests/quests_lifecycle_corpus.cpp replays the file itself within it). `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/quests/lifecycle.json": "4be49bed2ddfc050598a08637965fb113fce96907dead0db6ba1f1cde87779b9"
+   "conformance/quests/lifecycle.json": "cfdd58420107c46995293c8a2165d9ff2d01a5f340d9dcfbca31fa06df5d113f"
   }
  },
  "unbound": [
@@ -36,7 +36,7 @@
     "restore: of two counts for an objective, or two turn counts for a quest, the higher one is kept, in any order; the host's deltas drop every fact the session no longer has, and give it those it lacks",
     "restore: an objective the facts complete gets a completed one's counts (its required count, or its type's default when that is missing or 0); one the set has complete too keeps its own, and an incomplete one gets 0 only over a count the set gave",
     "restore: an objective type the set names by an alias takes its count back (the type is normalised first)",
-    "restore limit: facts carry no ledger, so the counts come back, but a word, text, clue, sign or object counted before the save counts once more after it",
+    "restore limit: facts carry no ledger but the words, so the counts come back and a word isn't counted again, but a text, clue, sign or object counted before the save counts once more after it",
     "restore limit: a ledger the quest set itself has is kept, so what it lists is not counted again",
     "restore limit: facts carry no pronunciation attempts, failure or scores, so maxAttempts counts from zero, a failed objective can be tried again, and minAverageScore averages only the scores since the load",
     "restore refused: the quest set is checked first, as when a session opens",
@@ -93,7 +93,47 @@
     "restore limit: facts carry no completed objective's count, so each comes back as its requirement: a currentCount of 3 as 2, of 8 as 2 and of 1 as 10, a collectedCount of 1 as 4, and a missing craftedCount, actionsCompleted and correctAnswers as 2, 3 and 4",
     "restore: a quest id or a player given as a number is not its string, so each such fact is another writer's: not read and not retracted",
     "restore: a count that isn't whole is taken as it is, and the next one is added to it",
-    "restore: a whole-number time is taken however high it is, above 2^53 - 1 (9007199254740991) too"
+    "restore: a whole-number time is taken however high it is, above 2^53 - 1 (9007199254740991) too",
+    "restore: a word used before the save is still used after the load, so using it again in any case counts nothing, and only a new word completes the objective",
+    "restore: a word is used again only in the objectives and quests that counted it, so after a load it still counts once in each of the others",
+    "restore: a completed objective, and a completed quest, gets its words back in the order it counted them",
+    "restore: apostrophes, quotes, backslashes, accents, spaces and digits come back exactly, and none of those words counts again in another case",
+    "restore: a load in place of an earlier save (played is what the game had played, its own use of that save's words included) keeps nothing played after the save: a word first used since then is unused and counts again, so the objective can still be completed, and the set's own words are as they were",
+    "restore: a load in place of a save from before any word was used keeps no word played since, so the first word counts",
+    "restore: an older save, with no objective_word_used, loads as it always has: the counts come back without their words, so a word counted before the save counts once more, and only then is it a fact; deltas is empty",
+    "restore: an older save over a set with words of its own keeps the set's, whether the objective's count comes back, is reset to 0 or is completed, and deltas gives the host their facts",
+    "restore: a load in place of an older save keeps the set's own words and none the game has used since, because what it played never reaches the set",
+    "restore: an objective with any word fact has exactly the facts' words, so none of the set's is added to them; one with no word fact keeps the set's, also beside an objective that has some, and so does a quest no fact names",
+    "restore: a repeated word, and a word in another case, is one word, held in lower case where the list first names it (in any order, before its quest's status too), and deltas drops each spelling that isn't",
+    "restore: words and a count that disagree are both kept as saved, with no word or count made up and nothing settled: more words than the count, words with no count, fewer words than the count, and words for an objective complete or already at its requirement",
+    "restore: a completed quest's words come back with its time and grants, and it counts and is granted nothing more",
+    "restore: another player's word fact, another quest's, one with another number of arguments, a quest given as a number, and a conversation record's wordsUsed are not read, so none becomes a word and each stays as it is",
+    "restore: the records a language strip is built from after a load have the words used before the save (conformance/language/quest-feedback.json has the strip)",
+    "restore limit: the set's wordsUsed must be different words, each a non-empty string in lower case; any other comes back as its facts' words, so a repeat and an entry that is no word go, and a word it has only in another case is used; where no fact names its quest, the set's list stays as it is and gives the same facts",
+    "restore refused: an objective_word_used index of -1",
+    "restore refused: an objective_word_used index of 0.5",
+    "restore refused: an objective_word_used index of 4",
+    "restore refused: an objective_word_used index of \"1\"",
+    "restore refused: an objective_word_used index of null",
+    "restore refused: a word for an objective that keeps none (talk_to_npc)",
+    "restore refused: a word for an objective that keeps none (pronunciation_check)",
+    "restore refused: a word for an objective that keeps none (grammar)",
+    "restore refused: an objective_word_used word of \"\"",
+    "restore refused: an objective_word_used word of 42",
+    "restore refused: an objective_word_used word of true",
+    "restore refused: an objective_word_used word of null",
+    "restore refused: an objective_word_used word of [\"lune\"]",
+    "restore refused: a word in a quest whose status is unavailable",
+    "restore refused: a word in a quest whose status is available",
+    "restore refused: a word in a quest with no quest_status that the set has available",
+    "restore refused: order: a word fact's index is named before its word",
+    "restore refused: order: an objective that keeps no words is named before the word",
+    "restore refused: order: a word that isn't a non-empty string is named before its quest's status",
+    "restore refused: order: an objective that keeps no words is named before its quest's status",
+    "restore refused: order: the first bad word fact in the list is named, whatever is wrong with the later ones",
+    "restore refused: order: every objective_progress is checked before any objective_word_used",
+    "restore refused: order: every objective_word_used is checked before any quest_progress",
+    "restore refused: a bad word fact after good ones still gives no session"
    ]
   }
  ],
@@ -189,7 +229,8 @@
        "bad_objective",
        "bad_progress",
        "bad_turns",
-       "bad_grant"
+       "bad_grant",
+       "bad_word"
       ],
       "defaultPlayer": "player",
       "predicates": [
@@ -197,6 +238,7 @@
        "quest_offered",
        "objective_complete",
        "objective_progress",
+       "objective_word_used",
        "quest_progress",
        "experience_granted",
        "item_granted"
@@ -22027,6 +22069,16 @@
            1,
            2
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "pain"
+          ]
          }
         ],
         "completed": [],
@@ -22137,6 +22189,16 @@
            "player",
            "q_v",
            0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "eau"
           ]
          }
         ],
@@ -22271,6 +22333,46 @@
            3,
            1,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "bonjour"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           1,
+           "bonjour"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           2,
+           "bonjour"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           3,
+           "bonjour"
           ]
          }
         ],
@@ -22481,6 +22583,36 @@
            2,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "merci"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           1,
+           "merci"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           3,
+           "merci"
+          ]
          }
         ],
         "completed": [],
@@ -22611,6 +22743,36 @@
            2,
            1,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "pain"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           1,
+           "pain"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           2,
+           "pain"
           ]
          }
         ],
@@ -22814,6 +22976,36 @@
            2,
            2,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           0,
+           "eau"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           1,
+           "eau"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_v",
+           2,
+           "eau"
           ]
          }
         ],
@@ -25182,6 +25374,16 @@
            "q_lang",
            0
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_lang",
+           0,
+           "pain"
+          ]
          }
         ],
         "completed": [],
@@ -25687,6 +25889,16 @@
            "q_mix",
            1
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_mix",
+           1,
+           "pain"
+          ]
          }
         ],
         "completed": [],
@@ -26175,6 +26387,16 @@
            "player",
            "q_g",
            2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_g",
+           2,
+           "un"
           ]
          }
         ],
@@ -27704,6 +27926,16 @@
            1,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "bonjour"
+          ]
          }
         ],
         "completed": [],
@@ -27762,6 +27994,16 @@
            0,
            2,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "merci"
           ]
          }
         ],
@@ -27822,6 +28064,16 @@
            3,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "pain"
+          ]
          }
         ],
         "completed": [],
@@ -27880,6 +28132,16 @@
            0,
            4,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "eau"
           ]
          }
         ],
@@ -27940,6 +28202,16 @@
            5,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "fromage"
+          ]
          }
         ],
         "completed": [],
@@ -27999,6 +28271,16 @@
            6,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "marché"
+          ]
          }
         ],
         "completed": [],
@@ -28057,6 +28339,16 @@
            0,
            7,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "journal"
           ]
          }
         ],
@@ -28189,6 +28481,16 @@
            8,
            10
           ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "plume"
+          ]
          }
         ],
         "completed": [],
@@ -28247,6 +28549,16 @@
            0,
            9,
            10
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "encre"
           ]
          }
         ],
@@ -28352,6 +28664,16 @@
            "player",
            "6abb84fff2e499b951eecf42",
            0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "6abb84fff2e499b951eecf42",
+           0,
+           "rédacteur"
           ]
          }
         ],
@@ -30612,6 +30934,16 @@
            "player",
            "q",
            0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q",
+           0,
+           "pain"
           ]
          }
         ],
@@ -33559,6 +33891,3364 @@
         "done": [
          0,
          1
+        ],
+        "progress": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: objective_word_used: a word an objective counts is a fact, by its lower case and after objective_progress; a word again in any case, an incorrect one and one the objective doesn't take are none; the words stay facts once the objective, then the quest, completes",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_words",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "words",
+          "type": "use_vocabulary",
+          "requiredCount": 2,
+          "targetWords": [
+           "Puits",
+           "charrette"
+          ]
+         },
+         {
+          "id": "talk",
+          "type": "talk_to_npc",
+          "npcId": "npc_a"
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_words",
+         "active"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "PUITS",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "puits"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "puits",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "charrette",
+        "correct": false
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "lune",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "Charrette",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_words",
+           0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "charrette"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "charrette",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "active",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_a"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_words",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_words",
+           "completed"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_words",
+           1
+          ]
+         }
+        ],
+        "completed": [
+         "q_words"
+        ],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "completed",
+        "done": [
+         0,
+         1
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "puits",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_words": {
+        "status": "completed",
+        "done": [
+         0,
+         1
+        ],
+        "progress": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: objective_word_used: each vocabulary objective (use_vocabulary, collect_vocabulary, vocabulary, and an alias such as learn_words_count) states its own words, so two objectives or quests may share one; a locked objective and a quest that isn't active count none, and neither does a grammar objective",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_one",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 3
+         },
+         {
+          "id": "b",
+          "type": "collect_vocabulary",
+          "requiredCount": 3,
+          "dependsOn": [
+           "t"
+          ]
+         },
+         {
+          "id": "t",
+          "type": "talk_to_npc",
+          "npcId": "npc_a"
+         },
+         {
+          "id": "c",
+          "type": "vocabulary",
+          "requiredCount": 2
+         }
+        ]
+       },
+       {
+        "id": "q_two",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "learn_words_count",
+          "description": "Learn 2 vocabulary words",
+          "requiredCount": 2
+         },
+         {
+          "id": "g",
+          "type": "grammar_drill",
+          "requiredCount": 2
+         }
+        ]
+       },
+       {
+        "id": "q_three",
+        "status": "available",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 2
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_two": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_three": {
+        "status": "available",
+        "done": [],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_one",
+         "active"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_two",
+         "active"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_three",
+         "available"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "lune",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           0,
+           1,
+           3
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           3,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           0,
+           "lune"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           3,
+           "lune"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_two",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_two",
+           0,
+           "lune"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 3
+         },
+         {
+          "index": 3,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_three": {
+        "status": "available",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "talk_to",
+        "npc": "npc_a"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_one",
+           2
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [
+         2
+        ],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 3
+         },
+         {
+          "index": 3,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_three": {
+        "status": "available",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "accept",
+        "quest": "q_three"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_three",
+           "available"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_three",
+           "active"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [
+         2
+        ],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 3
+         },
+         {
+          "index": 3,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_three": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "Lune",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           1,
+           1,
+           3
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           1,
+           "lune"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_three",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_three",
+           0,
+           "lune"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [
+         2
+        ],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 3
+         },
+         {
+          "index": 1,
+          "current": 1,
+          "required": 3
+         },
+         {
+          "index": 3,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_three": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "soleil",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           0,
+           1,
+           3
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           1,
+           1,
+           3
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           3,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_two",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_three",
+           "active"
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_three",
+           0,
+           1,
+           2
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_one",
+           3
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           0,
+           2,
+           3
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_one",
+           1,
+           2,
+           3
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           0,
+           "soleil"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           1,
+           "soleil"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_one",
+           3,
+           "soleil"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_two",
+           0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_two",
+           0,
+           "soleil"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_three",
+           "completed"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_three",
+           0
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_three",
+           0,
+           "soleil"
+          ]
+         }
+        ],
+        "completed": [
+         "q_three"
+        ],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [
+         2,
+         3
+        ],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 3
+         },
+         {
+          "index": 1,
+          "current": 2,
+          "required": 3
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [
+         0
+        ],
+        "progress": []
+       },
+       "q_three": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_grammar",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_two",
+           1,
+           1,
+           2
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_one": {
+        "status": "active",
+        "done": [
+         2,
+         3
+        ],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 3
+         },
+         {
+          "index": 1,
+          "current": 2,
+          "required": 3
+         }
+        ]
+       },
+       "q_two": {
+        "status": "active",
+        "done": [
+         0
+        ],
+        "progress": [
+         {
+          "index": 1,
+          "current": 1,
+          "required": 2
+         }
+        ]
+       },
+       "q_three": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: objective_word_used: apostrophes, quotes, backslashes, accents, spaces and digits are kept exactly, and only the case changes, so a composed and a combining accent are two words, and so are two kinds of apostrophe; a word of digits is a string",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_any",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 20
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_any",
+         "active"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "L'Eau",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           1,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "l'eau"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "l’eau",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           1,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           2,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "l’eau"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "ÉTÉ",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           2,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           3,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "été"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 3,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "été",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           3,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           4,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "été"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 4,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "Cœur",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           4,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           5,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "cœur"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 5,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "\"mot\"",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           5,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           6,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "\"mot\""
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 6,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "a\\b",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           6,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           7,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "a\\b"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 7,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "Pomme de Terre",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           7,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           8,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "pomme de terre"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 8,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": " puits",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           8,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           9,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           " puits"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 9,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "puits",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           9,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           10,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "puits"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 10,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "42",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           10,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           11,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "42"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 11,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "İ",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           11,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           12,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "i̇"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 12,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "ΟΔΟΣ",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           12,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           13,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "οδος"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 13,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "水",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           13,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           14,
+           20
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_any",
+           0,
+           "水"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "l'eau",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "L’EAU",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "été",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "ÉTÉ",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "CŒUR",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "\"MOT\"",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "A\\B",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "pomme de terre",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": " PUITS",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "PUITS",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "42",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "i̇",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "οδος",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "水",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_any": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 14,
+          "required": 20
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "quests-lifecycle session: objective_word_used: the words the set gives an objective are facts too, in an active or completed quest only, so an available one's become facts on the accept and an unavailable one's when it is activated; a wordsUsed on another type, or one that isn't a list, gives none",
+   "steps": [
+    {
+     "call": "quest.lifecycle.create",
+     "args": {
+      "quests": [
+       {
+        "id": "q_given",
+        "status": "active",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 5,
+          "currentCount": 2,
+          "wordsUsed": [
+           "pain",
+           "lune"
+          ]
+         },
+         {
+          "id": "b",
+          "type": "talk_to_npc",
+          "npcId": "npc_a",
+          "wordsUsed": [
+           "lune"
+          ]
+         },
+         {
+          "id": "c",
+          "type": "collect_vocabulary",
+          "wordsUsed": "lune",
+          "targetWords": [
+           "soleil"
+          ]
+         }
+        ]
+       },
+       {
+        "id": "q_offered",
+        "status": "available",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 5,
+          "wordsUsed": [
+           "sel"
+          ]
+         }
+        ]
+       },
+       {
+        "id": "q_later",
+        "status": "unavailable",
+        "prerequisiteQuestIds": [
+         "q_first"
+        ],
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 5,
+          "wordsUsed": [
+           "riz"
+          ]
+         }
+        ]
+       },
+       {
+        "id": "q_first",
+        "status": "active",
+        "activatesQuestIds": [
+         "q_later"
+        ],
+        "objectives": [
+         {
+          "id": "a",
+          "type": "visit_location",
+          "locationId": "mill"
+         }
+        ]
+       },
+       {
+        "id": "q_done",
+        "status": "completed",
+        "objectives": [
+         {
+          "id": "a",
+          "type": "use_vocabulary",
+          "requiredCount": 1,
+          "completed": true,
+          "wordsUsed": [
+           "sel"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "session": 1,
+      "state": {
+       "q_given": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 5
+         }
+        ]
+       },
+       "q_offered": {
+        "status": "available",
+        "done": [],
+        "progress": []
+       },
+       "q_later": {
+        "status": "unavailable",
+        "done": [],
+        "progress": []
+       },
+       "q_first": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_done": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      },
+      "facts": [
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_given",
+         "active"
+        ]
+       },
+       {
+        "predicate": "objective_progress",
+        "args": [
+         "player",
+         "q_given",
+         0,
+         2,
+         5
+        ]
+       },
+       {
+        "predicate": "objective_word_used",
+        "args": [
+         "player",
+         "q_given",
+         0,
+         "pain"
+        ]
+       },
+       {
+        "predicate": "objective_word_used",
+        "args": [
+         "player",
+         "q_given",
+         0,
+         "lune"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_offered",
+         "available"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_later",
+         "unavailable"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_first",
+         "active"
+        ]
+       },
+       {
+        "predicate": "quest_status",
+        "args": [
+         "player",
+         "q_done",
+         "completed"
+        ]
+       },
+       {
+        "predicate": "objective_complete",
+        "args": [
+         "player",
+         "q_done",
+         0
+        ]
+       },
+       {
+        "predicate": "objective_word_used",
+        "args": [
+         "player",
+         "q_done",
+         0,
+         "sel"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "lune",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_given": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 5
+         }
+        ]
+       },
+       "q_offered": {
+        "status": "available",
+        "done": [],
+        "progress": []
+       },
+       "q_later": {
+        "status": "unavailable",
+        "done": [],
+        "progress": []
+       },
+       "q_first": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_done": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "accept",
+        "quest": "q_offered"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_offered",
+           "available"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_offered",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_offered",
+           0,
+           "sel"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_given": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 5
+         }
+        ]
+       },
+       "q_offered": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_later": {
+        "status": "unavailable",
+        "done": [],
+        "progress": []
+       },
+       "q_first": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_done": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "reach",
+        "location": "mill"
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_later",
+           "unavailable"
+          ]
+         },
+         {
+          "op": "retract",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_first",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_later",
+           "active"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_later",
+           0,
+           "riz"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_first",
+           "completed"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_complete",
+          "args": [
+           "player",
+           "q_first",
+           0
+          ]
+         }
+        ],
+        "completed": [
+         "q_first"
+        ],
+        "opened": [
+         {
+          "quest": "q_later",
+          "status": "active"
+         }
+        ]
+       }
+      ],
+      "state": {
+       "q_given": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 2,
+          "required": 5
+         }
+        ]
+       },
+       "q_offered": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_later": {
+        "status": "active",
+        "done": [],
+        "progress": []
+       },
+       "q_first": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       },
+       "q_done": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       }
+      }
+     }
+    },
+    {
+     "call": "quest.lifecycle.apply",
+     "args": {
+      "session": 1,
+      "ops": [
+       {
+        "op": "use_word",
+        "word": "miel",
+        "correct": true
+       }
+      ]
+     },
+     "expect": {
+      "results": [
+       {
+        "ok": true,
+        "deltas": [
+         {
+          "op": "retract",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_given",
+           0,
+           2,
+           5
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_given",
+           0,
+           3,
+           5
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_given",
+           0,
+           "miel"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_offered",
+           0,
+           1,
+           5
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_offered",
+           0,
+           "miel"
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_later",
+           0,
+           1,
+           5
+          ]
+         },
+         {
+          "op": "assert",
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_later",
+           0,
+           "miel"
+          ]
+         }
+        ],
+        "completed": [],
+        "opened": []
+       }
+      ],
+      "state": {
+       "q_given": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 3,
+          "required": 5
+         }
+        ]
+       },
+       "q_offered": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 5
+         }
+        ]
+       },
+       "q_later": {
+        "status": "active",
+        "done": [],
+        "progress": [
+         {
+          "index": 0,
+          "current": 1,
+          "required": 5
+         }
+        ]
+       },
+       "q_first": {
+        "status": "completed",
+        "done": [
+         0
+        ],
+        "progress": []
+       },
+       "q_done": {
+        "status": "completed",
+        "done": [
+         0
         ],
         "progress": []
        }

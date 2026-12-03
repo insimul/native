@@ -3,9 +3,9 @@
  "description": "core's world-vehicle parking corpus (conformance/props/vehicle-placement.json, PL.core-vehicle-rules) through the props.vehicle.* rows, each op one call of its row, as core's reference runner (props/vehicle-placement-corpus.ts) makes one core call.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/props/vehicle-placement.json": "fa07f7aed13d7cb9e3cdb24d78850114814a94614f75e73f9a4ada1fea0d1384"
+   "conformance/props/vehicle-placement.json": "7371c8aeda330150bc0d975efdc33017aef02f2520ba6c2f00f8a58bc39ad6ea"
   }
  },
  "cases": [
@@ -37,7 +37,8 @@
        "slotClearM": 4,
        "reachMarginM": 0.5,
        "reachM": 4,
-       "fallbackM": 8
+       "fallbackM": 8,
+       "vehicleClearM": 5
       },
       "names": {
        "$type": "object"
@@ -87,6 +88,12 @@
         "unreal": "AnyInteractableNear answers true everywhere while a props panel is open (VP:1132), so a load with a panel open finds no tier's spot",
         "core": "an open panel is not read: only where things stand",
         "why": "where a vehicle is parked does not depend on what the player has open"
+       },
+       {
+        "id": "vehicles-kept-clear",
+        "unreal": "PlaceWorldVehicles parks each vehicle on its own: no vehicle placed earlier in the pass is stated to the parking rule, so two at one place get one spot (unreal main d3f0bf93 InsimulVillageTraversal.cpp 1022–1145, the loop over TraversalSession->Vehicles() from 1068; a68b6d0 VT:324–443 did the same; Unreal run 22: two Brightwater carts 15 cm apart at the farmstead and at home 5)",
+        "core": "parkVehicles parks one pass in registry order; a spot nearer than 5.0 m to a vehicle already placed (its spot, or a refusal's `at`) is closed at every tier, and a refusal's `at` keeps the same clearance where any street point within 8 m does",
+        "why": "vehicles parked in one pass must keep clear of each other (U163(4), U164(5)); the loop over the registry is already the order core states"
        }
       ]
      }
@@ -1857,6 +1864,1133 @@
        "interactable": 54,
        "slot": 0
       }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement park: park: a vehicle already standing 4.99 m from the first spot closes it at every tier: the next street spot is taken",
+   "steps": [
+    {
+     "call": "props.vehicle.park",
+     "args": {
+      "place": {
+       "x": 0,
+       "z": 0
+      },
+      "streets": [
+       {
+        "at": {
+         "x": 7,
+         "z": 0
+        },
+        "radius": 0.2
+       },
+       {
+        "at": {
+         "x": 0,
+         "z": 7
+        },
+        "radius": 0.2
+       }
+      ],
+      "parked": [
+       {
+        "x": 7,
+        "z": 4.99
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "at": {
+       "x": 4.286263797015736e-16,
+       "z": 7
+      },
+      "tier": 1,
+      "ringM": 7,
+      "heading": 4,
+      "distanceM": 7,
+      "misses": {
+       "street": 3,
+       "closed": 1,
+       "interactable": 0,
+       "slot": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement park: park: a vehicle already standing exactly 5.0 m from the spot leaves it clear: tier 1, heading 0",
+   "steps": [
+    {
+     "call": "props.vehicle.park",
+     "args": {
+      "place": {
+       "x": 0,
+       "z": 0
+      },
+      "streets": [
+       {
+        "at": {
+         "x": 7,
+         "z": 0
+        },
+        "radius": 0.2
+       },
+       {
+        "at": {
+         "x": 0,
+         "z": 7
+        },
+        "radius": 0.2
+       }
+      ],
+      "parked": [
+       {
+        "x": 7,
+        "z": 5
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "at": {
+       "x": 7,
+       "z": 0
+      },
+      "tier": 1,
+      "ringM": 7,
+      "heading": 0,
+      "distanceM": 7,
+      "misses": {
+       "street": 0,
+       "closed": 0,
+       "interactable": 0,
+       "slot": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement park: park: a vehicle already standing is read against the spot only, not its stands: one 3 m from the stand (7, 2.5) and 5.5 m from the spot leaves tier 1",
+   "steps": [
+    {
+     "call": "props.vehicle.park",
+     "args": {
+      "place": {
+       "x": 0,
+       "z": 0
+      },
+      "streets": [
+       {
+        "at": {
+         "x": 7,
+         "z": 0
+        },
+        "radius": 0.2
+       }
+      ],
+      "parked": [
+       {
+        "x": 7,
+        "z": 5.5
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "at": {
+       "x": 7,
+       "z": 0
+      },
+      "tier": 1,
+      "ringM": 7,
+      "heading": 0,
+      "distanceM": 7,
+      "misses": {
+       "street": 0,
+       "closed": 0,
+       "interactable": 0,
+       "slot": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement park: park: a vehicle already standing on the only spot: no tier takes it, and the refusal is drawn at the first street point within 8 m clear of it",
+   "steps": [
+    {
+     "call": "props.vehicle.park",
+     "args": {
+      "place": {
+       "x": 0,
+       "z": 0
+      },
+      "streets": [
+       {
+        "at": {
+         "x": 7,
+         "z": 0
+        },
+        "radius": 0.6
+       },
+       {
+        "at": {
+         "x": 3,
+         "z": 0
+        },
+        "radius": 0.2
+       },
+       {
+        "at": {
+         "x": -6,
+         "z": 0
+        },
+        "radius": 0.2
+       }
+      ],
+      "parked": [
+       {
+        "x": 7,
+        "z": 0
+       }
+      ]
+     },
+     "expect": {
+      "ok": false,
+      "code": "no-open-spot",
+      "at": {
+       "x": -6,
+       "z": 7.347880794884119e-16
+      },
+      "onStreet": true,
+      "distanceM": 6,
+      "misses": {
+       "street": 231,
+       "closed": 9,
+       "interactable": 0,
+       "slot": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement park: park: vehicles already standing with no finite point are skipped",
+   "steps": [
+    {
+     "call": "props.vehicle.park",
+     "args": {
+      "place": {
+       "x": 0,
+       "z": 0
+      },
+      "streets": [
+       {
+        "at": {
+         "x": 7,
+         "z": 0
+        },
+        "radius": 0.2
+       }
+      ],
+      "parked": [
+       {
+        "x": null,
+        "z": 0
+       },
+       {
+        "x": 7,
+        "z": "here"
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "at": {
+       "x": 7,
+       "z": 0
+      },
+      "tier": 1,
+      "ringM": 7,
+      "heading": 0,
+      "distanceM": 7,
+      "misses": {
+       "street": 0,
+       "closed": 0,
+       "interactable": 0,
+       "slot": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: two vehicles at one place, open street everywhere: the first takes ring 7 heading 0, the second the first spot 5.0 m clear of it",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4.949747468305833,
+          "z": 4.949747468305832
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 2,
+         "distanceM": 6.999999999999999,
+         "misses": {
+          "street": 0,
+          "closed": 2,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: three vehicles at one place: 45 degrees apart on the 7 m ring",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "cart-3",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4.949747468305833,
+          "z": 4.949747468305832
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 2,
+         "distanceM": 6.999999999999999,
+         "misses": {
+          "street": 0,
+          "closed": 2,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-3",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4.286263797015736e-16,
+          "z": 7
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 4,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 4,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: the order is the registry's as listed, not sorted by id: listed z-cart first, z-cart takes ring 7 heading 0",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "z-cart",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "a-cart",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "z-cart",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "a-cart",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4.949747468305833,
+          "z": 4.949747468305832
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 2,
+         "distanceM": 6.999999999999999,
+         "misses": {
+          "street": 0,
+          "closed": 2,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: two places 14 m apart whose rings meet on one lane: the second vehicle's first spot is the first's, so it goes on to the first clear one",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "farm-cart",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "half": {
+            "x": 9,
+            "z": 0.3
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "home5-cart",
+        "input": {
+         "place": {
+          "x": 14,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "half": {
+            "x": 9,
+            "z": 0.3
+           }
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "farm-cart",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "home5-cart",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 1,
+          "z": 1.592040838891559e-15
+         },
+         "tier": 1,
+         "ringM": 13,
+         "heading": 8,
+         "distanceM": 13,
+         "misses": {
+          "street": 53,
+          "closed": 3,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: only one clear spot: the second vehicle is refused, drawn at the first street point within 8 m clear of the first",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "radius": 0.6
+          },
+          {
+           "at": {
+            "x": 3,
+            "z": 0
+           },
+           "radius": 0.2
+          },
+          {
+           "at": {
+            "x": -6,
+            "z": 0
+           },
+           "radius": 0.2
+          }
+         ]
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "radius": 0.6
+          },
+          {
+           "at": {
+            "x": 3,
+            "z": 0
+           },
+           "radius": 0.2
+          },
+          {
+           "at": {
+            "x": -6,
+            "z": 0
+           },
+           "radius": 0.2
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": false,
+         "code": "no-open-spot",
+         "at": {
+          "x": -6,
+          "z": 7.347880794884119e-16
+         },
+         "onStreet": true,
+         "distanceM": 6,
+         "misses": {
+          "street": 231,
+          "closed": 9,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: only one clear spot and no clear street point within 8 m: the second is drawn at the first street point there, as a lone vehicle would be",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "radius": 0.6
+          }
+         ]
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 7,
+            "z": 0
+           },
+           "radius": 0.6
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": false,
+         "code": "no-open-spot",
+         "at": {
+          "x": 7.5,
+          "z": 0
+         },
+         "onStreet": true,
+         "distanceM": 7.5,
+         "misses": {
+          "street": 231,
+          "closed": 9,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: a refused vehicle's drawn point is closed ground for the vehicles after it",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "inn-cart",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 3,
+            "z": 0
+           },
+           "radius": 0.2
+          },
+          {
+           "at": {
+            "x": 19,
+            "z": 0
+           },
+           "radius": 0.2
+          }
+         ]
+        }
+       },
+       {
+        "id": "mill-cart",
+        "input": {
+         "place": {
+          "x": 10,
+          "z": 0
+         },
+         "streets": [
+          {
+           "at": {
+            "x": 3,
+            "z": 0
+           },
+           "radius": 0.2
+          },
+          {
+           "at": {
+            "x": 19,
+            "z": 0
+           },
+           "radius": 0.2
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "inn-cart",
+        "parking": {
+         "ok": false,
+         "code": "no-open-spot",
+         "at": {
+          "x": 3,
+          "z": 0
+         },
+         "onStreet": true,
+         "distanceM": 3,
+         "misses": {
+          "street": 240,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "mill-cart",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 19,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 9,
+         "heading": 0,
+         "distanceM": 9,
+         "misses": {
+          "street": 15,
+          "closed": 1,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: a vehicle the caller says stays where it is counts with the ones placed earlier in the pass",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         },
+         "parked": [
+          {
+           "x": 7,
+           "z": 0
+          }
+         ]
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "cart-1",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4.949747468305833,
+          "z": 4.949747468305832
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 2,
+         "distanceM": 6.999999999999999,
+         "misses": {
+          "street": 0,
+          "closed": 2,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: a bad place places nothing: the vehicle after it takes ring 7 heading 0",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "lost-cart",
+        "input": {
+         "place": {
+          "x": null,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": 0,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "lost-cart",
+        "parking": {
+         "ok": false,
+         "code": "bad-place"
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 7,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "vehicle-placement pass: pass: a bad place places nothing, not even at a substitute point: the vehicle after it takes ring 7 heading 0 at (4, 0), 4 m from (0, 0)",
+   "steps": [
+    {
+     "call": "props.vehicle.pass",
+     "args": {
+      "vehicles": [
+       {
+        "id": "lost-cart",
+        "input": {
+         "place": {
+          "x": null,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "cart-2",
+        "input": {
+         "place": {
+          "x": -3,
+          "z": 0
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "vehicles": [
+       {
+        "id": "lost-cart",
+        "parking": {
+         "ok": false,
+         "code": "bad-place"
+        }
+       },
+       {
+        "id": "cart-2",
+        "parking": {
+         "ok": true,
+         "at": {
+          "x": 4,
+          "z": 0
+         },
+         "tier": 1,
+         "ringM": 7,
+         "heading": 0,
+         "distanceM": 7,
+         "misses": {
+          "street": 0,
+          "closed": 0,
+          "interactable": 0,
+          "slot": 0
+         }
+        }
+       }
+      ]
      }
     }
    ]

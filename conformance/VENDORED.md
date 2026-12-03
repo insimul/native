@@ -136,6 +136,11 @@ they were; only `PROLOG_MIRROR.json`'s `coreCommit` moved. `notMirrored` is stil
 file's description isn't. No engine change and no new amendment. **37 files, 741 cases**, 741
 passed, 1 amended on all three legs. `notMirrored` is still `[]`.
 
+**PL.native-bundle-core-r5** (2026-12-03, U164(5), U181): the pin moved from `b67a459` to core
+`6a2b0d1`, and all 37 files were re-recorded from core's objects there. Core changed no file of
+`conformance/prolog/` between the two, so every byte and all 741 cases stay as they were; only
+`PROLOG_MIRROR.json`'s `coreCommit` moved. `notMirrored` is still `[]`.
+
 Before r3, synced at core `45409ed` (PL.native-bundle-core-r2,
 2026-11-19, the commit `corebridge/core-pin.json` pins): every one of the 12 files the
 mirror holds re-copied as it stands, and only `pack-agreement.json` moved (core's

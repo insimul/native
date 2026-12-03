@@ -3,7 +3,7 @@
  "description": "Hand cases for the packs.compose row (PL.native-bundle-core-r3; core's PL.core-pack-controls): a pack whose `variants` is a list of two variant sets composes one axis per set, listed either way round, each with its own default; a bare option id picks the axis that has it; a port-later option of the second axis is refused; one set still composes one axis. The pack is made up. Every expectation is core's own answer at the pin, computed by tools/hand-cases/pack-axes.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/pack-axes.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "spec": "pack-axes.mjs"
  },
  "cases": [

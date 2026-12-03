@@ -3,7 +3,7 @@
  "description": "core's language corpus conformance/language/chat.json (P9h.core) through the language.* rows, each op as core's reference runner (src/language-learning/systems-corpus.ts, runLanguageSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
    "conformance/language/chat.json": "2908799052aa75500ec807bf805c4e1ab359cf1e0a6277cbc8d6908e568ffa32"
   }

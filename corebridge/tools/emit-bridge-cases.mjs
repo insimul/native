@@ -634,6 +634,7 @@ const VEHICLE_PLACEMENT_QUICKJS = {
 const VEHICLE_PLACEMENT_ROWS = {
 	probes: 'props.vehicle.streetProbes',
 	park: 'props.vehicle.park',
+	pass: 'props.vehicle.pass',
 };
 
 function vehiclePlacement(root, coreCommit) {
@@ -1218,7 +1219,35 @@ function weather(root, coreCommit) {
 			],
 		};
 	});
-	return caseFile('weather-progression', "core's seeded weather progression through weather.climate and weather.run", coreCommit, r.files, cases);
+	// `advances` (core's PL.core-weather-multi-day-change, since the 6a2b0d1 pin): what a host hears from one
+	// WeatherDirector.advanceTo call, replayed as core's runner replays it (src/conformance/weather-advance-corpus.ts):
+	// a fresh director (weather.create with the case's weather and seed) and each op one weather.apply. Each op
+	// expects the director's state after it, the days it rolled (each step's state), and the weather_changed events
+	// it raised. Core's runner also records its IWeatherSink calls; no sink crosses this ABI (a binding reads `view`
+	// after every advance), so each sink call is held as what it is: one per event, carrying the sky `view` states.
+	for (const a of doc.advances ?? []) {
+		if (a.input.ops.length !== a.expected.ops.length) throw new Error(`emit-bridge-cases: weather advance ${a.name}: ${a.input.ops.length} ops, ${a.expected.ops.length} answers`);
+		const create = { call: 'weather.create', args: { weather: a.input.weather, seed: a.input.seed }, expect: sub({ state: null }), bind: 'w' };
+		const steps = [create];
+		a.input.ops.forEach((op, i) => {
+			const want = a.expected.ops[i];
+			if (want.op !== op.op || !['restore', 'advanceTo'].includes(op.op)) throw new Error(`emit-bridge-cases: weather advance ${a.name}: op ${i} is ${op.op}`);
+			if (want.sink.length !== want.events.length) throw new Error(`emit-bridge-cases: weather advance ${a.name}: op ${i} has ${want.sink.length} sink call(s) and ${want.events.length} event(s)`);
+			const expect = { results: [op.op === 'advanceTo' ? sub({ steps: want.steps.map((st) => sub({ state: st })) }) : null], events: want.events, state: want.state };
+			if (want.sink.length > 1) throw new Error(`emit-bridge-cases: weather advance ${a.name}: op ${i} made ${want.sink.length} sink calls`);
+			if (want.sink.length === 1) expect.view = sub(want.sink[0]);
+			steps.push({ call: 'weather.apply', args: { session: { $ref: 'w.session' }, ops: [op] }, expect: sub(expect) });
+		});
+		cases.push({ name: `advance ${a.name}`, steps });
+	}
+	if (doc.advances && !doc.advances.length) throw new Error('emit-bridge-cases: progression.json states no advance');
+	return caseFile(
+		'weather-progression',
+		"core's seeded weather progression through weather.climate and weather.run, and its advances (what one advanceTo call announces) through a weather.create session and weather.apply",
+		coreCommit,
+		r.files,
+		cases,
+	);
 }
 
 // ── genres: conformance/genres/ (genre-corpus.test.ts) and conformance/modules/

@@ -3,7 +3,7 @@
  "description": "Hand cases for the genrePieces.levelVillagers and genrePieces.levelConfine rows (PL.native-bundle-core-r3; core's PL.core-recipe-level-villagers, U132(2), U133(2)) beyond core's corpus conformance/genre-pieces/build-plan.json, over grounds, ids and points made up for them: no arguments and nulls, malformed grounds and villagers, a repeated id, shared edges and corners, unrounded millimetres, ignored grounds, the order of the refusals, a held villager answered where it stands, levels no ground judges, and the rows' own [invalid-input]. Every expectation is core's own answer at the pin, computed by tools/hand-cases/level-villagers.mjs through tools/gen-hand-cases.mjs.",
  "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/level-villagers.mjs) — do not hand-edit; regenerate with --core <checkout>",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "spec": "level-villagers.mjs"
  },
  "cases": [

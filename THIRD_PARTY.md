@@ -123,7 +123,11 @@ artifact**, not third-party source and not hand-written.
   — and records the result as `coreCommit` in `corebridge/vendor/core/VENDORED.json`,
   which the top-level `CMakeLists.txt` reads and `insimul_core_version()` reports.
   `--check` refuses a VENDORED.json that disagrees with the pin. That string is
-  what to quote in a bug report about core behaviour. Today: `b67a459`, core `main` (2026-12-01,
+  what to quote in a bug report about core behaviour. Today: `6a2b0d1`, core `main` (2026-12-03,
+  PL.native-bundle-core-r5: core's step 6 fixes, the audio cue keys, a save's level and the r5 cleanup; the build plan's
+  settle spacing, which the `genrePieces.*` rows answer, a pass that parks every world vehicle, which the new
+  `props.vehicle.pass` row answers, one weather announcement per advance and the quest rows' counted words; no new
+  vendored file). Before that, `b67a459`, core `main` (2026-12-01,
   PL.native-bundle-core-r4: five more system packs, whose manifests join the vendored catalog (44 of them), shops in a
   village game (PL.core-village-shop), which the `packs.compose` row answers, quest completion times in a save, which the
   `save.village.write` and `.read` rows carry, and who a talk objective names (PL.core-convert-talk-npc-id) with

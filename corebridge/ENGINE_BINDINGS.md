@@ -55,14 +55,23 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
    the asserts and retracts `WeatherDirector` made, in order, without the trailing
    period. The game's KB is the engine's own libinsimul KB, so the binding applies
    them there (`insimul_kb_assert` / `insimul_kb_retract`) in that order.
-   **Do not drive the sky from `events` alone.** Core's `WeatherDirector.advanceTo`
-   announces (`weather_changed`, and its `IWeatherSink`) only when the LAST day it
-   stepped changed: an `advanceTo` that crosses a season turn and lands on an
-   unchanged day reports no event (observed at core `5ce94d7`, and unchanged at `73f93ee` and at the pin `c4b46c4` —
-   no change in `src/weather/` or `WeatherDirector.ts` between them: day 2 → 6 over the
-   monsoon world turns dry/dust into wet/downpour on day 5 and emits nothing). Read
-   the `view` (or the per-step `conditionChanged` / `seasonTurned` in `results`)
-   after every advance. Reported to core as a finding; the bridge reproduces core.
+   **One `advanceTo` announces once, for the sky it ends on.** Since the 6a2b0d1 pin
+   (core's PL.core-weather-multi-day-change, d1ae9bd and 7c12e3c), core's
+   `WeatherDirector.advanceTo` raises one `weather_changed` (and makes one `IWeatherSink`
+   call) when the sky after its last day, the season or the condition, differs from the
+   sky before the call, and none when they match, even if the sky changed and changed
+   back in between. So day 2 → 6 over the monsoon world, which turns dry/dust into
+   wet/downpour on day 5, now raises one event, with `seasonTurned` true (before this pin
+   core announced only when the LAST day changed, and this call raised nothing). A call
+   per day still announces every day the sky moved. The event carries the call's last
+   day, not the day the sky moved. `events` is therefore enough to redraw the sky after
+   an advance, and `view` is the same sky (no sink crosses this ABI: `view` stands in for
+   the sink's report). The per-day `conditionChanged` / `seasonTurned` in `results` are
+   still there for a binding that animates each day. Core's corpus pins this as
+   `conformance/weather/progression.json`'s `advances` (5), which
+   `cases/core-weather-progression.json` replays through a `weather.create` session and
+   one `weather.apply` per op (the state, the days rolled, the events, and the sky of the
+   one sink call, held to the `view`).
 7. **Errors.** On NULL, read `insimul_core_last_error()`; when it contains
    `[<code>]` (genre resolution and pack composition refusals today, and the P9a
    rows' own `[unknown-op]` / `[invalid-input]`), that bracketed code is the
@@ -77,7 +86,7 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
    `PLAN.md` §4). **Registered extensions:** an engine that keeps its own list of
    registered save extensions (Unreal's `RegisteredExtensions()` in its interim
    village save) holds it to `save.rules`' `extensionKeys`, which is core's
-   `extensionRegistry` at this library's pin, sorted: **22 keys at core b67a459** (as at ea57ec4, 45409ed, d88b6f0 and 6cd4b4e)
+   `extensionRegistry` at this library's pin, sorted: **22 keys at core 6a2b0d1** (as at b67a459, ea57ec4, 45409ed, d88b6f0 and 6cd4b4e)
    (`achievements`, `aiBlackboards`, `detectionStates`, `droppedFacts`,
    `evaluations`, `gamification`, `gathering`, `introShown`, `languageLearning`,
    `npcLife`, `platformer`, `playthroughTelemetry`, `progression`, `puzzle`,
@@ -172,8 +181,8 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   Re-vendor `conformance/quests/lifecycle.json` from core at this library's pin and drive each
   case as `tests/quests_lifecycle_corpus.cpp` does (core's runner `quests/quest-corpus.ts`, op
   `session`: `create` with the case's input but its steps, then one `apply` per step, the step as
-  given; numbers within the file's `tolerance`). Name and count its `restore` cases apart (80 at
-  b67a459). They neither pass nor fail here.
+  given; numbers within the file's `tolerance`). Name and count its `restore` cases apart (120 at
+  6a2b0d1, 80 at b67a459). They neither pass nor fail here.
 - **Layout (L.portable-binding, after L.native-layout).** The `layout.*` rows
   (`README.md`, "The layout rows") answer every op of core's layout corpora, the
   same ops `Tests/layout_corpus_ops.h` maps onto `Portable/`. The binding replaces
@@ -979,8 +988,9 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   | Unreal's interim copy (`insimul::vehiclerules`, `InsimulVehicleRules.h`) | Row |
   |---|---|
   | `kParkRingsM`, `kParkHeadings`, `kParkSnapM`, `kParkSnapStepM`, `kParkSnapDirections`, `kParkMinFromPlaceM`, `kParkFootprintMarginM`, `kParkBodyRadiusM`, `kParkBodyLowM`, `kParkBodyHighM`, `kParkStands`, `kParkStandM`, `kParkSlotClearM`, `kParkReachMarginM`, `kParkReachM`, `kParkFallbackM` | `props.vehicle.contract {}` → `constants[<key>]`, keyed as core's corpus contract keys them; `names[<key>]` is the `VEHICLE_PARK_*` export each copies |
-  | `FArea`, `FParkInput`, `FParkMisses`, `FParking`, `ParkVehicle(In, Options)` | `props.vehicle.park { place, groundY?, streets?, buildings?, statics?, slots?, interactables? }` → core's `VehicleParking` (`bOk` true: `{ ok, at, tier, ringM, heading, distanceM, misses }`; `Code` `no-open-spot`: `{ ok: false, code, at, onStreet, distanceM, misses }`; `bad-place`: `{ ok: false, code }`). `bStreets` false is `streets` left out; `bBox` is a stated `half`, `bAxis` an `axis`, `bRadius` a `radius`, `bYMin`/`bYMax` a static's `yMin`/`yMax` |
+  | `FArea`, `FParkInput`, `FParkMisses`, `FParking`, `ParkVehicle(In, Options)` | `props.vehicle.park { place, groundY?, streets?, buildings?, statics?, slots?, interactables?, parked? }` (`parked` since the 6a2b0d1 pin: where vehicles already stand, each a point; a spot nearer than `vehicleClearM`, 5 m, to one is closed) → core's `VehicleParking` (`bOk` true: `{ ok, at, tier, ringM, heading, distanceM, misses }`; `Code` `no-open-spot`: `{ ok: false, code, at, onStreet, distanceM, misses }`; `bad-place`: `{ ok: false, code }`). `bStreets` false is `streets` left out; `bBox` is a stated `half`, `bAxis` an `axis`, `bRadius` a `radius`, `bYMin`/`bYMax` a static's `yMin`/`yMax` |
   | `FParkOptions` (`IsStreet`, `IsOpen`) | no row: core's `VehicleParkingOptions` are callbacks, which cannot cross this ABI. The binding states its street (`streets`: the road bands and paving its `OnStreet` reads, as areas) and what a body cannot stand in (`statics`: footprints with their height bands) as data, which is core's own reading of them (the corpus's `stated-streets` and `open-as-cylinder` deviations). Unreal's `PlaceWorldVehicles` passes its navmesh projection and its WorldStatic overlap today, so its retire row moves those two tests into stated areas |
+  | `PlaceWorldVehicles`'s loop over `TraversalSession->Vehicles()` (one `ParkVehicle` per vehicle, none told of the others: Unreal's run 22 parked two carts 15 cm apart) | `props.vehicle.pass { vehicles: [{ id, input }] }` → `{ vehicles: [{ id, parking }] }`, core's `parkVehicles` (PL.core-vehicle-parking-statements, at the 6a2b0d1 pin): one pass in the order given, each vehicle placed before it in the others' `parked`. The contract's seventh deviation, `vehicles-kept-clear`, states the difference |
   | `StreetProbes` | `props.vehicle.streetProbes { at, radiusM }` → `{ points }` |
   | `ParkTierWords` | `props.vehicle.contract {}` → `tiers["<tier>"]` |
   | `kBoardReachM`, `FAboard`, `FStanding`, `FVehicleTarget`, `GetOffTarget`, `BoardTarget`, `RoundDistance` | `props.interactables.target { …, aboard?, vehicles? }` (`get_off`, `board`; core's PL.core-vehicle-rules, already rows: core 9312ec7's ten vehicle cases of `conformance/props/interactables.json` run on `props_interactables_corpus`) and `props.contract`'s `props-interactables.rangesM.board` |
@@ -1282,12 +1292,65 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   the file's `fixtures[name]` (core's `resolveGenreBuildPlanFixtures`), and the file's
   `placement`, `settle` and `ground` tables must be what `genrePieces.contract` states. Exact
   comparison, key sets included; an unknown op is an error.
-  **The boundary reads four members wider than core declares, and one argument as optional**, because core's own corpora
+  **The boundary reads four members wider than core declares, and one argument and its tables as optional**, because core's own corpora
   replay values outside the declared types and pin core's answers to them: a world's settlement
   may omit `id` (the build plan reads settlements by name; every build-plan world, Thistlecombe's
   fixture included, gives none), a course place may omit `position` (no anchor), a course level's
   `goalKind` may be any string (keys the bare goal), and the binding walk's piece `module` may be
-  any string (unbound); `genrePieces.place`'s `anchors` may be absent (no tables).
+  any string (unbound); `genrePieces.place`'s `anchors` may be absent (no tables), and since the
+  6a2b0d1 pin so may any one of its eight tables (read as empty, as core reads it: core's own
+  junction-spacing and gap cases give only `places`, or `places` and `links`). A table given null
+  is still `[invalid-input]`.
+- **What changes at the 6a2b0d1 pin** (PL.native-bundle-core-r5; U164(5), U171, U176(3), U181). Rebuild
+  the native dist from this library, and re-vendor core's `packs/` and `conformance/` from core at
+  6a2b0d1, not from here. It carries U164(5)'s six core fixes, PL.core-audio-cue-keys,
+  PL.core-save-built-level and the seven slices of PL.core-cleanup-r5. One row is new,
+  `props.vehicle.pass` (664 rows), and these answers change:
+  - **`genrePieces.*`:** pieces on one point settle 2 m apart, not 1 m (`settleStepM` 2,
+    `genrePieces.settleOffset` doubles), a junction's pieces keep a stated 2 m gap from every
+    piece standing, a gap holds its slot (no piece settles on a jump's midpoint), and the ground
+    under them grows with them. `genrePieces.place` also reads an anchor table that is absent as
+    empty (above). The build-plan corpus has 94 cases (84 at b67a459).
+  - **`props.vehicle.*`:** `park` takes `parked`; `pass` is new; the contract states
+    `vehicleClearM` (5 m) and a seventh deviation, `vehicles-kept-clear`.
+  - **`weather.apply`:** one `advanceTo` announces once, for the sky it ends on (item 6 above).
+  - **`quest.lifecycle.*`:** a counted word is a fact, `objective_word_used(Quest, Objective, Word)`,
+    stated after its `objective_progress`, by the word's lower case (core's `wordRule`), so a word
+    used again in any case counts nothing; a word a load restores stays used.
+    `quest.lifecycle.contract` states 8 predicates and 20 refusal codes (`bad_word`, which only
+    core's restore answers). 8 earlier sessions answer the new facts.
+  - **`quest.hydrate`:** it reads only the facts core's engine loads: a fact spelled in a `%` or
+    `/* */` comment, or inside quoted text, is not read, and an objective's order, locks and details
+    are read only where Prolog reads them. `collect_vocabulary`'s `targetWords` and a pronunciation
+    objective's `minAverageScore` and `hints` come back. hydration-cases.json has 37 cases (25).
+  - **`packs.compose`:** combat needs inventory only for loot drops (PL.core-genre-inventory-chains),
+    so a fighting game with loot drops off no longer brings inventory in (and one whose recipe
+    presets them off while the game switches them on has another activation), and a recipe's preset
+    offers what its offers need (`offered` gains `inventory` on the platformer and strategy presets
+    and five more cases on the platformer recipe). 12 of
+    composition.json's 132 cases answer differently from b67a459's composer; 10 are new. The
+    manifests of audio, combat, quests, saves, time-weather and vehicles changed (44, as before).
+  - **`audio.footsteps.contract`:** `terrain.texture.cobble` and `terrain.texture.square` step on
+    stone.
+  - **`save.village.write` and `.read`:** a quest session's word facts are carried exactly (two new
+    cases).
+  - **Replay** composition.json (132) through `packs.compose`, village-state.json (428 of 444),
+    lifecycle.json (153 of 273), vehicle-placement.json (41, `pass` through `props.vehicle.pass`),
+    build-plan.json (94), hydration-cases.json (37) through `quest.hydrate`, and progression.json's
+    `advances` (5) through a weather session, as `emit-bridge-cases.mjs` does.
+  - **Not answered here, so name and count these cases:** lifecycle.json's `restore` (120),
+    village-state.json's `questLoad` (16), talk-npc.json's `conversation` (3) and `uncompletable`
+    (11); and in audio/cues.json, which is vendored, every op but the footsteps': `ambient` (48),
+    `ambientIssues` (8), `ambientRun` (7), `music` (27), `musicRun` (4), and the new
+    `thunderRun` (7), `doorSound` (11), `eventSound` (30), `attackSound` (10) and `menuSound` (9)
+    of PL.core-audio-cue-keys. No row answers any of these files, none of them vendored:
+    `saves/save-level.json` (42, new: PL.core-save-built-level's read, load, runtime load and
+    round trip), `actions/conversion-cases.json` (18, new), `actions/hydration-cases.json` (10),
+    `combat/loot-drops.json` (14), `packs/params.json` (111), `packs/cases.json` (402), the
+    conversion half of `quests/conversion-cases.json` (78), `gathering/hotspots.json` (7),
+    `time/time-facts.json` (10), `metadata/quoted-names.json` (8), `quests/markers.json` (30) and
+    `camera/modes.json` (125). `time/clock.json` (57) isn't vendored either, although the
+    `clock.*` rows run its class. Replay them all from core at 6a2b0d1.
 - **What changes at the b67a459 pin** (PL.native-bundle-core-r4; U150(5), U166, U169). Rebuild the
   native dist from this library, and re-vendor core's `packs/` and `conformance/` from core at
   b67a459, not from here. No row is new, but these answers change:

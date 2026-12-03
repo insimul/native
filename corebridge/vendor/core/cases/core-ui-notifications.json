@@ -3,7 +3,7 @@
  "description": "core's HUD shell corpus (conformance/ui/notifications-cases.json, P2.core) through the ui.notifications.* rows, each op the calls core's reference runner (src/ui/hud-corpus.ts) makes, through them; numbers held exactly (the corpus's tolerance is 1e-9; tests/ui_hud_corpus.cpp replays the file itself within it), but for a step declared as a library-version answer.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
    "conformance/ui/notifications-cases.json": "ebc61f0b7159f91c025ca81a0d988996e8df8b0e57a911fcb8dbcb9fc203bc04"
   }

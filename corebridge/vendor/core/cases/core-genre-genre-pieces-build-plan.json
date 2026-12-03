@@ -3,10 +3,10 @@
  "description": "core's genre pieces corpus conformance/genre-pieces/build-plan.json (P9j.core-asset-kinds, P9j.core-build-plan) through the genrePieces.* rows, each op as core's reference runner (src/genre-systems/build-plan-corpus.ts, runGenreBuildPlanOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
    "conformance/genre-mechanics/thistlecombe.world-slice.json": "2dccd06611aa6325c6a7ea9d3c4ae18135252f039a8cb3ba61173d95608376cb",
-   "conformance/genre-pieces/build-plan.json": "c87c45b3646335148acfe7d9eda21a71278e5351154a1606ce3af177668d88b9"
+   "conformance/genre-pieces/build-plan.json": "e1d204fe30538d4401d01594c8662ae7b076932ecac4f7cffcd4dbb4ef25e051"
   }
  },
  "cases": [
@@ -2610,7 +2610,7 @@
         "at": "hatch",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 12.5,
+         "x": 13.5,
          "z": 3.25
         }
        },
@@ -2622,7 +2622,7 @@
         "archetype": "item.puzzle.clue",
         "position": {
          "x": 11.5,
-         "z": 4.25
+         "z": 5.25
         }
        },
        {
@@ -2633,7 +2633,7 @@
         "at": "crate_1",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": 10.5,
+         "x": 9.5,
          "z": 3.25
         }
        },
@@ -2645,7 +2645,7 @@
         "at": "barrel_1",
         "archetype": "prop.dungeon.lever",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        },
@@ -3018,7 +3018,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 0
         }
        },
@@ -3096,8 +3096,8 @@
         "at": "yard",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 10,
-         "z": 1
+         "x": 8,
+         "z": 0
         }
        },
        {
@@ -3108,8 +3108,8 @@
         "at": "yard",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 9,
-         "z": 0
+         "x": 10,
+         "z": -2
         }
        },
        {
@@ -3143,7 +3143,7 @@
         "level": "l2",
         "archetype": "prop.platformer.goal",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 7
         }
        },
@@ -3155,7 +3155,7 @@
         "archetype": "prop.platformer.ledge",
         "position": {
          "x": 10,
-         "z": 8
+         "z": 9
         }
        }
       ],
@@ -3418,7 +3418,7 @@
         "ref": "ashby",
         "archetype": "building.strategy.settlement",
         "position": {
-         "x": 1,
+         "x": 2,
          "z": 0
         }
        },
@@ -3442,7 +3442,7 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        },
@@ -3455,7 +3455,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
-         "z": 1
+         "z": 2
         }
        }
       ],
@@ -3494,7 +3494,7 @@
    ]
   },
   {
-   "name": "genre-pieces/build-plan place: settle: eleven workers on one point, the first on it, eight one metre out, two more two metres out",
+   "name": "genre-pieces/build-plan place: settle: eleven workers on one point, the first on it, eight two metres out (the stated gap), two more four metres out",
    "steps": [
     {
      "call": "genrePieces.place",
@@ -3689,7 +3689,7 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": 1,
+         "x": 2,
          "z": 0
         }
        },
@@ -3702,7 +3702,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
-         "z": 1
+         "z": 2
         }
        },
        {
@@ -3713,7 +3713,7 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -1,
+         "x": -2,
          "z": 0
         }
        },
@@ -3726,7 +3726,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
-         "z": -1
+         "z": -2
         }
        },
        {
@@ -3737,8 +3737,8 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": 1,
-         "z": 1
+         "x": 2,
+         "z": 2
         }
        },
        {
@@ -3749,8 +3749,8 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -1,
-         "z": 1
+         "x": -2,
+         "z": 2
         }
        },
        {
@@ -3761,8 +3761,8 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -1,
-         "z": -1
+         "x": -2,
+         "z": -2
         }
        },
        {
@@ -3773,8 +3773,8 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": 1,
-         "z": -1
+         "x": 2,
+         "z": -2
         }
        },
        {
@@ -3785,7 +3785,7 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": 2,
+         "x": 4,
          "z": 0
         }
        },
@@ -3798,7 +3798,1298 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
+         "z": 4
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-junction-checkpoint-spacing): a junction cluster, a platform and six checkpoints on one point: the platform unmoved, the checkpoints in ring order at slots 1 to 6, each the stated 2 m gap from the platform and from each other",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start"
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5"
+       },
+       {
+        "id": "platformer.checkpoint.l6.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l6"
+       },
+       {
+        "id": "platformer.checkpoint.l7.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l7"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "start": {
+         "x": 10.5,
+         "z": 4.25
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 10.5,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 12.5,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 10.5,
+         "z": 6.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 8.5,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 10.5,
+         "z": 2.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l6.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l6",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 12.5,
+         "z": 6.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l7.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l7",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 8.5,
+         "z": 6.25
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-junction-checkpoint-spacing): two junctions 2.5 m apart: each checkpoint takes the first ring slot clear of every piece standing, skipping one within the gap of the other junction's platform or settled checkpoint, of an authored coin or of a jump's midpoint (a gap holds its slot); no platform, gap or authored piece moves",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start"
+       },
+       {
+        "id": "platformer.platform.mouth",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "mouth"
+       },
+       {
+        "id": "platformer.platform.far",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "far"
+       },
+       {
+        "id": "platformer.hazard.start>far:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "start>far:jump"
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l2.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l3.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l4.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5"
+       },
+       {
+        "id": "platformer.collectible.coin_auth",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_auth",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       }
+      ],
+      "anchors": {
+       "places": {
+        "start": {
+         "x": 0,
+         "z": 0
+        },
+        "mouth": {
+         "x": 2.5,
+         "z": 0
+        },
+        "far": {
+         "x": 0,
+         "z": -4
+        }
+       },
+       "links": {
+        "start>far:jump": {
+         "from": "start",
+         "to": "far"
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.platform.mouth",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "mouth",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 2.5,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.platform.far",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "far",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": -4
+        }
+       },
+       {
+        "id": "platformer.hazard.start>far:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "ref": "start>far:jump",
+        "variant": "gap",
+        "archetype": "prop.platformer.hazard.gap",
+        "position": {
+         "x": 0,
+         "z": -2
+        },
+        "span": {
+         "from": {
+          "x": 0,
+          "z": 0
+         },
+         "to": {
+          "x": 0,
+          "z": -4
+         }
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
          "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4.5,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2.5,
+         "z": -2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -2,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4.5,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -2,
+         "z": -2
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_auth",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_auth",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-junction-checkpoint-spacing): a point so far out that 2 m no longer changes it: the checkpoint and its platform compare by their offsets, so it takes slot 1, whose position is the point itself",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.edge",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "edge"
+       },
+       {
+        "id": "platformer.checkpoint.l2.edge",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "edge",
+        "level": "l2"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "edge": {
+         "x": 1e+300,
+         "z": 1e+300
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.edge",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "edge",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 1e+300,
+         "z": 1e+300
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.edge",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "edge",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 1e+300,
+         "z": 1e+300
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-junction-checkpoint-spacing, B1): a platform and nine checkpoints at a two-decimal anchor (2.06, 7.45): pieces settled from one point compare by their whole-metre offsets, so the checkpoints take slots 1 to 9 in ring order, each the anchor plus its offset",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start"
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5"
+       },
+       {
+        "id": "platformer.checkpoint.l6.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l6"
+       },
+       {
+        "id": "platformer.checkpoint.l7.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l7"
+       },
+       {
+        "id": "platformer.checkpoint.l8.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l8"
+       },
+       {
+        "id": "platformer.checkpoint.l9.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l9"
+       },
+       {
+        "id": "platformer.checkpoint.l10.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l10"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "start": {
+         "x": 2.06,
+         "z": 7.45
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 2.06,
+         "z": 7.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4.0600000000000005,
+         "z": 7.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2.06,
+         "z": 9.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0.06000000000000005,
+         "z": 7.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2.06,
+         "z": 5.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l6.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l6",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4.0600000000000005,
+         "z": 9.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l7.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l7",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0.06000000000000005,
+         "z": 9.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l8.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l8",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0.06000000000000005,
+         "z": 5.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l9.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l9",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4.0600000000000005,
+         "z": 5.45
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l10.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l10",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 6.0600000000000005,
+         "z": 7.45
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-junction-checkpoint-spacing, B1): two junctions 4 m apart at two-decimal anchors: the slot between, the gap from each, is clear by the stated test (the points' difference plus the offsets'), so each checkpoint takes slot 1",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start"
+       },
+       {
+        "id": "platformer.platform.mouth",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "mouth"
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l2.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l2"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "start": {
+         "x": -5.97,
+         "z": 3.3
+        },
+        "mouth": {
+         "x": -1.97,
+         "z": 3.3
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": -5.97,
+         "z": 3.3
+        }
+       },
+       {
+        "id": "platformer.platform.mouth",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "mouth",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": -1.97,
+         "z": 3.3
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -3.9699999999999998,
+         "z": 3.3
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0.030000000000000027,
+         "z": 3.3
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-cleanup-r5): a gap holds its slot: a checkpoint at the start of a 4 m jump skips slot 1, the jump's midpoint, where the gap itself stands (atelier's floor draws a 1 m box there), and takes slot 2",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.rim",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "rim"
+       },
+       {
+        "id": "platformer.platform.ridge",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "ridge"
+       },
+       {
+        "id": "platformer.hazard.rim>ridge:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "rim>ridge:jump"
+       },
+       {
+        "id": "platformer.checkpoint.l2.rim",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "rim",
+        "level": "l2"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "rim": {
+         "x": 0,
+         "z": 0
+        },
+        "ridge": {
+         "x": 4,
+         "z": 0
+        }
+       },
+       "links": {
+        "rim>ridge:jump": {
+         "from": "rim",
+         "to": "ridge"
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.rim",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "rim",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.platform.ridge",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "ridge",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 4,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.hazard.rim>ridge:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "ref": "rim>ridge:jump",
+        "variant": "gap",
+        "archetype": "prop.platformer.hazard.gap",
+        "position": {
+         "x": 2,
+         "z": 0
+        },
+        "span": {
+         "from": {
+          "x": 0,
+          "z": 0
+         },
+         "to": {
+          "x": 4,
+          "z": 0
+         }
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.rim",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "rim",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
+         "z": 2
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-cleanup-r5): the gap test's order, (p - b) + (d - e): two junctions 2 - 2^-52 m apart whose checkpoints hold the same offset (2, 2): the slot is skipped (the difference is under 2), never taken by ((p - b) + d) - e, which rounds to 2",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.east",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "east"
+       },
+       {
+        "id": "platformer.checkpoint.l2.east",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "east",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.platform.west",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "west"
+       },
+       {
+        "id": "platformer.checkpoint.l2.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l4.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l5.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l5"
+       },
+       {
+        "id": "platformer.checkpoint.l3.east",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "east",
+        "level": "l3"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "west": {
+         "x": 0,
+         "z": 0
+        },
+        "east": {
+         "x": 1.9999999999999998,
+         "z": 0
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.east",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "east",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 1.9999999999999998,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.east",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "east",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.platform.west",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "west",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
+         "z": -2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.west",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "west",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.east",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "east",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 4,
+         "z": -2
+        }
+       }
+      ],
+      "unplaced": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan place: settle (PL.core-cleanup-r5, cleanup line 98): the gap test's order on z, (p - b) + (d - e): two junctions 2 - 2^-52 m apart on z whose checkpoints hold the same offset (2, 2): the slot is skipped (the difference is under 2), never taken by ((p - b) + d) - e, which rounds to 2",
+   "steps": [
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.south",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "south"
+       },
+       {
+        "id": "platformer.checkpoint.l2.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l3"
+       },
+       {
+        "id": "platformer.checkpoint.l4.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l4"
+       },
+       {
+        "id": "platformer.checkpoint.l5.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l5"
+       },
+       {
+        "id": "platformer.platform.north",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "north"
+       },
+       {
+        "id": "platformer.checkpoint.l2.north",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "north",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.checkpoint.l3.north",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "north",
+        "level": "l3"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "south": {
+         "x": 0,
+         "z": 0
+        },
+        "north": {
+         "x": 0,
+         "z": 1.9999999999999998
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.south",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "south",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
+         "z": -2
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.south",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "south",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 2,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.platform.north",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "north",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 0,
+         "z": 1.9999999999999998
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.north",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "north",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 0,
+         "z": 4
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.north",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "north",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": -2,
+         "z": 4
         }
        }
       ],
@@ -5733,7 +7024,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -44.24533607681755,
+         "x": -43.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -5745,7 +7036,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -44.24533607681755,
+         "x": -43.24533607681755,
          "z": -48.614437585733896
         }
        },
@@ -5758,7 +7049,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -45.24533607681755,
-         "z": -47.614437585733896
+         "z": -46.614437585733896
         }
        },
        {
@@ -5770,7 +7061,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -45.24533607681755,
-         "z": -97.6144375857339
+         "z": -96.6144375857339
         }
        },
        {
@@ -5781,7 +7072,7 @@
         "level": "level_3",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -5794,7 +7085,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -95.24533607681755,
-         "z": -97.6144375857339
+         "z": -96.6144375857339
         }
        },
        {
@@ -5805,7 +7096,7 @@
         "level": "level_4",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -148.6144375857339
         }
        },
@@ -5818,7 +7109,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -95.24533607681755,
-         "z": -147.6144375857339
+         "z": -146.6144375857339
         }
        },
        {
@@ -5829,7 +7120,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -96.24533607681755,
+         "x": -97.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -5841,7 +7132,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -48.614437585733896
         }
        },
@@ -5853,7 +7144,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": 1.3855624142661043
         }
        },
@@ -5866,7 +7157,7 @@
         "level": "level_1",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -32.57866941015089,
+         "x": -31.578669410150887,
          "z": -113.6144375857339
         }
        },
@@ -5879,7 +7170,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -55.912002743484216,
+         "x": -54.912002743484216,
          "z": -33.614437585733896
         }
        },
@@ -5892,7 +7183,7 @@
         "level": "level_3",
         "archetype": "prop.platformer.goal.work",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -113.6144375857339
         }
        },
@@ -5905,7 +7196,7 @@
         "level": "level_4",
         "archetype": "prop.platformer.goal.work",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -133.6144375857339
         }
        },
@@ -5918,7 +7209,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -13.614437585733896
         }
        }
@@ -5992,7 +7283,7 @@
         "at": "lock_1",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -113.6144375857339
         }
        },
@@ -6004,7 +7295,7 @@
         "at": "lock_2",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -33.614437585733896
         }
        },
@@ -6016,7 +7307,7 @@
         "archetype": "item.puzzle.clue",
         "position": {
          "x": -83.57866941015088,
-         "z": -112.6144375857339
+         "z": -111.6144375857339
         }
        },
        {
@@ -6026,7 +7317,7 @@
         "ref": "carnet_mouille_notes_de_recherche",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -113.6144375857339
         }
        }
@@ -6223,7 +7514,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -83.6144375857339
         }
        },
@@ -6236,7 +7527,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -83.57866941015088,
-         "z": -82.6144375857339
+         "z": -81.6144375857339
         }
        },
        {
@@ -6247,7 +7538,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -55.912002743484216,
+         "x": -54.912002743484216,
          "z": -83.6144375857339
         }
        },
@@ -6259,7 +7550,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -84.57866941015088,
+         "x": -85.57866941015088,
          "z": -83.6144375857339
         }
        },
@@ -6283,7 +7574,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -63.614437585733896
         }
        },
@@ -6295,7 +7586,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -19.24533607681755,
+         "x": -18.24533607681755,
          "z": -113.6144375857339
         }
        },
@@ -6332,7 +7623,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -20.24533607681755,
-         "z": -112.6144375857339
+         "z": -111.6144375857339
         }
        },
        {
@@ -6343,7 +7634,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -21.24533607681755,
+         "x": -22.24533607681755,
          "z": -113.6144375857339
         }
        },
@@ -6367,7 +7658,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5.912002743484216,
+         "x": -4.912002743484216,
          "z": -133.6144375857339
         }
        },
@@ -6379,7 +7670,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -63.614437585733896
         }
        },
@@ -6392,7 +7683,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -70.24533607681755,
-         "z": -62.614437585733896
+         "z": -61.614437585733896
         }
        },
        {
@@ -6416,7 +7707,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -6.912002743484216,
-         "z": -132.6144375857339
+         "z": -131.6144375857339
         }
        },
        {
@@ -6427,7 +7718,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -7.912002743484216,
+         "x": -8.912002743484216,
          "z": -133.6144375857339
         }
        },
@@ -6439,7 +7730,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -33.614437585733896
         }
        },
@@ -6452,7 +7743,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -56.912002743484216,
-         "z": -82.6144375857339
+         "z": -81.6144375857339
         }
        },
        {
@@ -6463,7 +7754,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -33.614437585733896
         }
        },
@@ -6487,7 +7778,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -83.6144375857339
         }
        },
@@ -6500,7 +7791,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -83.57866941015088,
-         "z": -32.614437585733896
+         "z": -31.614437585733896
         }
        },
        {
@@ -6511,7 +7802,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -55.912002743484216,
+         "x": -54.912002743484216,
          "z": -113.6144375857339
         }
        },
@@ -6524,7 +7815,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -6.912002743484216,
-         "z": -134.6144375857339
+         "z": -135.6144375857339
         }
        },
        {
@@ -6535,7 +7826,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -13.614437585733896
         }
        },
@@ -6547,7 +7838,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -71.24533607681755,
+         "x": -72.24533607681755,
          "z": -63.614437585733896
         }
        },
@@ -6559,7 +7850,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -84.57866941015088,
+         "x": -85.57866941015088,
          "z": -33.614437585733896
         }
        },
@@ -6572,7 +7863,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -56.912002743484216,
-         "z": -112.6144375857339
+         "z": -111.6144375857339
         }
        },
        {
@@ -6584,7 +7875,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -70.24533607681755,
-         "z": -64.6144375857339
+         "z": -65.6144375857339
         }
        },
        {
@@ -6608,7 +7899,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -83.57866941015088,
-         "z": -84.6144375857339
+         "z": -85.6144375857339
         }
        },
        {
@@ -6619,7 +7910,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -55.912002743484216,
+         "x": -54.912002743484216,
          "z": -33.614437585733896
         }
        },
@@ -6632,7 +7923,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -56.912002743484216,
-         "z": -32.614437585733896
+         "z": -31.614437585733896
         }
        },
        {
@@ -6644,7 +7935,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -70.24533607681755,
-         "z": -12.614437585733896
+         "z": -11.614437585733896
         }
        },
        {
@@ -6667,7 +7958,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -57.912002743484216,
+         "x": -58.912002743484216,
          "z": -33.614437585733896
         }
        },
@@ -6680,7 +7971,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -83.57866941015088,
-         "z": -34.614437585733896
+         "z": -35.614437585733896
         }
        },
        {
@@ -6691,8 +7982,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5.912002743484216,
-         "z": -132.6144375857339
+         "x": -4.912002743484216,
+         "z": -131.6144375857339
         }
        },
        {
@@ -6703,8 +7994,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -82.57866941015088,
-         "z": -32.614437585733896
+         "x": -81.57866941015088,
+         "z": -31.614437585733896
         }
        },
        {
@@ -6715,7 +8006,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -57.912002743484216,
+         "x": -58.912002743484216,
          "z": -113.6144375857339
         }
        },
@@ -6739,8 +8030,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -84.57866941015088,
-         "z": -32.614437585733896
+         "x": -85.57866941015088,
+         "z": -31.614437585733896
         }
        },
        {
@@ -6751,7 +8042,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -19.24533607681755,
+         "x": -18.24533607681755,
          "z": -133.6144375857339
         }
        },
@@ -6764,7 +8055,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -70.24533607681755,
-         "z": -32.614437585733896
+         "z": -31.614437585733896
         }
        },
        {
@@ -6775,8 +8066,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -7.912002743484216,
-         "z": -132.6144375857339
+         "x": -8.912002743484216,
+         "z": -131.6144375857339
         }
        },
        {
@@ -6788,7 +8079,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -56.912002743484216,
-         "z": -34.614437585733896
+         "z": -35.614437585733896
         }
        },
        {
@@ -6799,8 +8090,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -7.912002743484216,
-         "z": -134.6144375857339
+         "x": -8.912002743484216,
+         "z": -135.6144375857339
         }
        },
        {
@@ -6811,8 +8102,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5.912002743484216,
-         "z": -134.6144375857339
+         "x": -4.912002743484216,
+         "z": -135.6144375857339
         }
        },
        {
@@ -6823,8 +8114,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -84.57866941015088,
-         "z": -34.614437585733896
+         "x": -85.57866941015088,
+         "z": -35.614437585733896
         }
        },
        {
@@ -6836,7 +8127,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -56.912002743484216,
-         "z": -114.6144375857339
+         "z": -115.6144375857339
         }
        },
        {
@@ -6859,7 +8150,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -4.912002743484216,
+         "x": -2.9120027434842157,
          "z": -133.6144375857339
         }
        },
@@ -6883,8 +8174,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -55.912002743484216,
-         "z": -32.614437585733896
+         "x": -54.912002743484216,
+         "z": -31.614437585733896
         }
        },
        {
@@ -6895,8 +8186,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -55.912002743484216,
-         "z": -112.6144375857339
+         "x": -54.912002743484216,
+         "z": -111.6144375857339
         }
        },
        {
@@ -6908,7 +8199,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -70.24533607681755,
-         "z": -82.6144375857339
+         "z": -81.6144375857339
         }
        },
        {
@@ -6919,7 +8210,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -71.24533607681755,
+         "x": -72.24533607681755,
          "z": -33.614437585733896
         }
        },
@@ -6931,7 +8222,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -32.57866941015089,
+         "x": -31.578669410150887,
          "z": -133.6144375857339
         }
        },
@@ -6943,7 +8234,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -57.912002743484216,
+         "x": -58.912002743484216,
          "z": -83.6144375857339
         }
        },
@@ -6956,7 +8247,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": -6.912002743484216,
-         "z": -131.6144375857339
+         "z": -129.6144375857339
         }
        },
        {
@@ -6967,8 +8258,8 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -82.57866941015088,
-         "z": -82.6144375857339
+         "x": -81.57866941015088,
+         "z": -81.6144375857339
         }
        },
        {
@@ -6979,7 +8270,7 @@
         "at": "thistlecombe",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -32.57866941015089,
+         "x": -31.578669410150887,
          "z": -113.6144375857339
         }
        }
@@ -7180,7 +8471,7 @@
         "level": "a.b",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 2,
+         "x": -1,
          "z": 2
         }
        },
@@ -7192,7 +8483,7 @@
         "level": "a",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 4,
+         "x": 5,
          "z": 4
         }
        },
@@ -7204,7 +8495,7 @@
         "level": "a.b.c",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 10,
+         "x": 11,
          "z": 10
         }
        },
@@ -7217,7 +8508,7 @@
         "level": "a.b",
         "archetype": "prop.platformer.goal.place",
         "position": {
-         "x": 6,
+         "x": 7,
          "z": 6
         }
        },
@@ -7230,7 +8521,7 @@
         "level": "a",
         "archetype": "prop.platformer.goal.place",
         "position": {
-         "x": 8,
+         "x": 9,
          "z": 8
         }
        },
@@ -7244,7 +8535,7 @@
         "archetype": "prop.platformer.goal.place",
         "position": {
          "x": 5,
-         "z": 7
+         "z": 8
         }
        }
       ],
@@ -7482,7 +8773,7 @@
         "at": "lock",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 12.5,
+         "x": 13.5,
          "z": 3.25
         }
        }
@@ -7659,7 +8950,7 @@
         "at": "yard",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 0
         }
        },
@@ -7672,7 +8963,7 @@
         "archetype": "item.platformer.collectible",
         "position": {
          "x": 10,
-         "z": 1
+         "z": 2
         }
        },
        {
@@ -7974,7 +9265,7 @@
         "at": "lock",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 12.5,
+         "x": 13.5,
          "z": 3.25
         }
        },
@@ -7987,7 +9278,7 @@
         "archetype": "prop.puzzle.block",
         "position": {
          "x": 11.5,
-         "z": 4.25
+         "z": 5.25
         }
        },
        {
@@ -7998,7 +9289,7 @@
         "at": "barrel_1",
         "archetype": "prop.puzzle.switch",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        },
@@ -8229,7 +9520,7 @@
      },
      "expect": {
       "offset": {
-       "x": 1,
+       "x": 2,
        "z": 0
       }
      }
@@ -8247,7 +9538,7 @@
      "expect": {
       "offset": {
        "x": 0,
-       "z": 1
+       "z": 2
       }
      }
     }
@@ -8263,7 +9554,7 @@
      },
      "expect": {
       "offset": {
-       "x": -1,
+       "x": -2,
        "z": 0
       }
      }
@@ -8281,7 +9572,7 @@
      "expect": {
       "offset": {
        "x": 0,
-       "z": -1
+       "z": -2
       }
      }
     }
@@ -8297,8 +9588,8 @@
      },
      "expect": {
       "offset": {
-       "x": 1,
-       "z": 1
+       "x": 2,
+       "z": 2
       }
      }
     }
@@ -8314,8 +9605,8 @@
      },
      "expect": {
       "offset": {
-       "x": -1,
-       "z": 1
+       "x": -2,
+       "z": 2
       }
      }
     }
@@ -8331,8 +9622,8 @@
      },
      "expect": {
       "offset": {
-       "x": -1,
-       "z": -1
+       "x": -2,
+       "z": -2
       }
      }
     }
@@ -8348,8 +9639,8 @@
      },
      "expect": {
       "offset": {
-       "x": 1,
-       "z": -1
+       "x": 2,
+       "z": -2
       }
      }
     }
@@ -8365,7 +9656,7 @@
      },
      "expect": {
       "offset": {
-       "x": 2,
+       "x": 4,
        "z": 0
       }
      }
@@ -8382,8 +9673,8 @@
      },
      "expect": {
       "offset": {
-       "x": 2,
-       "z": -2
+       "x": 4,
+       "z": -4
       }
      }
     }
@@ -8399,7 +9690,7 @@
      },
      "expect": {
       "offset": {
-       "x": 3,
+       "x": 6,
        "z": 0
       }
      }
@@ -8432,12 +9723,12 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": -20.74533607681755,
+         "x": -21.24533607681755,
          "z": -73.6144375857339
         },
         "extent": {
          "min": {
-          "x": -98.24533607681755,
+          "x": -99.24533607681755,
           "z": -150.6144375857339
          },
          "max": {
@@ -9787,7 +11078,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -44.24533607681755,
+         "x": -43.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -9799,7 +11090,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -44.24533607681755,
+         "x": -43.24533607681755,
          "z": -48.614437585733896
         }
        },
@@ -9812,7 +11103,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -45.24533607681755,
-         "z": -47.614437585733896
+         "z": -46.614437585733896
         }
        },
        {
@@ -9824,7 +11115,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -45.24533607681755,
-         "z": -97.6144375857339
+         "z": -96.6144375857339
         }
        },
        {
@@ -9835,7 +11126,7 @@
         "level": "level_3",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -9848,7 +11139,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -95.24533607681755,
-         "z": -97.6144375857339
+         "z": -96.6144375857339
         }
        },
        {
@@ -9859,7 +11150,7 @@
         "level": "level_4",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -148.6144375857339
         }
        },
@@ -9872,7 +11163,7 @@
         "archetype": "prop.platformer.checkpoint",
         "position": {
          "x": -95.24533607681755,
-         "z": -147.6144375857339
+         "z": -146.6144375857339
         }
        },
        {
@@ -9883,7 +11174,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -96.24533607681755,
+         "x": -97.24533607681755,
          "z": -98.6144375857339
         }
        },
@@ -9895,7 +11186,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": -48.614437585733896
         }
        },
@@ -9907,7 +11198,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": -94.24533607681755,
+         "x": -93.24533607681755,
          "z": 1.3855624142661043
         }
        },
@@ -9920,7 +11211,7 @@
         "level": "level_1",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -32.57866941015089,
+         "x": -31.578669410150887,
          "z": -113.6144375857339
         }
        },
@@ -9933,7 +11224,7 @@
         "level": "level_2",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -55.912002743484216,
+         "x": -54.912002743484216,
          "z": -33.614437585733896
         }
        },
@@ -9946,7 +11237,7 @@
         "level": "level_3",
         "archetype": "prop.platformer.goal.work",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -113.6144375857339
         }
        },
@@ -9959,7 +11250,7 @@
         "level": "level_4",
         "archetype": "prop.platformer.goal.work",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -133.6144375857339
         }
        },
@@ -9972,7 +11263,7 @@
         "level": "level_5",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -13.614437585733896
         }
        }
@@ -10008,7 +11299,7 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": -76.41200274348421,
+         "x": -75.91200274348421,
          "z": -73.6144375857339
         },
         "extent": {
@@ -10017,7 +11308,7 @@
           "z": -115.6144375857339
          },
          "max": {
-          "x": -67.24533607681755,
+          "x": -66.24533607681755,
           "z": -31.614437585733896
          }
         }
@@ -10069,7 +11360,7 @@
         "at": "lock_1",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -113.6144375857339
         }
        },
@@ -10081,7 +11372,7 @@
         "at": "lock_2",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": -82.57866941015088,
+         "x": -81.57866941015088,
          "z": -33.614437585733896
         }
        },
@@ -10093,7 +11384,7 @@
         "archetype": "item.puzzle.clue",
         "position": {
          "x": -83.57866941015088,
-         "z": -112.6144375857339
+         "z": -111.6144375857339
         }
        },
        {
@@ -10103,7 +11394,7 @@
         "ref": "carnet_mouille_notes_de_recherche",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": -69.24533607681755,
+         "x": -68.24533607681755,
          "z": -113.6144375857339
         }
        }
@@ -10153,7 +11444,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -10163,7 +11454,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -10266,8 +11557,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -10275,8 +11566,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -10356,7 +11647,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 0
         }
        },
@@ -10368,7 +11659,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 10
         }
        },
@@ -10381,7 +11672,7 @@
         "level": "l1",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": 17,
+         "x": 18,
          "z": 4
         }
        },
@@ -10394,7 +11685,7 @@
         "archetype": "item.platformer.collectible",
         "position": {
          "x": 12,
-         "z": 11
+         "z": 12
         }
        },
        {
@@ -10415,7 +11706,7 @@
         "ref": "coin_c",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 19,
+         "x": 20,
          "z": -2
         }
        }
@@ -10677,8 +11968,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -10686,8 +11977,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -10726,7 +12017,7 @@
         "at": "loft",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        },
@@ -10738,7 +12029,7 @@
         "archetype": "item.puzzle.clue",
         "position": {
          "x": -6,
-         "z": 9
+         "z": 10
         }
        },
        {
@@ -10749,7 +12040,7 @@
         "at": "crate_1",
         "archetype": "prop.puzzle.block",
         "position": {
-         "x": 12.5,
+         "x": 13.5,
          "z": 3.25
         }
        },
@@ -11035,7 +12326,7 @@
         "at": "ashby",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        }
@@ -11129,7 +12420,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 0
           }
          },
@@ -11141,7 +12432,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 10
           }
          },
@@ -11154,7 +12445,7 @@
           "level": "l1",
           "archetype": "prop.platformer.goal.home",
           "position": {
-           "x": 17,
+           "x": 18,
            "z": 4
           }
          },
@@ -11167,7 +12458,7 @@
           "archetype": "item.platformer.collectible",
           "position": {
            "x": 12,
-           "z": 11
+           "z": 12
           }
          },
          {
@@ -11188,7 +12479,7 @@
           "ref": "coin_c",
           "archetype": "item.platformer.collectible",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -11220,8 +12511,8 @@
           "ref": "course",
           "archetype": "prop.platformer.ground",
           "position": {
-           "x": 8.5,
-           "z": 5.5
+           "x": 9,
+           "z": 6
           },
           "extent": {
            "min": {
@@ -11229,8 +12520,8 @@
             "z": -2
            },
            "max": {
-            "x": 19,
-            "z": 13
+            "x": 20,
+            "z": 14
            }
           }
          }
@@ -11323,8 +12614,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -11332,8 +12623,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -11413,7 +12704,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 0
         }
        },
@@ -11425,7 +12716,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 10
         }
        },
@@ -11438,7 +12729,7 @@
         "level": "l1",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": 17,
+         "x": 18,
          "z": 4
         }
        },
@@ -11451,7 +12742,7 @@
         "archetype": "item.platformer.collectible",
         "position": {
          "x": 12,
-         "z": 11
+         "z": 12
         }
        },
        {
@@ -11472,7 +12763,7 @@
         "ref": "coin_c",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 19,
+         "x": 20,
          "z": -2
         }
        }
@@ -11537,7 +12828,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -11547,7 +12838,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -11673,8 +12964,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -11682,8 +12973,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -11763,7 +13054,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 0
         }
        },
@@ -11775,7 +13066,7 @@
         "level": "l1",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 13,
+         "x": 14,
          "z": 10
         }
        },
@@ -11788,7 +13079,7 @@
         "level": "l1",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": 17,
+         "x": 18,
          "z": 4
         }
        },
@@ -11801,7 +13092,7 @@
         "archetype": "item.platformer.collectible",
         "position": {
          "x": 12,
-         "z": 11
+         "z": 12
         }
        },
        {
@@ -11822,7 +13113,7 @@
         "ref": "coin_c",
         "archetype": "item.platformer.collectible",
         "position": {
-         "x": 19,
+         "x": 20,
          "z": -2
         }
        }
@@ -11840,6 +13131,414 @@
        },
        {
         "id": "platformer.collectible.coin_e",
+        "reason": "off-ground"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan ground: the ground (PL.core-junction-checkpoint-spacing): junction clusters settled by the stated gap, a platform and six checkpoints, a platform 2.5 m off and its two, a ledge and six goals, and the assistant's coin at the junction, all on the ground the plan states; its coin a metre past the edge reported off-ground, never floated",
+   "steps": [
+    {
+     "call": "genrePieces.ground",
+     "args": {
+      "genre": "platformer",
+      "world": {
+       "entities": {
+        "genrePieces": [
+         {
+          "id": "platformer.collectible.coin_at",
+          "module": "platformer",
+          "kind": "collectible",
+          "ref": "coin_at",
+          "at": "start"
+         },
+         {
+          "id": "platformer.collectible.coin_out",
+          "module": "platformer",
+          "kind": "collectible",
+          "ref": "coin_out",
+          "position": {
+           "x": 18,
+           "z": 4.25
+          }
+         }
+        ]
+       }
+      },
+      "course": {
+       "places": [
+        {
+         "id": "start",
+         "kind": "junction",
+         "label": "start",
+         "position": {
+          "x": 10.5,
+          "z": 4.25
+         }
+        },
+        {
+         "id": "mouth",
+         "kind": "junction",
+         "label": "mouth",
+         "position": {
+          "x": 13,
+          "z": 4.25
+         }
+        },
+        {
+         "id": "door",
+         "kind": "lot",
+         "label": "1 Start Lane",
+         "position": {
+          "x": 10.5,
+          "z": 12.25
+         }
+        }
+       ],
+       "links": [
+        {
+         "from": "start",
+         "to": "mouth",
+         "mode": "walk",
+         "cost": 3
+        },
+        {
+         "from": "start",
+         "to": "door",
+         "mode": "walk",
+         "cost": 8
+        }
+       ],
+       "levels": [
+        {
+         "id": "l1",
+         "order": 1,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start",
+          "mouth"
+         ],
+         "par": 4
+        },
+        {
+         "id": "l2",
+         "order": 2,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start",
+          "mouth"
+         ],
+         "par": 4
+        },
+        {
+         "id": "l3",
+         "order": 3,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start"
+         ],
+         "par": 4
+        },
+        {
+         "id": "l4",
+         "order": 4,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start"
+         ],
+         "par": 4
+        },
+        {
+         "id": "l5",
+         "order": 5,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start"
+         ],
+         "par": 4
+        },
+        {
+         "id": "l6",
+         "order": 6,
+         "start": "mouth",
+         "goal": "door",
+         "goalKind": "home",
+         "subject": null,
+         "checkpoints": [
+          "start"
+         ],
+         "par": 4
+        }
+       ]
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 11.75,
+         "z": 8.25
+        },
+        "extent": {
+         "min": {
+          "x": 6.5,
+          "z": 0.25
+         },
+         "max": {
+          "x": 17,
+          "z": 16.25
+         }
+        }
+       }
+      ],
+      "pieces": [
+       {
+        "id": "platformer.platform.start",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "start",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 10.5,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.platform.mouth",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "mouth",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 13,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.ledge.door",
+        "module": "platformer",
+        "kind": "ledge",
+        "ref": "door",
+        "archetype": "prop.platformer.ledge",
+        "position": {
+         "x": 10.5,
+         "z": 12.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l1.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l1",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 10.5,
+         "z": 6.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l1.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l1",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 15,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 8.5,
+         "z": 4.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l2.mouth",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "mouth",
+        "level": "l2",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 13,
+         "z": 6.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l3.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l3",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 10.5,
+         "z": 2.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l4.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l4",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 8.5,
+         "z": 6.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l5.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l5",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 8.5,
+         "z": 2.25
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l6.start",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "start",
+        "level": "l6",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 12.5,
+         "z": 2.25
+        }
+       },
+       {
+        "id": "platformer.goal.l1",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l1",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 12.5,
+         "z": 12.25
+        }
+       },
+       {
+        "id": "platformer.goal.l2",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l2",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 10.5,
+         "z": 14.25
+        }
+       },
+       {
+        "id": "platformer.goal.l3",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l3",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 8.5,
+         "z": 12.25
+        }
+       },
+       {
+        "id": "platformer.goal.l4",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l4",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 10.5,
+         "z": 10.25
+        }
+       },
+       {
+        "id": "platformer.goal.l5",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l5",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 12.5,
+         "z": 14.25
+        }
+       },
+       {
+        "id": "platformer.goal.l6",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "door",
+        "variant": "home",
+        "level": "l6",
+        "archetype": "prop.platformer.goal.home",
+        "position": {
+         "x": 8.5,
+         "z": 14.25
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_at",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_at",
+        "at": "start",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 10.5,
+         "z": 8.25
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "platformer.collectible.coin_out",
         "reason": "off-ground"
        }
       ]
@@ -12055,7 +13754,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -12065,7 +13764,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -12124,7 +13823,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -12134,7 +13833,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -12235,7 +13934,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 0
             }
            },
@@ -12247,7 +13946,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 10
             }
            },
@@ -12260,7 +13959,7 @@
             "level": "l1",
             "archetype": "prop.platformer.goal.home",
             "position": {
-             "x": 17,
+             "x": 18,
              "z": 4
             }
            },
@@ -12273,7 +13972,7 @@
             "archetype": "item.platformer.collectible",
             "position": {
              "x": 12,
-             "z": 11
+             "z": 12
             }
            },
            {
@@ -12294,7 +13993,7 @@
             "ref": "coin_c",
             "archetype": "item.platformer.collectible",
             "position": {
-             "x": 19,
+             "x": 20,
              "z": -2
             }
            },
@@ -12326,8 +14025,8 @@
             "ref": "course",
             "archetype": "prop.platformer.ground",
             "position": {
-             "x": 8.5,
-             "z": 5.5
+             "x": 9,
+             "z": 6
             },
             "extent": {
              "min": {
@@ -12335,8 +14034,8 @@
               "z": -2
              },
              "max": {
-              "x": 19,
-              "z": 13
+              "x": 20,
+              "z": 14
              }
             }
            }
@@ -12508,7 +14207,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 0
           }
          },
@@ -12520,7 +14219,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 10
           }
          },
@@ -12533,7 +14232,7 @@
           "level": "l1",
           "archetype": "prop.platformer.goal.home",
           "position": {
-           "x": 17,
+           "x": 18,
            "z": 4
           }
          },
@@ -12546,7 +14245,7 @@
           "archetype": "item.platformer.collectible",
           "position": {
            "x": 12,
-           "z": 11
+           "z": 12
           }
          },
          {
@@ -12567,7 +14266,7 @@
           "ref": "coin_c",
           "archetype": "item.platformer.collectible",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -12599,8 +14298,8 @@
           "ref": "course",
           "archetype": "prop.platformer.ground",
           "position": {
-           "x": 8.5,
-           "z": 5.5
+           "x": 9,
+           "z": 6
           },
           "extent": {
            "min": {
@@ -12608,8 +14307,8 @@
             "z": -2
            },
            "max": {
-            "x": 19,
-            "z": 13
+            "x": 20,
+            "z": 14
            }
           }
          }
@@ -12702,7 +14401,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 0
           }
          },
@@ -12714,7 +14413,7 @@
           "level": "l1",
           "archetype": "prop.platformer.checkpoint",
           "position": {
-           "x": 13,
+           "x": 14,
            "z": 10
           }
          },
@@ -12727,7 +14426,7 @@
           "level": "l1",
           "archetype": "prop.platformer.goal.home",
           "position": {
-           "x": 17,
+           "x": 18,
            "z": 4
           }
          },
@@ -12740,7 +14439,7 @@
           "archetype": "item.platformer.collectible",
           "position": {
            "x": 12,
-           "z": 11
+           "z": 12
           }
          },
          {
@@ -12761,7 +14460,7 @@
           "ref": "coin_c",
           "archetype": "item.platformer.collectible",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -12793,8 +14492,8 @@
           "ref": "course",
           "archetype": "prop.platformer.ground",
           "position": {
-           "x": 8.5,
-           "z": 5.5
+           "x": 9,
+           "z": 6
           },
           "extent": {
            "min": {
@@ -12802,8 +14501,8 @@
             "z": -2
            },
            "max": {
-            "x": 19,
-            "z": 13
+            "x": 20,
+            "z": 14
            }
           }
          }
@@ -12894,7 +14593,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 0
             }
            },
@@ -12906,7 +14605,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 10
             }
            },
@@ -12919,7 +14618,7 @@
             "level": "l1",
             "archetype": "prop.platformer.goal.home",
             "position": {
-             "x": 17,
+             "x": 18,
              "z": 4
             }
            },
@@ -12932,7 +14631,7 @@
             "archetype": "item.platformer.collectible",
             "position": {
              "x": 12,
-             "z": 11
+             "z": 12
             }
            },
            {
@@ -12953,7 +14652,7 @@
             "ref": "coin_c",
             "archetype": "item.platformer.collectible",
             "position": {
-             "x": 19,
+             "x": 20,
              "z": -2
             }
            },
@@ -12985,8 +14684,8 @@
             "ref": "course",
             "archetype": "prop.platformer.ground",
             "position": {
-             "x": 8.5,
-             "z": 5.5
+             "x": 9,
+             "z": 6
             },
             "extent": {
              "min": {
@@ -12994,8 +14693,8 @@
               "z": -2
              },
              "max": {
-              "x": 19,
-              "z": 13
+              "x": 20,
+              "z": 14
              }
             }
            }
@@ -13470,7 +15169,7 @@
             "at": "loft",
             "archetype": "item.puzzle.key",
             "position": {
-             "x": -5,
+             "x": -4,
              "z": 8
             }
            },
@@ -13482,7 +15181,7 @@
             "archetype": "item.puzzle.clue",
             "position": {
              "x": -6,
-             "z": 9
+             "z": 10
             }
            },
            {
@@ -13493,7 +15192,7 @@
             "at": "crate_1",
             "archetype": "prop.puzzle.block",
             "position": {
-             "x": 12.5,
+             "x": 13.5,
              "z": 3.25
             }
            },
@@ -13523,8 +15222,8 @@
             "ref": "puzzle",
             "archetype": "prop.puzzle.ground",
             "position": {
-             "x": 3.25,
-             "z": 6.125
+             "x": 3.75,
+             "z": 6.625
             },
             "extent": {
              "min": {
@@ -13532,8 +15231,8 @@
               "z": 1.25
              },
              "max": {
-              "x": 14.5,
-              "z": 11
+              "x": 15.5,
+              "z": 12
              }
             }
            }
@@ -13775,7 +15474,7 @@
           "at": "loft",
           "archetype": "item.puzzle.key",
           "position": {
-           "x": -5,
+           "x": -4,
            "z": 8
           }
          },
@@ -13787,7 +15486,7 @@
           "archetype": "item.puzzle.clue",
           "position": {
            "x": -6,
-           "z": 9
+           "z": 10
           }
          },
          {
@@ -13798,7 +15497,7 @@
           "at": "crate_1",
           "archetype": "prop.puzzle.block",
           "position": {
-           "x": 12.5,
+           "x": 13.5,
            "z": 3.25
           }
          },
@@ -13828,8 +15527,8 @@
           "ref": "puzzle",
           "archetype": "prop.puzzle.ground",
           "position": {
-           "x": 3.25,
-           "z": 6.125
+           "x": 3.75,
+           "z": 6.625
           },
           "extent": {
            "min": {
@@ -13837,8 +15536,8 @@
             "z": 1.25
            },
            "max": {
-            "x": 14.5,
-            "z": 11
+            "x": 15.5,
+            "z": 12
            }
           }
          }
@@ -14041,7 +15740,7 @@
           "at": "loft",
           "archetype": "item.puzzle.key",
           "position": {
-           "x": -5,
+           "x": -4,
            "z": 8
           }
          },
@@ -14053,7 +15752,7 @@
           "archetype": "item.puzzle.clue",
           "position": {
            "x": -6,
-           "z": 9
+           "z": 10
           }
          },
          {
@@ -14064,7 +15763,7 @@
           "at": "crate_1",
           "archetype": "prop.puzzle.block",
           "position": {
-           "x": 12.5,
+           "x": 13.5,
            "z": 3.25
           }
          },
@@ -14094,8 +15793,8 @@
           "ref": "puzzle",
           "archetype": "prop.puzzle.ground",
           "position": {
-           "x": 3.25,
-           "z": 6.125
+           "x": 3.75,
+           "z": 6.625
           },
           "extent": {
            "min": {
@@ -14103,8 +15802,8 @@
             "z": 1.25
            },
            "max": {
-            "x": 14.5,
-            "z": 11
+            "x": 15.5,
+            "z": 12
            }
           }
          }
@@ -14154,7 +15853,7 @@
             "at": "loft",
             "archetype": "item.puzzle.key",
             "position": {
-             "x": -5,
+             "x": -4,
              "z": 8
             }
            },
@@ -14166,7 +15865,7 @@
             "archetype": "item.puzzle.clue",
             "position": {
              "x": -6,
-             "z": 9
+             "z": 10
             }
            },
            {
@@ -14177,7 +15876,7 @@
             "at": "crate_1",
             "archetype": "prop.puzzle.block",
             "position": {
-             "x": 12.5,
+             "x": 13.5,
              "z": 3.25
             }
            },
@@ -14207,8 +15906,8 @@
             "ref": "puzzle",
             "archetype": "prop.puzzle.ground",
             "position": {
-             "x": 3.25,
-             "z": 6.125
+             "x": 3.75,
+             "z": 6.625
             },
             "extent": {
              "min": {
@@ -14216,8 +15915,8 @@
               "z": 1.25
              },
              "max": {
-              "x": 14.5,
-              "z": 11
+              "x": 15.5,
+              "z": 12
              }
             }
            }
@@ -14345,7 +16044,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -14355,7 +16054,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -14437,7 +16136,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -14447,7 +16146,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -14571,7 +16270,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 0
             }
            },
@@ -14583,7 +16282,7 @@
             "level": "l1",
             "archetype": "prop.platformer.checkpoint",
             "position": {
-             "x": 13,
+             "x": 14,
              "z": 10
             }
            },
@@ -14596,7 +16295,7 @@
             "level": "l1",
             "archetype": "prop.platformer.goal.home",
             "position": {
-             "x": 17,
+             "x": 18,
              "z": 4
             }
            },
@@ -14609,7 +16308,7 @@
             "archetype": "item.platformer.collectible",
             "position": {
              "x": 12,
-             "z": 11
+             "z": 12
             }
            },
            {
@@ -14630,7 +16329,7 @@
             "ref": "coin_c",
             "archetype": "item.platformer.collectible",
             "position": {
-             "x": 19,
+             "x": 20,
              "z": -2
             }
            },
@@ -14662,8 +16361,8 @@
             "ref": "course",
             "archetype": "prop.platformer.ground",
             "position": {
-             "x": 8.5,
-             "z": 5.5
+             "x": 9,
+             "z": 6
             },
             "extent": {
              "min": {
@@ -14671,8 +16370,8 @@
               "z": -2
              },
              "max": {
-              "x": 19,
-              "z": 13
+              "x": 20,
+              "z": 14
              }
             }
            }
@@ -14800,7 +16499,7 @@
           "kind": "collectible",
           "ref": "coin_c",
           "position": {
-           "x": 19,
+           "x": 20,
            "z": -2
           }
          },
@@ -14810,7 +16509,7 @@
           "kind": "collectible",
           "ref": "coin_d",
           "position": {
-           "x": 20,
+           "x": 21,
            "z": 0
           }
          },
@@ -14860,8 +16559,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 185.180593934164,
-         "z": 174.55375315575913
+         "x": 185.680593934164,
+         "z": 175.05375315575913
         },
         "extent": {
          "min": {
@@ -14869,8 +16568,8 @@
           "z": 155.8448734567901
          },
          "max": {
-          "x": 200.20173235001906,
-          "z": 193.2626328547281
+          "x": 201.20173235001906,
+          "z": 194.2626328547281
          }
         }
        }
@@ -14921,7 +16620,7 @@
         "at": "lock_1",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 173.15945551830893,
+         "x": 174.15945551830893,
          "z": 190.2626328547281
         }
        },
@@ -14933,7 +16632,7 @@
         "at": "lock_2",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 198.20173235001906,
+         "x": 199.20173235001906,
          "z": 175.33587881338983
         }
        },
@@ -14945,7 +16644,7 @@
         "archetype": "item.puzzle.clue",
         "position": {
          "x": 172.15945551830893,
-         "z": 191.2626328547281
+         "z": 192.2626328547281
         }
        },
        {
@@ -14955,7 +16654,7 @@
         "ref": "carnet_mouille_notes_de_recherche",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": 181.32955144032923,
+         "x": 182.32955144032923,
          "z": 157.8448734567901
         }
        }
@@ -14980,8 +16679,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -14989,8 +16688,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -15006,7 +16705,7 @@
        {
         "id": "corner",
         "spot": {
-         "x": 19000,
+         "x": 20000,
          "z": -2000
         }
        },
@@ -15020,7 +16719,7 @@
        {
         "id": "just_off",
         "spot": {
-         "x": 19001,
+         "x": 20001,
          "z": 0
         }
        },
@@ -15050,7 +16749,7 @@
        {
         "id": "corner",
         "spot": {
-         "x": 19000,
+         "x": 20000,
          "z": -2000
         }
        },
@@ -15091,8 +16790,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -15100,8 +16799,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -15117,8 +16816,8 @@
        {
         "id": "far_corner",
         "spot": {
-         "x": 14500,
-         "z": 11000
+         "x": 15500,
+         "z": 12000
         }
        },
        {
@@ -15154,8 +16853,8 @@
        {
         "id": "far_corner",
         "spot": {
-         "x": 14500,
-         "z": 11000
+         "x": 15500,
+         "z": 12000
         }
        }
       ],
@@ -15253,8 +16952,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15262,8 +16961,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -15308,8 +17007,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15317,8 +17016,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        },
@@ -15329,8 +17028,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15338,8 +17037,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        },
@@ -15350,17 +17049,17 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
-          "x": 19,
+          "x": 20,
           "z": -2
          },
          "max": {
           "x": -2,
-          "z": 13
+          "z": 14
          }
         }
        },
@@ -15371,8 +17070,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15388,8 +17087,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15397,8 +17096,8 @@
           "z": -2
          },
          "max": {
-          "x": "19",
-          "z": 13
+          "x": "20",
+          "z": 14
          }
         }
        },
@@ -15445,8 +17144,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -15454,8 +17153,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        },
@@ -15553,8 +17252,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -15562,8 +17261,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -15680,8 +17379,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15689,8 +17388,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -15729,6 +17428,106 @@
        {
         "id": "bad",
         "reason": "invalid-position"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "genre-pieces/build-plan villagers: villagers (PL.core-junction-checkpoint-spacing): over the settled junction course's ground, a villager at the checkpoint settled furthest out, on the far edge and on the near corner comes in; a millimetre past the edge is off-ground",
+   "steps": [
+    {
+     "call": "genrePieces.levelVillagers",
+     "args": {
+      "genre": "platformer",
+      "ground": [
+       {
+        "id": "platformer.ground.course",
+        "module": "platformer",
+        "kind": "ground",
+        "ref": "course",
+        "archetype": "prop.platformer.ground",
+        "position": {
+         "x": 11.75,
+         "z": 8.25
+        },
+        "extent": {
+         "min": {
+          "x": 6.5,
+          "z": 0.25
+         },
+         "max": {
+          "x": 17,
+          "z": 16.25
+         }
+        }
+       }
+      ],
+      "villagers": [
+       {
+        "id": "at_checkpoint",
+        "spot": {
+         "x": 15000,
+         "z": 4250
+        }
+       },
+       {
+        "id": "far_edge",
+        "spot": {
+         "x": 17000,
+         "z": 4250
+        }
+       },
+       {
+        "id": "near_corner",
+        "spot": {
+         "x": 6500,
+         "z": 250
+        }
+       },
+       {
+        "id": "just_off",
+        "spot": {
+         "x": 17001,
+         "z": 4250
+        }
+       }
+      ]
+     },
+     "expect": {
+      "genre": "platformer",
+      "grounded": true,
+      "ground": [
+       "platformer.ground.course"
+      ],
+      "villagers": [
+       {
+        "id": "at_checkpoint",
+        "spot": {
+         "x": 15000,
+         "z": 4250
+        }
+       },
+       {
+        "id": "far_edge",
+        "spot": {
+         "x": 17000,
+         "z": 4250
+        }
+       },
+       {
+        "id": "near_corner",
+        "spot": {
+         "x": 6500,
+         "z": 250
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "just_off",
+        "reason": "off-ground"
        }
       ]
      }
@@ -15785,8 +17584,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -15794,8 +17593,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -15831,8 +17630,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 185.180593934164,
-         "z": 174.55375315575913
+         "x": 185.680593934164,
+         "z": 175.05375315575913
         },
         "extent": {
          "min": {
@@ -15840,8 +17639,8 @@
           "z": 155.8448734567901
          },
          "max": {
-          "x": 200.20173235001906,
-          "z": 193.2626328547281
+          "x": 201.20173235001906,
+          "z": 194.2626328547281
          }
         }
        }
@@ -16017,8 +17816,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 185.180593934164,
-         "z": 174.55375315575913
+         "x": 185.680593934164,
+         "z": 175.05375315575913
         },
         "extent": {
          "min": {
@@ -16026,8 +17825,8 @@
           "z": 155.8448734567901
          },
          "max": {
-          "x": 200.20173235001906,
-          "z": 193.2626328547281
+          "x": 201.20173235001906,
+          "z": 194.2626328547281
          }
         }
        }
@@ -16186,8 +17985,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -16195,8 +17994,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -16235,8 +18034,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -16244,8 +18043,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -16255,14 +18054,14 @@
        "z": 0
       },
       "to": {
-       "x": 19000,
-       "z": 13000
+       "x": 20000,
+       "z": 14000
       }
      },
      "expect": {
       "to": {
-       "x": 19000,
-       "z": 13000
+       "x": 20000,
+       "z": 14000
       },
       "held": false
      }
@@ -16284,8 +18083,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -16293,8 +18092,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -16304,8 +18103,8 @@
        "z": 0
       },
       "to": {
-       "x": 19001,
-       "z": 13000
+       "x": 20001,
+       "z": 14000
       }
      },
      "expect": {
@@ -16334,8 +18133,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16343,8 +18142,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -16384,8 +18183,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16393,8 +18192,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        },
@@ -16455,8 +18254,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16464,8 +18263,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        },
@@ -16525,8 +18324,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16534,8 +18333,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -16593,8 +18392,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16602,8 +18401,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -16638,8 +18437,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 3.25,
-         "z": 6.125
+         "x": 3.75,
+         "z": 6.625
         },
         "extent": {
          "min": {
@@ -16647,8 +18446,8 @@
           "z": 1.25
          },
          "max": {
-          "x": 14.5,
-          "z": 11
+          "x": 15.5,
+          "z": 12
          }
         }
        }
@@ -16679,8 +18478,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -16688,8 +18487,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -16728,8 +18527,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 8.5,
-         "z": 5.5
+         "x": 9,
+         "z": 6
         },
         "extent": {
          "min": {
@@ -16737,8 +18536,8 @@
           "z": -2
          },
          "max": {
-          "x": 19,
-          "z": 13
+          "x": 20,
+          "z": 14
          }
         }
        }
@@ -16773,8 +18572,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 185.180593934164,
-         "z": 174.55375315575913
+         "x": 185.680593934164,
+         "z": 175.05375315575913
         },
         "extent": {
          "min": {
@@ -16782,8 +18581,8 @@
           "z": 155.8448734567901
          },
          "max": {
-          "x": 200.20173235001906,
-          "z": 193.2626328547281
+          "x": 201.20173235001906,
+          "z": 194.2626328547281
          }
         }
        }
@@ -16823,8 +18622,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 185.180593934164,
-         "z": 174.55375315575913
+         "x": 185.680593934164,
+         "z": 175.05375315575913
         },
         "extent": {
          "min": {
@@ -16832,8 +18631,8 @@
           "z": 155.8448734567901
          },
          "max": {
-          "x": 200.20173235001906,
-          "z": 193.2626328547281
+          "x": 201.20173235001906,
+          "z": 194.2626328547281
          }
         }
        }

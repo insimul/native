@@ -32,7 +32,7 @@
       "conformance/combat/feedback.json"
     ]
   },
-  "requires": [{ "id": "vitals" }, { "id": "inventory" }],
+  "requires": [{ "id": "vitals" }, { "id": "inventory", "when": { "parameter": "enemyLootDrops" } }],
   "variants": {
     "axis": "combatStyle",
     "default": "melee",
@@ -54,7 +54,8 @@
   "parameters": [
     { "id": "baseDamage", "type": "number", "maps": "CombatTuning.baseDamage", "source": "world" },
     { "id": "criticalChance", "type": "number", "min": 0, "max": 1, "maps": "CombatTuning.criticalChance", "source": "world" },
-    { "id": "deathAtZero", "type": "boolean", "maps": "CombatTuning.deathAtZero", "source": "world" }
+    { "id": "deathAtZero", "type": "boolean", "maps": "CombatTuning.deathAtZero", "source": "world" },
+    { "id": "enemyLootDrops", "type": "boolean", "default": true, "maps": "binding", "doc": "Whether a defeated enemy drops loot (catalog combat-enemy-loot-drops, conformance/combat/loot-drops.json). Loot lands in an inventory, so combat requires inventory only while this is on; false lets combat run in a game with no inventory, such as a fighting game. The binding passes it to rollLootDrop as enemyLootDrops on every kill: false drops no items and no gold and still raises enemy_defeated." }
   ],
   "extensionPoints": [
     { "id": "hostility", "kind": "prolog-facts", "signature": "hostile_to/2, effective_against/2 (combat-predicates.ts)" },

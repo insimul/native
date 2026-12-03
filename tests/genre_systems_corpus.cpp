@@ -1297,13 +1297,15 @@ void refusal_probes(Caller &c, const JsonValuePtr &slices, std::map<std::string,
 		probe(p, fails, "an input naming a fixture the file does not have is driven");
 	}
 	{
-		// The tables check can fail: a build-plan file whose settle step is not the contract's is caught.
+		// The tables check can fail: a build-plan file whose settle step is not the contract's is caught
+		// (one metre more than the contract's, whatever the pin states: 1 m until core 2c3afe9, 2 m since).
 		std::string diff;
 		try {
 			JsonValuePtr k = c.call("genrePieces.contract", Obj());
+			const JsonValue *step = k ? k->find("settleStepM") : nullptr;
 			Obj doc;
 			doc.put("placement", member(k, "placement", "genrePieces.contract"))
-			    .put("settle", Obj().put("stepM", make_number(2)).put("directions", member(k, "settleDirections", "genrePieces.contract")).v)
+			    .put("settle", Obj().put("stepM", make_number(step && step->is_number() ? step->number_value + 1 : 1)).put("directions", member(k, "settleDirections", "genrePieces.contract")).v)
 			    .put("ground", Obj().put("modules", member(k, "groundModules", "genrePieces.contract")).put("marginM", member(k, "groundMarginM", "genrePieces.contract")).v);
 			diff = build_plan_tables(c, *doc.v);
 		} catch (const std::exception &) {
@@ -1322,7 +1324,18 @@ void refusal_probes(Caller &c, const JsonValuePtr &slices, std::map<std::string,
 	}
 	probe(p, fails_as(c, "genrePieces.for", "{\"genre\":\"platformer\",\"course\":{\"places\":[],\"links\":[]}}", "[invalid-input]"), "a course missing its levels is not [invalid-input]");
 	probe(p, fails_as(c, "genrePieces.anchors", "{\"world\":5}", "[invalid-input]"), "a build world that is not an object is not [invalid-input]");
-	probe(p, fails_as(c, "genrePieces.place", "{\"genre\":\"puzzle\",\"pieces\":[],\"anchors\":{\"places\":{}}}", "[invalid-input]"), "anchors missing their tables are not [invalid-input]");
+	// Core reads a table that is absent as empty (`anchors?.[table] ?? {}`), and its own corpus states only the
+	// tables a case reads (since core 2c3afe9): a missing table is answered as an empty one, a null one refused.
+	{
+		const std::string piece = "\"pieces\":[{\"id\":\"puzzle.lock.hatch\",\"module\":\"puzzle\",\"kind\":\"lock\",\"ref\":\"hatch\",\"at\":\"crate_1\"}]";
+		auto absent = c.try_call("genrePieces.place", "{\"genre\":\"puzzle\"," + piece + ",\"anchors\":{\"places\":{}}}");
+		auto empty = c.try_call("genrePieces.place", "{\"genre\":\"puzzle\"," + piece + ",\"anchors\":{\"places\":{},\"containers\":{}}}");
+		auto held = c.try_call("genrePieces.place", "{\"genre\":\"puzzle\"," + piece + ",\"anchors\":{\"containers\":{\"crate_1\":{\"x\":3,\"z\":4}}}}");
+		probe(p, absent && empty && held && json_of(*absent) == json_of(*empty) && json_of(*absent) != json_of(*held)
+		             && json_of(*absent).find("\"table\":\"containers\"") != std::string::npos,
+		      "anchors missing a table are not read as that table empty (its piece left out for want of its anchor)");
+	}
+	probe(p, fails_as(c, "genrePieces.place", "{\"genre\":\"puzzle\",\"pieces\":[],\"anchors\":{\"places\":null}}", "[invalid-input]"), "an anchor table given null is not [invalid-input]");
 	probe(p, fails_as(c, "genrePieces.write", "{\"world\":{},\"plan\":{\"genre\":\"puzzle\",\"pieces\":[]}}", "[invalid-input]"), "a plan with no unplaced list is not [invalid-input]");
 	{
 		// The level's villagers (PL.core-recipe-level-villagers): an unknown genre and a villager standing off the

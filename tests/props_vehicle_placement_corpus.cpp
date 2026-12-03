@@ -15,6 +15,8 @@
 //
 //   probes  props.vehicle.streetProbes  -> { points }          (vehicleStreetProbes)
 //   park    props.vehicle.park          -> the VehicleParking  (parkVehicle)
+//   pass    props.vehicle.pass          -> { vehicles }        (parkVehicles; since the 6a2b0d1 pin,
+//                                                              core's PL.core-vehicle-parking-statements)
 //
 // Comparison is the corpus's own rule (core's `checkVehiclePlacementCase`, which compares
 // with `compareVillageState`): numbers within the file's `tolerance`, everything else
@@ -65,10 +67,10 @@ using insimul::JsonValuePtr;
 namespace {
 
 // core's VEHICLE_PLACEMENT_OPS (src/props/vehicle-placement-corpus.ts), in its order, and the row each calls.
-const char *const kOps[][2] = {{"probes", "props.vehicle.streetProbes"}, {"park", "props.vehicle.park"}};
+const char *const kOps[][2] = {{"probes", "props.vehicle.streetProbes"}, {"park", "props.vehicle.park"}, {"pass", "props.vehicle.pass"}};
 
 // Every row this runner calls.
-const char *const kRows[] = {"props.vehicle.contract", "props.vehicle.streetProbes", "props.vehicle.park"};
+const char *const kRows[] = {"props.vehicle.contract", "props.vehicle.streetProbes", "props.vehicle.park", "props.vehicle.pass"};
 
 // The contract's tables the row states, held exactly (besides `constants` and `names`).
 const char *const kTables[] = {"refusals", "tiers", "deviations"};
@@ -497,6 +499,11 @@ void refusal_probes(Caller &c, Probes &p) {
 	        "streets that is a string was not [invalid-input]");
 	p.check(invalid_input(c, "props.vehicle.park", "{\"place\":" + here + ",\"buildings\":{\"at\":" + here + ",\"radius\":2}}"),
 	        "buildings that is an object was not [invalid-input]");
+	p.check(invalid_input(c, "props.vehicle.park", "{\"place\":" + here + ",\"parked\":{\"x\":7,\"z\":0}}"),
+	        "parked that is an object was not [invalid-input]");
+	p.check(invalid_input(c, "props.vehicle.pass", "{\"vehicles\":{}}"), "a pass whose vehicles is an object was not [invalid-input]");
+	p.check(invalid_input(c, "props.vehicle.pass", "{\"vehicles\":[{\"id\":\"cart\",\"input\":{\"place\":" + here + ",\"streets\":null}}]}"),
+	        "a pass whose vehicle has a null streets was not [invalid-input]");
 	p.check(invalid_input(c, "props.vehicle.streetProbes", "{\"at\":" + here + "}"), "probes with no radiusM was not [invalid-input]");
 	p.check(invalid_input(c, "props.vehicle.streetProbes", "{\"at\":{\"x\":\"7\",\"z\":0},\"radiusM\":1.5}"),
 	        "a probe point whose x is a string was not [invalid-input]");

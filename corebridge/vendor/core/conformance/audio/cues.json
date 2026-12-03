@@ -1,12 +1,13 @@
 {
   "area": "audio-cues",
-  "description": "Audio cue selection (Features WV2, P5.core; CROSS-ENGINE-FEATURES §4, 5. Audio): inputs in, the cue set and volumes out, no audio bytes. Ambient cues: the world's stated ambience (theme.ambience) at the volume the place, the hour and the weather give it (AmbientSoundSystem's cue mode runs it). Footsteps: a surface to atelier's step key, a gait to its interval and volume, and when each step falls. Music: a state by place, time and event, the key a world binds to it, the crossfade intent between states, the duck under an NPC's voice, and stingers. Every key a cue names is atelier's (terrain.ambience.*, terrain.footstep.*); core names no music key. Runner: src/audio/audio-cues-corpus.ts; every case is also re-run with its ambience and bindings reversed and must agree. Regenerate with npm run audio-cues-corpus; npm run audio-cues-corpus:check fails on any difference.",
+  "description": "Audio cue selection (Features WV2, P5.core; CROSS-ENGINE-FEATURES §4, 5. Audio): inputs in, the cue set and volumes out, no audio bytes. Ambient cues: the world's stated ambience (theme.ambience) at the volume the place, the hour and the weather give it (AmbientSoundSystem's cue mode runs it). Footsteps: a surface to atelier's step key, a gait to its interval and volume, and when each step falls. Music: a state by place, time and event, the key a world binds to it, the crossfade intent between states, the duck under an NPC's voice, and stingers, bound by default to atelier's terrain.music.* keys. Weather: the rain loop and the thunder follow the weather (terrain.weather.*). One-shots: when a door, an interaction, an attack and the menu play their sounds (terrain.door.*, terrain.interact.*, terrain.combat.*, terrain.ui.*). Every key a cue names is atelier's. Runner: src/audio/audio-cues-corpus.ts; every case is also re-run with its ambience and bindings reversed and must agree. Regenerate with npm run audio-cues-corpus; npm run audio-cues-corpus:check fails on any difference.",
   "version": 1,
   "sources": [
-    "keys: atelier origin/main 043657c: src/audio/ambience.ts AMBIENCE_VOICES, src/kit/media.ts FOOTSTEP_SURFACES.",
+    "keys: atelier origin/main bb931883: src/audio/families.ts AUDIO_KEY_CATALOGUE and AUDIO_LABELS, src/audio/cues.ts CUE_VOICES, src/kit/media.ts FOOTSTEP_SURFACES and GROUND_FOOTSTEPS, docs/reference/audio-keys.md (every sound CC0-1.0).",
     "ambience statements: pipelines origin/main pipelines/game-export/settlement-dressing.ts worldAmbienceFor (birds 0.5, wind 0.35, murmur 0.7 at each market, radius 45 m).",
     "band and place gains: the ratios between the layers of core's old AmbientSoundSystem default profiles (now LEGACY_AMBIENT_PROFILES). Weather gains are core's own.",
     "footstep intervals walk 0.4 s and run 0.28 s, and the 3 s crossfade: godot origin/main templates/scripts/systems/audio_manager.gd FOOTSTEP_INTERVAL, FOOTSTEP_RUN_INTERVAL, CROSSFADE_DURATION. The rest is core's own.",
+    "weather gains, default levels, the thunder clock, the default music bindings, the one-shot table and its volumes: core's own (PL.core-audio-cue-keys, U164(6)). Every sound atelier binds is CC0-1.0; core carries keys and rules, never audio.",
     "Every expected is core's answer; src/audio/__tests__/ pins the same rules independently."
   ],
   "tolerance": 1e-9,
@@ -30,13 +31,381 @@
         "terrain.ambience.birds",
         "terrain.ambience.murmur",
         "terrain.ambience.wind",
+        "terrain.combat.block",
+        "terrain.combat.draw",
+        "terrain.combat.hit",
+        "terrain.combat.hit_heavy",
+        "terrain.combat.swing",
+        "terrain.door.close",
+        "terrain.door.locked",
+        "terrain.door.open",
         "terrain.footstep.carpet",
         "terrain.footstep.grass",
         "terrain.footstep.snow",
         "terrain.footstep.stone",
-        "terrain.footstep.wood"
+        "terrain.footstep.wood",
+        "terrain.interact.book",
+        "terrain.interact.coins",
+        "terrain.interact.drop",
+        "terrain.interact.pickup",
+        "terrain.interact.use",
+        "terrain.music.combat",
+        "terrain.music.explore",
+        "terrain.music.explore_night",
+        "terrain.music.interior",
+        "terrain.music.settlement",
+        "terrain.music.settlement_night",
+        "terrain.music.stinger.level_up",
+        "terrain.music.stinger.quest_complete",
+        "terrain.music.stinger.quest_failed",
+        "terrain.music.tension",
+        "terrain.ui.back",
+        "terrain.ui.click",
+        "terrain.ui.close",
+        "terrain.ui.confirm",
+        "terrain.ui.error",
+        "terrain.ui.open",
+        "terrain.ui.select",
+        "terrain.weather.rain",
+        "terrain.weather.thunder"
       ],
-      "music": "none: atelier has no music key family; a music state plays the key a world or pack binds to it, or silence"
+      "catalogue": [
+        {
+          "key": "terrain.ambience.birds",
+          "family": "ambience",
+          "label": "Birdsong",
+          "loops": true
+        },
+        {
+          "key": "terrain.ambience.wind",
+          "family": "ambience",
+          "label": "Wind",
+          "loops": true
+        },
+        {
+          "key": "terrain.ambience.murmur",
+          "family": "ambience",
+          "label": "Distant voices",
+          "loops": true
+        },
+        {
+          "key": "terrain.footstep.stone",
+          "family": "footstep",
+          "label": "Footstep on stone",
+          "loops": false
+        },
+        {
+          "key": "terrain.footstep.grass",
+          "family": "footstep",
+          "label": "Footstep on grass",
+          "loops": false
+        },
+        {
+          "key": "terrain.footstep.wood",
+          "family": "footstep",
+          "label": "Footstep on wood",
+          "loops": false
+        },
+        {
+          "key": "terrain.footstep.snow",
+          "family": "footstep",
+          "label": "Footstep on snow",
+          "loops": false
+        },
+        {
+          "key": "terrain.footstep.carpet",
+          "family": "footstep",
+          "label": "Footstep on carpet",
+          "loops": false
+        },
+        {
+          "key": "terrain.music.explore",
+          "family": "music",
+          "label": "Music: the open country by day",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.explore_night",
+          "family": "music",
+          "label": "Music: the open country by night",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.settlement",
+          "family": "music",
+          "label": "Music: a settlement by day",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.settlement_night",
+          "family": "music",
+          "label": "Music: a settlement by night",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.interior",
+          "family": "music",
+          "label": "Music: indoors",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.tension",
+          "family": "music",
+          "label": "Music: tension",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.combat",
+          "family": "music",
+          "label": "Music: combat",
+          "loops": true
+        },
+        {
+          "key": "terrain.music.stinger.level_up",
+          "family": "music",
+          "label": "Stinger: level up",
+          "loops": false
+        },
+        {
+          "key": "terrain.music.stinger.quest_complete",
+          "family": "music",
+          "label": "Stinger: quest complete",
+          "loops": false
+        },
+        {
+          "key": "terrain.music.stinger.quest_failed",
+          "family": "music",
+          "label": "Stinger: quest failed",
+          "loops": false
+        },
+        {
+          "key": "terrain.weather.rain",
+          "family": "weather",
+          "label": "Rain",
+          "loops": true
+        },
+        {
+          "key": "terrain.weather.thunder",
+          "family": "weather",
+          "label": "Thunder",
+          "loops": false
+        },
+        {
+          "key": "terrain.door.open",
+          "family": "door",
+          "label": "Door opens",
+          "loops": false
+        },
+        {
+          "key": "terrain.door.close",
+          "family": "door",
+          "label": "Door closes",
+          "loops": false
+        },
+        {
+          "key": "terrain.door.locked",
+          "family": "door",
+          "label": "Door is locked",
+          "loops": false
+        },
+        {
+          "key": "terrain.interact.pickup",
+          "family": "interact",
+          "label": "Pick up",
+          "loops": false
+        },
+        {
+          "key": "terrain.interact.drop",
+          "family": "interact",
+          "label": "Put down",
+          "loops": false
+        },
+        {
+          "key": "terrain.interact.use",
+          "family": "interact",
+          "label": "Use",
+          "loops": false
+        },
+        {
+          "key": "terrain.interact.coins",
+          "family": "interact",
+          "label": "Coins",
+          "loops": false
+        },
+        {
+          "key": "terrain.interact.book",
+          "family": "interact",
+          "label": "Turn a page",
+          "loops": false
+        },
+        {
+          "key": "terrain.combat.draw",
+          "family": "combat",
+          "label": "Draw a weapon",
+          "loops": false
+        },
+        {
+          "key": "terrain.combat.swing",
+          "family": "combat",
+          "label": "Swing",
+          "loops": false
+        },
+        {
+          "key": "terrain.combat.hit",
+          "family": "combat",
+          "label": "Hit",
+          "loops": false
+        },
+        {
+          "key": "terrain.combat.hit_heavy",
+          "family": "combat",
+          "label": "Heavy hit",
+          "loops": false
+        },
+        {
+          "key": "terrain.combat.block",
+          "family": "combat",
+          "label": "Block",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.click",
+          "family": "ui",
+          "label": "Menu: click",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.select",
+          "family": "ui",
+          "label": "Menu: highlight",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.open",
+          "family": "ui",
+          "label": "Menu: open",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.close",
+          "family": "ui",
+          "label": "Menu: close",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.confirm",
+          "family": "ui",
+          "label": "Menu: confirm",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.back",
+          "family": "ui",
+          "label": "Menu: back",
+          "loops": false
+        },
+        {
+          "key": "terrain.ui.error",
+          "family": "ui",
+          "label": "Menu: refused",
+          "loops": false
+        }
+      ],
+      "music": "terrain.music.<state> for each MusicState and terrain.music.stinger.<id> for each stinger, bound by default (music.defaultBindings); a world or pack binding comes first"
+    },
+    "weather": {
+      "prefix": "terrain.weather",
+      "sounds": [
+        "rain",
+        "thunder"
+      ],
+      "gains": {
+        "rain": {
+          "place": {
+            "wilderness": 100,
+            "settlement": 100,
+            "indoor": 30
+          },
+          "weather": {
+            "rain": 100,
+            "storm": 140
+          }
+        },
+        "thunder": {
+          "place": {
+            "wilderness": 100,
+            "settlement": 100,
+            "indoor": 50
+          },
+          "weather": {
+            "storm": 100
+          }
+        }
+      },
+      "defaultLevels": {
+        "rain": 0.6,
+        "thunder": 0.7
+      },
+      "volume": "Math.round((clamp01(level) * 100 * place * weather) / 1000) / 1000, the two gains whole percentages from the sound's row; a condition with no column, and no sky, is 0 (unlike an ambience voice)",
+      "statements": "a world may state terrain.weather.rain and terrain.weather.thunder in theme.ambience: the loudest usable statement of a key is its level, else defaultLevels; a position on it is ignored; another terrain.weather.<x> is ignored",
+      "rain": "a looping ambient cue (id terrain.weather.rain#0, voice rain), muffled indoors, added to the ambient set whether or not the world states it",
+      "thunder": {
+        "firstSec": 4,
+        "intervalSec": 20,
+        "clock": "under a condition with no thunder column: reset, no clap. Otherwise add dtSec (non-finite or <= 0 adds nothing); at firstSec (no clap yet in this storm) or intervalSec a clap falls, the wait is subtracted, a remainder still >= intervalSec is folded with %; a clap at volume 0 is not given"
+      }
+    },
+    "sounds": {
+      "volumes": {
+        "terrain.door.open": 0.8,
+        "terrain.door.close": 0.8,
+        "terrain.door.locked": 0.7,
+        "terrain.interact.pickup": 0.6,
+        "terrain.interact.drop": 0.6,
+        "terrain.interact.use": 0.6,
+        "terrain.interact.coins": 0.7,
+        "terrain.interact.book": 0.5,
+        "terrain.combat.draw": 0.7,
+        "terrain.combat.swing": 0.7,
+        "terrain.combat.hit": 0.9,
+        "terrain.combat.hit_heavy": 1,
+        "terrain.combat.block": 0.9,
+        "terrain.ui.click": 0.5,
+        "terrain.ui.select": 0.3,
+        "terrain.ui.open": 0.5,
+        "terrain.ui.close": 0.5,
+        "terrain.ui.confirm": 0.6,
+        "terrain.ui.back": 0.5,
+        "terrain.ui.error": 0.6
+      },
+      "menu": {
+        "click": "terrain.ui.click",
+        "highlight": "terrain.ui.select",
+        "open": "terrain.ui.open",
+        "close": "terrain.ui.close",
+        "confirm": "terrain.ui.confirm",
+        "back": "terrain.ui.back",
+        "refused": "terrain.ui.error"
+      },
+      "events": {
+        "item_dropped": "terrain.interact.drop",
+        "item_used": "terrain.interact.use",
+        "item_purchased": "terrain.interact.coins",
+        "item_sold": "terrain.interact.coins",
+        "food_ordered": "terrain.interact.coins",
+        "furniture_read_lore": "terrain.interact.book",
+        "inventory_opened": "terrain.ui.open",
+        "quest_log_opened": "terrain.ui.open"
+      },
+      "unheardCollectedKinds": [
+        "knowledge",
+        "vocabulary"
+      ],
+      "weaponSlot": "weapon",
+      "door": "enter_interior: door.open; exit_to_exterior: door.close; refusal locked: door.locked; anything else: none",
+      "items": "item_collected: interact.pickup unless taxonomy.itemType is unheard; item_equipped in the weapon slot: combat.draw; item_moved: into equipped:<a>:weapon combat.draw, into another slot none; world or container into inventory interact.pickup; inventory or equipped into world or container interact.drop; else none",
+      "attack": "missed or dodged: [combat.swing]; hit: [combat.swing, then combat.block if isBlocked, else combat.hit_heavy if isCritical, else combat.hit]; any other outcome: []",
+      "cue": "{ key, family, volume }, in the order they play; family is the bus"
     },
     "ambient": {
       "volume": "Math.round((clamp01(level) * band * place * weather) / 1000) / 1000, the three gains whole percentages from the voice's row; a missing weather column, or no sky, is 100",
@@ -148,6 +517,8 @@
         "terrain.texture.road": "stone",
         "terrain.texture.sidewalk": "stone",
         "terrain.texture.gravel": "stone",
+        "terrain.texture.square": "stone",
+        "terrain.texture.cobble": "stone",
         "terrain.texture.path": "grass",
         "terrain.texture.dirt": "grass",
         "terrain.texture.grass": "grass",
@@ -186,7 +557,49 @@
         "volume": 0.5
       },
       "transition": "nothing playing yet: fade_in; same state and key: none, or volume when only the volume moved; otherwise crossfade, intoCombat into combat, outOfCombat out of it, tension into or out of tension, else crossfade",
-      "binding": "the binding for this settlement, then the one with no settlement; two for one state take the smallest key; a binding with no state or an empty key is ignored",
+      "binding": "the binding for this settlement, then the one with no settlement, then defaultBindings (source default), else unbound; two for one state: a null key (silence) wins, else the smallest key; a binding with no state, or a key that is neither null nor a non-empty string, is ignored",
+      "defaultBindings": [
+        {
+          "state": "explore",
+          "key": "terrain.music.explore"
+        },
+        {
+          "state": "explore_night",
+          "key": "terrain.music.explore_night"
+        },
+        {
+          "state": "settlement",
+          "key": "terrain.music.settlement"
+        },
+        {
+          "state": "settlement_night",
+          "key": "terrain.music.settlement_night"
+        },
+        {
+          "state": "interior",
+          "key": "terrain.music.interior"
+        },
+        {
+          "state": "tension",
+          "key": "terrain.music.tension"
+        },
+        {
+          "state": "combat",
+          "key": "terrain.music.combat"
+        },
+        {
+          "state": "stinger.level_up",
+          "key": "terrain.music.stinger.level_up"
+        },
+        {
+          "state": "stinger.quest_complete",
+          "key": "terrain.music.stinger.quest_complete"
+        },
+        {
+          "state": "stinger.quest_failed",
+          "key": "terrain.music.stinger.quest_failed"
+        }
+      ],
       "stingers": {
         "level_up": "level_up",
         "quest_completed": "quest_complete",
@@ -1043,6 +1456,14 @@
               "volume": 0.319,
               "loop": true,
               "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.6,
+              "loop": true,
+              "muffled": false
             }
           ]
         }
@@ -1103,6 +1524,14 @@
               "volume": 0.41,
               "loop": true,
               "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.84,
+              "loop": true,
+              "muffled": false
             }
           ]
         }
@@ -1147,6 +1576,14 @@
               "key": "terrain.ambience.wind",
               "voice": "wind",
               "volume": 0.63,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.84,
               "loop": true,
               "muffled": false
             }
@@ -1732,6 +2169,14 @@
               "volume": 0.6,
               "loop": true,
               "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.84,
+              "loop": true,
+              "muffled": false
             }
           ]
         }
@@ -1895,6 +2340,869 @@
       }
     },
     {
+      "name": "ambient: weather: the village under rain, wilderness: the rain loop plays by default",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.06,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.637,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.6,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: the village under storm, settlement: the rain loop plays by default",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "settlement",
+        "hour": 12,
+        "condition": "storm"
+      },
+      "expected": {
+        "answer": {
+          "place": "settlement",
+          "band": "midday",
+          "condition": "storm",
+          "cues": [
+            {
+              "id": "terrain.ambience.murmur#0",
+              "key": "terrain.ambience.murmur",
+              "voice": "murmur",
+              "volume": 0.14,
+              "loop": true,
+              "muffled": false,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.41,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.84,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: the village under rain, indoor: the rain loop plays by default",
+      "note": "Indoors the rain is muffled and at 30% of its level.",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "indoor",
+        "hour": 12,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "indoor",
+          "band": "midday",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.012,
+              "loop": true,
+              "muffled": true
+            },
+            {
+              "id": "terrain.ambience.murmur#0",
+              "key": "terrain.ambience.murmur",
+              "voice": "murmur",
+              "volume": 0.14,
+              "loop": true,
+              "muffled": true,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.127,
+              "loop": true,
+              "muffled": true
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.18,
+              "loop": true,
+              "muffled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: the village under storm, indoor: the rain loop plays by default",
+      "note": "Indoors the rain is muffled and at 30% of its level.",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "indoor",
+        "hour": 12,
+        "condition": "storm"
+      },
+      "expected": {
+        "answer": {
+          "place": "indoor",
+          "band": "midday",
+          "condition": "storm",
+          "cues": [
+            {
+              "id": "terrain.ambience.murmur#0",
+              "key": "terrain.ambience.murmur",
+              "voice": "murmur",
+              "volume": 0.056,
+              "loop": true,
+              "muffled": true,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.164,
+              "loop": true,
+              "muffled": true
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.252,
+              "loop": true,
+              "muffled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: rain at night is as loud as at noon (no band)",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 23,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "night",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.637,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.6,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: no rain under clear",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "clear"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "clear",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.3,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.455,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: no rain under cloudy",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "cloudy"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "cloudy",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.24,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.501,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: no rain under overcast",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "overcast"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "overcast",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.18,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.546,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: no rain under blizzard",
+      "note": "Unlike an ambience voice, a weather sound under a condition with no column is silent.",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "blizzard"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "blizzard",
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.3,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.455,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: no rain under no sky",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": null
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": null,
+          "cues": [
+            {
+              "id": "terrain.ambience.birds#0",
+              "key": "terrain.ambience.birds",
+              "voice": "birds",
+              "volume": 0.3,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.455,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: a world that states nothing still hears the rain",
+      "op": "ambient",
+      "input": {
+        "ambience": [],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.6,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: terrain.weather.rain stated is accepted under its own rule, at its own level",
+      "note": "The world's 0.5 replaces the default 0.6: 0.5 × settlement 100% × storm 140% = 0.7.",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.birds",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.ambience.murmur",
+            "level": 0.7,
+            "at": {
+              "x": 15,
+              "y": 2,
+              "z": 2
+            },
+            "radius": 45
+          },
+          {
+            "key": "terrain.weather.rain",
+            "level": 0.5
+          }
+        ],
+        "place": "settlement",
+        "hour": 12,
+        "condition": "storm"
+      },
+      "expected": {
+        "answer": {
+          "place": "settlement",
+          "band": "midday",
+          "condition": "storm",
+          "cues": [
+            {
+              "id": "terrain.ambience.murmur#0",
+              "key": "terrain.ambience.murmur",
+              "voice": "murmur",
+              "volume": 0.14,
+              "loop": true,
+              "muffled": false,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            },
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.41,
+              "loop": true,
+              "muffled": false
+            },
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.7,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: a stated level of 0 silences the rain",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          },
+          {
+            "key": "terrain.weather.rain",
+            "level": 0
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.637,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: the rain stated twice plays once at the louder level, and a position on it is ignored",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.weather.rain",
+            "level": 0.2
+          },
+          {
+            "key": "terrain.weather.rain",
+            "level": 0.4,
+            "at": {
+              "x": 1,
+              "y": 0,
+              "z": 1
+            },
+            "radius": 10
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "rain"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "rain",
+          "cues": [
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.4,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: thunder stated is never a looping cue (it plays once, thunderRun)",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.weather.thunder",
+            "level": 1
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "storm"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "storm",
+          "cues": [
+            {
+              "id": "terrain.weather.rain#0",
+              "key": "terrain.weather.rain",
+              "voice": "rain",
+              "volume": 0.84,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ambient: weather: keys outside terrain.ambience and terrain.weather are refused (door, music, footstep, ui, an unknown weather sound)",
+      "op": "ambient",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.door.open",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.music.explore",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.footstep.stone",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ui.click",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.weather.hail",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.ambience.wind",
+            "level": 0.35
+          }
+        ],
+        "place": "wilderness",
+        "hour": 12,
+        "condition": "clear"
+      },
+      "expected": {
+        "answer": {
+          "place": "wilderness",
+          "band": "midday",
+          "condition": "clear",
+          "cues": [
+            {
+              "id": "terrain.ambience.wind#0",
+              "key": "terrain.ambience.wind",
+              "voice": "wind",
+              "volume": 0.455,
+              "loop": true,
+              "muffled": false
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "ambientIssues: the village under core's five conditions is sound",
       "op": "ambientIssues",
       "input": {
@@ -2011,7 +3319,7 @@
       },
       "expected": {
         "issues": [
-          "\"prop.furniture.stall\" is not a terrain.ambience.<voice> key, so it is ignored",
+          "\"prop.furniture.stall\" is not a terrain.ambience.<voice> or terrain.weather.<sound> key, so it is ignored",
           "\"terrain.ambience.birds\" is stated everywhere 2 times, so only the loudest is heard",
           "\"terrain.ambience.birds\" level 3 is outside 0..1, so it is clamped",
           "\"terrain.ambience.murmur\" states a position without a positive radius (or the reverse), so it is heard everywhere",
@@ -2031,6 +3339,111 @@
       "expected": {
         "issues": [
           "the ambience is not a list, so nothing is heard"
+        ]
+      }
+    },
+    {
+      "name": "ambientIssues: weather: a non-ambience key is refused where only ambience and weather are allowed; terrain.weather.* is accepted",
+      "note": "rain and thunder raise no issue; rain and storm are columns of the weather sounds, so neither condition is named.",
+      "op": "ambientIssues",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.door.open",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.music.explore",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.weather.hail",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.weather.rain",
+            "level": 0.6
+          },
+          {
+            "key": "terrain.weather.thunder",
+            "level": 0.8
+          }
+        ],
+        "conditions": [
+          "rain",
+          "storm"
+        ]
+      },
+      "expected": {
+        "issues": [
+          "\"terrain.door.open\" is not a terrain.ambience.<voice> or terrain.weather.<sound> key, so it is ignored",
+          "\"terrain.music.explore\" is not a terrain.ambience.<voice> or terrain.weather.<sound> key, so it is ignored",
+          "\"terrain.weather.hail\" is not a weather sound atelier makes (rain, thunder), so it is ignored"
+        ]
+      }
+    },
+    {
+      "name": "ambientIssues: weather: a position on a weather sound, a level outside 0..1, and a weather sound stated twice",
+      "note": "clear is no column of the rain or the thunder, nor of any stated voice: named. So is snow.",
+      "op": "ambientIssues",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.weather.rain",
+            "level": 1.5,
+            "at": {
+              "x": 1,
+              "y": 0,
+              "z": 1
+            },
+            "radius": 10
+          },
+          {
+            "key": "terrain.weather.rain",
+            "level": 0.5
+          },
+          {
+            "key": "terrain.weather.thunder",
+            "level": "loud"
+          }
+        ],
+        "conditions": [
+          "clear",
+          "snow"
+        ]
+      },
+      "expected": {
+        "issues": [
+          "\"terrain.weather.rain\" is stated everywhere 2 times, so only the loudest is heard",
+          "\"terrain.weather.rain\" level 1.5 is outside 0..1, so it is clamped",
+          "\"terrain.weather.rain\" states a position, but the weather is heard everywhere, so it is ignored",
+          "\"terrain.weather.thunder\" level is not a number, so it is ignored",
+          "condition \"clear\" has no ambience column, so it changes nothing heard",
+          "condition \"snow\" has no ambience column, so it changes nothing heard"
+        ]
+      }
+    },
+    {
+      "name": "ambientIssues: weather: rain and storm are columns of the weather sounds, so a world of one unknown voice is told only of cloudy",
+      "note": "Before the weather family, rain and storm had no column for surf and were named. The rain loop has both now; cloudy is still named.",
+      "op": "ambientIssues",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.ambience.surf",
+            "level": 0.6
+          }
+        ],
+        "conditions": [
+          "rain",
+          "storm",
+          "cloudy"
+        ]
+      },
+      "expected": {
+        "issues": [
+          "\"terrain.ambience.surf\": voice \"surf\" is not one atelier makes, so no pack binds it and it is not changed by band or weather",
+          "condition \"cloudy\" has no ambience column, so it changes nothing heard"
         ]
       }
     },
@@ -2190,6 +3603,16 @@
               "type": "volume",
               "id": "terrain.ambience.wind#0",
               "volume": 0.319
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.weather.rain#0",
+                "volume": 0.6,
+                "loop": true,
+                "key": "terrain.weather.rain",
+                "muffled": false
+              }
             }
           ],
           [
@@ -2221,6 +3644,16 @@
             {
               "type": "muffled",
               "id": "terrain.ambience.wind#0",
+              "muffled": true
+            },
+            {
+              "type": "volume",
+              "id": "terrain.weather.rain#0",
+              "volume": 0.18
+            },
+            {
+              "type": "muffled",
+              "id": "terrain.weather.rain#0",
               "muffled": true
             }
           ],
@@ -2254,9 +3687,23 @@
               "type": "muffled",
               "id": "terrain.ambience.wind#0",
               "muffled": false
+            },
+            {
+              "type": "volume",
+              "id": "terrain.weather.rain#0",
+              "volume": 0.6
+            },
+            {
+              "type": "muffled",
+              "id": "terrain.weather.rain#0",
+              "muffled": false
             }
           ],
           [
+            {
+              "type": "stop",
+              "id": "terrain.weather.rain#0"
+            },
             {
               "type": "volume",
               "id": "terrain.ambience.birds#0",
@@ -2357,6 +3804,16 @@
                 "volume": 0.819,
                 "loop": true,
                 "key": "terrain.ambience.wind",
+                "muffled": false
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.weather.rain#0",
+                "volume": 0.84,
+                "loop": true,
+                "key": "terrain.weather.rain",
                 "muffled": false
               }
             }
@@ -2580,6 +4037,454 @@
       }
     },
     {
+      "name": "ambientRun: weather: the rain loop starts and stops with the weather, muffles indoors, and thunder claps on the clock under a storm",
+      "note": "No thunder under clear or rain. Under storm the first clap falls 4 s in, the next 20 s later (muffled indoors). Clear stops the rain and resets the thunder; after stop, ticks do nothing.",
+      "op": "ambientRun",
+      "input": {
+        "options": {
+          "ambience": [
+            {
+              "key": "terrain.ambience.birds",
+              "level": 0.5
+            },
+            {
+              "key": "terrain.ambience.wind",
+              "level": 0.35
+            },
+            {
+              "key": "terrain.ambience.murmur",
+              "level": 0.7,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            }
+          ],
+          "hour": 12,
+          "condition": "clear"
+        },
+        "steps": [
+          {
+            "op": "start",
+            "place": "settlement"
+          },
+          {
+            "op": "tick",
+            "dtSec": 8
+          },
+          {
+            "op": "weather",
+            "condition": "rain"
+          },
+          {
+            "op": "tick",
+            "dtSec": 8
+          },
+          {
+            "op": "weather",
+            "condition": "storm"
+          },
+          {
+            "op": "tick",
+            "dtSec": 2
+          },
+          {
+            "op": "tick",
+            "dtSec": 2
+          },
+          {
+            "op": "place",
+            "place": "indoor"
+          },
+          {
+            "op": "tick",
+            "dtSec": 16
+          },
+          {
+            "op": "tick",
+            "dtSec": 4
+          },
+          {
+            "op": "weather",
+            "condition": "clear"
+          },
+          {
+            "op": "tick",
+            "dtSec": 8
+          },
+          {
+            "op": "stop"
+          },
+          {
+            "op": "tick",
+            "dtSec": 30
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          [
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.birds#0",
+                "volume": 0.12,
+                "loop": true,
+                "key": "terrain.ambience.birds",
+                "muffled": false
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.murmur#0",
+                "volume": 0.7,
+                "loop": true,
+                "key": "terrain.ambience.murmur",
+                "muffled": false,
+                "at": {
+                  "x": 15,
+                  "y": 2,
+                  "z": 2
+                },
+                "radius": 45
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.wind#0",
+                "volume": 0.228,
+                "loop": true,
+                "key": "terrain.ambience.wind",
+                "muffled": false
+              }
+            }
+          ],
+          [],
+          [
+            {
+              "type": "volume",
+              "id": "terrain.ambience.birds#0",
+              "volume": 0.024
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.murmur#0",
+              "volume": 0.35
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.wind#0",
+              "volume": 0.319
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.weather.rain#0",
+                "volume": 0.6,
+                "loop": true,
+                "key": "terrain.weather.rain",
+                "muffled": false
+              }
+            }
+          ],
+          [],
+          [
+            {
+              "type": "stop",
+              "id": "terrain.ambience.birds#0"
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.murmur#0",
+              "volume": 0.14
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.wind#0",
+              "volume": 0.41
+            },
+            {
+              "type": "volume",
+              "id": "terrain.weather.rain#0",
+              "volume": 0.84
+            }
+          ],
+          [],
+          [
+            {
+              "type": "oneShot",
+              "cue": {
+                "key": "terrain.weather.thunder",
+                "sound": "thunder",
+                "volume": 0.7,
+                "loop": false,
+                "muffled": false
+              }
+            }
+          ],
+          [
+            {
+              "type": "volume",
+              "id": "terrain.ambience.murmur#0",
+              "volume": 0.056
+            },
+            {
+              "type": "muffled",
+              "id": "terrain.ambience.murmur#0",
+              "muffled": true
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.wind#0",
+              "volume": 0.164
+            },
+            {
+              "type": "muffled",
+              "id": "terrain.ambience.wind#0",
+              "muffled": true
+            },
+            {
+              "type": "volume",
+              "id": "terrain.weather.rain#0",
+              "volume": 0.252
+            },
+            {
+              "type": "muffled",
+              "id": "terrain.weather.rain#0",
+              "muffled": true
+            }
+          ],
+          [],
+          [
+            {
+              "type": "oneShot",
+              "cue": {
+                "key": "terrain.weather.thunder",
+                "sound": "thunder",
+                "volume": 0.35,
+                "loop": false,
+                "muffled": true
+              }
+            }
+          ],
+          [
+            {
+              "type": "stop",
+              "id": "terrain.weather.rain#0"
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.birds#0",
+                "volume": 0.06,
+                "loop": true,
+                "key": "terrain.ambience.birds",
+                "muffled": true
+              }
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.murmur#0",
+              "volume": 0.28
+            },
+            {
+              "type": "volume",
+              "id": "terrain.ambience.wind#0",
+              "volume": 0.091
+            }
+          ],
+          [],
+          [
+            {
+              "type": "stop",
+              "id": "terrain.ambience.murmur#0"
+            },
+            {
+              "type": "stop",
+              "id": "terrain.ambience.wind#0"
+            },
+            {
+              "type": "stop",
+              "id": "terrain.ambience.birds#0"
+            }
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "name": "ambientRun: weather: stop under a storm resets the thunder clock, ticks while stopped clap nothing, and a restart waits the full 4 s",
+      "note": "The sky is still storm when stop is called. 3 s of storm, then stop: the 30 s of ticks while stopped clap nothing (a running clock would clap at 4 s and 24 s). The restart starts the clock from zero, so the first clap waits the full 4 s (3 s, nothing; 1 s more, the clap), not the 1 s left before stop.",
+      "op": "ambientRun",
+      "input": {
+        "options": {
+          "ambience": [
+            {
+              "key": "terrain.ambience.birds",
+              "level": 0.5
+            },
+            {
+              "key": "terrain.ambience.wind",
+              "level": 0.35
+            },
+            {
+              "key": "terrain.ambience.murmur",
+              "level": 0.7,
+              "at": {
+                "x": 15,
+                "y": 2,
+                "z": 2
+              },
+              "radius": 45
+            }
+          ],
+          "hour": 12,
+          "condition": "storm"
+        },
+        "steps": [
+          {
+            "op": "start",
+            "place": "settlement"
+          },
+          {
+            "op": "tick",
+            "dtSec": 3
+          },
+          {
+            "op": "stop"
+          },
+          {
+            "op": "tick",
+            "dtSec": 30
+          },
+          {
+            "op": "start"
+          },
+          {
+            "op": "tick",
+            "dtSec": 3
+          },
+          {
+            "op": "tick",
+            "dtSec": 1
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          [
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.murmur#0",
+                "volume": 0.14,
+                "loop": true,
+                "key": "terrain.ambience.murmur",
+                "muffled": false,
+                "at": {
+                  "x": 15,
+                  "y": 2,
+                  "z": 2
+                },
+                "radius": 45
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.wind#0",
+                "volume": 0.41,
+                "loop": true,
+                "key": "terrain.ambience.wind",
+                "muffled": false
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.weather.rain#0",
+                "volume": 0.84,
+                "loop": true,
+                "key": "terrain.weather.rain",
+                "muffled": false
+              }
+            }
+          ],
+          [],
+          [
+            {
+              "type": "stop",
+              "id": "terrain.ambience.murmur#0"
+            },
+            {
+              "type": "stop",
+              "id": "terrain.ambience.wind#0"
+            },
+            {
+              "type": "stop",
+              "id": "terrain.weather.rain#0"
+            }
+          ],
+          [],
+          [
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.murmur#0",
+                "volume": 0.14,
+                "loop": true,
+                "key": "terrain.ambience.murmur",
+                "muffled": false,
+                "at": {
+                  "x": 15,
+                  "y": 2,
+                  "z": 2
+                },
+                "radius": 45
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.ambience.wind#0",
+                "volume": 0.41,
+                "loop": true,
+                "key": "terrain.ambience.wind",
+                "muffled": false
+              }
+            },
+            {
+              "type": "start",
+              "layer": {
+                "id": "terrain.weather.rain#0",
+                "volume": 0.84,
+                "loop": true,
+                "key": "terrain.weather.rain",
+                "muffled": false
+              }
+            }
+          ],
+          [],
+          [
+            {
+              "type": "oneShot",
+              "cue": {
+                "key": "terrain.weather.thunder",
+                "sound": "thunder",
+                "volume": 0.7,
+                "loop": false,
+                "muffled": false
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
       "name": "footstep: walking on terrain.texture.road",
       "op": "footstep",
       "input": {
@@ -2620,6 +4525,42 @@
       "op": "footstep",
       "input": {
         "surface": "terrain.texture.gravel",
+        "gait": "walk"
+      },
+      "expected": {
+        "cue": {
+          "key": "terrain.footstep.stone",
+          "surface": "stone",
+          "gait": "walk",
+          "volume": 0.8,
+          "intervalSec": 0.4,
+          "source": "table"
+        }
+      }
+    },
+    {
+      "name": "footstep: walking on terrain.texture.square",
+      "op": "footstep",
+      "input": {
+        "surface": "terrain.texture.square",
+        "gait": "walk"
+      },
+      "expected": {
+        "cue": {
+          "key": "terrain.footstep.stone",
+          "surface": "stone",
+          "gait": "walk",
+          "volume": 0.8,
+          "intervalSec": 0.4,
+          "source": "table"
+        }
+      }
+    },
+    {
+      "name": "footstep: walking on terrain.texture.cobble",
+      "op": "footstep",
+      "input": {
+        "surface": "terrain.texture.cobble",
         "gait": "walk"
       },
       "expected": {
@@ -3718,8 +5659,8 @@
       "expected": {
         "decision": {
           "state": "explore",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.explore",
+          "source": "default",
           "volume": 0.6,
           "ducked": false
         }
@@ -3737,8 +5678,8 @@
       "expected": {
         "decision": {
           "state": "explore_night",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.explore_night",
+          "source": "default",
           "volume": 0.4,
           "ducked": false
         }
@@ -3756,8 +5697,8 @@
       "expected": {
         "decision": {
           "state": "settlement",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement",
+          "source": "default",
           "volume": 0.6,
           "ducked": false
         }
@@ -3775,8 +5716,8 @@
       "expected": {
         "decision": {
           "state": "settlement_night",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement_night",
+          "source": "default",
           "volume": 0.4,
           "ducked": false
         }
@@ -3794,8 +5735,8 @@
       "expected": {
         "decision": {
           "state": "interior",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.interior",
+          "source": "default",
           "volume": 0.45,
           "ducked": false
         }
@@ -3813,8 +5754,8 @@
       "expected": {
         "decision": {
           "state": "interior",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.interior",
+          "source": "default",
           "volume": 0.45,
           "ducked": false
         }
@@ -3832,8 +5773,8 @@
       "expected": {
         "decision": {
           "state": "settlement",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement",
+          "source": "default",
           "volume": 0.6,
           "ducked": false
         }
@@ -3851,8 +5792,8 @@
       "expected": {
         "decision": {
           "state": "settlement_night",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement_night",
+          "source": "default",
           "volume": 0.4,
           "ducked": false
         }
@@ -3871,8 +5812,8 @@
       "expected": {
         "decision": {
           "state": "tension",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.tension",
+          "source": "default",
           "volume": 0.7,
           "ducked": false
         }
@@ -3892,8 +5833,8 @@
       "expected": {
         "decision": {
           "state": "combat",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.combat",
+          "source": "default",
           "volume": 0.9,
           "ducked": false
         }
@@ -3912,8 +5853,8 @@
       "expected": {
         "decision": {
           "state": "settlement",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement",
+          "source": "default",
           "volume": 0.21,
           "ducked": true
         }
@@ -3933,16 +5874,16 @@
       "expected": {
         "decision": {
           "state": "combat",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.combat",
+          "source": "default",
           "volume": 0.315,
           "ducked": true
         }
       }
     },
     {
-      "name": "music: no bindings: every state is unbound and plays silence",
-      "note": "atelier has no music key family, so core binds none. A host plays nothing for an unbound state; it does not pick a track.",
+      "name": "music: no bindings: core's default binds atelier's terrain.music.settlement",
+      "note": "Since PL.core-audio-cue-keys core binds every state to atelier's terrain.music.<state> loop, source default.",
       "op": "music",
       "input": {
         "input": {
@@ -3954,8 +5895,209 @@
       "expected": {
         "decision": {
           "state": "settlement",
+          "key": "terrain.music.settlement",
+          "source": "default",
+          "volume": 0.6,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: wilderness at 12:00",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "wilderness",
+          "hour": 12
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "explore",
+          "key": "terrain.music.explore",
+          "source": "default",
+          "volume": 0.6,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: wilderness at 22:00",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "wilderness",
+          "hour": 22
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "explore_night",
+          "key": "terrain.music.explore_night",
+          "source": "default",
+          "volume": 0.4,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: settlement at 22:00",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "settlement",
+          "hour": 22
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "settlement_night",
+          "key": "terrain.music.settlement_night",
+          "source": "default",
+          "volume": 0.4,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: indoor at 12:00",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "indoor",
+          "hour": 12
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "interior",
+          "key": "terrain.music.interior",
+          "source": "default",
+          "volume": 0.45,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: indoor at 12:00, alert",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "indoor",
+          "hour": 12,
+          "alert": true
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "tension",
+          "key": "terrain.music.tension",
+          "source": "default",
+          "volume": 0.7,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: default binding: wilderness at 12:00, combat",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "wilderness",
+          "hour": 12,
+          "combat": true
+        }
+      },
+      "expected": {
+        "decision": {
+          "state": "combat",
+          "key": "terrain.music.combat",
+          "source": "default",
+          "volume": 0.9,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: a binding of null silences a state over the default",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "indoor",
+          "hour": 12
+        },
+        "bindings": [
+          {
+            "state": "interior",
+            "key": null
+          }
+        ]
+      },
+      "expected": {
+        "decision": {
+          "state": "interior",
           "key": null,
-          "source": "unbound",
+          "source": "state",
+          "volume": 0.45,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: a settlement's own silence comes before every settlement's track",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "settlement",
+          "hour": 12,
+          "settlementId": "brightwater"
+        },
+        "bindings": [
+          {
+            "state": "settlement",
+            "key": "fixture:settlement-any"
+          },
+          {
+            "state": "settlement",
+            "settlementId": "brightwater",
+            "key": null
+          }
+        ]
+      },
+      "expected": {
+        "decision": {
+          "state": "settlement",
+          "key": null,
+          "source": "settlement",
+          "volume": 0.6,
+          "ducked": false
+        }
+      }
+    },
+    {
+      "name": "music: a silence and a track for one state: the silence wins, whatever the order",
+      "op": "music",
+      "input": {
+        "input": {
+          "place": "wilderness",
+          "hour": 12
+        },
+        "bindings": [
+          {
+            "state": "explore",
+            "key": "fixture:explore"
+          },
+          {
+            "state": "explore",
+            "key": null
+          }
+        ]
+      },
+      "expected": {
+        "decision": {
+          "state": "explore",
+          "key": null,
+          "source": "state",
           "volume": 0.6,
           "ducked": false
         }
@@ -4080,7 +6222,7 @@
       }
     },
     {
-      "name": "music: a state with no binding is unbound even when others are bound",
+      "name": "music: a state the world does not bind takes core's default even when others are bound",
       "op": "music",
       "input": {
         "input": {
@@ -4111,8 +6253,8 @@
       "expected": {
         "decision": {
           "state": "settlement_night",
-          "key": null,
-          "source": "unbound",
+          "key": "terrain.music.settlement_night",
+          "source": "default",
           "volume": 0.4,
           "ducked": false
         }
@@ -4271,8 +6413,8 @@
           {
             "decision": {
               "state": "explore",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.explore",
+              "source": "default",
               "volume": 0.6,
               "ducked": false
             },
@@ -4284,8 +6426,8 @@
           {
             "decision": {
               "state": "explore",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.explore",
+              "source": "default",
               "volume": 0.6,
               "ducked": false
             },
@@ -4297,8 +6439,8 @@
           {
             "decision": {
               "state": "explore",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.explore",
+              "source": "default",
               "volume": 0.21,
               "ducked": true
             },
@@ -4310,8 +6452,8 @@
           {
             "decision": {
               "state": "explore",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.explore",
+              "source": "default",
               "volume": 0.6,
               "ducked": false
             },
@@ -4336,8 +6478,8 @@
           {
             "decision": {
               "state": "tension",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.tension",
+              "source": "default",
               "volume": 0.7,
               "ducked": false
             },
@@ -4385,8 +6527,8 @@
             "stinger": {
               "event": "level_up",
               "stinger": "level_up",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.stinger.level_up",
+              "source": "default",
               "volume": 0.8
             }
           },
@@ -4396,8 +6538,8 @@
           {
             "decision": {
               "state": "settlement_night",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.settlement_night",
+              "source": "default",
               "volume": 0.4,
               "ducked": false
             },
@@ -4487,8 +6629,8 @@
             "stinger": {
               "event": "quest_failed",
               "stinger": "quest_failed",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.stinger.quest_failed",
+              "source": "default",
               "volume": 0.8
             }
           }
@@ -4496,7 +6638,7 @@
       }
     },
     {
-      "name": "musicRun: with nothing bound the states still change, and the host fades to and from silence",
+      "name": "musicRun: with nothing bound core's defaults play: atelier's loops and stingers",
       "op": "musicRun",
       "input": {
         "steps": [
@@ -4525,6 +6667,14 @@
           {
             "op": "event",
             "event": "quest_completed"
+          },
+          {
+            "op": "event",
+            "event": "quest_failed"
+          },
+          {
+            "op": "event",
+            "event": "level_up"
           }
         ]
       },
@@ -4533,8 +6683,8 @@
           {
             "decision": {
               "state": "interior",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.interior",
+              "source": "default",
               "volume": 0.45,
               "ducked": false
             },
@@ -4546,8 +6696,8 @@
           {
             "decision": {
               "state": "explore",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.explore",
+              "source": "default",
               "volume": 0.6,
               "ducked": false
             },
@@ -4559,8 +6709,8 @@
           {
             "decision": {
               "state": "combat",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.combat",
+              "source": "default",
               "volume": 0.9,
               "ducked": false
             },
@@ -4573,12 +6723,1920 @@
             "stinger": {
               "event": "quest_completed",
               "stinger": "quest_complete",
-              "key": null,
-              "source": "unbound",
+              "key": "terrain.music.stinger.quest_complete",
+              "source": "default",
+              "volume": 0.8
+            }
+          },
+          {
+            "stinger": {
+              "event": "quest_failed",
+              "stinger": "quest_failed",
+              "key": "terrain.music.stinger.quest_failed",
+              "source": "default",
+              "volume": 0.8
+            }
+          },
+          {
+            "stinger": {
+              "event": "level_up",
+              "stinger": "level_up",
+              "key": "terrain.music.stinger.level_up",
+              "source": "default",
               "volume": 0.8
             }
           }
         ]
+      }
+    },
+    {
+      "name": "musicRun: a silenced state fades to and from silence",
+      "op": "musicRun",
+      "input": {
+        "bindings": [
+          {
+            "state": "interior",
+            "key": null
+          },
+          {
+            "state": "stinger.level_up",
+            "key": null
+          }
+        ],
+        "steps": [
+          {
+            "op": "update",
+            "input": {
+              "place": "wilderness",
+              "hour": 12
+            }
+          },
+          {
+            "op": "update",
+            "input": {
+              "place": "indoor",
+              "hour": 12
+            }
+          },
+          {
+            "op": "update",
+            "input": {
+              "place": "wilderness",
+              "hour": 12
+            }
+          },
+          {
+            "op": "event",
+            "event": "level_up"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "decision": {
+              "state": "explore",
+              "key": "terrain.music.explore",
+              "source": "default",
+              "volume": 0.6,
+              "ducked": false
+            },
+            "transition": {
+              "kind": "fade_in",
+              "fadeSec": 2
+            }
+          },
+          {
+            "decision": {
+              "state": "interior",
+              "key": null,
+              "source": "state",
+              "volume": 0.45,
+              "ducked": false
+            },
+            "transition": {
+              "kind": "crossfade",
+              "fadeSec": 3
+            }
+          },
+          {
+            "decision": {
+              "state": "explore",
+              "key": "terrain.music.explore",
+              "source": "default",
+              "volume": 0.6,
+              "ducked": false
+            },
+            "transition": {
+              "kind": "crossfade",
+              "fadeSec": 3
+            }
+          },
+          {
+            "stinger": {
+              "event": "level_up",
+              "stinger": "level_up",
+              "key": null,
+              "source": "state",
+              "volume": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: a storm in 2 s frames: the first clap at 4 s, then every 20 s",
+      "op": "thunderRun",
+      "input": {
+        "steps": [
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 2,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 4,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 6,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 8,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 10,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 12,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 14,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 16,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 18,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 2,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 4,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 6,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 8,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 10,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 12,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 14,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 16,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 18,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 2,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 4,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 6,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 8,
+            "struck": true,
+            "cue": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: no thunder under rain, clear or no sky; leaving the storm resets the clock",
+      "op": "thunderRun",
+      "input": {
+        "steps": [
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "rain",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "rain",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "rain",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": null,
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "clear",
+            "place": "wilderness"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 0,
+            "struck": false,
+            "cue": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: indoors a clap is muffled and at half its level",
+      "op": "thunderRun",
+      "input": {
+        "steps": [
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "indoor"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "indoor"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "indoor"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.35,
+              "loop": false,
+              "muffled": true
+            }
+          },
+          {
+            "elapsedSec": 2,
+            "struck": true,
+            "cue": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: a long frame lets one clap fall, not a burst",
+      "note": "60 s: the first clap (4 s), 56 s left is folded below one interval (16 s); the next falls 4 s later.",
+      "op": "thunderRun",
+      "input": {
+        "steps": [
+          {
+            "dtSec": 60,
+            "condition": "storm",
+            "place": "settlement"
+          },
+          {
+            "dtSec": 8,
+            "condition": "storm",
+            "place": "settlement"
+          },
+          {
+            "dtSec": 8,
+            "condition": "storm",
+            "place": "settlement"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 16,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 4,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          },
+          {
+            "elapsedSec": 12,
+            "struck": true,
+            "cue": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: the world's level for thunder, the loudest stated",
+      "op": "thunderRun",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.weather.thunder",
+            "level": 0.3
+          },
+          {
+            "key": "terrain.weather.thunder",
+            "level": 0.5
+          }
+        ],
+        "steps": [
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.5,
+              "loop": false,
+              "muffled": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: a world that silences thunder: the clock runs, no clap is heard",
+      "op": "thunderRun",
+      "input": {
+        "ambience": [
+          {
+            "key": "terrain.weather.thunder",
+            "level": 0
+          }
+        ],
+        "steps": [
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 2,
+            "condition": "storm",
+            "place": "wilderness"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 2,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": null
+          },
+          {
+            "elapsedSec": 2,
+            "struck": true,
+            "cue": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "thunderRun: a zero, negative or non-finite frame moves nothing",
+      "op": "thunderRun",
+      "input": {
+        "steps": [
+          {
+            "dtSec": 3,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 0,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": -5,
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": "x",
+            "condition": "storm",
+            "place": "wilderness"
+          },
+          {
+            "dtSec": 1,
+            "condition": "storm",
+            "place": "wilderness"
+          }
+        ]
+      },
+      "expected": {
+        "ticks": [
+          {
+            "elapsedSec": 3,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 3,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 3,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 3,
+            "struck": false,
+            "cue": null
+          },
+          {
+            "elapsedSec": 0,
+            "struck": true,
+            "cue": {
+              "key": "terrain.weather.thunder",
+              "sound": "thunder",
+              "volume": 0.7,
+              "loop": false,
+              "muffled": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "doorSound: going in, the door opens",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": true,
+          "handoff": {
+            "op": "enter_interior",
+            "building": "b_tavern",
+            "interior": "interior:b_tavern",
+            "interiorFunction": "tavern",
+            "arrive": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "entrance": "d_front",
+            "unlocked": false
+          },
+          "inside": "b_tavern"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.door.open",
+            "family": "door",
+            "volume": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "name": "doorSound: going in with the key opens it the same way",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": true,
+          "handoff": {
+            "op": "enter_interior",
+            "building": "b_tavern",
+            "interior": "interior:b_tavern",
+            "interiorFunction": "tavern",
+            "arrive": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "entrance": "d_front",
+            "unlocked": true
+          },
+          "inside": "b_tavern"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.door.open",
+            "family": "door",
+            "volume": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "name": "doorSound: coming out, the door shuts behind",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": true,
+          "handoff": {
+            "op": "exit_to_exterior",
+            "building": "b_tavern",
+            "arrive": {
+              "x": 3,
+              "y": 0,
+              "z": 5.5
+            },
+            "yaw": 0
+          },
+          "inside": null
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.door.close",
+            "family": "door",
+            "volume": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "name": "doorSound: a locked door refuses with its latch",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "locked",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.door.locked",
+            "family": "door",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "doorSound: refused no_interior: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "no_interior",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: refused already_inside: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "already_inside",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: refused not_inside: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "not_inside",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: refused unknown_building: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "unknown_building",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: refused missing_field: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "missing_field",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: refused unknown_action: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": {
+          "ok": false,
+          "refusal": {
+            "code": "unknown_action",
+            "field": "building"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "doorSound: no result: no sound",
+      "op": "doorSound",
+      "input": {
+        "result": null
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: a thing picked up (item_collected)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_collected",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.pickup",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a word learnt is not picked up (item_collected, vocabulary)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_collected",
+          "itemId": "vocab_x",
+          "itemName": "pomme",
+          "quantity": 1,
+          "taxonomy": {
+            "itemType": "vocabulary"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: a fact learnt is not picked up (item_collected, knowledge)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_collected",
+          "itemId": "knowledge_x",
+          "itemName": "Well",
+          "quantity": 1,
+          "taxonomy": {
+            "itemType": "knowledge"
+          }
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: a herb gathered is picked up (item_collected, another kind)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_collected",
+          "itemId": "sage",
+          "itemName": "Sage",
+          "quantity": 2,
+          "taxonomy": {
+            "itemType": "herb"
+          }
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.pickup",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a thing put down (item_dropped)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_dropped",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.drop",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a thing used (item_used)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_used",
+          "itemId": "potion",
+          "itemName": "Potion"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.use",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a purchase (item_purchased)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_purchased",
+          "itemId": "bread",
+          "itemName": "Bread",
+          "quantity": 1,
+          "totalPrice": 3
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.coins",
+            "family": "interact",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a sale (item_sold)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_sold",
+          "itemId": "pelt",
+          "itemName": "Pelt",
+          "quantity": 1,
+          "totalPrice": 8
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.coins",
+            "family": "interact",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a meal ordered (food_ordered)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "food_ordered",
+          "itemId": "stew",
+          "itemName": "Stew",
+          "quantity": 1,
+          "merchantId": "m",
+          "merchantName": "M",
+          "businessType": "Tavern"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.coins",
+            "family": "interact",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a text collected is silent: the reading events stay undeclared until core raises them (text_collected)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "text_collected",
+          "textId": "t1",
+          "title": "Letters",
+          "textType": "book",
+          "difficulty": "A1",
+          "vocabularyWordCount": 4
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: lore read at a shelf (furniture_read_lore)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "furniture_read_lore",
+          "truthTitle": "The founding"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.book",
+            "family": "interact",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: a sword equipped in the weapon slot (item_equipped)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_equipped",
+          "itemId": "sword",
+          "itemName": "Sword",
+          "slot": "weapon"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.draw",
+            "family": "combat",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: armour equipped is not drawn (item_equipped, armor)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_equipped",
+          "itemId": "mail",
+          "itemName": "Mail",
+          "slot": "armor"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: unequipping is silent (item_unequipped)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_unequipped",
+          "itemId": "sword",
+          "itemName": "Sword",
+          "slot": "weapon"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: the inventory opened (inventory_opened)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "inventory_opened"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.open",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: the quest log opened (quest_log_opened)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "quest_log_opened"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.open",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved from the world into an inventory is a pickup",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "world:market",
+          "to": "inventory:player",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.pickup",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved from a container into an inventory is a pickup",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "container:oak_chest",
+          "to": "inventory:player",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.pickup",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved from an inventory into the world is a drop",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "inventory:player",
+          "to": "world:market",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.drop",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved from an inventory into a container is a drop",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "inventory:player",
+          "to": "container:oak_chest",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.drop",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved from a hand into the world is a drop",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "sword",
+          "itemName": "Sword",
+          "quantity": 1,
+          "from": "equipped:player:weapon",
+          "to": "world:market",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.interact.drop",
+            "family": "interact",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved into the weapon slot is a draw",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "sword",
+          "itemName": "Sword",
+          "quantity": 1,
+          "from": "inventory:player",
+          "to": "equipped:player:weapon",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.draw",
+            "family": "combat",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventSound: item_moved into another slot is silent",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "ring",
+          "itemName": "Ring",
+          "quantity": 1,
+          "from": "inventory:player",
+          "to": "equipped:player:accessory",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: item_moved out of a hand into an inventory is silent",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "sword",
+          "itemName": "Sword",
+          "quantity": 1,
+          "from": "equipped:player:weapon",
+          "to": "inventory:player",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: item_moved between two inventories is silent",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "inventory:player",
+          "to": "inventory:npc_ada",
+          "actorId": "player"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: item_moved between a container and the world is silent",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "item_moved",
+          "itemId": "apple",
+          "itemName": "Apple",
+          "quantity": 1,
+          "from": "container:oak_chest",
+          "to": "world:market",
+          "actorId": "npc_ada"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: a quest completed is the music's stinger, not an effect",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "quest_completed",
+          "questId": "q1"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: level_up is the music's stinger, not an effect",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "level_up",
+          "oldLevel": 1,
+          "newLevel": 2,
+          "tier": "novice",
+          "rewards": []
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: any other event is silent (weather_changed)",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "type": "weather_changed",
+          "condition": "rain"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "eventSound: no type is silent",
+      "op": "eventSound",
+      "input": {
+        "event": {
+          "itemId": "apple"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "attackSound: a hit swings, then hits",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "hit",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          },
+          {
+            "key": "terrain.combat.hit",
+            "family": "combat",
+            "volume": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a critical hit swings, then hits heavily",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "hit",
+          "isCritical": true,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          },
+          {
+            "key": "terrain.combat.hit_heavy",
+            "family": "combat",
+            "volume": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a blocked hit swings, then meets the guard",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "hit",
+          "isCritical": false,
+          "isBlocked": true
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          },
+          {
+            "key": "terrain.combat.block",
+            "family": "combat",
+            "volume": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a blocked critical is still a block",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "hit",
+          "isCritical": true,
+          "isBlocked": true
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          },
+          {
+            "key": "terrain.combat.block",
+            "family": "combat",
+            "volume": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a miss swings only",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "missed",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a dodge swings only",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "dodged",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.combat.swing",
+            "family": "combat",
+            "volume": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "name": "attackSound: a refused attack is silent",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "refused",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "attackSound: an exhausted attacker is silent",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "exhausted",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "attackSound: out of reach is silent",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "out_of_reach",
+          "isCritical": false,
+          "isBlocked": false
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "attackSound: an unknown outcome is silent",
+      "op": "attackSound",
+      "input": {
+        "attack": {
+          "outcome": "parried"
+        }
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "menuSound: click",
+      "op": "menuSound",
+      "input": {
+        "action": "click"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.click",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: highlight",
+      "op": "menuSound",
+      "input": {
+        "action": "highlight"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.select",
+            "family": "ui",
+            "volume": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: open",
+      "op": "menuSound",
+      "input": {
+        "action": "open"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.open",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: close",
+      "op": "menuSound",
+      "input": {
+        "action": "close"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.close",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: confirm",
+      "op": "menuSound",
+      "input": {
+        "action": "confirm"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.confirm",
+            "family": "ui",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: back",
+      "op": "menuSound",
+      "input": {
+        "action": "back"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.back",
+            "family": "ui",
+            "volume": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: refused",
+      "op": "menuSound",
+      "input": {
+        "action": "refused"
+      },
+      "expected": {
+        "cues": [
+          {
+            "key": "terrain.ui.error",
+            "family": "ui",
+            "volume": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "name": "menuSound: an action the menu does not have is silent",
+      "op": "menuSound",
+      "input": {
+        "action": "scroll"
+      },
+      "expected": {
+        "cues": []
+      }
+    },
+    {
+      "name": "menuSound: no action is silent",
+      "op": "menuSound",
+      "input": {
+        "action": null
+      },
+      "expected": {
+        "cues": []
       }
     }
   ]

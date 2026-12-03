@@ -665,7 +665,7 @@ add_test(NAME core_vendor COMMAND
        ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/tools/vendor-core-bundle.mjs)
 # core_vendor also holds save.rules' extensionKeys (PL.native-save-extension-keys,
 # U110): every save.rules case under corebridge/tests/cases/ must state exactly the
-# sorted keys of the vendored bundle's extensionRegistry (22 at core b67a459, as at ea57ec4, 45409ed, d88b6f0 and 6cd4b4e), so a
+# sorted keys of the vendored bundle's extensionRegistry (22 at core 6a2b0d1, as at b67a459, ea57ec4, 45409ed, d88b6f0 and 6cd4b4e), so a
 # core pin that registers a new extension is red until the cases change on purpose.
 # Its negative control runs that check alone over tests/save-extension-keys-negative/
 # (a dropped key, a reordered list, an unregistered key, a list loosened to any array,
@@ -1151,13 +1151,14 @@ set_tests_properties(audio_ground_corpus_negative PROPERTIES
 # carried sent back each time; every footstep case one call from that state with
 # a frame of the longest gait interval (the step less its foot is footstepCue's
 # cue; no step must reset the clock); the contract's footsteps data held to
-# audio.footsteps.contract. The file's ambient and music cases reach no row here:
-# the regex demands they are reported as not reached, and 0 undriven of the two
-# footstep ops. Unreal's P5 StepFootsteps (Portable/InsimulAudioCues) is the
+# audio.footsteps.contract. The file's ambient and music cases reach no row here,
+# nor (since the 6a2b0d1 pin, core's PL.core-audio-cue-keys) its thunderRun,
+# doorSound, eventSound, attackSound and menuSound cases: the regex demands they
+# are reported as not reached, op by op, and 0 undriven of the two footstep ops. Unreal's P5 StepFootsteps (Portable/InsimulAudioCues) is the
 # interim copy this row retires. The regex holds no ';' except the runner's own.
 add_test(NAME audio_cues_corpus COMMAND insimulcore_props_corpus ${INSIMUL_PROPS_CORPUS}/audio/cues.json)
 set_tests_properties(audio_cues_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "contract: 1 table[(]s[)] are audio.footsteps.contract's\n.*audio-cues: [0-9]+ case[(]s[)], driven footstep [1-9][0-9]*, footstepRun [1-9][0-9]*. 0 undriven\n  not reached: [1-9][0-9]* case[(]s[)] of ops no row here runs [(]ambient [0-9]+, ambientIssues [0-9]+, ambientRun [0-9]+, music [0-9]+, musicRun [0-9]+[)], neither passed nor failed\n.*props_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "contract: 1 table[(]s[)] are audio.footsteps.contract's\n.*audio-cues: [0-9]+ case[(]s[)], driven footstep [1-9][0-9]*, footstepRun [1-9][0-9]*. 0 undriven\n  not reached: [1-9][0-9]* case[(]s[)] of ops no row here runs [(]ambient [0-9]+, ambientIssues [0-9]+, ambientRun [0-9]+, music [0-9]+, musicRun [0-9]+, thunderRun [0-9]+, doorSound [0-9]+, eventSound [0-9]+, attackSound [0-9]+, menuSound [0-9]+[)], neither passed nor failed\n.*props_corpus: PASS")
 # Its negative control (tests/props-negative/cues-wrong.json, made from the
 # vendored file): the run gait's interval moved in the contract, seven footstep
 # cases given the answer a wrong step clock would give (Godot's template dropping
@@ -1420,8 +1421,8 @@ set_tests_properties(progression_corpus_negative PROPERTIES
 # the transcribed cases/core-saves-village.json. Unreal's interim village-save and
 # save-conversations copies are what these rows retire. The regex demands the refusal
 # probes' line with every probe refused, the contract line with every stated key agreeing,
-# the driven line with each of the ten bound ops driven and 0 undriven, 426 of 437 cases driven, and
-# the 11 cases of the unbound op questLoad (PL.native-bundle-core-r4) counted apart, then PASS. It holds
+# the driven line with each of the ten bound ops driven and 0 undriven, 428 of 444 cases driven, and
+# the 16 cases of the unbound op questLoad (PL.native-bundle-core-r4; 11 until the 6a2b0d1 pin) counted apart, then PASS. It holds
 # no ';' (CMake would split it into a list, and a list passes when ANY part matches).
 add_executable(insimulcore_village_save_corpus tests/village_save_corpus.cpp tests/radiant/json_value.cpp)
 target_include_directories(insimulcore_village_save_corpus PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
@@ -1429,11 +1430,11 @@ target_link_libraries(insimulcore_village_save_corpus PRIVATE insimulcore)
 set(INSIMUL_VILLAGE_SAVE_CORPUS ${INSIMUL_PROPS_CORPUS}/saves/village-state.json)
 add_test(NAME village_save_corpus COMMAND insimulcore_village_save_corpus ${INSIMUL_VILLAGE_SAVE_CORPUS})
 set_tests_properties(village_save_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\n.*contract: 13 key[(]s[)] save.village.contract states agree with the corpus's[^\n]*\n.*village-state: unbound questLoad 11, neither passed nor failed[^\n]*\nvillage-state: driven write [1-9][0-9]*, read [1-9][0-9]*, roundTrip [1-9][0-9]*, stamp [1-9][0-9]*, agentCurie [1-9][0-9]*, timeStateOf [1-9][0-9]*, totalHoursOf [1-9][0-9]*, conversationTimestamp [1-9][0-9]*, conversationEpochMs [1-9][0-9]*, skillKb [1-9][0-9]*. 0 undriven\nvillage_save_corpus: 426 of 437 case[(]s[)] driven through the rows, 11 unbound, 0 failed[^\n]*\nvillage_save_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\n.*contract: 13 key[(]s[)] save.village.contract states agree with the corpus's[^\n]*\n.*village-state: unbound questLoad 16, neither passed nor failed[^\n]*\nvillage-state: driven write [1-9][0-9]*, read [1-9][0-9]*, roundTrip [1-9][0-9]*, stamp [1-9][0-9]*, agentCurie [1-9][0-9]*, timeStateOf [1-9][0-9]*, totalHoursOf [1-9][0-9]*, conversationTimestamp [1-9][0-9]*, conversationEpochMs [1-9][0-9]*, skillKb [1-9][0-9]*. 0 undriven\nvillage_save_corpus: 428 of 444 case[(]s[)] driven through the rows, 16 unbound, 0 failed[^\n]*\nvillage_save_corpus: PASS")
 # Its negative pass: every case's expectation perturbed (its last leaf) must be refused.
 add_test(NAME village_save_corpus_negative COMMAND insimulcore_village_save_corpus --negative ${INSIMUL_VILLAGE_SAVE_CORPUS})
 set_tests_properties(village_save_corpus_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\n.*village_save_corpus --negative: 426 of 437 perturbed case[(]s[)] refused, 0 accepted, 11 unbound, 0 failure[(]s[)][^\n]*\nvillage_save_corpus --negative: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\n.*village_save_corpus --negative: 428 of 444 perturbed case[(]s[)] refused, 0 accepted, 16 unbound, 0 failure[(]s[)][^\n]*\nvillage_save_corpus --negative: PASS")
 
 # runtime_save_corpus and interior_save_corpus (PL.native-runtime-save-rows, rulings U131, U128,
 # U118(5), U124, U126(3), U49(3) and U36): core's runtime save (src/runtime-save.ts:
@@ -1584,11 +1585,11 @@ set(INSIMUL_GENRE_SYSTEMS_CORPORA
   ${INSIMUL_PROPS_CORPUS}/genre-pieces/build-plan.json)
 add_test(NAME genre_systems_corpus COMMAND insimulcore_genre_systems_corpus ${INSIMUL_GENRE_SYSTEMS_CORPORA})
 set_tests_properties(genre_systems_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: 61 of 61 probe[(]s[)] as core answers[^\n]*\n.*puzzle/definition: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, authored [1-9][0-9]*, choices [1-9][0-9]*. 0 undriven\n.*puzzle/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, clue [1-9][0-9]*, answer [1-9][0-9]*, unlock [1-9][0-9]*, take [1-9][0-9]*, view [1-9][0-9]*, progress [1-9][0-9]*, complete [1-9][0-9]*, state [1-9][0-9]*\n.*puzzle/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*platformer/course: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, route [1-9][0-9]*, stars [1-9][0-9]*. 0 undriven\n.*platformer/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, enter [1-9][0-9]*, step [1-9][0-9]*, respawn [1-9][0-9]*, hint [1-9][0-9]*, unlocked [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*platformer/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*strategy/campaign: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, books [1-9][0-9]*, claimCost [1-9][0-9]*, controlled [1-9][0-9]*, adjacency [1-9][0-9]*. 0 undriven\n.*strategy/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps start [1-9][0-9]*, restore [1-9][0-9]*, claim [1-9][0-9]*, assign [1-9][0-9]*, release [1-9][0-9]*, endTurn [1-9][0-9]*, stockpile [1-9][0-9]*, holder [1-9][0-9]*, controls [1-9][0-9]*, victory [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*strategy/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*genre-pieces/kinds: [1-9][0-9]* case[(]s[)], driven kinds [1-9][0-9]*, key [1-9][0-9]*, pieces [1-9][0-9]*, collect [1-9][0-9]*, stamp [1-9][0-9]*. 0 undriven\n.*genre-pieces/build-plan: placement, settle and ground tables as genrePieces.contract states them\n.*genre-pieces/build-plan: [1-9][0-9]* case[(]s[)], driven anchors [1-9][0-9]*, place [1-9][0-9]*, plan [1-9][0-9]*, settle [1-9][0-9]*, ground [1-9][0-9]*, write [1-9][0-9]*, villagers [1-9][0-9]*, confine [1-9][0-9]*. 0 undriven\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\ngenre_systems_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: 62 of 62 probe[(]s[)] as core answers[^\n]*\n.*puzzle/definition: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, authored [1-9][0-9]*, choices [1-9][0-9]*. 0 undriven\n.*puzzle/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, clue [1-9][0-9]*, answer [1-9][0-9]*, unlock [1-9][0-9]*, take [1-9][0-9]*, view [1-9][0-9]*, progress [1-9][0-9]*, complete [1-9][0-9]*, state [1-9][0-9]*\n.*puzzle/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*platformer/course: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, route [1-9][0-9]*, stars [1-9][0-9]*. 0 undriven\n.*platformer/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps restore [1-9][0-9]*, enter [1-9][0-9]*, step [1-9][0-9]*, respawn [1-9][0-9]*, hint [1-9][0-9]*, unlocked [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*platformer/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*strategy/campaign: [1-9][0-9]* case[(]s[)], driven generate [1-9][0-9]*, books [1-9][0-9]*, claimCost [1-9][0-9]*, controlled [1-9][0-9]*, adjacency [1-9][0-9]*. 0 undriven\n.*strategy/run: [1-9][0-9]* case[(]s[)], driven run [1-9][0-9]*. 0 undriven. steps start [1-9][0-9]*, restore [1-9][0-9]*, claim [1-9][0-9]*, assign [1-9][0-9]*, release [1-9][0-9]*, endTurn [1-9][0-9]*, stockpile [1-9][0-9]*, holder [1-9][0-9]*, controls [1-9][0-9]*, victory [1-9][0-9]*, progress [1-9][0-9]*, state [1-9][0-9]*\n.*strategy/save: [1-9][0-9]* case[(]s[)], driven block [1-9][0-9]*, read [1-9][0-9]*, restore [1-9][0-9]*. 0 undriven\n.*genre-pieces/kinds: [1-9][0-9]* case[(]s[)], driven kinds [1-9][0-9]*, key [1-9][0-9]*, pieces [1-9][0-9]*, collect [1-9][0-9]*, stamp [1-9][0-9]*. 0 undriven\n.*genre-pieces/build-plan: placement, settle and ground tables as genrePieces.contract states them\n.*genre-pieces/build-plan: [1-9][0-9]* case[(]s[)], driven anchors [1-9][0-9]*, place [1-9][0-9]*, plan [1-9][0-9]*, settle [1-9][0-9]*, ground [1-9][0-9]*, write [1-9][0-9]*, villagers [1-9][0-9]*, confine [1-9][0-9]*. 0 undriven\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\ngenre_systems_corpus: PASS")
 # Its negative pass: every case's expectation perturbed (its last leaf), every one refused.
 add_test(NAME genre_systems_corpus_negative COMMAND insimulcore_genre_systems_corpus --negative ${INSIMUL_GENRE_SYSTEMS_CORPORA})
 set_tests_properties(genre_systems_corpus_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: 61 of 61 probe[(]s[)] as core answers[^\n]*\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus --negative: [1-9][0-9]* of [1-9][0-9]* perturbed case[(]s[)] refused, 0 accepted, 0 failure[(]s[)][^\n]*\ngenre_systems_corpus --negative: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: 62 of 62 probe[(]s[)] as core answers[^\n]*\n.*rows: 75 of 75 called by the corpora's cases\ngenre_systems_corpus --negative: [1-9][0-9]* of [1-9][0-9]* perturbed case[(]s[)] refused, 0 accepted, 0 failure[(]s[)][^\n]*\ngenre_systems_corpus --negative: PASS")
 
 # villagers_pass_by_corpus (PL.native-pass-by-rows, rulings U128, U118, U107, U49(3) and U36):
 # core's villager pass-by rule (src/pass-by/pass-by.ts: the body guard, the step aside and
@@ -1649,7 +1650,8 @@ set_tests_properties(editor_dock_operations_corpus_negative PROPERTIES
 # U49(3) and U36): core's world-vehicle parking rule (PL.core-vehicle-rules:
 # src/props/vehicle-placement.ts, parkVehicle and vehicleStreetProbes) as libinsimulcore's
 # `props.vehicle.*` rows, held to core's own corpus conformance/props/vehicle-placement.json
-# (26 cases at the 45409ed pin: park 23, probes 3), COPIED byte for byte with the props set
+# (26 cases at the 45409ed pin: park 23, probes 3; 41 at the 6a2b0d1 pin: park 28, probes 3 and
+# pass 10, core's parkVehicles through `props.vehicle.pass`), COPIED byte for byte with the props set
 # (sha256 in VENDORED.json, checked by core_vendor; byte-compared with core by `--check
 # --core`). tests/props_vehicle_placement_corpus.cpp calls one row per case, in the file's
 # order, as core's runner (vehicle-placement-corpus.ts, runVehiclePlacementOp) makes one core
@@ -1659,14 +1661,14 @@ set_tests_properties(editor_dock_operations_corpus_negative PROPERTIES
 # the file's numerics to name double precision, and proves on every start that its
 # comparator, perturbation and contract check can fail (eleven contract probes) and that the
 # rows refuse what core cannot read while a refused parking is core's value. The regex demands
-# every probe, the contract, both ops driven, 0 undriven and PASS.
+# every probe, the contract, all three ops driven, 0 undriven and PASS.
 add_executable(insimulcore_props_vehicle_placement_corpus tests/props_vehicle_placement_corpus.cpp tests/radiant/json_value.cpp)
 target_include_directories(insimulcore_props_vehicle_placement_corpus PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 target_link_libraries(insimulcore_props_vehicle_placement_corpus PRIVATE insimulcore)
 set(INSIMUL_VEHICLE_PLACEMENT_CORPUS ${INSIMUL_PROPS_CORPUS}/props/vehicle-placement.json)
 add_test(NAME props_vehicle_placement_corpus COMMAND insimulcore_props_vehicle_placement_corpus ${INSIMUL_VEHICLE_PLACEMENT_CORPUS})
 set_tests_properties(props_vehicle_placement_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\nnumerics: double precision, as the file states[^\n]*\ncontract: [1-9][0-9]* of [1-9][0-9]* constant[(]s[)] props.vehicle.contract states agree with the corpus's, each with its export name, and refusals, tiers and deviations agree\n.*props-vehicle-placement: driven probes [1-9][0-9]*, park [1-9][0-9]*. 0 undriven\nprops_vehicle_placement_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\nprops_vehicle_placement_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: [1-9][0-9]* of [1-9][0-9]* probe[(]s[)] refused as core refuses[^\n]*\nnumerics: double precision, as the file states[^\n]*\ncontract: [1-9][0-9]* of [1-9][0-9]* constant[(]s[)] props.vehicle.contract states agree with the corpus's, each with its export name, and refusals, tiers and deviations agree\n.*props-vehicle-placement: driven probes [1-9][0-9]*, park [1-9][0-9]*, pass [1-9][0-9]*. 0 undriven\nprops_vehicle_placement_corpus: [1-9][0-9]* of [1-9][0-9]* case[(]s[)] driven through the rows, 0 failed[^\n]*\nprops_vehicle_placement_corpus: PASS")
 # Its numerics control: a file whose `numerics` names single precision (tests/props-negative/
 # vehicle-placement-float.json, one core case and one core constant) must fail the run on that line.
 add_test(NAME props_vehicle_placement_corpus_numerics COMMAND insimulcore_props_vehicle_placement_corpus
@@ -1721,19 +1723,19 @@ set_tests_properties(ui_hud_corpus_wrong PROPERTIES
 # quests_lifecycle_corpus (PL.native-quest-lifecycle-rows, rulings U143(2), U128, U101(1) and U36): core's quest
 # lifecycle host contract (src/quests/quest-lifecycle.ts, P3.core: offer -> accept -> events -> complete -> reward, as
 # fact deltas, over the thirteen reported events) as libinsimulcore's `quest.lifecycle.*` rows, held to core's own
-# corpus conformance/quests/lifecycle.json (229 cases at the b67a459 pin: 149 sessions, and 80 of op restore, which no
-# row answers), COPIED byte for byte as the quest lifecycle set (sha256 in VENDORED.json, checked by core_vendor; byte-compared with core by `--check --core`).
+# corpus conformance/quests/lifecycle.json (273 cases at the 6a2b0d1 pin: 153 sessions, and 120 of op restore, which no
+# row answers; 229, 149 and 80 at the b67a459 pin), COPIED byte for byte as the quest lifecycle set (sha256 in VENDORED.json, checked by core_vendor; byte-compared with core by `--check --core`).
 # tests/quests_lifecycle_corpus.cpp answers each case as core's runner (src/quests/quest-corpus.ts, runQuestOp op
 # session) does, through the rows (create, then one apply per step), and compares as compareHudValue does (numbers
 # within the file's tolerance, key sets both ways); it holds the contract block whole (the seven keys the contract row
 # states, deltaRule measured over every accepted session, the rule keys the cases pin, and the four only the restore
 # cases pin; an unknown key fails), names each restore case as unbound and counts it apart, holds the stated
-# predicates, statuses and ops to what the rows answered over the cases, and the refusal codes to that and the six
-# codes only the restore cases state, checks the facts and
+# predicates, statuses and ops to what the rows answered over the cases, and the refusal codes to that and the seven
+# codes only the restore cases state (bad_word joined them at the 6a2b0d1 pin), checks the facts and
 # quests rows after every accepted session, and proves on every start that its comparator, perturbation and contract
 # check can fail and that the rows refuse what core reads unchecked while core's own refusals are values. The regex
-# demands every probe (12), the contract whole, the six codes by name, 149 sessions driven, 80 restores unbound, 0
-# undriven and PASS. It holds no ';' (CMake reads one
+# demands every probe (12), the contract whole (33 keys, wordRule among the rule keys the cases pin since the 6a2b0d1
+# pin), the seven codes by name, 153 sessions driven, 120 restores unbound, 0 undriven and PASS. It holds no ';' (CMake reads one
 # as a list separator, and a PASS_REGULAR_EXPRESSION list passes when ANY part matches).
 add_executable(insimulcore_quests_lifecycle_corpus tests/quests_lifecycle_corpus.cpp tests/radiant/json_value.cpp)
 target_include_directories(insimulcore_quests_lifecycle_corpus PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
@@ -1741,11 +1743,11 @@ target_link_libraries(insimulcore_quests_lifecycle_corpus PRIVATE insimulcore)
 set(INSIMUL_LIFECYCLE_CORPUS ${INSIMUL_PROPS_CORPUS}/quests/lifecycle.json)
 add_test(NAME quests_lifecycle_corpus COMMAND insimulcore_quests_lifecycle_corpus ${INSIMUL_LIFECYCLE_CORPUS})
 set_tests_properties(quests_lifecycle_corpus PROPERTIES
-  PASS_REGULAR_EXPRESSION "refusals: 12 of 12 probe[(]s[)] refused as core refuses[^\n]*\nquests-lifecycle: tolerance 1e-09, as the file states\n.*quests-lifecycle contract: 32 key[(]s[)], whole: 7 of 7 stated by quest.lifecycle.contract agree. 1 of 1 measured hold [(]deltaRule over [1-9][0-9]* accepted session[(]s[)][)]. 4 of 4 stated tables answered exactly over the cases [(]refusalCodes 13 and 6 only in unbound cases, predicates 7, statuses 4, ops 15[)][^\n]*\nquests-lifecycle: refusal codes only in unbound cases: bad_grant, bad_objective, bad_offer, bad_progress, bad_turns, conflicting_facts\nquests-lifecycle: quest.lifecycle.quests agrees with the state after [1-9][0-9]* of [1-9][0-9]* accepted session[(]s[)]\nquests-lifecycle: driven session 149. 0 undriven\nquests-lifecycle: unbound restore 80, neither passed nor failed[^\n]*\nquests-lifecycle: 149 of 229 case[(]s[)] driven through the rows, 80 unbound, 0 failed[^\n]*\nquests_lifecycle_corpus: 1 file[(]s[)], 149 of 229 case[(]s[)] driven, 80 unbound, 0 case[(]s[)] failed, 0 failure[(]s[)][^\n]*\nquests_lifecycle_corpus: PASS")
+  PASS_REGULAR_EXPRESSION "refusals: 12 of 12 probe[(]s[)] refused as core refuses[^\n]*\nquests-lifecycle: tolerance 1e-09, as the file states\n.*quests-lifecycle contract: 33 key[(]s[)], whole: 7 of 7 stated by quest.lifecycle.contract agree. 1 of 1 measured hold [(]deltaRule over [1-9][0-9]* accepted session[(]s[)][)]. 4 of 4 stated tables answered exactly over the cases [(]refusalCodes 13 and 7 only in unbound cases, predicates 8, statuses 4, ops 15[)][^\n]*\nquests-lifecycle: refusal codes only in unbound cases: bad_grant, bad_objective, bad_offer, bad_progress, bad_turns, bad_word, conflicting_facts\nquests-lifecycle: quest.lifecycle.quests agrees with the state after [1-9][0-9]* of [1-9][0-9]* accepted session[(]s[)]\nquests-lifecycle: driven session 153. 0 undriven\nquests-lifecycle: unbound restore 120, neither passed nor failed[^\n]*\nquests-lifecycle: 153 of 273 case[(]s[)] driven through the rows, 120 unbound, 0 failed[^\n]*\nquests_lifecycle_corpus: 1 file[(]s[)], 153 of 273 case[(]s[)] driven, 120 unbound, 0 case[(]s[)] failed, 0 failure[(]s[)][^\n]*\nquests_lifecycle_corpus: PASS")
 # Its negative pass: every case's expectation perturbed (its last leaf) must be refused.
 add_test(NAME quests_lifecycle_corpus_negative COMMAND insimulcore_quests_lifecycle_corpus --negative ${INSIMUL_LIFECYCLE_CORPUS})
 set_tests_properties(quests_lifecycle_corpus_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "quests-lifecycle: 149 of 229 perturbed case[(]s[)] refused, 0 accepted, 80 unbound\nquests_lifecycle_corpus --negative: 1 file[(]s[)], 149 of 229 case[(]s[)] driven, 80 unbound, 0 case[(]s[)] failed, 0 failure[(]s[)][^\n]*\nquests_lifecycle_corpus --negative: PASS")
+  PASS_REGULAR_EXPRESSION "quests-lifecycle: 153 of 273 perturbed case[(]s[)] refused, 0 accepted, 120 unbound\nquests_lifecycle_corpus --negative: 1 file[(]s[)], 153 of 273 case[(]s[)] driven, 120 unbound, 0 case[(]s[)] failed, 0 failure[(]s[)][^\n]*\nquests_lifecycle_corpus --negative: PASS")
 # Its wrong-file control (tests/quests-negative/lifecycle-wrong.json, core's lifecycle corpus cut to two cases and
 # doctored): a contract value the row states otherwise (defaultPlayer), a contract key no one holds, a wrong
 # expectation and an op core's runner does not have must each be named, the stated tables the cut file does not answer

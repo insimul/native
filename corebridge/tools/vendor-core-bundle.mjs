@@ -591,8 +591,8 @@ const LOAD_REFUSAL_CASES = path.join(CASES_DIR, 'core-ui-save-slots.json');
 // starts to answer an op, and an emitter that drops or hides one each fail `--check`.
 const UNBOUND_CASES = {
   'core-quests.json': { corpus: 'conformance/quests/talk-npc.json', ops: { conversation: 3, uncompletable: 11 } },
-  'core-quests-lifecycle.json': { corpus: 'conformance/quests/lifecycle.json', ops: { restore: 80 } },
-  'core-saves-village.json': { corpus: 'conformance/saves/village-state.json', ops: { questLoad: 11 } },
+  'core-quests-lifecycle.json': { corpus: 'conformance/quests/lifecycle.json', ops: { restore: 120 } },
+  'core-saves-village.json': { corpus: 'conformance/saves/village-state.json', ops: { questLoad: 16 } },
 };
 
 /**
@@ -676,6 +676,44 @@ function questsTranscriptionProblems(json, doc) {
   if (wrong.length) problems.push(`core-quests.json: ${wrong.length} case(s) not transcribed as core's runner calls and answers them, first: ${wrong[0]}`);
   if (doc.cases.length !== want.length) problems.push(`core-quests.json: it carries ${doc.cases.length} case(s), not the corpora's ${want.length}`);
   return { problems, count: want.length };
+}
+
+/**
+ * cases/core-weather-progression.json's advances against core's conformance/weather/progression.json at the pin
+ * (PL.native-bundle-core-r5; core's PL.core-weather-multi-day-change), which is not vendored (so this needs core):
+ * one `advance <name>` case per advance, in order, whose steps are a weather.create with the case's weather and
+ * seed and then one weather.apply per op, that op alone, expecting the corpus's state, rolled days and events, and
+ * the sky of its one sink call where it made one. Derived here apart from the emitter, so an emitter that drops an
+ * advance, an op or an event, or weakens one, does not pass `--check --core`.
+ */
+function weatherAdvanceProblems(json, doc) {
+  const advances = json('conformance/weather/progression.json').advances ?? [];
+  const problems = [];
+  if (advances.length === 0) problems.push('core-weather-progression.json: core states no advance at the pin');
+  const got = doc.cases.filter((c) => c.name.startsWith('advance '));
+  if (got.length !== advances.length) problems.push(`core-weather-progression.json: it carries ${got.length} advance case(s), not the corpus's ${advances.length}`);
+  advances.forEach((a, n) => {
+    const c = got[n];
+    if (!c || c.name !== `advance ${a.name}`) return void problems.push(`core-weather-progression.json: advance ${n} is not ${a.name}`);
+    const [create, ...applies] = c.steps;
+    if (create?.call !== 'weather.create' || canonJson(create.args) !== canonJson({ weather: a.input.weather, seed: a.input.seed }) || create.bind !== 'w') {
+      problems.push(`core-weather-progression.json: ${a.name} does not open a director on the case's weather and seed`);
+    }
+    if (applies.length !== a.input.ops.length) problems.push(`core-weather-progression.json: ${a.name} applies ${applies.length} op(s), not ${a.input.ops.length}`);
+    a.input.ops.forEach((op, i) => {
+      const s = applies[i];
+      const want = a.expected.ops[i];
+      const e = s?.expect?.$subset;
+      const sink = want.sink.length ? canonJson({ $subset: want.sink[0] }) : undefined;
+      const days = op.op === 'advanceTo' ? canonJson(e?.results?.[0]?.$subset?.steps?.map((x) => x.$subset?.state)) === canonJson(want.steps) : e?.results?.[0] === null;
+      if (!s || s.call !== 'weather.apply' || canonJson(s.args) !== canonJson({ session: { $ref: 'w.session' }, ops: [op] }) || !e
+        || canonJson(e.events) !== canonJson(want.events) || canonJson(e.state) !== canonJson(want.state) || !days
+        || want.sink.length !== want.events.length || (e.view === undefined ? sink !== undefined : canonJson(e.view) !== sink)) {
+        problems.push(`core-weather-progression.json: ${a.name} op ${i} (${op.op}) is not core's runner's op and answer`);
+      }
+    });
+  });
+  return { problems, count: advances.length };
 }
 
 // The village-state transcription (PL.native-village-save-rows): cases/core-saves-village.json
@@ -828,6 +866,7 @@ const VEHICLE_PLACEMENT_CASES = 'core-props-vehicle-placement.json';
 const VEHICLE_PLACEMENT_ROW = {
   probes: 'props.vehicle.streetProbes',
   park: 'props.vehicle.park',
+  pass: 'props.vehicle.pass',
 };
 const VEHICLE_PLACEMENT_CONTRACT_CASE = 'vehicle-placement: the contract the props.vehicle.contract row states';
 function vehiclePlacementTranscriptionProblems(doc = JSON.parse(fs.readFileSync(path.join(CASES_DIR, VEHICLE_PLACEMENT_CASES), 'utf8'))) {
@@ -1199,7 +1238,7 @@ function lifecycleTranscriptionNegative() {
     ['a case put on one leg only', (d) => { Object.assign(accepted(d), { legs: ['c'], why: 'perturbed' }); }, "not transcribed as core's runner"],
     ['a contract key dropped', (d) => { delete d.cases[0].steps[0].expect.predicates; }, 'the contract case'],
     ['a contract value changed', (d) => { d.cases[0].steps[0].expect.defaultPlayer = 'hero'; }, 'the contract case'],
-    ['an unbound case no longer named', (d) => { d.unbound[0].cases.splice(3, 1); }, 'not the 80 at the pin'],
+    ['an unbound case no longer named', (d) => { d.unbound[0].cases.splice(3, 1); }, 'not the 120 at the pin'],
     ['an unbound case named by another name', (d) => { d.unbound[0].cases[3] += ' (invented)'; }, "names are not the corpus's"],
     ['the unbound cases not named at all', (d) => { delete d.unbound; }, 'it names the ops []'],
     ["an unbound op's reason dropped", (d) => { delete d.unbound[0].why; }, 'gives no reason'],
@@ -3817,6 +3856,15 @@ async function check(coreDir) {
       console.log(
         `vendor-core-bundle: quests — cases/core-quests.json transcribes all ${questsGuard.count} bound case(s) of core's ` +
           'conformance/quests/{hydration-cases,radiant-cases,talk-npc}.json at the pin, by name, call, arguments and answer, and names the unbound ones',
+      );
+      const weatherGuard = weatherAdvanceProblems(
+        (rel) => JSON.parse(fs.readFileSync(path.join(src.root, rel), 'utf8')),
+        JSON.parse(fs.readFileSync(path.join(CASES_DIR, 'core-weather-progression.json'), 'utf8')),
+      );
+      if (weatherGuard.problems.length) fail(`cases/core-weather-progression.json does not transcribe core ${pin.coreCommit}'s weather advances: ${weatherGuard.problems.join('; ')}`);
+      console.log(
+        `vendor-core-bundle: weather advances — cases/core-weather-progression.json replays all ${weatherGuard.count} advance(s) of core's ` +
+          'conformance/weather/progression.json at the pin, op for op, with each op\'s state, rolled days, events and sink sky',
       );
       const cases = await emitCases(src, pin);
       const names = Object.keys(cases).sort();

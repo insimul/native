@@ -3,9 +3,9 @@
  "description": "core's quest-golden corpora through quest.hydrate and quest.radiantTick (the engines' parity surface), and who a talk names (talk-npc.json) through quest.markers and quest.minimapMarkers; the radiant facts are an order-independent multiset, as core declares them. `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/quests/hydration-cases.json": "17ae8eb6f157a127b74974a5143b238956fa56d2d49809f2755ad79a03129179",
+   "conformance/quests/hydration-cases.json": "24b62e965d1ed949efc6345aaf2ec38b44b4f5338a69eff8d00e96c8f9fe5ac0",
    "conformance/quests/radiant-cases.json": "d09e08e434fb1c4adcc09c2bb7727f5719a3352052b81b2ebb8eae840ed448d5",
    "conformance/quests/talk-npc.json": "a7213dbc3d79f87451b8e14302c399424f4e32cdd21f90cdb3a6128e2d974079"
   }
@@ -1773,14 +1773,24 @@
        "difficulty": "easy",
        "status": "active",
        "completionCriteria": {
-        "type": "conversation_turns",
-        "requiredTurns": 3
+        "type": "vocabulary_usage",
+        "requiredWords": [
+         "gros sel"
+        ],
+        "requiredCount": 2
        },
        "failureConditions": {
         "type": "custom",
-        "description": "failure('Stay late')"
+        "description": "failure('Lose heart')"
        },
        "objectives": [
+        {
+         "id": "obj_1",
+         "type": "visit_location",
+         "description": "Visit Old Mill",
+         "requiredCount": 1,
+         "target": "Old Mill"
+        },
         {
          "id": "obj_2",
          "type": "visit_location",
@@ -1794,9 +1804,610 @@
          "id": "obj_5",
          "type": "introduce_self",
          "description": "Introduce yourself",
+         "requiredCount": 1,
+         "npcId": "Ysolt Quarrow",
+         "npcName": "Ysolt Quarrow"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate collect_vocabulary_target_words",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_market_words, 'Words at the Market', vocabulary, beginner, active).\nquest_objective(q_market_words, 0, collect_vocabulary(2)).\nquest_objective(q_market_words, 1, collect_vocabulary(5)).\nquest_objective(q_market_words, 2, collect_vocabulary(1)).\nquest_objective_field(q_market_words, 0, target_word, 'pain').\nquest_objective_field(q_market_words, 2, target_word, 'sel').\nquest_objective_field(q_market_words, 0, target_word, 'aujourd\\'hui').\nquest_objective_field(q_market_words, 0, target_word, 'Café').\nquest_objective_field(q_market_words, 0, target_word, 'ありがとう').\nquest_completion(q_market_words, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Words at the Market",
+       "questType": "vocabulary",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "collect_vocabulary",
+         "description": "Collect 2 vocabulary words",
+         "requiredCount": 2,
+         "targetWords": [
+          "pain",
+          "aujourd'hui",
+          "Café",
+          "ありがとう"
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 5 vocabulary words",
+         "requiredCount": 5
+        },
+        {
+         "id": "obj_2",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "targetWords": [
+          "sel"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate pronunciation_min_average_score_and_hints",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_say_it, 'Say It Right', language, beginner, active).\nquest_objective(q_say_it, 0, pronunciation_check(2)).\nquest_objective(q_say_it, 1, listen_and_repeat(3)).\nquest_objective(q_say_it, 2, speak_phrase(1)).\nquest_objective_field(q_say_it, 0, difficulty, 'advanced').\nquest_objective_field(q_say_it, 0, max_attempts, 4).\nquest_objective_field(q_say_it, 0, min_average_score, 70).\nquest_objective_field(q_say_it, 0, hint, hint('Start with the first syllable', 0.1)).\nquest_objective_field(q_say_it, 1, min_average_score, 72.5).\nquest_objective_field(q_say_it, 1, hint, hint('Listen once more', 0.05)).\nquest_objective_field(q_say_it, 0, hint, hint('Say l\\'eau: the l joins the vowel', 0.25)).\nquest_objective_field(q_say_it, 0, hint, hint('Écoute encore', 1)).\nquest_completion(q_say_it, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Say It Right",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 2 pronunciation checks",
+         "requiredCount": 2,
+         "difficulty": "advanced",
+         "maxAttempts": 4,
+         "minAverageScore": 70,
+         "hints": [
+          {
+           "text": "Start with the first syllable",
+           "scorePenalty": 0.1
+          },
+          {
+           "text": "Say l'eau: the l joins the vowel",
+           "scorePenalty": 0.25
+          },
+          {
+           "text": "Écoute encore",
+           "scorePenalty": 1
+          }
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "listen_and_repeat",
+         "description": "Listen and repeat 3 phrases",
+         "requiredCount": 3,
+         "minAverageScore": 72.5,
+         "hints": [
+          {
+           "text": "Listen once more",
+           "scorePenalty": 0.05
+          }
+         ]
+        },
+        {
+         "id": "obj_2",
+         "type": "speak_phrase",
+         "description": "Speak 1 phrase",
          "requiredCount": 1
         }
        ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate language_fields_absent",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_plain, 'Plain Practice', language, beginner, active).\nquest_objective(q_plain, 0, collect_vocabulary(3)).\nquest_objective(q_plain, 1, pronunciation_check(2)).\nquest_objective(q_plain, 2, listen_and_repeat(1)).\nquest_objective_field(q_plain, 7, hint, hint('Nobody reads this', 0.5)).\nquest_completion(q_plain, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Plain Practice",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "collect_vocabulary",
+         "description": "Collect 3 vocabulary words",
+         "requiredCount": 3
+        },
+        {
+         "id": "obj_1",
+         "type": "pronunciation_check",
+         "description": "Complete 2 pronunciation checks",
+         "requiredCount": 2
+        },
+        {
+         "id": "obj_2",
+         "type": "listen_and_repeat",
+         "description": "Listen and repeat 1 phrase",
+         "requiredCount": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate field_facts_in_quoted_text",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_one, 'Quoted Fields', language, beginner, active).\nquest_objective(q_one, 0, pronunciation_check(2)).\nquest_objective_field(q_one, 0, hint, hint('quest_objective_field(q_one, 0, min_average_score, 99).', 1)).\nquest_objective_field(q_one, 0, hint, hint('quest_objective_field(q_one, 1, text_title, ', 2)).\nquest_objective(q_one, 1, collect_vocabulary(2)).\nquest_objective_field(q_one, 1, target_word, '). x').\nquest_objective_field(q_one, 1, target_word, 'quest_objective_field(q_one, 1, max_attempts, 7).').\nquest_objective_field(q_one, 1, target_word, 'quest_objective_field(q_one, 0, hint, hint(').\nquest_objective_field(q_one, 1, target_word, ', 5)).').\nquest_completion(q_one, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Quoted Fields",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 2 pronunciation checks",
+         "requiredCount": 2,
+         "hints": [
+          {
+           "text": "quest_objective_field(q_one, 0, min_average_score, 99).",
+           "scorePenalty": 1
+          },
+          {
+           "text": "quest_objective_field(q_one, 1, text_title, ",
+           "scorePenalty": 2
+          }
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 2 vocabulary words",
+         "requiredCount": 2,
+         "targetWords": [
+          "). x",
+          "quest_objective_field(q_one, 1, max_attempts, 7).",
+          "quest_objective_field(q_one, 0, hint, hint(",
+          ", 5))."
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate field_facts_in_comments",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "% Quest: ありがとう\n% Visit André's shop; L'eau. quest_objective_field(q_two, 1, max_attempts, 7).\n% Type: language / Difficulty: beginner\n% A carriage return\rquest_objective_field(q_two, 0, text_title, 'y').\n% A line separator quest_objective_field(q_two, 1, text_title, 'z').\n/* Marie's note: quest_objective_field(q_two, 0, text_title, 'x'). */\n\nquest(q_two, 'ありがとう', language, beginner, active).\nquest_objective(q_two, 0, pronunciation_check(1)).\nquest_objective_field(q_two, 0, min_average_score, 70).\nquest_objective_field(q_two, 0, hint, hint('ゆっくり', 0.5)). % André's hint\nquest_objective_field(q_two, 0, hint, hint('50% off: quest_objective_field(q_two, 0, min_average_score, 99).', 0.25)).\nquest_objective(q_two, 1, collect_vocabulary(2)).\nquest_objective_field(q_two, 1, target_word, 'パン').\nquest_objective_field(q_two, 1, target_word, 'quest_objective_field(q_two, 1, max_attempts, 7).').\nquest_objective_field(q_two, 1, target_word, 'みず').\nquest_completion(q_two, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "ありがとう",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1,
+         "minAverageScore": 70,
+         "hints": [
+          {
+           "text": "ゆっくり",
+           "scorePenalty": 0.5
+          },
+          {
+           "text": "50% off: quest_objective_field(q_two, 0, min_average_score, 99).",
+           "scorePenalty": 0.25
+          }
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 2 vocabulary words",
+         "requiredCount": 2,
+         "targetWords": [
+          "パン",
+          "quest_objective_field(q_two, 1, max_attempts, 7).",
+          "みず"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate objective_order_in_quoted_text",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "% Quest: Spelled Orders\n% quest_objective_order(q_one, 1, 8).\nquest(q_one, 'Spelled Orders', language, beginner, active).\nquest_objective(q_one, 0, pronunciation_check(1)).\nquest_objective(q_one, 1, collect_vocabulary(1)).\nquest_objective(q_one, 2, collect_vocabulary(1)).\nquest_objective_order(q_one, 0, 1).\nquest_objective_field(q_one, 0, hint, hint('quest_objective_order(q_one, 0, 5).', 0.5)).\nquest_objective_field(q_one, 1, target_word, 'quest_objective_order(q_one, 1, 7).').\nquest_objective_order(q_one, 2, 3).\nquest_completion(q_one, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Spelled Orders",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1,
+         "order": 1,
+         "hints": [
+          {
+           "text": "quest_objective_order(q_one, 0, 5).",
+           "scorePenalty": 0.5
+          }
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "targetWords": [
+          "quest_objective_order(q_one, 1, 7)."
+         ]
+        },
+        {
+         "id": "obj_2",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "order": 3
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate objective_depends_on_in_quoted_text",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_one, 'Spelled Locks', language, beginner, active).\nquest_objective(q_one, 0, pronunciation_check(1)).\nquest_objective(q_one, 1, collect_vocabulary(1)).\nquest_objective(q_one, 2, collect_vocabulary(1)).\nquest_objective_depends_on(q_one, 2, 1).\nquest_objective_field(q_one, 0, hint, hint('quest_objective_depends_on(q_one, 1, 0).', 0.5)).\nquest_objective_field(q_one, 1, target_word, 'quest_objective_depends_on(q_one, 2, 0).').\n/* quest_objective_depends_on(q_one, 0, 2). */\nquest_completion(q_one, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Spelled Locks",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1,
+         "hints": [
+          {
+           "text": "quest_objective_depends_on(q_one, 1, 0).",
+           "scorePenalty": 0.5
+          }
+         ]
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "targetWords": [
+          "quest_objective_depends_on(q_one, 2, 0)."
+         ]
+        },
+        {
+         "id": "obj_2",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "dependsOn": [
+          "obj_1"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate objective_details_in_quoted_text_and_comments",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "% Quest: Spelled Details\n% quest_objective_details(q_one, 1, 'From the description').\nquest(q_one, 'Spelled Details', language, beginner, active).\nquest_objective(q_one, 0, pronunciation_check(1)).\nquest_objective_details(q_one, 0, 'Say it slowly').\nquest_objective_field(q_one, 0, hint, hint('quest_objective_details(q_one, 0, ', 0.5)).\nquest_objective(q_one, 1, collect_vocabulary(1)).\nquest_objective_field(q_one, 1, target_word, '). x').\nquest_completion(q_one, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Spelled Details",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1,
+         "hints": [
+          {
+           "text": "quest_objective_details(q_one, 0, ",
+           "scorePenalty": 0.5
+          }
+         ],
+         "details": "Say it slowly"
+        },
+        {
+         "id": "obj_1",
+         "type": "collect_vocabulary",
+         "description": "Collect 1 vocabulary word",
+         "requiredCount": 1,
+         "targetWords": [
+          "). x"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate field_facts_in_block_comment_lines",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest(q_one, 'Block Comments', language, beginner, active).\nquest_objective(q_one, 0, pronunciation_check(1)).\n/* A note from the author,\nquest_objective_field(q_one, 0, max_attempts, 7).\nquest_objective_order(q_one, 0, 4).\nMarie's to check */\n/* Another note,\r\nquest_objective_field(q_one, 0, text_title, 'x').\r\n*/\nquest_objective_field(q_one, 0, min_average_score, 70).\nquest_completion(q_one, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Block Comments",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1,
+         "minAverageScore": 70
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate every_quest_fact_spelled_in_a_comment_not_read",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "% quest(q_real, 'Spelled', combat, hard, completed).\n% quest_assigned_to(q_real, 'Mallory'). quest_assigned_by(q_real, 'Eve'). quest_language(q_real, spelled).\n% quest_chain(q_real, spelled). quest_chain_order(q_real, 9). quest_parent(q_real, spelled).\n% quest_location(q_real, 'Spelled Place'). quest_cefr_level(q_real, c2). quest_tag(q_real, spelled).\n% quest_reward(q_real, experience, 999). quest_reward(q_real, gold, 999).\n% quest_item_reward(q_real, 'Spelled', 9). quest_skill_reward(q_real, 'Spelled', 9). quest_unlock(q_real, area, 'Spelled').\n% quest_prerequisite(q_real, spelled). quest_activates(q_real, spelled).\n% quest_completion(q_real, conversation_turns(9)). quest_failure_condition(q_real, player_death).\n% quest_objective(q_real, 0, read_sign(9)). quest_objective_location(q_real, 0, location('Spelled')).\nquest(q_real, 'Real', language, beginner, active).\nquest_assigned_to(q_real, 'Marie').\nquest_assigned_by(q_real, 'Jos').\nquest_language(q_real, french).\nquest_chain(q_real, bakery).\nquest_chain_order(q_real, 2).\nquest_parent(q_real, apprentice).\nquest_location(q_real, 'Old Mill').\nquest_cefr_level(q_real, a1).\nquest_tag(q_real, bread).\nquest_reward(q_real, experience, 50).\nquest_reward(q_real, gold, 10).\nquest_item_reward(q_real, 'Loaf', 2).\nquest_skill_reward(q_real, 'Baking', 1).\nquest_unlock(q_real, recipe, 'Rye').\nquest_prerequisite(q_real, intro).\nquest_activates(q_real, next_step).\nquest_objective(q_real, 0, pronunciation_check(1)).\nquest_completion(q_real, all_objectives_complete).\nquest_failure_condition(q_real, timeout)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Real",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "targetLanguage": "french",
+       "assignedTo": "Marie",
+       "assignedBy": "Jos",
+       "experienceReward": 50,
+       "tags": [
+        "bread"
+       ],
+       "prerequisiteQuestIds": [
+        "intro"
+       ],
+       "itemRewards": [
+        {
+         "itemName": "Loaf",
+         "quantity": 2
+        }
+       ],
+       "skillRewards": [
+        {
+         "skillName": "Baking",
+         "level": 1
+        }
+       ],
+       "unlocks": [
+        {
+         "type": "recipe",
+         "name": "Rye"
+        }
+       ],
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "failureConditions": {
+        "type": "timeout"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1
+        }
+       ],
+       "locationName": "Old Mill",
+       "cefrLevel": "a1",
+       "questChainId": "bakery",
+       "questChainOrder": 2,
+       "parentQuestId": "apprentice",
+       "rewards": {
+        "gold": 10
+       },
+       "activatesQuestIds": [
+        "next_step"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate quest_facts_in_block_comment_lines_not_read",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "/* An author's note,\nquest(q_block, 'Spelled', combat, hard, completed).\nquest_tag(q_block, spelled). quest_chain_order(q_block, 9).\nquest_completion(q_block, conversation_turns(9)).\n*/\n/* A note broken by CRLF,\r\nquest_assigned_to(q_block, 'Mallory').\r\nquest_failure_condition(q_block, player_death).\r\nquest_item_reward(q_block, 'Spelled', 9).\r\n*/\nquest(q_block, 'Block', language, beginner, active).\nquest_objective(q_block, 0, pronunciation_check(1)).\nquest_tag(q_block, bread).\nquest_chain_order(q_block, 3).\nquest_completion(q_block, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Block",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "tags": [
+        "bread"
+       ],
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1
+        }
+       ],
+       "questChainOrder": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hydrate quest_facts_in_quoted_text_not_read",
+   "steps": [
+    {
+     "call": "quest.hydrate",
+     "args": {
+      "content": "quest_notice_text(q_quoted, '50% off: quest(q_quoted, \\'Spelled\\', combat, hard, completed). quest_tag(q_quoted, spelled). quest_reward(q_quoted, experience, 99). quest_objective(q_quoted, 1, read_sign(9)). quest_failure_condition(q_quoted, player_death).').\nquest(q_quoted, 'Quoted', language, beginner, active).\nquest_location(q_quoted, 'quest_prerequisite(q_quoted, spelled). quest_unlock(q_quoted, area, \\'Spelled\\').').\nquest_objective(q_quoted, 0, pronunciation_check(1)).\nquest_tag(q_quoted, bread).\nquest_completion(q_quoted, all_objectives_complete)."
+     },
+     "expect": {
+      "quest": {
+       "title": "Quoted",
+       "questType": "language",
+       "difficulty": "beginner",
+       "status": "active",
+       "tags": [
+        "bread"
+       ],
+       "completionCriteria": {
+        "type": "all_objectives",
+        "description": "Complete all objectives"
+       },
+       "objectives": [
+        {
+         "id": "obj_0",
+         "type": "pronunciation_check",
+         "description": "Complete 1 pronunciation check",
+         "requiredCount": 1
+        }
+       ],
+       "locationName": "quest_prerequisite(q_quoted, spelled). quest_unlock(q_quoted, area, 'Spelled')."
       }
      }
     }

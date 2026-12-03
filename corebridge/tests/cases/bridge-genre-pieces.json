@@ -235,7 +235,7 @@
        "settlements",
        "people"
       ],
-      "settleStepM": 1,
+      "settleStepM": 2,
       "settleDirections": [
        [
         1,
@@ -2831,7 +2831,7 @@
         "at": "hatch",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 4
         }
        },
@@ -2842,7 +2842,7 @@
         "ref": "ledger",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": 4,
+         "x": 5,
          "z": -2
         }
        }
@@ -3130,7 +3130,7 @@
         "at": "hatch",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 4
         }
        },
@@ -3141,7 +3141,7 @@
         "ref": "ledger",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": 4,
+         "x": 5,
          "z": -2
         }
        },
@@ -3154,7 +3154,7 @@
         "archetype": "prop.puzzle.switch",
         "position": {
          "x": 10,
-         "z": 5
+         "z": 6
         }
        },
        {
@@ -3389,7 +3389,7 @@
         "ref": "ashby",
         "archetype": "building.strategy.settlement",
         "position": {
-         "x": 1,
+         "x": 2,
          "z": 0
         }
        },
@@ -3414,7 +3414,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
-         "z": 1
+         "z": 2
         }
        },
        {
@@ -3425,7 +3425,7 @@
         "at": "brook",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        }
@@ -3632,8 +3632,8 @@
         "level": "climb",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 11,
-         "z": 0
+         "x": 10,
+         "z": 2
         }
        },
        {
@@ -3645,7 +3645,7 @@
         "level": "climb",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": 21,
+         "x": 22,
          "z": 0
         }
        },
@@ -3657,8 +3657,8 @@
         "level": "keep",
         "archetype": "prop.platformer.goal",
         "position": {
-         "x": 15,
-         "z": 3
+         "x": 14,
+         "z": 5
         }
        }
       ],
@@ -3858,8 +3858,8 @@
         "ref": "puzzle",
         "archetype": "prop.puzzle.ground",
         "position": {
-         "x": 7,
-         "z": 1.5
+         "x": 7.5,
+         "z": 2
         },
         "extent": {
          "min": {
@@ -3867,8 +3867,8 @@
           "z": -4
          },
          "max": {
-          "x": 13,
-          "z": 7
+          "x": 14,
+          "z": 8
          }
         }
        }
@@ -3907,7 +3907,7 @@
         "at": "hatch",
         "archetype": "item.puzzle.key",
         "position": {
-         "x": 11,
+         "x": 12,
          "z": 4
         }
        },
@@ -3918,7 +3918,7 @@
         "ref": "ledger",
         "archetype": "item.puzzle.clue",
         "position": {
-         "x": 4,
+         "x": 5,
          "z": -2
         }
        },
@@ -3931,7 +3931,7 @@
         "archetype": "prop.puzzle.switch",
         "position": {
          "x": 10,
-         "z": 5
+         "z": 6
         }
        }
       ],
@@ -4055,8 +4055,8 @@
         "ref": "course",
         "archetype": "prop.platformer.ground",
         "position": {
-         "x": 10.5,
-         "z": 1.5
+         "x": 11,
+         "z": 2.5
         },
         "extent": {
          "min": {
@@ -4064,8 +4064,8 @@
           "z": -2
          },
          "max": {
-          "x": 23,
-          "z": 5
+          "x": 24,
+          "z": 7
          }
         }
        }
@@ -4167,8 +4167,8 @@
         "level": "climb",
         "archetype": "prop.platformer.checkpoint",
         "position": {
-         "x": 11,
-         "z": 0
+         "x": 10,
+         "z": 2
         }
        },
        {
@@ -4180,7 +4180,7 @@
         "level": "climb",
         "archetype": "prop.platformer.goal.home",
         "position": {
-         "x": 21,
+         "x": 22,
          "z": 0
         }
        },
@@ -4192,8 +4192,8 @@
         "level": "keep",
         "archetype": "prop.platformer.goal",
         "position": {
-         "x": 15,
-         "z": 3
+         "x": 14,
+         "z": 5
         }
        }
       ],
@@ -4407,7 +4407,7 @@
         "ref": "ashby",
         "archetype": "building.strategy.settlement",
         "position": {
-         "x": 1,
+         "x": 2,
          "z": 0
         }
        },
@@ -4432,7 +4432,7 @@
         "archetype": "npc.strategy.worker",
         "position": {
          "x": 0,
-         "z": 1
+         "z": 2
         }
        },
        {
@@ -4443,7 +4443,7 @@
         "at": "brook",
         "archetype": "npc.strategy.worker",
         "position": {
-         "x": -5,
+         "x": -4,
          "z": 8
         }
        }
@@ -4491,7 +4491,7 @@
      },
      "expect": {
       "offset": {
-       "x": 1,
+       "x": 2,
        "z": 0
       }
      }
@@ -4515,8 +4515,8 @@
      },
      "expect": {
       "offset": {
-       "x": 1,
-       "z": -1
+       "x": 2,
+       "z": -2
       }
      }
     },
@@ -4527,7 +4527,7 @@
      },
      "expect": {
       "offset": {
-       "x": 2,
+       "x": 4,
        "z": 0
       }
      }
@@ -4539,8 +4539,8 @@
      },
      "expect": {
       "offset": {
-       "x": 3,
-       "z": -3
+       "x": 6,
+       "z": -6
       }
      }
     },
@@ -4551,7 +4551,7 @@
      },
      "expect": {
       "offset": {
-       "x": 4,
+       "x": 8,
        "z": 0
       }
      }
@@ -9438,130 +9438,2816 @@
     {
      "call": "genrePieces.place",
      "args": {
-      "genre": "puzzle",
+      "genre": "platformer",
       "anchors": {
-       "links": {},
-       "containers": {},
-       "locks": {},
-       "clues": {},
-       "businesses": {},
-       "settlements": {},
-       "people": {}
+       "places": null
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.places` is missing"
+     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.places` must not be null"
+    },
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.yard",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "yard"
+       },
+       {
+        "id": "platformer.checkpoint.l1.yard",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "yard",
+        "level": "l1"
+       },
+       {
+        "id": "platformer.hazard.yard>roof:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "yard>roof:jump"
+       },
+       {
+        "id": "platformer.hazard.roof>yard:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "roof>yard:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>roof:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "gate>roof:jump"
+       },
+       {
+        "id": "platformer.collectible.coin_1",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_1",
+        "at": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_2",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_2",
+        "at": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_3",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_3",
+        "at": "roof"
+       },
+       {
+        "id": "platformer.collectible.coin_4",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_4",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_5",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_5"
+       },
+       {
+        "id": "platformer.collectible.coin_6",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_6",
+        "at": "well"
+       },
+       {
+        "id": "platformer.collectible.coin_7",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_7",
+        "at": "shed"
+       },
+       {
+        "id": "platformer.hazard.yard>shed:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "yard>shed:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>well:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "gate>well:jump"
+       },
+       {
+        "id": "platformer.hazard.twice",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "twice"
+       },
+       {
+        "id": "platformer.hazard.nowhere",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "nowhere"
+       },
+       {
+        "id": "platformer.goal.l1",
+        "module": "platformer",
+        "kind": "goal",
+        "variant": "castle",
+        "ref": "roof",
+        "level": "l1"
+       },
+       {
+        "id": "platformer.goal.l2",
+        "module": "platformer",
+        "kind": "goal",
+        "variant": "",
+        "ref": "roof",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.ledge.roof",
+        "module": "platformer",
+        "kind": "ledge",
+        "ref": "roof",
+        "extra": "not copied"
+       }
+      ],
+      "anchors": {
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.collectible.coin_4",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_4",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "platformer.platform.yard",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.checkpoint.l1.yard",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.hazard.yard>roof:jump",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.hazard.roof>yard:jump",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "roof"
+       },
+       {
+        "id": "platformer.hazard.gate>roof:jump",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "gate"
+       },
+       {
+        "id": "platformer.collectible.coin_1",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_2",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_3",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "roof"
+       },
+       {
+        "id": "platformer.collectible.coin_5",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "platformer.collectible.coin_6",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "well"
+       },
+       {
+        "id": "platformer.collectible.coin_7",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "shed"
+       },
+       {
+        "id": "platformer.hazard.yard>shed:jump",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "yard"
+       },
+       {
+        "id": "platformer.hazard.gate>well:jump",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "gate"
+       },
+       {
+        "id": "platformer.hazard.twice",
+        "reason": "ambiguous-anchor",
+        "table": "links",
+        "atom": "twice"
+       },
+       {
+        "id": "platformer.hazard.nowhere",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "nowhere"
+       },
+       {
+        "id": "platformer.goal.l1",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "platformer.goal.l2",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "roof"
+       },
+       {
+        "id": "platformer.ledge.roof",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "roof"
+       }
+      ]
+     }
+    },
+    {
+     "call": "genrePieces.place",
+     "args": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.yard",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "yard"
+       },
+       {
+        "id": "platformer.checkpoint.l1.yard",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "yard",
+        "level": "l1"
+       },
+       {
+        "id": "platformer.hazard.yard>roof:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "yard>roof:jump"
+       },
+       {
+        "id": "platformer.hazard.roof>yard:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "roof>yard:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>roof:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "gate>roof:jump"
+       },
+       {
+        "id": "platformer.collectible.coin_1",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_1",
+        "at": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_2",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_2",
+        "at": "yard"
+       },
+       {
+        "id": "platformer.collectible.coin_3",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_3",
+        "at": "roof"
+       },
+       {
+        "id": "platformer.collectible.coin_4",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_4",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_5",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_5"
+       },
+       {
+        "id": "platformer.collectible.coin_6",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_6",
+        "at": "well"
+       },
+       {
+        "id": "platformer.collectible.coin_7",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_7",
+        "at": "shed"
+       },
+       {
+        "id": "platformer.hazard.yard>shed:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "yard>shed:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>well:jump",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "gate>well:jump"
+       },
+       {
+        "id": "platformer.hazard.twice",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "twice"
+       },
+       {
+        "id": "platformer.hazard.nowhere",
+        "module": "platformer",
+        "kind": "hazard",
+        "variant": "gap",
+        "ref": "nowhere"
+       },
+       {
+        "id": "platformer.goal.l1",
+        "module": "platformer",
+        "kind": "goal",
+        "variant": "castle",
+        "ref": "roof",
+        "level": "l1"
+       },
+       {
+        "id": "platformer.goal.l2",
+        "module": "platformer",
+        "kind": "goal",
+        "variant": "",
+        "ref": "roof",
+        "level": "l2"
+       },
+       {
+        "id": "platformer.ledge.roof",
+        "module": "platformer",
+        "kind": "ledge",
+        "ref": "roof",
+        "extra": "not copied"
+       }
+      ],
+      "anchors": {
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
+      }
+     },
+     "expect": {
+      "genre": "platformer",
+      "pieces": [
+       {
+        "id": "platformer.platform.yard",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "yard",
+        "archetype": "prop.platformer.platform",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.checkpoint.l1.yard",
+        "module": "platformer",
+        "kind": "checkpoint",
+        "ref": "yard",
+        "level": "l1",
+        "archetype": "prop.platformer.checkpoint",
+        "position": {
+         "x": 12,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_1",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_1",
+        "at": "yard",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 10,
+         "z": 2
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_2",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_2",
+        "at": "yard",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 8,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_3",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_3",
+        "at": "roof",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 10,
+         "z": 7
+        }
+       },
+       {
+        "id": "platformer.collectible.coin_4",
+        "module": "platformer",
+        "kind": "collectible",
+        "ref": "coin_4",
+        "archetype": "item.platformer.collectible",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       },
+       {
+        "id": "platformer.goal.l2",
+        "module": "platformer",
+        "kind": "goal",
+        "ref": "roof",
+        "level": "l2",
+        "archetype": "prop.platformer.goal",
+        "position": {
+         "x": 12,
+         "z": 7
+        }
+       },
+       {
+        "id": "platformer.ledge.roof",
+        "module": "platformer",
+        "kind": "ledge",
+        "ref": "roof",
+        "archetype": "prop.platformer.ledge",
+        "position": {
+         "x": 10,
+         "z": 9
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "platformer.hazard.yard>roof:jump",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "yard>roof:jump"
+       },
+       {
+        "id": "platformer.hazard.roof>yard:jump",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "roof>yard:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>roof:jump",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "gate>roof:jump"
+       },
+       {
+        "id": "platformer.collectible.coin_5",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "platformer.collectible.coin_6",
+        "reason": "missing-anchor",
+        "table": "places",
+        "atom": "well"
+       },
+       {
+        "id": "platformer.collectible.coin_7",
+        "reason": "ambiguous-anchor",
+        "table": "places",
+        "atom": "shed"
+       },
+       {
+        "id": "platformer.hazard.yard>shed:jump",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "yard>shed:jump"
+       },
+       {
+        "id": "platformer.hazard.gate>well:jump",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "gate>well:jump"
+       },
+       {
+        "id": "platformer.hazard.twice",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "twice"
+       },
+       {
+        "id": "platformer.hazard.nowhere",
+        "reason": "missing-anchor",
+        "table": "links",
+        "atom": "nowhere"
+       },
+       {
+        "id": "platformer.goal.l1",
+        "reason": "invalid-variant"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
       "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "crate_1",
+        "archetype": "prop.puzzle.lock"
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "final",
+        "ref": "loft",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "brass_key",
+        "at": "hatch"
+       },
+       {
+        "id": "puzzle.clue.ledger",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.map",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "map",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_1",
+        "at": "barrel_1",
+        "archetype": "prop.dungeon.lever"
+       },
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "iron_key"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "gold",
+        "at": "vault"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "tin",
+        "at": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "scrap"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_2",
+        "at": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b3"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b4",
+        "position": {
+         "x": "3",
+         "z": 0
+        }
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "Final",
+        "ref": "attic",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "module": "puzzle",
+        "kind": "ledge",
+        "ref": "x"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "module": "puzzle",
+        "kind": "trampoline",
+        "ref": "t"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "gate"
+       },
+       {
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "module": "puzzle",
+        "kind": "clue"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "module": 7,
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       null,
+       "puzzle.clue.a_string"
+      ],
       "anchors": {
-       "places": {},
-       "containers": {},
-       "locks": {},
-       "clues": {},
-       "businesses": {},
-       "settlements": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.links` is missing"
+     "expect": {
+      "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "puzzle.lock.hatch",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "crate_1"
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "barrel_1"
+       },
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "crate_1"
+       },
+       {
+        "id": "puzzle.clue.ledger",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "crate_1"
+       },
+       {
+        "id": "puzzle.clue.map",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "crate_1"
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "barrel_1"
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "safe_9"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "reason": "ambiguous-anchor",
+        "table": "locks",
+        "atom": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "attic"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "reason": "missing-anchor",
+        "table": "clues",
+        "atom": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "reason": "duplicate-id"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "reason": "kind-not-placed"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
       "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "crate_1",
+        "archetype": "prop.puzzle.lock"
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "final",
+        "ref": "loft",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "brass_key",
+        "at": "hatch"
+       },
+       {
+        "id": "puzzle.clue.ledger",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.map",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "map",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_1",
+        "at": "barrel_1",
+        "archetype": "prop.dungeon.lever"
+       },
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "iron_key"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "gold",
+        "at": "vault"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "tin",
+        "at": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "scrap"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_2",
+        "at": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b3"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b4",
+        "position": {
+         "x": "3",
+         "z": 0
+        }
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "Final",
+        "ref": "attic",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "module": "puzzle",
+        "kind": "ledge",
+        "ref": "x"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "module": "puzzle",
+        "kind": "trampoline",
+        "ref": "t"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "gate"
+       },
+       {
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "module": "puzzle",
+        "kind": "clue"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "module": 7,
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       null,
+       "puzzle.clue.a_string"
+      ],
       "anchors": {
-       "places": {},
-       "links": {},
-       "locks": {},
-       "clues": {},
-       "businesses": {},
-       "settlements": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.containers` is missing"
+     "expect": {
+      "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "crate_1",
+        "archetype": "prop.puzzle.lock",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "loft",
+        "variant": "final",
+        "at": "barrel_1",
+        "archetype": "prop.puzzle.lock.final",
+        "position": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       {
+        "id": "puzzle.clue.map",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "map",
+        "at": "crate_1",
+        "archetype": "item.puzzle.clue",
+        "position": {
+         "x": 13.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_1",
+        "at": "barrel_1",
+        "archetype": "prop.dungeon.lever",
+        "position": {
+         "x": -4,
+         "z": 8
+        }
+       },
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "hatch"
+       },
+       {
+        "id": "puzzle.clue.ledger",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "hatch"
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "vault"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "reason": "missing-anchor",
+        "table": "locks",
+        "atom": "attic"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "reason": "missing-anchor",
+        "table": "clues",
+        "atom": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "reason": "ambiguous-anchor",
+        "table": "containers",
+        "atom": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "reason": "duplicate-id"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "reason": "kind-not-placed"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
       "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "crate_1",
+        "archetype": "prop.puzzle.lock"
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "final",
+        "ref": "loft",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "brass_key",
+        "at": "hatch"
+       },
+       {
+        "id": "puzzle.clue.ledger",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.map",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "map",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_1",
+        "at": "barrel_1",
+        "archetype": "prop.dungeon.lever"
+       },
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "iron_key"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "gold",
+        "at": "vault"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "tin",
+        "at": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "scrap"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_2",
+        "at": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b3"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b4",
+        "position": {
+         "x": "3",
+         "z": 0
+        }
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "barrel_1"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "module": "puzzle",
+        "kind": "lock",
+        "variant": "Final",
+        "ref": "attic",
+        "at": "crate_1"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "module": "puzzle",
+        "kind": "ledge",
+        "ref": "x"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "module": "puzzle",
+        "kind": "trampoline",
+        "ref": "t"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "module": "platformer",
+        "kind": "platform",
+        "ref": "gate"
+       },
+       {
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "module": "puzzle",
+        "kind": "clue"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "module": 7,
+        "kind": "clue",
+        "ref": "ledger"
+       },
+       null,
+       "puzzle.clue.a_string"
+      ],
       "anchors": {
-       "places": {},
-       "links": {},
-       "containers": {},
-       "clues": {},
-       "businesses": {},
-       "settlements": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.locks` is missing"
+     "expect": {
+      "genre": "puzzle",
+      "pieces": [
+       {
+        "id": "puzzle.lock.hatch",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "hatch",
+        "at": "crate_1",
+        "archetype": "prop.puzzle.lock",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.lock.loft",
+        "module": "puzzle",
+        "kind": "lock",
+        "ref": "loft",
+        "variant": "final",
+        "at": "barrel_1",
+        "archetype": "prop.puzzle.lock.final",
+        "position": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       {
+        "id": "puzzle.key.hatch.brass_key",
+        "module": "puzzle",
+        "kind": "key",
+        "ref": "brass_key",
+        "at": "hatch",
+        "archetype": "item.puzzle.key",
+        "position": {
+         "x": 13.5,
+         "z": 3.25
+        }
+       },
+       {
+        "id": "puzzle.clue.map",
+        "module": "puzzle",
+        "kind": "clue",
+        "ref": "map",
+        "at": "crate_1",
+        "archetype": "item.puzzle.clue",
+        "position": {
+         "x": 11.5,
+         "z": 5.25
+        }
+       },
+       {
+        "id": "puzzle.switch.lever_1",
+        "module": "puzzle",
+        "kind": "switch",
+        "ref": "lever_1",
+        "at": "barrel_1",
+        "archetype": "prop.dungeon.lever",
+        "position": {
+         "x": -4,
+         "z": 8
+        }
+       },
+       {
+        "id": "puzzle.block.b1",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b1",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 3,
+         "z": -2
+        }
+       },
+       {
+        "id": "puzzle.block.b2",
+        "module": "puzzle",
+        "kind": "block",
+        "ref": "b2",
+        "archetype": "prop.puzzle.block",
+        "position": {
+         "x": 11.5,
+         "z": 3.25
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "puzzle.clue.ledger",
+        "reason": "missing-anchor",
+        "table": "clues",
+        "atom": "ledger"
+       },
+       {
+        "id": "puzzle.key.iron_key",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.key.vault.gold",
+        "reason": "missing-anchor",
+        "table": "containers",
+        "atom": "safe_9"
+       },
+       {
+        "id": "puzzle.key.cellar.tin",
+        "reason": "ambiguous-anchor",
+        "table": "locks",
+        "atom": "cellar"
+       },
+       {
+        "id": "puzzle.clue.scrap",
+        "reason": "missing-anchor",
+        "table": "clues",
+        "atom": "scrap"
+       },
+       {
+        "id": "puzzle.clue.riddle_1",
+        "reason": "missing-anchor",
+        "table": "clues",
+        "atom": "riddle_1"
+       },
+       {
+        "id": "puzzle.switch.lever_2",
+        "reason": "ambiguous-anchor",
+        "table": "containers",
+        "atom": "chest_2"
+       },
+       {
+        "id": "puzzle.block.b3",
+        "reason": "no-anchor"
+       },
+       {
+        "id": "puzzle.block.b4",
+        "reason": "invalid-position"
+       },
+       {
+        "id": "puzzle.lock.hatch",
+        "reason": "duplicate-id"
+       },
+       {
+        "id": "puzzle.lock.attic",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "puzzle.ledge.x",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "puzzle.trampoline.t",
+        "reason": "unknown-kind"
+       },
+       {
+        "id": "platformer.platform.gate",
+        "reason": "kind-not-placed"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.no_ref",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": "puzzle.clue.bad_module",
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       },
+       {
+        "id": null,
+        "reason": "invalid-piece"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
-      "genre": "puzzle",
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "grocer",
+        "ref": "cole_s_shop",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.forge",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "blacksmith",
+        "ref": "forge",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.mill",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "mill",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.store",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "General Store",
+        "ref": "store",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "ashby"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "brook"
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "finn",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "iris",
+        "at": "brook"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "gwen"
+       }
+      ],
       "anchors": {
-       "places": {},
-       "links": {},
-       "containers": {},
-       "locks": {},
-       "businesses": {},
-       "settlements": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.clues` is missing"
+     "expect": {
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "cole_s_shop",
+        "variant": "grocer",
+        "at": "ashby",
+        "archetype": "building.strategy.holding.grocer",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.holding.forge",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "forge",
+        "variant": "blacksmith",
+        "at": "ashby",
+        "archetype": "building.strategy.holding.blacksmith",
+        "position": {
+         "x": 2,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.holding.mill",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "mill",
+        "at": "ashby",
+        "archetype": "building.strategy.holding",
+        "position": {
+         "x": 0,
+         "z": 2
+        }
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "ashby",
+        "archetype": "building.strategy.settlement",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": 10,
+         "z": 4
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "finn",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": 0,
+         "z": -2
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "strategy.holding.store",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "reason": "missing-anchor",
+        "table": "settlements",
+        "atom": "brook"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "iris"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "gwen"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
-      "genre": "puzzle",
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "grocer",
+        "ref": "cole_s_shop",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.forge",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "blacksmith",
+        "ref": "forge",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.mill",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "mill",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.store",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "General Store",
+        "ref": "store",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "ashby"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "brook"
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "finn",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "iris",
+        "at": "brook"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "gwen"
+       }
+      ],
       "anchors": {
-       "places": {},
-       "links": {},
-       "containers": {},
-       "locks": {},
-       "clues": {},
-       "settlements": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "people": {
+        "ada_reed": {
+         "x": 10,
+         "z": 4
+        },
+        "bram_cole": {
+         "x": -6,
+         "z": 8
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.businesses` is missing"
+     "expect": {
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "cole_s_shop",
+        "variant": "grocer",
+        "at": "ashby",
+        "archetype": "building.strategy.holding.grocer",
+        "position": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": 10,
+         "z": 4
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": -4,
+         "z": 8
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "strategy.holding.forge",
+        "reason": "missing-anchor",
+        "table": "businesses",
+        "atom": "forge"
+       },
+       {
+        "id": "strategy.holding.mill",
+        "reason": "ambiguous-anchor",
+        "table": "businesses",
+        "atom": "mill"
+       },
+       {
+        "id": "strategy.holding.store",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "reason": "missing-anchor",
+        "table": "settlements",
+        "atom": "ashby"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "reason": "missing-anchor",
+        "table": "settlements",
+        "atom": "brook"
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "finn"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "iris"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "gwen"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",
      "args": {
-      "genre": "puzzle",
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "grocer",
+        "ref": "cole_s_shop",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.forge",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "blacksmith",
+        "ref": "forge",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.mill",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "mill",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.holding.store",
+        "module": "strategy",
+        "kind": "holding",
+        "variant": "General Store",
+        "ref": "store",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "ashby"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "brook"
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "finn",
+        "at": "ashby"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "iris",
+        "at": "brook"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "gwen"
+       }
+      ],
       "anchors": {
-       "places": {},
-       "links": {},
-       "containers": {},
-       "locks": {},
-       "clues": {},
-       "businesses": {},
-       "people": {}
+       "places": {
+        "gate": {
+         "x": 0,
+         "z": 0
+        },
+        "yard": {
+         "x": 10,
+         "z": 0
+        },
+        "roof": {
+         "x": 10,
+         "z": 7
+        },
+        "shed": null
+       },
+       "links": {
+        "yard>roof:jump": {
+         "from": "yard",
+         "to": "roof"
+        },
+        "roof>yard:jump": {
+         "from": "roof",
+         "to": "yard"
+        },
+        "gate>roof:jump": {
+         "from": "gate",
+         "to": "roof"
+        },
+        "yard>shed:jump": {
+         "from": "yard",
+         "to": "shed"
+        },
+        "gate>well:jump": {
+         "from": "gate",
+         "to": "well"
+        },
+        "twice": null
+       },
+       "containers": {
+        "crate_1": {
+         "x": 11.5,
+         "z": 3.25
+        },
+        "barrel_1": {
+         "x": -6,
+         "z": 8
+        },
+        "chest_2": null
+       },
+       "locks": {
+        "hatch": "crate_1",
+        "loft": "barrel_1",
+        "vault": "safe_9",
+        "cellar": null
+       },
+       "clues": {
+        "ledger": "hatch",
+        "map": "loft",
+        "note": "vault",
+        "scrap": "attic"
+       },
+       "businesses": {
+        "mill": null,
+        "cole_s_shop": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       "settlements": {
+        "ashby": {
+         "x": 0,
+         "z": 0
+        }
+       }
       }
      },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.settlements` is missing"
-    },
-    {
-     "call": "genrePieces.place",
-     "args": {
-      "genre": "puzzle",
-      "anchors": {
-       "places": {},
-       "links": {},
-       "containers": {},
-       "locks": {},
-       "clues": {},
-       "businesses": {},
-       "settlements": {}
-      }
-     },
-     "expectError": "[invalid-input] insimulcore: genrePieces.place: `anchors.people` is missing"
+     "expect": {
+      "genre": "strategy",
+      "pieces": [
+       {
+        "id": "strategy.holding.cole_s_shop",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "cole_s_shop",
+        "variant": "grocer",
+        "at": "ashby",
+        "archetype": "building.strategy.holding.grocer",
+        "position": {
+         "x": -6,
+         "z": 8
+        }
+       },
+       {
+        "id": "strategy.holding.forge",
+        "module": "strategy",
+        "kind": "holding",
+        "ref": "forge",
+        "variant": "blacksmith",
+        "at": "ashby",
+        "archetype": "building.strategy.holding.blacksmith",
+        "position": {
+         "x": 0,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.settlement.ashby",
+        "module": "strategy",
+        "kind": "settlement",
+        "ref": "ashby",
+        "archetype": "building.strategy.settlement",
+        "position": {
+         "x": 2,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.ada_reed",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "ada_reed",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": 0,
+         "z": 2
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.bram_cole",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "bram_cole",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": -2,
+         "z": 0
+        }
+       },
+       {
+        "id": "strategy.worker.ashby.finn",
+        "module": "strategy",
+        "kind": "worker",
+        "ref": "finn",
+        "at": "ashby",
+        "archetype": "npc.strategy.worker",
+        "position": {
+         "x": 0,
+         "z": -2
+        }
+       }
+      ],
+      "unplaced": [
+       {
+        "id": "strategy.holding.mill",
+        "reason": "ambiguous-anchor",
+        "table": "businesses",
+        "atom": "mill"
+       },
+       {
+        "id": "strategy.holding.store",
+        "reason": "invalid-variant"
+       },
+       {
+        "id": "strategy.settlement.brook",
+        "reason": "missing-anchor",
+        "table": "settlements",
+        "atom": "brook"
+       },
+       {
+        "id": "strategy.worker.brook.iris",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "iris"
+       },
+       {
+        "id": "strategy.worker.none.gwen",
+        "reason": "missing-anchor",
+        "table": "people",
+        "atom": "gwen"
+       }
+      ]
+     }
     },
     {
      "call": "genrePieces.place",

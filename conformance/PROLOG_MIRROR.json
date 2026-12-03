@@ -1,7 +1,7 @@
 {
   "description": "The digest record of conformance/prolog/, the vendored mirror of @insimul/core's conformance/prolog/. `files` is the sha256 of core's bytes at `coreCommit` (which must equal corebridge/core-pin.json's) for every mirrored file; `notMirrored` names every core file at that commit the mirror does not hold, and must be empty: the mirror holds all of core's files, and the prolog_mirror_digest ctest refuses a name there (a core file new at a moved pin) until it is recorded with ADD=. Written by tests/prolog_mirror_digest.cmake MODE=record from core's git objects, never by hand; the prolog_mirror_digest ctest refuses any drift.",
   "source": "@insimul/core conformance/prolog/",
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
     "agent-ai.json": "88e7444c4b943da2b4146a72974fdae7c14928a3bef921e0bf72d91834ab52c5",
     "alive-negation.json": "9a10dfb2d2363293b892ba7db0c1b4d573f39e721ab6390b34195cabc449150e",

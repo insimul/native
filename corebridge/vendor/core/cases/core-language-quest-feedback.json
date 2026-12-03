@@ -3,9 +3,9 @@
  "description": "core's language corpus conformance/language/quest-feedback.json (P9h.core) through the language.* rows, each op as core's reference runner (src/language-learning/systems-corpus.ts, runLanguageSystemsOp) composes it.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/language/quest-feedback.json": "531c921f7b13382893a2c01654ea32e861388dcd72d5f528a0059f3b9910a51c"
+   "conformance/language/quest-feedback.json": "fcb74f4264945e9574a44ce1766fc6f3b1141885a28b20f25e43222141f7f99e"
   }
  },
  "cases": [
@@ -14995,6 +14995,542 @@
       "vocabulary": false,
       "pronunciation": false,
       "grammar": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "language/quest-feedback run: lifecycle: a strip built after a load shows the words used before the save as used, and counts none of them again (PL.core-lifecycle-words-used)",
+   "steps": [
+    {
+     "call": "language.questFeedback.initial",
+     "args": {
+      "questId": "q_strip",
+      "objectives": [
+       {
+        "type": "use_vocabulary",
+        "requiredCount": 2,
+        "targetWords": [
+         "Puits",
+         "L'eau"
+        ],
+        "currentCount": 1,
+        "wordsUsed": [
+         "puits"
+        ]
+       },
+       {
+        "type": "collect_vocabulary",
+        "requiredCount": 1,
+        "targetWords": [
+         "Été"
+        ],
+        "currentCount": 1,
+        "wordsUsed": [
+         "été"
+        ],
+        "completed": true
+       },
+       {
+        "type": "talk_to_npc",
+        "npcId": "npc_a"
+       }
+      ],
+      "meanings": {}
+     },
+     "expect": {
+      "$subset": {
+       "state": {
+        "$subset": {
+         "questId": "q_strip",
+         "vocabulary": [
+          {
+           "word": "Puits",
+           "meaning": "",
+           "category": null,
+           "used": true,
+           "usedCorrectly": false,
+           "uses": 0
+          },
+          {
+           "word": "L'eau",
+           "meaning": "",
+           "category": null,
+           "used": false,
+           "usedCorrectly": false,
+           "uses": 0
+          },
+          {
+           "word": "Été",
+           "meaning": "",
+           "category": null,
+           "used": true,
+           "usedCorrectly": false,
+           "uses": 0
+          }
+         ],
+         "vocabularyObjectives": [
+          {
+           "index": 0,
+           "type": "use_vocabulary",
+           "targetWords": [
+            "Puits",
+            "L'eau"
+           ],
+           "required": 2,
+           "current": 1,
+           "wordsUsed": [
+            "puits"
+           ],
+           "completed": false
+          },
+          {
+           "index": 1,
+           "type": "collect_vocabulary",
+           "targetWords": [
+            "Été"
+           ],
+           "required": 1,
+           "current": 1,
+           "wordsUsed": [
+            "été"
+           ],
+           "completed": true
+          }
+         ],
+         "objectiveLocks": [
+          {
+           "id": null,
+           "order": null,
+           "dependsOn": [],
+           "completed": false
+          },
+          {
+           "id": null,
+           "order": null,
+           "dependsOn": [],
+           "completed": true
+          },
+          {
+           "id": null,
+           "order": null,
+           "dependsOn": [],
+           "completed": false
+          }
+         ],
+         "vocabularyUsed": 2,
+         "vocabularyRequired": 3,
+         "vocabularyProgress": 67,
+         "grammar": [],
+         "grammarCorrect": 0,
+         "grammarErrors": 0,
+         "grammarAccuracy": 100,
+         "pronunciation": [],
+         "pronunciationObjectives": [],
+         "pronunciationAttempts": 0,
+         "pronunciationPassed": 0,
+         "pronunciationRequired": 0,
+         "pronunciationAverage": 0,
+         "pronunciationProgress": 0,
+         "objectives": null,
+         "grammarObjectives": [],
+         "grammarUsed": 0,
+         "grammarRequired": 0,
+         "grammarProgress": 0
+        }
+       }
+      }
+     },
+     "bind": "b0"
+    },
+    {
+     "call": "language.questFeedback.hints",
+     "args": {
+      "state": {
+       "$ref": "b0.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "items": [
+        {
+         "id": "qfb_1",
+         "type": "vocabulary_hint",
+         "message": "Try using: \"L'eau\""
+        }
+       ]
+      }
+     },
+     "bind": "b1"
+    },
+    {
+     "call": "language.questFeedback.useVocabulary",
+     "args": {
+      "state": {
+       "$ref": "b1.state"
+      },
+      "usages": [
+       {
+        "word": "PUITS",
+        "usedCorrectly": true
+       },
+       {
+        "word": "ÉTÉ",
+        "usedCorrectly": true
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "items": [],
+       "state": {
+        "$subset": {
+         "vocabularyUsed": 2,
+         "vocabularyRequired": 3,
+         "vocabularyProgress": 67,
+         "vocabularyObjectives": [
+          {
+           "index": 0,
+           "type": "use_vocabulary",
+           "targetWords": [
+            "Puits",
+            "L'eau"
+           ],
+           "required": 2,
+           "current": 1,
+           "wordsUsed": [
+            "puits"
+           ],
+           "completed": false
+          },
+          {
+           "index": 1,
+           "type": "collect_vocabulary",
+           "targetWords": [
+            "Été"
+           ],
+           "required": 1,
+           "current": 1,
+           "wordsUsed": [
+            "été"
+           ],
+           "completed": true
+          }
+         ],
+         "recent": {
+          "$ids": [
+           "qfb_1"
+          ],
+          "$key": "id"
+         }
+        }
+       }
+      }
+     },
+     "bind": "b2"
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b2.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "vocabulary": false
+      }
+     }
+    },
+    {
+     "call": "language.questFeedback.lockedVocabulary",
+     "args": {
+      "state": {
+       "$ref": "b2.state"
+      }
+     },
+     "expect": {
+      "locked": []
+     }
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b2.state"
+      }
+     },
+     "expect": {
+      "vocabulary": false,
+      "pronunciation": false,
+      "grammar": false
+     }
+    },
+    {
+     "call": "language.questFeedback.useVocabulary",
+     "args": {
+      "state": {
+       "$ref": "b2.state"
+      },
+      "usages": [
+       {
+        "word": "L'EAU",
+        "usedCorrectly": true
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "items": [
+        {
+         "id": "qfb_2",
+         "type": "vocabulary_used",
+         "message": "Used quest word: \"L'eau\""
+        },
+        {
+         "id": "qfb_3",
+         "type": "milestone",
+         "message": "Vocabulary objective complete!"
+        }
+       ],
+       "state": {
+        "$subset": {
+         "vocabularyUsed": 3,
+         "vocabularyRequired": 3,
+         "vocabularyProgress": 100,
+         "vocabularyObjectives": [
+          {
+           "index": 0,
+           "type": "use_vocabulary",
+           "targetWords": [
+            "Puits",
+            "L'eau"
+           ],
+           "required": 2,
+           "current": 2,
+           "wordsUsed": [
+            "puits",
+            "l'eau"
+           ],
+           "completed": true
+          },
+          {
+           "index": 1,
+           "type": "collect_vocabulary",
+           "targetWords": [
+            "Été"
+           ],
+           "required": 1,
+           "current": 1,
+           "wordsUsed": [
+            "été"
+           ],
+           "completed": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "bind": "b3"
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b3.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "vocabulary": true
+      }
+     }
+    },
+    {
+     "call": "language.questFeedback.lockedVocabulary",
+     "args": {
+      "state": {
+       "$ref": "b3.state"
+      }
+     },
+     "expect": {
+      "locked": []
+     }
+    },
+    {
+     "call": "language.questFeedback.syncLifecycle",
+     "args": {
+      "state": {
+       "$ref": "b3.state"
+      },
+      "objectives": [
+       {
+        "type": "use_vocabulary",
+        "completed": true,
+        "currentCount": 2,
+        "wordsUsed": [
+         "puits",
+         "l'eau"
+        ]
+       },
+       {
+        "type": "collect_vocabulary",
+        "completed": true,
+        "currentCount": 1,
+        "wordsUsed": [
+         "été"
+        ]
+       },
+       {
+        "type": "talk_to_npc",
+        "completed": false
+       }
+      ]
+     },
+     "expect": {
+      "$subset": {
+       "items": [],
+       "state": {
+        "$subset": {
+         "vocabularyUsed": 3,
+         "vocabularyRequired": 3,
+         "vocabularyProgress": 100,
+         "vocabularyObjectives": [
+          {
+           "index": 0,
+           "type": "use_vocabulary",
+           "targetWords": [
+            "Puits",
+            "L'eau"
+           ],
+           "required": 2,
+           "current": 2,
+           "wordsUsed": [
+            "puits",
+            "l'eau"
+           ],
+           "completed": true
+          },
+          {
+           "index": 1,
+           "type": "collect_vocabulary",
+           "targetWords": [
+            "Été"
+           ],
+           "required": 1,
+           "current": 1,
+           "wordsUsed": [
+            "été"
+           ],
+           "completed": true
+          }
+         ],
+         "pronunciationPassed": 0,
+         "pronunciationRequired": 0,
+         "pronunciationProgress": 0,
+         "pronunciationObjectives": [],
+         "grammarUsed": 0,
+         "grammarRequired": 0,
+         "grammarProgress": 0,
+         "grammarObjectives": [],
+         "recent": {
+          "$ids": [
+           "qfb_1",
+           "qfb_2",
+           "qfb_3"
+          ],
+          "$key": "id"
+         }
+        }
+       }
+      }
+     },
+     "bind": "b4"
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "vocabulary": true
+      }
+     }
+    },
+    {
+     "call": "language.questFeedback.lockedVocabulary",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "locked": []
+     }
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "pronunciation": false
+      }
+     }
+    },
+    {
+     "call": "language.questFeedback.lockedPronunciation",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "locked": []
+     }
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "$subset": {
+       "grammar": false
+      }
+     }
+    },
+    {
+     "call": "language.questFeedback.lockedGrammar",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "locked": []
+     }
+    },
+    {
+     "call": "language.questFeedback.done",
+     "args": {
+      "state": {
+       "$ref": "b4.state"
+      }
+     },
+     "expect": {
+      "vocabulary": true,
+      "pronunciation": false,
+      "grammar": false
      }
     }
    ]

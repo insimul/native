@@ -10705,6 +10705,379 @@
           ]
         }
       ]
+    },
+    {
+      "name": "lifecycle: a strip built after a load shows the words used before the save as used, and counts none of them again (PL.core-lifecycle-words-used)",
+      "op": "run",
+      "note": "The objectives are the records a lifecycle restored from its saved facts gives (initial.quests of the restore case of the same quest in conformance/quests/lifecycle.json): puits was used before the save and is an objective_word_used fact, so it reads used, (used) in the panel. Until that fact, the records had the count and no words: the strip listed puits as unused, and saying it again completed the objective.",
+      "input": {
+        "questId": "q_strip",
+        "objectives": [
+          {
+            "type": "use_vocabulary",
+            "requiredCount": 2,
+            "targetWords": [
+              "Puits",
+              "L'eau"
+            ],
+            "currentCount": 1,
+            "wordsUsed": [
+              "puits"
+            ]
+          },
+          {
+            "type": "collect_vocabulary",
+            "requiredCount": 1,
+            "targetWords": [
+              "Été"
+            ],
+            "currentCount": 1,
+            "wordsUsed": [
+              "été"
+            ],
+            "completed": true
+          },
+          {
+            "type": "talk_to_npc",
+            "npcId": "npc_a"
+          }
+        ],
+        "steps": [
+          {
+            "do": "hints"
+          },
+          {
+            "do": "vocabulary",
+            "usages": [
+              {
+                "word": "PUITS",
+                "usedCorrectly": true
+              },
+              {
+                "word": "ÉTÉ",
+                "usedCorrectly": true
+              }
+            ]
+          },
+          {
+            "do": "done"
+          },
+          {
+            "do": "vocabulary",
+            "usages": [
+              {
+                "word": "L'EAU",
+                "usedCorrectly": true
+              }
+            ]
+          },
+          {
+            "do": "lifecycle",
+            "lifecycleSteps": [],
+            "objectives": [
+              {
+                "type": "use_vocabulary",
+                "completed": true,
+                "currentCount": 2,
+                "wordsUsed": [
+                  "puits",
+                  "l'eau"
+                ]
+              },
+              {
+                "type": "collect_vocabulary",
+                "completed": true,
+                "currentCount": 1,
+                "wordsUsed": [
+                  "été"
+                ]
+              },
+              {
+                "type": "talk_to_npc",
+                "completed": false
+              }
+            ]
+          },
+          {
+            "do": "done"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "do": "start",
+          "state": {
+            "questId": "q_strip",
+            "vocabulary": [
+              {
+                "word": "Puits",
+                "meaning": "",
+                "category": null,
+                "used": true,
+                "usedCorrectly": false,
+                "uses": 0
+              },
+              {
+                "word": "L'eau",
+                "meaning": "",
+                "category": null,
+                "used": false,
+                "usedCorrectly": false,
+                "uses": 0
+              },
+              {
+                "word": "Été",
+                "meaning": "",
+                "category": null,
+                "used": true,
+                "usedCorrectly": false,
+                "uses": 0
+              }
+            ],
+            "vocabularyObjectives": [
+              {
+                "index": 0,
+                "type": "use_vocabulary",
+                "targetWords": [
+                  "Puits",
+                  "L'eau"
+                ],
+                "required": 2,
+                "current": 1,
+                "wordsUsed": [
+                  "puits"
+                ],
+                "completed": false
+              },
+              {
+                "index": 1,
+                "type": "collect_vocabulary",
+                "targetWords": [
+                  "Été"
+                ],
+                "required": 1,
+                "current": 1,
+                "wordsUsed": [
+                  "été"
+                ],
+                "completed": true
+              }
+            ],
+            "objectiveLocks": [
+              {
+                "id": null,
+                "order": null,
+                "dependsOn": [],
+                "completed": false
+              },
+              {
+                "id": null,
+                "order": null,
+                "dependsOn": [],
+                "completed": true
+              },
+              {
+                "id": null,
+                "order": null,
+                "dependsOn": [],
+                "completed": false
+              }
+            ],
+            "vocabularyUsed": 2,
+            "vocabularyRequired": 3,
+            "vocabularyProgress": 67,
+            "grammar": [],
+            "grammarCorrect": 0,
+            "grammarErrors": 0,
+            "grammarAccuracy": 100,
+            "pronunciation": [],
+            "pronunciationObjectives": [],
+            "pronunciationAttempts": 0,
+            "pronunciationPassed": 0,
+            "pronunciationRequired": 0,
+            "pronunciationAverage": 0,
+            "pronunciationProgress": 0,
+            "objectives": null,
+            "grammarObjectives": [],
+            "grammarUsed": 0,
+            "grammarRequired": 0,
+            "grammarProgress": 0
+          }
+        },
+        {
+          "do": "hints",
+          "items": [
+            {
+              "id": "qfb_1",
+              "type": "vocabulary_hint",
+              "message": "Try using: \"L'eau\""
+            }
+          ]
+        },
+        {
+          "do": "vocabulary",
+          "items": [],
+          "used": 2,
+          "required": 3,
+          "progress": 67,
+          "done": false,
+          "objectives": [
+            {
+              "index": 0,
+              "type": "use_vocabulary",
+              "targetWords": [
+                "Puits",
+                "L'eau"
+              ],
+              "required": 2,
+              "current": 1,
+              "wordsUsed": [
+                "puits"
+              ],
+              "completed": false
+            },
+            {
+              "index": 1,
+              "type": "collect_vocabulary",
+              "targetWords": [
+                "Été"
+              ],
+              "required": 1,
+              "current": 1,
+              "wordsUsed": [
+                "été"
+              ],
+              "completed": true
+            }
+          ],
+          "locked": []
+        },
+        {
+          "do": "done",
+          "vocabulary": false,
+          "pronunciation": false,
+          "grammar": false,
+          "recent": [
+            "qfb_1"
+          ]
+        },
+        {
+          "do": "vocabulary",
+          "items": [
+            {
+              "id": "qfb_2",
+              "type": "vocabulary_used",
+              "message": "Used quest word: \"L'eau\""
+            },
+            {
+              "id": "qfb_3",
+              "type": "milestone",
+              "message": "Vocabulary objective complete!"
+            }
+          ],
+          "used": 3,
+          "required": 3,
+          "progress": 100,
+          "done": true,
+          "objectives": [
+            {
+              "index": 0,
+              "type": "use_vocabulary",
+              "targetWords": [
+                "Puits",
+                "L'eau"
+              ],
+              "required": 2,
+              "current": 2,
+              "wordsUsed": [
+                "puits",
+                "l'eau"
+              ],
+              "completed": true
+            },
+            {
+              "index": 1,
+              "type": "collect_vocabulary",
+              "targetWords": [
+                "Été"
+              ],
+              "required": 1,
+              "current": 1,
+              "wordsUsed": [
+                "été"
+              ],
+              "completed": true
+            }
+          ],
+          "locked": []
+        },
+        {
+          "do": "lifecycle",
+          "items": [],
+          "used": 3,
+          "required": 3,
+          "progress": 100,
+          "done": true,
+          "objectives": [
+            {
+              "index": 0,
+              "type": "use_vocabulary",
+              "targetWords": [
+                "Puits",
+                "L'eau"
+              ],
+              "required": 2,
+              "current": 2,
+              "wordsUsed": [
+                "puits",
+                "l'eau"
+              ],
+              "completed": true
+            },
+            {
+              "index": 1,
+              "type": "collect_vocabulary",
+              "targetWords": [
+                "Été"
+              ],
+              "required": 1,
+              "current": 1,
+              "wordsUsed": [
+                "été"
+              ],
+              "completed": true
+            }
+          ],
+          "locked": [],
+          "pronunciation": {
+            "passed": 0,
+            "required": 0,
+            "progress": 0,
+            "done": false,
+            "objectives": [],
+            "locked": []
+          },
+          "uses": {
+            "used": 0,
+            "required": 0,
+            "progress": 0,
+            "done": false,
+            "objectives": [],
+            "locked": []
+          }
+        },
+        {
+          "do": "done",
+          "vocabulary": true,
+          "pronunciation": false,
+          "grammar": false,
+          "recent": [
+            "qfb_1",
+            "qfb_2",
+            "qfb_3"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -18,7 +18,7 @@ byte for byte. Three legs run the identical corpus:
 | **WebAssembly** | `tests/wasm_conformance.mjs` (the `wasm_conformance` ctest) | `scripts/build_wasm.sh` |
 
 All three print the same `files / cases / passed / failed / amended` summary — currently
-**37 files, 741 cases, 741 passed, 1 amended** at core b67a459, all of core's files (728 cases before
+**37 files, 741 cases, 741 passed, 1 amended** at core 6a2b0d1 (no file changed since b67a459), all of core's files (728 cases before
 PL.native-bundle-core-r4, where `quest-count-goals.json` gained 13; 631 cases
 in 32 files before PL.native-prolog-mirror-full slice 5, the last, added `agent-ai.json`,
 `alive-negation.json`, `death-readers.json`, `placement.json` and `scaffold.json`; 513 in 26

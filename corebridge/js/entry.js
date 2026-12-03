@@ -733,7 +733,9 @@ import {
 	VEHICLE_PARK_STANDS,
 	VEHICLE_PARK_STAND_M,
 	VEHICLE_PARK_TIERS,
+	VEHICLE_PARK_VEHICLE_CLEAR_M,
 	parkVehicle,
+	parkVehicles,
 	vehicleStreetProbes,
 } from '@insimul/core/props/vehicle-placement';
 
@@ -4149,16 +4151,21 @@ const GENRE_BUILD_PLAN = [
 	])), REQ],
 ];
 
-/** core's `GenreBuildAnchors` (build-plan.ts): every table, atom → its value or null (ambiguous). */
+/**
+ * core's `GenreBuildAnchors` (build-plan.ts): each table, atom → its value or null (ambiguous). Core's type
+ * declares all eight, but core reads each one as `anchors?.[table] ?? {}`, and its own corpus states only the
+ * tables a case reads (the junction-spacing and gap cases since core 2c3afe9 give `places`, or `places` and
+ * `links`), so a table may be absent here and is then read as empty. A table given null is still refused.
+ */
 const GENRE_BUILD_ANCHORS = [
-	['places', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-	['links', tRecord(tOrNull(tObj([['from', tStr, REQ], ['to', tStr, REQ]]))), REQ],
-	['containers', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-	['locks', tRecord(tOrNull(tStr)), REQ],
-	['clues', tRecord(tOrNull(tStr)), REQ],
-	['businesses', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-	['settlements', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-	['people', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
+	['places', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+	['links', tRecord(tOrNull(tObj([['from', tStr, REQ], ['to', tStr, REQ]]))), OPT],
+	['containers', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+	['locks', tRecord(tOrNull(tStr)), OPT],
+	['clues', tRecord(tOrNull(tStr)), OPT],
+	['businesses', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+	['settlements', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+	['people', tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
 ];
 
 /**
@@ -4367,7 +4374,7 @@ function vehicleParkingInputOf(method, args) {
 		if (args.streets === null) throw refuse(method, '`streets` must not be null: absent is the street everywhere, [] nowhere');
 		needArray(method, args.streets, 'streets');
 	}
-	for (const key of ['buildings', 'statics', 'slots', 'interactables']) optArrayValue(method, args[key], key);
+	for (const key of ['buildings', 'statics', 'slots', 'interactables', 'parked']) optArrayValue(method, args[key], key);
 	return args;
 }
 
@@ -4395,6 +4402,7 @@ const VEHICLE_PARK_CONSTANTS = [
 	['reachMarginM', 'VEHICLE_PARK_REACH_MARGIN_M', VEHICLE_PARK_REACH_MARGIN_M],
 	['reachM', 'VEHICLE_PARK_REACH_M', VEHICLE_PARK_REACH_M],
 	['fallbackM', 'VEHICLE_PARK_FALLBACK_M', VEHICLE_PARK_FALLBACK_M],
+	['vehicleClearM', 'VEHICLE_PARK_VEHICLE_CLEAR_M', VEHICLE_PARK_VEHICLE_CLEAR_M],
 ];
 
 /** `props.vehicle.contract`'s answer: the constants, their export names, the refusals, the tiers and the deviations. */
@@ -7338,7 +7346,8 @@ const METHODS = {
 	 * (`{ genre, pieces, unplaced }`, or `{ refused: 'unknown-genre' }`). `pieces` is core's
 	 * `unknown[] | null` (each item checked by core: `invalid-piece`); `anchors` is core's
 	 * `GenreBuildAnchors`, absent or null read as no tables (core's corpus pins an absent
-	 * `anchors` as every anchored piece missing its anchor).
+	 * `anchors` as every anchored piece missing its anchor), and any one table absent read
+	 * as empty, as core reads it.
 	 */
 	'genrePieces.place': (args) => {
 		const m = 'genrePieces.place';
@@ -8913,7 +8922,7 @@ const METHODS = {
 	// Where a world vehicle is parked (PL.native-vehicle-rows, U128, U115; core's
 	// PL.core-vehicle-rules, U106(3), U49(3)). Stateless, one core function each,
 	// answering what core's function answers (the shape its corpus runner,
-	// `runVehiclePlacementOp`, records: ops park and probes). Metres on core's ground
+	// `runVehiclePlacementOp`, records: ops park, pass and probes). Metres on core's ground
 	// plane `(x, z)`, heights `y`, angles from +x toward +z; a binding maps its own frame
 	// in (Unreal: its (X, Y) ÷ 100 as core (z, x) since B9.unreal.core-handedness, its
 	// Z ÷ 100 as y) and states its street, footprints and statics as areas (core's
@@ -8938,6 +8947,28 @@ const METHODS = {
 	'props.vehicle.park': (args) => {
 		const input = coded('invalid-input', () => vehicleParkingInputOf('props.vehicle.park', args));
 		return plain(parkVehicle(input));
+	},
+
+	/**
+	 * `props.vehicle.pass { vehicles: [{ id, input }] }` → `{ vehicles: [{ id, parking }] }` — core's
+	 * `parkVehicles` (PL.core-vehicle-parking-statements): one pass over a world's vehicles in the order listed,
+	 * each `input` read as `props.vehicle.park`'s, and each vehicle placed (or still drawn after `no-open-spot`)
+	 * added to the next ones' `parked`, so no two stand closer than `vehicleClearM`. An `id` that is not a string
+	 * is answered as `''`, as core answers it. Called once per pass, where an engine would call
+	 * `props.vehicle.park` once per vehicle.
+	 */
+	'props.vehicle.pass': (args) => {
+		const m = 'props.vehicle.pass';
+		const vehicles = coded('invalid-input', () => {
+			needArray(m, args.vehicles, 'vehicles');
+			return args.vehicles.map((v, i) => {
+				if (v === null || typeof v !== 'object' || Array.isArray(v)) throw refuse(m, `\`vehicles[${i}]\` must be an object`);
+				if (v.input === undefined) return v; // core reads an absent input as {}: a bad-place refusal
+				if (v.input === null || typeof v.input !== 'object' || Array.isArray(v.input)) throw refuse(m, `\`vehicles[${i}].input\` must be an object`);
+				return { ...v, input: vehicleParkingInputOf(m, v.input) };
+			});
+		});
+		return { vehicles: plain(parkVehicles(vehicles)) };
 	},
 
 	/**

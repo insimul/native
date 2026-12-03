@@ -2062,7 +2062,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [],
         "genre": {
@@ -2387,7 +2388,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [],
         "genre": {
@@ -2809,6 +2811,7 @@
         "offered": [
           "strategy",
           "business-sim",
+          "inventory",
           "progression"
         ],
         "overrides": [],
@@ -3199,6 +3202,7 @@
         "offered": [
           "strategy",
           "business-sim",
+          "inventory",
           "progression"
         ],
         "overrides": [],
@@ -13270,7 +13274,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [],
         "genre": {
@@ -15202,6 +15207,3404 @@
             ]
           },
           "refused": []
+        },
+        "refusals": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "fighting with combat and no loot drops",
+      "claim": "The fighting genre keeps combat on and inventory off, and no recipe binds it, so the game is the fighting world's own. Combat requires inventory only while enemyLootDrops is on; this game switches loot drops off, so combat requires vitals alone and runs. Inventory is not installed, features.inventory stays off, and nothing is refused.",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "fighting",
+              "name": "Fighting",
+              "description": "One-on-one combat with combos and special moves",
+              "cameraMode": "fighting",
+              "movementPlane": "xy",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "melee",
+              "movementStyle": "free",
+              "uiLayout": "minimal",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": true,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1.2,
+              "gravityMultiplier": 1,
+              "showMinimap": false,
+              "showHealthBar": true,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "combat": {
+              "enabled": true,
+              "parameters": {
+                "enemyLootDrops": false
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {
+              "enemyLootDrops": false
+            },
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": true
+          }
+        ],
+        "offered": [],
+        "overrides": [
+          {
+            "pack": "combat",
+            "from": "gate",
+            "path": "features.combat",
+            "value": true
+          }
+        ],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "fighting with combat-enemy-loot-drops and inventory off",
+      "claim": "The same fighting game with loot drops on (enemyLootDrops true, its default, stated here): loot lands in an inventory, so combat requires inventory, which comes in as its dependency and does not run (features.inventory is off). Combat is refused as requires-inactive, and its gate write is withheld.",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "fighting",
+              "name": "Fighting",
+              "description": "One-on-one combat with combos and special moves",
+              "cameraMode": "fighting",
+              "movementPlane": "xy",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "melee",
+              "movementStyle": "free",
+              "uiLayout": "minimal",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": true,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1.2,
+              "gravityMultiplier": 1,
+              "showMinimap": false,
+              "showHealthBar": true,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "combat": {
+              "enabled": true,
+              "parameters": {
+                "enemyLootDrops": true
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": false
+            },
+            "active": false
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {
+              "enemyLootDrops": true
+            },
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": false
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [
+          {
+            "code": "requires-inactive",
+            "pack": "combat",
+            "detail": "'combat' requires 'inventory', which does not run (features.inventory is off), so 'combat' does not run"
+          }
+        ],
+        "notes": [
+          {
+            "code": "gate-off",
+            "pack": "inventory",
+            "detail": "'inventory' is installed but features.inventory is off, so it does not run"
+          },
+          {
+            "code": "choices-withheld",
+            "pack": "combat",
+            "detail": "'combat' does not run, so its variant, parameter and gate choices are not applied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fighting recipe file that presets combat with no loot drops",
+      "claim": "A recipe file on the fighting genre presets combat with enemyLootDrops false, and the game states nothing. The conditional requirement reads the preset's value, so combat requires vitals alone and runs: inventory is not installed, features.inventory stays off, and nothing is refused.",
+      "input": {
+        "recipe": {
+          "id": "homebrew-fighting",
+          "genre": {
+            "id": "fighting"
+          },
+          "packs": {
+            "preset": [
+              {
+                "id": "combat",
+                "parameters": {
+                  "enemyLootDrops": false
+                }
+              }
+            ],
+            "offered": [],
+            "gate": {}
+          }
+        },
+        "world": null
+      },
+      "expected": {
+        "recipe": {
+          "id": "homebrew-fighting",
+          "bound": false
+        },
+        "engine": null,
+        "preset": {
+          "recipe": "homebrew-fighting",
+          "packs": [
+            "combat"
+          ],
+          "changes": 0
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {
+              "enemyLootDrops": false
+            },
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": true
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "recipe",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "recipe"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "fighting recipe file that presets no loot drops, with the game switching them on",
+      "claim": "The same recipe file, with a game that sets enemyLootDrops true: the game's value comes before the preset's, so combat requires inventory, which comes in as its dependency and does not run. Combat is refused as requires-inactive.",
+      "input": {
+        "recipe": {
+          "id": "homebrew-fighting",
+          "genre": {
+            "id": "fighting"
+          },
+          "packs": {
+            "preset": [
+              {
+                "id": "combat",
+                "parameters": {
+                  "enemyLootDrops": false
+                }
+              }
+            ],
+            "offered": [],
+            "gate": {}
+          }
+        },
+        "world": null,
+        "game": {
+          "packs": {
+            "combat": {
+              "parameters": {
+                "enemyLootDrops": true
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": {
+          "id": "homebrew-fighting",
+          "bound": false
+        },
+        "engine": null,
+        "preset": {
+          "recipe": "homebrew-fighting",
+          "packs": [
+            "combat"
+          ],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": false
+            },
+            "active": false
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {
+              "enemyLootDrops": true
+            },
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": false
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "recipe",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "recipe"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [],
+            "predicatePacks": [
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": []
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [
+          {
+            "code": "requires-inactive",
+            "pack": "combat",
+            "detail": "'combat' requires 'inventory', which does not run (features.inventory is off), so 'combat' does not run"
+          }
+        ],
+        "notes": [
+          {
+            "code": "gate-off",
+            "pack": "inventory",
+            "detail": "'inventory' is installed but features.inventory is off, so it does not run"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fighting with combat and a loot-drops value that is not a boolean",
+      "claim": "The fighting game gives enemyLootDrops the string 'no'. It is refused (invalid-parameter) and counts as unset, so the default (true) decides: combat requires inventory, which does not run, and combat is refused as requires-inactive. A refused value is never read as off.",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "fighting",
+              "name": "Fighting",
+              "description": "One-on-one combat with combos and special moves",
+              "cameraMode": "fighting",
+              "movementPlane": "xy",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "melee",
+              "movementStyle": "free",
+              "uiLayout": "minimal",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": true,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1.2,
+              "gravityMultiplier": 1,
+              "showMinimap": false,
+              "showHealthBar": true,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "combat": {
+              "enabled": true,
+              "parameters": {
+                "enemyLootDrops": "no"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": false
+            },
+            "active": false
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": false
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [
+          {
+            "code": "invalid-parameter",
+            "pack": "combat",
+            "detail": "'combat' parameter 'enemyLootDrops': \"no\" is not a valid boolean"
+          },
+          {
+            "code": "requires-inactive",
+            "pack": "combat",
+            "detail": "'combat' requires 'inventory', which does not run (features.inventory is off), so 'combat' does not run"
+          }
+        ],
+        "notes": [
+          {
+            "code": "gate-off",
+            "pack": "inventory",
+            "detail": "'inventory' is installed but features.inventory is off, so it does not run"
+          },
+          {
+            "code": "choices-withheld",
+            "pack": "combat",
+            "detail": "'combat' does not run, so its variant, parameter and gate choices are not applied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fighting with combat and a loot-drops value of 0",
+      "claim": "The fighting game gives enemyLootDrops the number 0, which is falsy but not a boolean. It is refused (invalid-parameter) and counts as unset, so the default (true) decides, not the value read as off: combat requires inventory, which does not run, and combat is refused as requires-inactive (PL.core-cleanup-r5).",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "fighting",
+              "name": "Fighting",
+              "description": "One-on-one combat with combos and special moves",
+              "cameraMode": "fighting",
+              "movementPlane": "xy",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "melee",
+              "movementStyle": "free",
+              "uiLayout": "minimal",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": true,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1.2,
+              "gravityMultiplier": 1,
+              "showMinimap": false,
+              "showHealthBar": true,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "combat": {
+              "enabled": true,
+              "parameters": {
+                "enemyLootDrops": 0
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": false
+            },
+            "active": false
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": false
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [
+          {
+            "code": "invalid-parameter",
+            "pack": "combat",
+            "detail": "'combat' parameter 'enemyLootDrops': 0 is not a valid boolean"
+          },
+          {
+            "code": "requires-inactive",
+            "pack": "combat",
+            "detail": "'combat' requires 'inventory', which does not run (features.inventory is off), so 'combat' does not run"
+          }
+        ],
+        "notes": [
+          {
+            "code": "gate-off",
+            "pack": "inventory",
+            "detail": "'inventory' is installed but features.inventory is off, so it does not run"
+          },
+          {
+            "code": "choices-withheld",
+            "pack": "combat",
+            "detail": "'combat' does not run, so its variant, parameter and gate choices are not applied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fighting with combat and an empty loot-drops value",
+      "claim": "The fighting game gives enemyLootDrops the empty string, which is falsy but not a boolean. It is refused (invalid-parameter) and counts as unset, so the default (true) decides, not the value read as off: combat requires inventory, which does not run, and combat is refused as requires-inactive (PL.core-cleanup-r5).",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "fighting",
+              "name": "Fighting",
+              "description": "One-on-one combat with combos and special moves",
+              "cameraMode": "fighting",
+              "movementPlane": "xy",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "melee",
+              "movementStyle": "free",
+              "uiLayout": "minimal",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": true,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1.2,
+              "gravityMultiplier": 1,
+              "showMinimap": false,
+              "showHealthBar": true,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "combat": {
+              "enabled": true,
+              "parameters": {
+                "enemyLootDrops": ""
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 1
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "saves"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory",
+              "vitals"
+            ],
+            "variants": {
+              "uiLayout": "minimal"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": false
+            },
+            "active": false
+          },
+          {
+            "id": "vitals",
+            "kind": "base",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "combat"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "combat",
+            "kind": "optional",
+            "phase": "P9b",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {
+              "combatStyle": "melee"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "combat",
+              "policy": "composer",
+              "on": true
+            },
+            "active": false
+          }
+        ],
+        "offered": [],
+        "overrides": [],
+        "genre": {
+          "id": "fighting",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "fighting",
+            "name": "Fighting",
+            "description": "One-on-one combat with combos and special moves",
+            "cameraMode": "fighting",
+            "movementPlane": "xy",
+            "controlScheme": "wasd_mouse",
+            "combatStyle": "melee",
+            "movementStyle": "free",
+            "uiLayout": "minimal",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": false,
+              "crafting": false,
+              "dialogue": false,
+              "combat": true,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 1.2,
+            "gravityMultiplier": 1,
+            "showMinimap": false,
+            "showHealthBar": true,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "fighting",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "fighting",
+            "featureModules": [
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "fighting",
+            "known": true,
+            "modules": [
+              "combat"
+            ],
+            "predicatePacks": [
+              "combat",
+              "gameplayState",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatSystem",
+              "ITrajectoryProbe"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "module",
+              "id": "performance-scoring",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'performance-scoring' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [
+          {
+            "code": "invalid-parameter",
+            "pack": "combat",
+            "detail": "'combat' parameter 'enemyLootDrops': \"\" is not a valid boolean"
+          },
+          {
+            "code": "requires-inactive",
+            "pack": "combat",
+            "detail": "'combat' requires 'inventory', which does not run (features.inventory is off), so 'combat' does not run"
+          }
+        ],
+        "notes": [
+          {
+            "code": "gate-off",
+            "pack": "inventory",
+            "detail": "'inventory' is installed but features.inventory is off, so it does not run"
+          },
+          {
+            "code": "choices-withheld",
+            "pack": "combat",
+            "detail": "'combat' does not run, so its variant, parameter and gate choices are not applied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "strategy preset with the offered strategy pack and inventory taken",
+      "claim": "The strategy preset offers inventory beside strategy, business-sim and progression, so a game can run the offered chain with offered packs alone. Taking inventory switches features.inventory on (its own gate, the composer's write); strategy, business-sim, shops and inventory all run, and inventory leaves the offer.",
+      "input": {
+        "recipe": "strategy",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "adventure",
+              "name": "Adventure",
+              "description": "Exploration, narrative, and puzzle-solving",
+              "cameraMode": "third_person",
+              "movementPlane": "free",
+              "controlScheme": "wasd_mouse",
+              "combatStyle": "none",
+              "movementStyle": "free",
+              "uiLayout": "action_rpg",
+              "defaultWorldType": "tropical-pirate",
+              "features": {
+                "inventory": true,
+                "crafting": false,
+                "dialogue": true,
+                "combat": false,
+                "building": false,
+                "resources": false,
+                "permadeath": false,
+                "quests": true,
+                "experience": true,
+                "skills": true
+              },
+              "questTypes": [
+                "rpg"
+              ],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 1,
+              "gravityMultiplier": 1,
+              "showMinimap": true,
+              "showHealthBar": false,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": true
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "strategy": {
+              "enabled": true
+            },
+            "inventory": {
+              "enabled": true
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": {
+          "id": "strategy",
+          "bound": true
+        },
+        "engine": null,
+        "preset": {
+          "recipe": "strategy",
+          "packs": [
+            "saves",
+            "hud",
+            "map",
+            "menus-settings",
+            "quests",
+            "time-weather",
+            "audio",
+            "camera",
+            "controls",
+            "npc-life",
+            "dialogue",
+            "onboarding"
+          ],
+          "changes": 2
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "audio",
+              "camera",
+              "composer",
+              "hud",
+              "npc-life",
+              "saves",
+              "time-weather"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "inventory",
+              "quests"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "dialogue",
+              "inventory",
+              "map",
+              "menus-settings",
+              "onboarding",
+              "quests"
+            ],
+            "variants": {
+              "uiLayout": "rts"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "map",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "menus-settings",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "quests",
+            "kind": "base",
+            "phase": "P3",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "onboarding"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "time-weather",
+            "kind": "base",
+            "phase": "P4",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "npc-life"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "audio",
+            "kind": "base",
+            "phase": "P5",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "game",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": true
+            },
+            "active": true
+          },
+          {
+            "id": "npc-life",
+            "kind": "base",
+            "phase": "P9f",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "preset",
+            "requiredBy": [
+              "dialogue"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "dialogue",
+            "kind": "base",
+            "phase": "P9g",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {
+              "provider": "server"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "shops",
+            "kind": "optional",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "business-sim"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "camera",
+            "kind": "base",
+            "phase": "P7",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "controls"
+            ],
+            "variants": {
+              "cameraMode": "isometric"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "controls",
+            "kind": "base",
+            "phase": "P7",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "controlScheme": "point_click",
+              "movementStyle": "grid"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "onboarding",
+            "kind": "base",
+            "phase": "P8",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "flow": "generic"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "business-sim",
+            "kind": "optional",
+            "phase": "P9d",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "strategy"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "strategy",
+            "kind": "optional",
+            "phase": "P9j",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          }
+        ],
+        "offered": [
+          "progression"
+        ],
+        "overrides": [
+          {
+            "pack": "inventory",
+            "from": "gate",
+            "path": "features.inventory",
+            "value": true
+          }
+        ],
+        "genre": {
+          "id": "strategy",
+          "known": true,
+          "configSource": "recipe",
+          "config": {
+            "id": "strategy",
+            "name": "Strategy",
+            "description": "Tactical decision-making and resource management",
+            "cameraMode": "isometric",
+            "movementPlane": "free",
+            "controlScheme": "point_click",
+            "combatStyle": "none",
+            "movementStyle": "grid",
+            "uiLayout": "rts",
+            "defaultWorldType": "medieval-fantasy",
+            "features": {
+              "inventory": true,
+              "crafting": false,
+              "dialogue": true,
+              "combat": false,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": true,
+              "experience": true,
+              "skills": false
+            },
+            "questTypes": [
+              "strategy"
+            ],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 0,
+            "gravityMultiplier": 1,
+            "showMinimap": true,
+            "showHealthBar": false,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "isometric",
+            "decidedBy": "recipe"
+          },
+          "bundle": {
+            "id": "strategy",
+            "featureModules": [
+              "proficiency",
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "strategy",
+            "known": true,
+            "modules": [
+              "equipment",
+              "business",
+              "strategy"
+            ],
+            "predicatePacks": [
+              "equipment",
+              "gameplayState",
+              "business",
+              "strategy",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatStatSink",
+              "IAgentActionHost"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "feature",
+              "id": "building",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'building', so the composer's FEATURE_FLAGS gate on it is unreachable; building placement is the 'construction' pack (port-later), which no flag gates; nothing reads features.building"
+            },
+            {
+              "kind": "feature",
+              "id": "resources",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'resources', so the composer's FEATURE_FLAGS gate on it is unreachable; a world's resources are WorldIR.resources, read by the 'gathering' pack, which no flag gates; nothing reads features.resources"
+            },
+            {
+              "kind": "feature",
+              "id": "skills",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'skills', so the composer's FEATURE_FLAGS gate on it is unreachable; the skill tree is the 'skill-tree' feature module, and module activation reads the bundle, not this flag; nothing reads features.skills"
+            },
+            {
+              "kind": "module",
+              "id": "world-lore",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'world-lore' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "city-building with the strategy pack and inventory taken",
+      "claim": "City-building resolves to the strategy mechanic and keeps every feature off, inventory included. No recipe binds it, so the game is the city-building world's own and has no preset to offer from. Taking strategy and inventory runs the same chain the strategy preset offers: inventory's gate is switched on, and strategy, business-sim, shops and inventory all run.",
+      "input": {
+        "recipe": null,
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "city-building",
+              "name": "City Building",
+              "description": "Urban planning and city management",
+              "cameraMode": "top_down",
+              "movementPlane": "free",
+              "controlScheme": "point_click",
+              "combatStyle": "none",
+              "movementStyle": "free",
+              "uiLayout": "rts",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": false,
+                "building": true,
+                "resources": true,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 0,
+              "gravityMultiplier": 1,
+              "showMinimap": true,
+              "showHealthBar": false,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "strategy": {
+              "enabled": true
+            },
+            "inventory": {
+              "enabled": true
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": null,
+        "engine": null,
+        "preset": {
+          "recipe": null,
+          "packs": [],
+          "changes": 2
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "composer",
+              "hud",
+              "npc-life",
+              "saves",
+              "time-weather"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "inventory"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "dialogue",
+              "inventory"
+            ],
+            "variants": {
+              "uiLayout": "rts"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "time-weather",
+            "kind": "base",
+            "phase": "P4",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "npc-life"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "game",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": true
+            },
+            "active": true
+          },
+          {
+            "id": "npc-life",
+            "kind": "base",
+            "phase": "P9f",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "dialogue"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "dialogue",
+            "kind": "base",
+            "phase": "P9g",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {
+              "provider": "server"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "shops",
+            "kind": "optional",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "business-sim"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "business-sim",
+            "kind": "optional",
+            "phase": "P9d",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "strategy"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "strategy",
+            "kind": "optional",
+            "phase": "P9j",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          }
+        ],
+        "offered": [],
+        "overrides": [
+          {
+            "pack": "inventory",
+            "from": "gate",
+            "path": "features.inventory",
+            "value": true
+          }
+        ],
+        "genre": {
+          "id": "city-building",
+          "known": true,
+          "configSource": "world",
+          "config": {
+            "id": "city-building",
+            "name": "City Building",
+            "description": "Urban planning and city management",
+            "cameraMode": "top_down",
+            "movementPlane": "free",
+            "controlScheme": "point_click",
+            "combatStyle": "none",
+            "movementStyle": "free",
+            "uiLayout": "rts",
+            "defaultWorldType": "generic",
+            "features": {
+              "inventory": true,
+              "crafting": false,
+              "dialogue": false,
+              "combat": false,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": false,
+              "experience": false,
+              "skills": false
+            },
+            "questTypes": [],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 0,
+            "gravityMultiplier": 1,
+            "showMinimap": true,
+            "showHealthBar": false,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "top_down",
+            "decidedBy": "world-default"
+          },
+          "bundle": {
+            "id": "city-building",
+            "featureModules": [
+              "proficiency",
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "city-building",
+            "known": true,
+            "modules": [
+              "equipment",
+              "agentAi",
+              "routine",
+              "weather",
+              "business",
+              "dialogue",
+              "strategy"
+            ],
+            "predicatePacks": [
+              "equipment",
+              "gameplayState",
+              "agentAi",
+              "routine",
+              "weather",
+              "business",
+              "dialogue",
+              "strategy",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatStatSink",
+              "IAgentActionHost",
+              "ILocomotionHost",
+              "IWeatherSink"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "feature",
+              "id": "building",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'building', so the composer's FEATURE_FLAGS gate on it is unreachable; building placement is the 'construction' pack (port-later), which no flag gates; nothing reads features.building"
+            },
+            {
+              "kind": "feature",
+              "id": "resources",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'resources', so the composer's FEATURE_FLAGS gate on it is unreachable; a world's resources are WorldIR.resources, read by the 'gathering' pack, which no flag gates; nothing reads features.resources"
+            },
+            {
+              "kind": "module",
+              "id": "world-lore",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'world-lore' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
+        },
+        "refusals": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "strategy preset on a city-building world with the strategy pack and inventory taken",
+      "claim": "The strategy recipe does not keep a city-building world's settings (its keepWorldConfigFor is empty), so the game is built with the strategy genre and the strategy preset, which offers inventory. Taking strategy and inventory runs the chain, as on any world.",
+      "input": {
+        "recipe": "strategy",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "city-building",
+              "name": "City Building",
+              "description": "Urban planning and city management",
+              "cameraMode": "top_down",
+              "movementPlane": "free",
+              "controlScheme": "point_click",
+              "combatStyle": "none",
+              "movementStyle": "free",
+              "uiLayout": "rts",
+              "defaultWorldType": "generic",
+              "features": {
+                "inventory": false,
+                "crafting": false,
+                "dialogue": false,
+                "combat": false,
+                "building": true,
+                "resources": true,
+                "permadeath": false,
+                "quests": false,
+                "experience": false,
+                "skills": false
+              },
+              "questTypes": [],
+              "difficultyLevels": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "defaultPlayerSpeed": 1,
+              "defaultJumpHeight": 0,
+              "gravityMultiplier": 1,
+              "showMinimap": true,
+              "showHealthBar": false,
+              "showStaminaBar": false,
+              "showAmmoCounter": false,
+              "showCompass": false
+            },
+            "cameraPerspective": null
+          }
+        },
+        "game": {
+          "packs": {
+            "strategy": {
+              "enabled": true
+            },
+            "inventory": {
+              "enabled": true
+            }
+          }
+        }
+      },
+      "expected": {
+        "recipe": {
+          "id": "strategy",
+          "bound": true
+        },
+        "engine": null,
+        "preset": {
+          "recipe": "strategy",
+          "packs": [
+            "saves",
+            "hud",
+            "map",
+            "menus-settings",
+            "quests",
+            "time-weather",
+            "audio",
+            "camera",
+            "controls",
+            "npc-life",
+            "dialogue",
+            "onboarding"
+          ],
+          "changes": 2
+        },
+        "packs": [
+          {
+            "id": "foundation",
+            "kind": "always-on",
+            "phase": "P1",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [
+              "audio",
+              "camera",
+              "composer",
+              "hud",
+              "npc-life",
+              "saves",
+              "time-weather"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "composer",
+            "kind": "always-on",
+            "phase": "P9a",
+            "authored": false,
+            "version": null,
+            "source": "always-on",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "saves",
+            "kind": "base",
+            "phase": "P1",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "inventory",
+              "quests"
+            ],
+            "variants": {
+              "storage": "local"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "hud",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "dialogue",
+              "inventory",
+              "map",
+              "menus-settings",
+              "onboarding",
+              "quests"
+            ],
+            "variants": {
+              "uiLayout": "rts"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "map",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "menus-settings",
+            "kind": "base",
+            "phase": "P2",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "quests",
+            "kind": "base",
+            "phase": "P3",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "onboarding"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "time-weather",
+            "kind": "base",
+            "phase": "P4",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "npc-life"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "audio",
+            "kind": "base",
+            "phase": "P5",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "inventory",
+            "kind": "base",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "game",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": {
+              "feature": "inventory",
+              "policy": "composer",
+              "on": true
+            },
+            "active": true
+          },
+          {
+            "id": "npc-life",
+            "kind": "base",
+            "phase": "P9f",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "preset",
+            "requiredBy": [
+              "dialogue"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "dialogue",
+            "kind": "base",
+            "phase": "P9g",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "shops"
+            ],
+            "variants": {
+              "provider": "server"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "shops",
+            "kind": "optional",
+            "phase": "P6",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "dependency",
+            "requiredBy": [
+              "business-sim"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "camera",
+            "kind": "base",
+            "phase": "P7",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [
+              "controls"
+            ],
+            "variants": {
+              "cameraMode": "isometric"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "controls",
+            "kind": "base",
+            "phase": "P7",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "controlScheme": "point_click",
+              "movementStyle": "grid"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "onboarding",
+            "kind": "base",
+            "phase": "P8",
+            "authored": true,
+            "version": "1.0.0",
+            "source": "preset",
+            "requiredBy": [],
+            "variants": {
+              "flow": "generic"
+            },
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "business-sim",
+            "kind": "optional",
+            "phase": "P9d",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "dependency",
+            "requiredBy": [
+              "strategy"
+            ],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          },
+          {
+            "id": "strategy",
+            "kind": "optional",
+            "phase": "P9j",
+            "authored": true,
+            "version": "0.1.0",
+            "source": "game",
+            "requiredBy": [],
+            "variants": {},
+            "style": null,
+            "parameters": {},
+            "gate": null,
+            "active": true
+          }
+        ],
+        "offered": [
+          "progression"
+        ],
+        "overrides": [
+          {
+            "pack": "inventory",
+            "from": "gate",
+            "path": "features.inventory",
+            "value": true
+          }
+        ],
+        "genre": {
+          "id": "strategy",
+          "known": true,
+          "configSource": "recipe",
+          "config": {
+            "id": "strategy",
+            "name": "Strategy",
+            "description": "Tactical decision-making and resource management",
+            "cameraMode": "isometric",
+            "movementPlane": "free",
+            "controlScheme": "point_click",
+            "combatStyle": "none",
+            "movementStyle": "grid",
+            "uiLayout": "rts",
+            "defaultWorldType": "medieval-fantasy",
+            "features": {
+              "inventory": true,
+              "crafting": false,
+              "dialogue": true,
+              "combat": false,
+              "building": false,
+              "resources": false,
+              "permadeath": false,
+              "quests": true,
+              "experience": true,
+              "skills": false
+            },
+            "questTypes": [
+              "strategy"
+            ],
+            "difficultyLevels": [
+              "easy",
+              "normal",
+              "hard"
+            ],
+            "defaultPlayerSpeed": 1,
+            "defaultJumpHeight": 0,
+            "gravityMultiplier": 1,
+            "showMinimap": true,
+            "showHealthBar": false,
+            "showStaminaBar": false,
+            "showAmmoCounter": false,
+            "showCompass": false
+          },
+          "camera": {
+            "mode": "isometric",
+            "decidedBy": "recipe"
+          },
+          "bundle": {
+            "id": "strategy",
+            "featureModules": [
+              "proficiency",
+              "gamification",
+              "adaptive-difficulty",
+              "onboarding"
+            ]
+          },
+          "activation": {
+            "genre": "strategy",
+            "known": true,
+            "modules": [
+              "equipment",
+              "business",
+              "strategy"
+            ],
+            "predicatePacks": [
+              "equipment",
+              "gameplayState",
+              "business",
+              "strategy",
+              "script",
+              "placement",
+              "scaffold"
+            ],
+            "hostInterfaces": [
+              "ICombatStatSink",
+              "IAgentActionHost"
+            ]
+          },
+          "refused": [
+            {
+              "kind": "feature",
+              "id": "building",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'building', so the composer's FEATURE_FLAGS gate on it is unreachable; building placement is the 'construction' pack (port-later), which no flag gates; nothing reads features.building"
+            },
+            {
+              "kind": "feature",
+              "id": "resources",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'resources', so the composer's FEATURE_FLAGS gate on it is unreachable; a world's resources are WorldIR.resources, read by the 'gathering' pack, which no flag gates; nothing reads features.resources"
+            },
+            {
+              "kind": "feature",
+              "id": "skills",
+              "from": "settings",
+              "code": "no_reader",
+              "reason": "no catalogue pack is named 'skills', so the composer's FEATURE_FLAGS gate on it is unreachable; the skill tree is the 'skill-tree' feature module, and module activation reads the bundle, not this flag; nothing reads features.skills"
+            },
+            {
+              "kind": "module",
+              "id": "world-lore",
+              "from": "bundle",
+              "code": "unimplemented",
+              "reason": "no repository implements 'world-lore' (progression-performance-scoring-world-lore, core-only); nothing runs it"
+            }
+          ]
         },
         "refusals": [],
         "notes": []
@@ -17635,7 +21038,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [
           {
@@ -21145,7 +24549,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [
           {
@@ -23550,7 +26955,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [],
         "genre": {
@@ -41241,7 +44647,8 @@
         "offered": [
           "progression",
           "traversal",
-          "photo-mode"
+          "photo-mode",
+          "inventory"
         ],
         "overrides": [],
         "genre": {

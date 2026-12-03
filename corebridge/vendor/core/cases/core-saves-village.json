@@ -3,9 +3,9 @@
  "description": "core's village-state save corpus (conformance/saves/village-state.json, P1.core and PL.core-save-conversations-projection) through the save.village.* rows and skill.kb.loadJson, each op as core's reference runner (save-file-game-state-corpus.ts) composes it. `unbound` names the cases no row answers.",
  "generatedBy": "corebridge/tools/emit-bridge-cases.mjs (via vendor-core-bundle.mjs) — do not hand-edit",
  "source": {
-  "coreCommit": "b67a459e4cc12253d21eb0b07f16bae0dbe2e582",
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
   "files": {
-   "conformance/saves/village-state.json": "70aea400549b57dd6a71fc8e58262080a46999147ca4d8b1821de97b07a8672c"
+   "conformance/saves/village-state.json": "c61e8de6f7ea749e44e9e19742b15165c7b37050b18e1fbd9d4fffda811ad7d0"
   }
  },
  "unbound": [
@@ -24,7 +24,12 @@
     "questLoad: a player other than the default has its own facts (PL.core-lifecycle-completed-at-save-field)",
     "questLoad refused: the checked read refuses first (PL.core-lifecycle-completed-at-save-field)",
     "questLoad refused: prologFacts that isn't a list is never read as no facts, which would start every quest again (PL.core-lifecycle-completed-at-save-field)",
-    "questLoad refused: a fact the quests can't be restored from refuses the load (PL.core-lifecycle-completed-at-save-field)"
+    "questLoad refused: a fact the quests can't be restored from refuses the load (PL.core-lifecycle-completed-at-save-field)",
+    "questLoad: a game loaded, played and saved again: a word used before the save isn't counted again, a new one completes both objectives, and the save has every word, with every other writer's fact as it was (PL.core-lifecycle-words-used)",
+    "questLoad: the save that game ends with loads again with every word, and none is counted or granted twice (PL.core-lifecycle-words-used)",
+    "questLoad: saved again before a step, the save has the same facts in the same order, and its words are still used (PL.core-lifecycle-words-used)",
+    "questLoad: an older save, with no word facts, loads with its counts and no words, even when a conversation in it has wordsUsed, so a word used before counts once more and is then a fact (PL.core-lifecycle-words-used)",
+    "questLoad refused: a word fact that can't be restored refuses the load (PL.core-lifecycle-words-used)"
    ]
   }
  ],
@@ -117407,6 +117412,1162 @@
        "questTimes": {
         "q_done": 1794823200000
        }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state write: write (PL.core-lifecycle-words-used): the word facts, its own and every other writer's, are carried exactly, apostrophes, quotes, backslashes and accents included, beside the conversations' own wordsUsed",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ]
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "rival",
+           "q_words",
+           0,
+           "puits"
+          ]
+         },
+         {
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_words",
+           "active"
+          ]
+         },
+         {
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           2,
+           3
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "l'eau"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "été"
+          ]
+         },
+         {
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_more",
+           "active"
+          ]
+         },
+         {
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           3,
+           4
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "l'eau"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "été"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "\"mot\" a\\b"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_retired",
+           5,
+           "puits"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "puits",
+           "taught"
+          ]
+         },
+         {
+          "predicate": "met",
+          "args": [
+           "npc_miller"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "conversations": [
+        {
+         "npcId": "npc_ada",
+         "npcName": "Ada",
+         "timestamp": "2026-11-14T09:00:00.000Z",
+         "turnCount": 1,
+         "wordsUsed": [
+          "puits"
+         ],
+         "targetLanguagePercent": 40,
+         "fluencyGained": 1.5,
+         "lines": [
+          {
+           "role": "player",
+           "content": "Le puits ?"
+          }
+         ]
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "ok": true,
+      "currentState": {
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ],
+        "cefrLevel": null,
+        "effectiveFluency": 0.4
+       },
+       "quests": {
+        "progress": {
+         "overlay": {
+          "status": "completed",
+          "currentStageIndex": 2,
+          "stageData": {
+           "branch_fork": "left"
+          },
+          "completedAt": "2026-11-16T10:00:00.000Z"
+         },
+         "q_done": {
+          "status": "completed",
+          "completedAtMs": 5
+         },
+         "q_open": {
+          "status": "active",
+          "currentStageIndex": 0,
+          "stageData": {},
+          "completedAt": null
+         }
+        },
+        "dynamicQuests": [
+         {
+          "id": "q_dynamic",
+          "name": "Lost Goat",
+          "status": "active"
+         }
+        ],
+        "boardNotes": [
+         "left by another writer"
+        ]
+       },
+       "npcs": {
+        "relationships": {
+         "a": {
+          "b": {
+           "type": "friend",
+           "strength": 1
+          }
+         }
+        },
+        "romance": {
+         "r": 1
+        },
+        "merchantStates": {
+         "m": {}
+        }
+       },
+       "characterRelationships": {},
+       "reputation": {
+        "settlements": {
+         "s": {
+          "score": 3
+         }
+        }
+       },
+       "containers": {
+        "containers": {}
+       },
+       "languageProgress": {
+        "vocabulary": [
+         "x"
+        ],
+        "grammarPatterns": [],
+        "totalXP": 5,
+        "level": 2
+       },
+       "prologFacts": [
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "rival",
+          "q_words",
+          0,
+          "puits"
+         ]
+        },
+        {
+         "predicate": "quest_status",
+         "args": [
+          "player",
+          "q_words",
+          "active"
+         ]
+        },
+        {
+         "predicate": "objective_progress",
+         "args": [
+          "player",
+          "q_words",
+          0,
+          2,
+          3
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_words",
+          0,
+          "l'eau"
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_words",
+          0,
+          "été"
+         ]
+        },
+        {
+         "predicate": "quest_status",
+         "args": [
+          "player",
+          "q_more",
+          "active"
+         ]
+        },
+        {
+         "predicate": "objective_progress",
+         "args": [
+          "player",
+          "q_more",
+          0,
+          3,
+          4
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_more",
+          0,
+          "l'eau"
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_more",
+          0,
+          "été"
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_more",
+          0,
+          "\"mot\" a\\b"
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_retired",
+          5,
+          "puits"
+         ]
+        },
+        {
+         "predicate": "objective_word_used",
+         "args": [
+          "player",
+          "q_words",
+          0,
+          "puits",
+          "taught"
+         ]
+        },
+        {
+         "predicate": "met",
+         "args": [
+          "npc_miller"
+         ]
+        }
+       ],
+       "timeState": {
+        "currentYear": 1400,
+        "currentMonth": 5,
+        "currentDay": 1,
+        "timeOfDay": "morning",
+        "ordinalDate": 1,
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "interiorState": null,
+       "extensions": {
+        "introShown": true,
+        "aiBlackboards": {
+         "insimul:world:0123456789abcdef01234567:ent:player": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:player",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "positionFrame": "world-ir-m"
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-a": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-a",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 12.5,
+           "y": 0,
+           "z": -3.25,
+           "state": "idle",
+           "block": "npc-a_2_work",
+           "activity": "work",
+           "destination": "bld-7",
+           "runtimeState": "active",
+           "inside": null,
+           "indoors": false,
+           "disposition": 0
+          }
+         },
+         "insimul:world:0123456789abcdef01234567:ent:npc-b": {
+          "agent": "insimul:world:0123456789abcdef01234567:ent:npc-b",
+          "updatedTick": 33,
+          "slots": {
+           "runtime": "unreal-village",
+           "x": 1,
+           "y": 0,
+           "z": 2,
+           "state": "idle",
+           "block": "npc-b_0_sleep",
+           "activity": "sleep",
+           "destination": "bld-2",
+           "runtimeState": "inside",
+           "inside": "bld-2",
+           "indoors": true,
+           "disposition": 0
+          }
+         }
+        }
+       }
+      },
+      "conversations": [
+       {
+        "npcCharacterId": "n9",
+        "npcCharacterName": "Old",
+        "compressedHistory": null,
+        "recentTurns": [],
+        "totalTurnCount": 4,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [],
+        "newWordsLearned": [],
+        "topics": []
+       },
+       {
+        "npcCharacterId": "npc_ada",
+        "npcCharacterName": "Ada",
+        "compressedHistory": null,
+        "recentTurns": [
+         {
+          "role": "player",
+          "content": "Le puits ?",
+          "timestamp": "2026-11-14T09:00:00.000Z"
+         }
+        ],
+        "totalTurnCount": 1,
+        "lastLocationId": null,
+        "lastLocationName": null,
+        "wordsUsed": [
+         "puits"
+        ],
+        "newWordsLearned": [],
+        "topics": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "village-state roundTrip: round trip (PL.core-lifecycle-words-used): a save with word facts loads, and a conversation's wordsUsed comes back as that conversation's own",
+   "steps": [
+    {
+     "call": "save.village.write",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "player": {
+         "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         "gold": 100,
+         "health": 100,
+         "energy": 100,
+         "inventory": [
+          {
+           "id": "bread"
+          }
+         ],
+         "cefrLevel": null,
+         "effectiveFluency": 0.4
+        },
+        "quests": {
+         "progress": {
+          "overlay": {
+           "status": "completed",
+           "currentStageIndex": 2,
+           "stageData": {
+            "branch_fork": "left"
+           },
+           "completedAt": "2026-11-16T10:00:00.000Z"
+          },
+          "q_done": {
+           "status": "completed",
+           "completedAtMs": 5
+          },
+          "q_open": {
+           "status": "active",
+           "currentStageIndex": 0,
+           "stageData": {},
+           "completedAt": null
+          }
+         },
+         "dynamicQuests": [
+          {
+           "id": "q_dynamic",
+           "name": "Lost Goat",
+           "status": "active"
+          }
+         ],
+         "boardNotes": [
+          "left by another writer"
+         ]
+        },
+        "npcs": {
+         "relationships": {
+          "a": {
+           "b": {
+            "type": "friend",
+            "strength": 1
+           }
+          }
+         },
+         "romance": {
+          "r": 1
+         },
+         "merchantStates": {
+          "m": {}
+         }
+        },
+        "characterRelationships": {},
+        "reputation": {
+         "settlements": {
+          "s": {
+           "score": 3
+          }
+         }
+        },
+        "containers": {
+         "containers": {}
+        },
+        "languageProgress": {
+         "vocabulary": [
+          "x"
+         ],
+         "grammarPatterns": [],
+         "totalXP": 5,
+         "level": 2
+        },
+        "prologFacts": [
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "rival",
+           "q_words",
+           0,
+           "puits"
+          ]
+         },
+         {
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_words",
+           "active"
+          ]
+         },
+         {
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           2,
+           3
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "l'eau"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "été"
+          ]
+         },
+         {
+          "predicate": "quest_status",
+          "args": [
+           "player",
+           "q_more",
+           "active"
+          ]
+         },
+         {
+          "predicate": "objective_progress",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           3,
+           4
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "l'eau"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "été"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_more",
+           0,
+           "\"mot\" a\\b"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_retired",
+           5,
+           "puits"
+          ]
+         },
+         {
+          "predicate": "objective_word_used",
+          "args": [
+           "player",
+           "q_words",
+           0,
+           "puits",
+           "taught"
+          ]
+         },
+         {
+          "predicate": "met",
+          "args": [
+           "npc_miller"
+          ]
+         }
+        ],
+        "timeState": {
+         "currentYear": 1400,
+         "currentMonth": 5,
+         "currentDay": 1,
+         "timeOfDay": "morning",
+         "ordinalDate": 1
+        },
+        "interiorState": null,
+        "extensions": {
+         "introShown": true,
+         "aiBlackboards": {}
+        }
+       },
+       "conversations": [
+        {
+         "npcCharacterId": "n9",
+         "npcCharacterName": "Old",
+         "compressedHistory": null,
+         "recentTurns": [],
+         "totalTurnCount": 4,
+         "lastLocationId": null,
+         "lastLocationName": null,
+         "wordsUsed": [],
+         "newWordsLearned": [],
+         "topics": []
+        }
+       ]
+      },
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T01:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active",
+         "isInsideBuilding": false
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside",
+         "isInsideBuilding": true,
+         "insideBuildingId": "bld-2"
+        }
+       ],
+       "relationships": {},
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {},
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "conversations": [
+        {
+         "npcId": "npc_ada",
+         "npcName": "Ada",
+         "timestamp": "2026-11-14T09:00:00.000Z",
+         "turnCount": 1,
+         "wordsUsed": [
+          "puits"
+         ],
+         "targetLanguagePercent": 40,
+         "fluencyGained": 1.5,
+         "lines": [
+          {
+           "role": "player",
+           "content": "Le puits ?"
+          }
+         ]
+        }
+       ]
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567",
+       "runtime": "unreal-village",
+       "positionFrame": "world-ir-m",
+       "tick": 33
+      }
+     },
+     "expect": {
+      "$subset": {
+       "ok": true
+      }
+     },
+     "bind": "written"
+    },
+    {
+     "call": "save.village.read",
+     "args": {
+      "save": {
+       "id": "save-1",
+       "worldId": "0123456789abcdef01234567",
+       "slotIndex": 1,
+       "version": 3,
+       "lastSavedAt": "2026-10-03T00:00:00Z",
+       "currentState": {
+        "$ref": "written.currentState"
+       },
+       "conversations": {
+        "$ref": "written.conversations"
+       }
+      },
+      "options": {
+       "worldId": "0123456789abcdef01234567"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "gameState": {
+       "version": 3,
+       "slotIndex": 1,
+       "savedAt": "2026-10-03T00:00:00Z",
+       "gameTime": 33.75,
+       "player": {
+        "position": {
+         "x": 20.25,
+         "y": 0.4,
+         "z": -7
+        },
+        "rotation": {
+         "x": -0.2,
+         "y": 1.25,
+         "z": 0
+        },
+        "gold": 100,
+        "health": 100,
+        "energy": 100,
+        "inventory": [
+         {
+          "id": "bread"
+         }
+        ]
+       },
+       "npcs": [
+        {
+         "id": "npc-a",
+         "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": -3.25
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-a_2_work",
+         "isInsideBuilding": false,
+         "activity": "work",
+         "destinationId": "bld-7",
+         "runtimeState": "active"
+        },
+        {
+         "id": "npc-b",
+         "position": {
+          "x": 1,
+          "y": 0,
+          "z": 2
+         },
+         "state": "idle",
+         "disposition": 0,
+         "currentSchedulePhase": "npc-b_0_sleep",
+         "insideBuildingId": "bld-2",
+         "isInsideBuilding": true,
+         "activity": "sleep",
+         "destinationId": "bld-2",
+         "runtimeState": "inside"
+        }
+       ],
+       "relationships": {
+        "a": {
+         "b": {
+          "type": "friend",
+          "strength": 1
+         }
+        }
+       },
+       "romance": {
+        "r": 1
+       },
+       "merchants": [],
+       "currentZone": null,
+       "questProgress": {
+        "overlay": {
+         "status": "completed",
+         "currentStageIndex": 2,
+         "stageData": {
+          "branch_fork": "left"
+         },
+         "completedAt": "2026-11-16T10:00:00.000Z"
+        },
+        "q_done": {
+         "status": "completed",
+         "completedAtMs": 5
+        },
+        "q_open": {
+         "status": "active",
+         "currentStageIndex": 0,
+         "stageData": {},
+         "completedAt": null
+        }
+       },
+       "timeState": {
+        "gameHour": 9,
+        "gameMinute": 45,
+        "dayNumber": 2,
+        "timeScale": 1,
+        "isPaused": false
+       },
+       "questTimes": {
+        "q_done": 5
+       },
+       "conversations": [
+        {
+         "npcId": "npc_ada",
+         "npcName": "Ada",
+         "timestamp": "2026-11-14T09:00:00.000Z",
+         "turnCount": 1,
+         "wordsUsed": [
+          "puits"
+         ],
+         "targetLanguagePercent": 0,
+         "fluencyGained": 0,
+         "lines": [
+          {
+           "role": "player",
+           "content": "Le puits ?"
+          }
+         ]
+        }
+       ]
       }
      }
     }

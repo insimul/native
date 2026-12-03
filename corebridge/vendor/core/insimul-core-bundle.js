@@ -971,7 +971,7 @@
     const seen = /* @__PURE__ */ new Set();
     const projected = [];
     for (const sol of solutions2) {
-      const row = {};
+      const row2 = {};
       let complete = true;
       for (const { slot, varName } of slotVars) {
         const raw = sol[varName];
@@ -979,20 +979,20 @@
           complete = false;
           break;
         }
-        row[slot] = raw;
+        row2[slot] = raw;
       }
       if (!complete) continue;
-      const key = canonKey(row, slotVars.map((s) => s.slot));
+      const key = canonKey(row2, slotVars.map((s) => s.slot));
       if (seen.has(key)) continue;
       seen.add(key);
-      projected.push(row);
+      projected.push(row2);
     }
     const slots = slotVars.map((s) => s.slot);
     projected.sort((a, b) => canonKey(a, slots) < canonKey(b, slots) ? -1 : 1);
     return projected;
   }
-  function canonKey(row, slots) {
-    return JSON.stringify(slots.map((s) => [s, typeof row[s], row[s]]));
+  function canonKey(row2, slots) {
+    return JSON.stringify(slots.map((s) => [s, typeof row2[s], row2[s]]));
   }
   function buildQuest(tpl, bindings, now, staleCooldowns) {
     const questId = `radiant_${tpl.id}_${now}`;
@@ -1416,6 +1416,1374 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     };
   }
 
+  // @insimul/core/src/prolog/action-prerequisites.ts
+  var COMBAT_PREREQUISITES = {
+    // Base combat action — requires energy, proximity, and living target
+    attack_enemy: {
+      actionId: "attack_enemy",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "near(Actor, Target, 3)",
+        "alive(Target)"
+      ],
+      inheritsFromParent: false
+    },
+    // Sword attacks — inherit from attack_enemy + require sword equipped
+    sword_attack: {
+      actionId: "sword_attack",
+      prerequisites: [
+        "has_equipped(Actor, weapon, W), is_weapon_type(W, sword)"
+      ],
+      inheritsFromParent: true
+    },
+    sword_combo: {
+      actionId: "sword_combo",
+      prerequisites: [
+        "has_equipped(Actor, weapon, W), is_weapon_type(W, sword)"
+      ],
+      inheritsFromParent: true
+    },
+    sword_dash: {
+      actionId: "sword_dash",
+      prerequisites: [
+        "has_equipped(Actor, weapon, W), is_weapon_type(W, sword)"
+      ],
+      inheritsFromParent: true
+    },
+    // Unarmed attacks — inherit from attack_enemy, no weapon required
+    punch: {
+      actionId: "punch",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    punch_heavy: {
+      actionId: "punch_heavy",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    melee_hook: {
+      actionId: "melee_hook",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    // Shield attacks — inherit from attack_enemy + require shield
+    shield_bash: {
+      actionId: "shield_bash",
+      prerequisites: [
+        "has_equipped(Actor, shield, _)"
+      ],
+      inheritsFromParent: true
+    },
+    shield_dash: {
+      actionId: "shield_dash",
+      prerequisites: [
+        "has_equipped(Actor, shield, _)"
+      ],
+      inheritsFromParent: true
+    },
+    // Ranged attacks
+    pistol_shoot: {
+      actionId: "pistol_shoot",
+      prerequisites: [
+        "has_equipped(Actor, weapon, W), is_weapon_type(W, pistol)"
+      ],
+      inheritsFromParent: true
+    },
+    throw_projectile: {
+      actionId: "throw_projectile",
+      prerequisites: [
+        "has_item(Actor, projectile, _)"
+      ],
+      inheritsFromParent: true
+    },
+    // Defense actions — require appropriate equipment
+    defend: {
+      actionId: "defend",
+      prerequisites: [
+        "has_equipped(Actor, shield, _)"
+      ],
+      inheritsFromParent: false
+    },
+    shield_block: {
+      actionId: "shield_block",
+      prerequisites: [
+        "has_equipped(Actor, shield, _)"
+      ],
+      inheritsFromParent: false
+    },
+    sword_block: {
+      actionId: "sword_block",
+      prerequisites: [
+        "has_equipped(Actor, weapon, W), is_weapon_type(W, sword)"
+      ],
+      inheritsFromParent: false
+    },
+    // Magic actions — require energy and magic ability
+    cast_spell: {
+      actionId: "cast_spell",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 20",
+        "has_ability(Actor, magic)"
+      ],
+      inheritsFromParent: false
+    },
+    spell_channel: {
+      actionId: "spell_channel",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 20",
+        "has_ability(Actor, magic)"
+      ],
+      inheritsFromParent: false
+    },
+    // Animation-only combat actions — no additional prerequisites
+    react: {
+      actionId: "react",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    die: {
+      actionId: "die",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    hit_head: {
+      actionId: "hit_head",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    hit_reaction: {
+      actionId: "hit_reaction",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    knockback: {
+      actionId: "knockback",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    sword_idle: {
+      actionId: "sword_idle",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    pistol_aim: {
+      actionId: "pistol_aim",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    pistol_reload: {
+      actionId: "pistol_reload",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    zombie_attack: {
+      actionId: "zombie_attack",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    zombie_idle: {
+      actionId: "zombie_idle",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    zombie_walk: {
+      actionId: "zombie_walk",
+      prerequisites: [],
+      inheritsFromParent: true
+    }
+  };
+  var RESOURCE_PREREQUISITES = {
+    // Base gather action — requires energy and appropriate location
+    gather: {
+      actionId: "gather",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, LocType)"
+      ],
+      inheritsFromParent: false
+    },
+    // Specific gathering — inherit from gather + tool/location requirements
+    chop_tree: {
+      actionId: "chop_tree",
+      prerequisites: [
+        "has_item(Actor, axe, _)",
+        "at_location_type(Actor, forest)"
+      ],
+      inheritsFromParent: true
+    },
+    mine_rock: {
+      actionId: "mine_rock",
+      prerequisites: [
+        "has_item(Actor, pickaxe, _)",
+        "at_location_type(Actor, mine)"
+      ],
+      inheritsFromParent: true
+    },
+    fish: {
+      actionId: "fish",
+      prerequisites: [
+        "has_item(Actor, fishing_rod, _)",
+        "at_location_type(Actor, water)"
+      ],
+      inheritsFromParent: true
+    },
+    gather_herb: {
+      actionId: "gather_herb",
+      prerequisites: [
+        "at_location_type(Actor, forest)"
+      ],
+      inheritsFromParent: true
+    },
+    // Farming — requires farm location
+    farm_plant: {
+      actionId: "farm_plant",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, farm)"
+      ],
+      inheritsFromParent: false
+    },
+    farm_water: {
+      actionId: "farm_water",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, farm)"
+      ],
+      inheritsFromParent: false
+    },
+    farm_harvest: {
+      actionId: "farm_harvest",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, farm)"
+      ],
+      inheritsFromParent: false
+    },
+    // Crafting — requires energy + location
+    cook: {
+      actionId: "cook",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, kitchen)"
+      ],
+      inheritsFromParent: false
+    },
+    craft_item: {
+      actionId: "craft_item",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, workshop)"
+      ],
+      inheritsFromParent: false
+    },
+    fix_repair: {
+      actionId: "fix_repair",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10",
+        "at_location_type(Actor, workshop)"
+      ],
+      inheritsFromParent: false
+    }
+  };
+  var COMMERCE_PREREQUISITES = {
+    // Trading — requires proximity to a willing trader
+    trade: {
+      actionId: "trade",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_will_trade(Target)"
+      ],
+      inheritsFromParent: false
+    },
+    buy_item: {
+      actionId: "buy_item",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_will_trade(Target)",
+        "gold(Actor, G), G > 0"
+      ],
+      inheritsFromParent: false
+    },
+    sell_item: {
+      actionId: "sell_item",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_will_trade(Target)"
+      ],
+      inheritsFromParent: false
+    },
+    // Work — requires being at workplace with an occupation
+    work: {
+      actionId: "work",
+      prerequisites: [
+        "at_location(Actor, Workplace)",
+        "occupation(Actor, _)"
+      ],
+      inheritsFromParent: false
+    },
+    // Work sub-actions — energy check only (inherit from work)
+    paint: {
+      actionId: "paint",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10"
+      ],
+      inheritsFromParent: true
+    },
+    sweep: {
+      actionId: "sweep",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10"
+      ],
+      inheritsFromParent: true
+    },
+    push_object: {
+      actionId: "push_object",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 10"
+      ],
+      inheritsFromParent: true
+    }
+  };
+  var SOCIAL_PREREQUISITES = {
+    // Base social action — requires NPC proximity
+    talk_to_npc: {
+      actionId: "talk_to_npc",
+      prerequisites: [
+        "near(Actor, Target, 5)"
+      ],
+      inheritsFromParent: false
+    },
+    // Conversation children — inherit from talk_to_npc (near proximity)
+    greet: {
+      actionId: "greet",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    compliment_npc: {
+      actionId: "compliment_npc",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    insult_npc: {
+      actionId: "insult_npc",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    threaten: {
+      actionId: "threaten",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    flirt: {
+      actionId: "flirt",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    persuade: {
+      actionId: "persuade",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    bribe: {
+      actionId: "bribe",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    gossip: {
+      actionId: "gossip",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    confess: {
+      actionId: "confess",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    apologize: {
+      actionId: "apologize",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    comfort: {
+      actionId: "comfort",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    argue: {
+      actionId: "argue",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    joke: {
+      actionId: "joke",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    share_story: {
+      actionId: "share_story",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    ask_about: {
+      actionId: "ask_about",
+      prerequisites: [],
+      inheritsFromParent: true
+    },
+    // Special social actions
+    give_gift: {
+      actionId: "give_gift",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    steal: {
+      actionId: "steal",
+      prerequisites: [
+        "near(Actor, Target, 3)",
+        "skill_gte(Actor, stealth, 1)"
+      ],
+      inheritsFromParent: false
+    },
+    eavesdrop: {
+      actionId: "eavesdrop",
+      prerequisites: [
+        "near(Actor, Target, 15)"
+      ],
+      inheritsFromParent: false
+    },
+    request_quest: {
+      actionId: "request_quest",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_quest_available(Target, _)"
+      ],
+      inheritsFromParent: false
+    }
+  };
+  var LANGUAGE_PREREQUISITES = {
+    // Basic language actions — near + speaks any language
+    ask_for_directions: {
+      actionId: "ask_for_directions",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    introduce_self: {
+      actionId: "introduce_self",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    // Commerce-language — near + trader + CEFR level
+    order_food: {
+      actionId: "order_food",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_will_trade(Target)",
+        "speaks_language(Actor, Lang, Level), cefr_gte(Level, a1)"
+      ],
+      inheritsFromParent: false
+    },
+    haggle_price: {
+      actionId: "haggle_price",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "npc_will_trade(Target)",
+        "speaks_language(Actor, Lang, Level), cefr_gte(Level, a2)"
+      ],
+      inheritsFromParent: false
+    },
+    // Descriptive — CEFR a2 minimum
+    describe_scene: {
+      actionId: "describe_scene",
+      prerequisites: [
+        "speaks_language(Actor, _, Level), cefr_gte(Level, a2)"
+      ],
+      inheritsFromParent: false
+    },
+    // Practice actions — speaks any language
+    listen_and_repeat: {
+      actionId: "listen_and_repeat",
+      prerequisites: [
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    answer_question: {
+      actionId: "answer_question",
+      prerequisites: [
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    write_response: {
+      actionId: "write_response",
+      prerequisites: [
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    // Teaching — near + CEFR b1 minimum
+    teach_vocabulary: {
+      actionId: "teach_vocabulary",
+      prerequisites: [
+        "near(Actor, Target, 5)",
+        "speaks_language(Actor, Lang, Level), cefr_gte(Level, b1)"
+      ],
+      inheritsFromParent: false
+    },
+    // Reading — speaks any language
+    read_book: {
+      actionId: "read_book",
+      prerequisites: [
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    read_sign: {
+      actionId: "read_sign",
+      prerequisites: [
+        "speaks_language(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    }
+  };
+  var EXPLORATION_PREREQUISITES = {
+    travel_to_location: {
+      actionId: "travel_to_location",
+      prerequisites: [
+        "location_accessible(Loc)"
+      ],
+      inheritsFromParent: false
+    },
+    enter_building: {
+      actionId: "enter_building",
+      prerequisites: [
+        "near(Actor, Building, 5)",
+        "location_accessible(Building)"
+      ],
+      inheritsFromParent: false
+    }
+  };
+  var ITEM_PREREQUISITES = {
+    equip_item: {
+      actionId: "equip_item",
+      prerequisites: [
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    use_item: {
+      actionId: "use_item",
+      prerequisites: [
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    consume: {
+      actionId: "consume",
+      prerequisites: [
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    drop_item: {
+      actionId: "drop_item",
+      prerequisites: [
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    },
+    collect_item: {
+      actionId: "collect_item",
+      prerequisites: [
+        "has_item(Actor, _, _)"
+      ],
+      inheritsFromParent: false
+    }
+  };
+  var SURVIVAL_PREREQUISITES = {
+    rest: {
+      actionId: "rest",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 0"
+      ],
+      inheritsFromParent: false
+    },
+    sleep: {
+      actionId: "sleep",
+      prerequisites: [
+        "energy(Actor, E, _), E >= 0"
+      ],
+      inheritsFromParent: false
+    },
+    sit: {
+      actionId: "sit",
+      prerequisites: [],
+      inheritsFromParent: false
+    }
+  };
+  var ANIMATION_ONLY_PREREQUISITES = {
+    idle: {
+      actionId: "idle",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    walk: {
+      actionId: "walk",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    run: {
+      actionId: "run",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    jump: {
+      actionId: "jump",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    dance: {
+      actionId: "dance",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    wave: {
+      actionId: "wave",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    clap: {
+      actionId: "clap",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    point: {
+      actionId: "point",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    examine_object: {
+      actionId: "examine_object",
+      prerequisites: [],
+      inheritsFromParent: false
+    },
+    point_and_name: {
+      actionId: "point_and_name",
+      prerequisites: [],
+      inheritsFromParent: false
+    }
+  };
+  var ACTION_PREREQUISITES = {
+    ...COMBAT_PREREQUISITES,
+    ...RESOURCE_PREREQUISITES,
+    ...COMMERCE_PREREQUISITES,
+    ...SOCIAL_PREREQUISITES,
+    ...LANGUAGE_PREREQUISITES,
+    ...EXPLORATION_PREREQUISITES,
+    ...ITEM_PREREQUISITES,
+    ...SURVIVAL_PREREQUISITES,
+    ...ANIMATION_ONLY_PREREQUISITES
+  };
+
+  // @insimul/core/src/prolog/action-effects.ts
+  var RESOURCE_EFFECTS = {
+    gather: {
+      actionId: "gather",
+      effects: [
+        "modify_energy(Actor, -10)"
+      ]
+    },
+    chop_tree: {
+      actionId: "chop_tree",
+      effects: [
+        "assert(has_item(Actor, wood, 1))",
+        "modify_energy(Actor, -15)",
+        "modify_skill_xp(Actor, woodcutting, 1)"
+      ]
+    },
+    mine_rock: {
+      actionId: "mine_rock",
+      effects: [
+        "assert(has_item(Actor, ore, 1))",
+        "modify_energy(Actor, -20)",
+        "modify_skill_xp(Actor, mining, 1)"
+      ]
+    },
+    fish: {
+      actionId: "fish",
+      effects: [
+        "assert(has_item(Actor, fish, 1))",
+        "modify_energy(Actor, -15)",
+        "modify_skill_xp(Actor, fishing, 1)"
+      ]
+    },
+    gather_herb: {
+      actionId: "gather_herb",
+      effects: [
+        "assert(has_item(Actor, herbs, 1))",
+        "modify_energy(Actor, -10)",
+        "modify_skill_xp(Actor, herbalism, 1)"
+      ]
+    },
+    // Farming
+    farm_plant: {
+      actionId: "farm_plant",
+      effects: [
+        "modify_energy(Actor, -10)",
+        "modify_skill_xp(Actor, farming, 1)"
+      ]
+    },
+    farm_water: {
+      actionId: "farm_water",
+      effects: [
+        "modify_energy(Actor, -5)",
+        "modify_skill_xp(Actor, farming, 1)"
+      ]
+    },
+    farm_harvest: {
+      actionId: "farm_harvest",
+      effects: [
+        "assert(has_item(Actor, crop, 1))",
+        "modify_energy(Actor, -10)",
+        "modify_skill_xp(Actor, farming, 1)"
+      ]
+    },
+    // Crafting
+    cook: {
+      actionId: "cook",
+      effects: [
+        "assert(has_item(Actor, prepared_food, 1))",
+        "modify_energy(Actor, -10)",
+        "modify_skill_xp(Actor, cooking, 1)"
+      ]
+    },
+    craft_item: {
+      actionId: "craft_item",
+      effects: [
+        "assert(has_item(Actor, crafted_item, 1))",
+        "modify_energy(Actor, -15)",
+        "modify_skill_xp(Actor, crafting, 1)"
+      ]
+    },
+    fix_repair: {
+      actionId: "fix_repair",
+      effects: [
+        "modify_energy(Actor, -15)",
+        "modify_skill_xp(Actor, crafting, 1)"
+      ]
+    }
+  };
+  var COMMERCE_EFFECTS = {
+    trade: {
+      actionId: "trade",
+      effects: [
+        "modify_skill_xp(Actor, bargaining, 1)"
+      ]
+    },
+    buy_item: {
+      actionId: "buy_item",
+      effects: [
+        "assert(has_item(Actor, Item, 1))",
+        "modify_gold(Actor, -Price)",
+        "modify_gold(Target, Price)"
+      ]
+    },
+    sell_item: {
+      actionId: "sell_item",
+      effects: [
+        "retract(has_item(Actor, Item, _))",
+        "modify_gold(Actor, Price)",
+        "modify_gold(Target, -Price)"
+      ]
+    },
+    work: {
+      actionId: "work",
+      effects: [
+        "modify_gold(Actor, 10)",
+        "modify_energy(Actor, -20)"
+      ]
+    },
+    paint: {
+      actionId: "paint",
+      effects: [
+        "modify_energy(Actor, -10)",
+        "modify_skill_xp(Actor, art, 1)"
+      ]
+    },
+    sweep: {
+      actionId: "sweep",
+      effects: [
+        "modify_energy(Actor, -5)"
+      ]
+    },
+    push_object: {
+      actionId: "push_object",
+      effects: [
+        "modify_energy(Actor, -10)"
+      ]
+    }
+  };
+  var COMBAT_EFFECTS = {
+    // Base combat
+    attack_enemy: {
+      actionId: "attack_enemy",
+      effects: [
+        "modify_health(Target, -10)",
+        "modify_energy(Actor, -10)",
+        "modify_xp(Actor, combat, 5)"
+      ]
+    },
+    // Sword attacks
+    sword_attack: {
+      actionId: "sword_attack",
+      effects: [
+        "modify_health(Target, -15)",
+        "modify_energy(Actor, -12)",
+        "modify_xp(Actor, combat, 8)"
+      ]
+    },
+    sword_combo: {
+      actionId: "sword_combo",
+      effects: [
+        "modify_health(Target, -25)",
+        "modify_energy(Actor, -20)",
+        "modify_xp(Actor, combat, 12)"
+      ]
+    },
+    sword_dash: {
+      actionId: "sword_dash",
+      effects: [
+        "modify_health(Target, -20)",
+        "modify_energy(Actor, -18)",
+        "modify_xp(Actor, combat, 10)"
+      ]
+    },
+    // Unarmed attacks
+    punch: {
+      actionId: "punch",
+      effects: [
+        "modify_health(Target, -8)",
+        "modify_energy(Actor, -8)",
+        "modify_xp(Actor, combat, 4)"
+      ]
+    },
+    punch_heavy: {
+      actionId: "punch_heavy",
+      effects: [
+        "modify_health(Target, -15)",
+        "modify_energy(Actor, -15)",
+        "modify_xp(Actor, combat, 6)"
+      ]
+    },
+    melee_hook: {
+      actionId: "melee_hook",
+      effects: [
+        "modify_health(Target, -12)",
+        "modify_energy(Actor, -12)",
+        "modify_xp(Actor, combat, 5)"
+      ]
+    },
+    // Shield attacks
+    shield_bash: {
+      actionId: "shield_bash",
+      effects: [
+        "modify_health(Target, -8)",
+        "modify_energy(Actor, -10)",
+        "modify_xp(Actor, combat, 5)"
+      ]
+    },
+    shield_dash: {
+      actionId: "shield_dash",
+      effects: [
+        "modify_health(Target, -10)",
+        "modify_energy(Actor, -15)",
+        "modify_xp(Actor, combat, 6)"
+      ]
+    },
+    // Ranged attacks
+    pistol_shoot: {
+      actionId: "pistol_shoot",
+      effects: [
+        "modify_health(Target, -20)",
+        "modify_energy(Actor, -10)",
+        "modify_xp(Actor, combat, 10)"
+      ]
+    },
+    throw_projectile: {
+      actionId: "throw_projectile",
+      effects: [
+        "modify_health(Target, -12)",
+        "modify_energy(Actor, -8)",
+        "retract(has_item(Actor, projectile, _))",
+        "modify_xp(Actor, combat, 5)"
+      ]
+    },
+    // Defense actions — energy cost only
+    defend: {
+      actionId: "defend",
+      effects: [
+        "modify_energy(Actor, -5)"
+      ]
+    },
+    shield_block: {
+      actionId: "shield_block",
+      effects: [
+        "modify_energy(Actor, -5)"
+      ]
+    },
+    sword_block: {
+      actionId: "sword_block",
+      effects: [
+        "modify_energy(Actor, -5)"
+      ]
+    },
+    // Magic actions
+    cast_spell: {
+      actionId: "cast_spell",
+      effects: [
+        "modify_health(Target, -25)",
+        "modify_energy(Actor, -20)",
+        "modify_xp(Actor, magic, 10)"
+      ]
+    },
+    spell_channel: {
+      actionId: "spell_channel",
+      effects: [
+        "modify_energy(Actor, -20)",
+        "modify_xp(Actor, magic, 8)"
+      ]
+    }
+  };
+  var SOCIAL_EFFECTS = {
+    talk_to_npc: {
+      actionId: "talk_to_npc",
+      effects: [
+        "assert(met(Actor, Target))"
+      ]
+    },
+    greet: {
+      actionId: "greet",
+      effects: [
+        "modify_disposition(Target, Actor, 5)",
+        "assert(met(Actor, Target))"
+      ]
+    },
+    compliment_npc: {
+      actionId: "compliment_npc",
+      effects: [
+        "modify_disposition(Target, Actor, 10)"
+      ]
+    },
+    insult_npc: {
+      actionId: "insult_npc",
+      effects: [
+        "modify_disposition(Target, Actor, -15)"
+      ]
+    },
+    threaten: {
+      actionId: "threaten",
+      effects: [
+        "modify_disposition(Target, Actor, -20)"
+      ]
+    },
+    flirt: {
+      actionId: "flirt",
+      effects: [
+        "modify_disposition(Target, Actor, 8)"
+      ]
+    },
+    persuade: {
+      actionId: "persuade",
+      effects: [
+        "modify_disposition(Target, Actor, 5)",
+        "modify_xp(Actor, speech, 5)"
+      ]
+    },
+    bribe: {
+      actionId: "bribe",
+      effects: [
+        "modify_disposition(Target, Actor, 15)",
+        "modify_gold(Actor, -20)"
+      ]
+    },
+    gossip: {
+      actionId: "gossip",
+      effects: [
+        "modify_disposition(Target, Actor, 3)"
+      ]
+    },
+    confess: {
+      actionId: "confess",
+      effects: [
+        "modify_disposition(Target, Actor, 5)"
+      ]
+    },
+    apologize: {
+      actionId: "apologize",
+      effects: [
+        "modify_disposition(Target, Actor, 10)"
+      ]
+    },
+    comfort: {
+      actionId: "comfort",
+      effects: [
+        "modify_disposition(Target, Actor, 8)"
+      ]
+    },
+    argue: {
+      actionId: "argue",
+      effects: [
+        "modify_disposition(Target, Actor, -10)"
+      ]
+    },
+    joke: {
+      actionId: "joke",
+      effects: [
+        "modify_disposition(Target, Actor, 5)"
+      ]
+    },
+    share_story: {
+      actionId: "share_story",
+      effects: [
+        "modify_disposition(Target, Actor, 5)"
+      ]
+    },
+    ask_about: {
+      actionId: "ask_about",
+      effects: [
+        "modify_disposition(Target, Actor, 3)"
+      ]
+    },
+    give_gift: {
+      actionId: "give_gift",
+      effects: [
+        "modify_disposition(Target, Actor, 20)",
+        "retract(has_item(Actor, Gift, _))"
+      ]
+    },
+    steal: {
+      actionId: "steal",
+      effects: [
+        "assert(has_item(Actor, StolenItem, 1))",
+        "modify_disposition(Target, Actor, -30)",
+        "modify_xp(Actor, stealth, 5)"
+      ]
+    },
+    eavesdrop: {
+      actionId: "eavesdrop",
+      effects: [
+        "modify_xp(Actor, stealth, 3)"
+      ]
+    },
+    request_quest: {
+      actionId: "request_quest",
+      effects: [
+        "assert(quest_active(Actor, QuestId))",
+        "retract(npc_quest_available(Target, QuestId))"
+      ]
+    }
+  };
+  var LANGUAGE_EFFECTS = {
+    ask_for_directions: {
+      actionId: "ask_for_directions",
+      effects: [
+        "modify_xp(Actor, language, 5)"
+      ]
+    },
+    introduce_self: {
+      actionId: "introduce_self",
+      effects: [
+        "assert(met(Actor, Target))",
+        "modify_xp(Actor, language, 5)"
+      ]
+    },
+    order_food: {
+      actionId: "order_food",
+      effects: [
+        "modify_gold(Actor, -5)",
+        "assert(has_item(Actor, food, 1))",
+        "modify_xp(Actor, language, 8)"
+      ]
+    },
+    haggle_price: {
+      actionId: "haggle_price",
+      effects: [
+        "modify_xp(Actor, language, 10)",
+        "modify_xp(Actor, bargaining, 3)"
+      ]
+    },
+    describe_scene: {
+      actionId: "describe_scene",
+      effects: [
+        "modify_xp(Actor, language, 10)"
+      ]
+    },
+    listen_and_repeat: {
+      actionId: "listen_and_repeat",
+      effects: [
+        "modify_xp(Actor, language, 10)"
+      ]
+    },
+    answer_question: {
+      actionId: "answer_question",
+      effects: [
+        "modify_xp(Actor, language, 15)"
+      ]
+    },
+    write_response: {
+      actionId: "write_response",
+      effects: [
+        "modify_xp(Actor, language, 15)"
+      ]
+    },
+    teach_vocabulary: {
+      actionId: "teach_vocabulary",
+      effects: [
+        "modify_xp(Actor, language, 20)",
+        "modify_disposition(Target, Actor, 5)"
+      ]
+    },
+    read_book: {
+      actionId: "read_book",
+      effects: [
+        "modify_xp(Actor, language, 10)"
+      ]
+    },
+    read_sign: {
+      actionId: "read_sign",
+      effects: [
+        "assert(knows_vocabulary(Actor, Lang, signs))",
+        "modify_xp(Actor, language, 5)"
+      ]
+    },
+    examine_object: {
+      actionId: "examine_object",
+      effects: [
+        "assert(knows_vocabulary(Actor, Lang, objects))",
+        "modify_xp(Actor, language, 5)"
+      ]
+    },
+    point_and_name: {
+      actionId: "point_and_name",
+      effects: [
+        "assert(knows_vocabulary(Actor, Lang, objects))",
+        "modify_xp(Actor, language, 5)"
+      ]
+    }
+  };
+  var EXPLORATION_EFFECTS = {
+    travel_to_location: {
+      actionId: "travel_to_location",
+      effects: [
+        "retract(at_location(Actor, _))",
+        "assert(at_location(Actor, Loc))",
+        "assert(location_discovered(Loc))",
+        "modify_energy(Actor, -10)"
+      ]
+    },
+    enter_building: {
+      actionId: "enter_building",
+      effects: [
+        "retract(at_location(Actor, _))",
+        "assert(at_location(Actor, Building))"
+      ]
+    }
+  };
+  var TAKE_ONE_ITEM_EFFECT = "retract(has_item(Actor, Item, Held)), Left is Held - 1, (Left > 0 -> assertz(has_item(Actor, Item, Left)) ; true)";
+  var ITEM_EFFECTS = {
+    equip_item: {
+      actionId: "equip_item",
+      effects: [
+        "assert(has_equipped(Actor, Slot, ItemId))"
+      ]
+    },
+    use_item: {
+      actionId: "use_item",
+      effects: [
+        TAKE_ONE_ITEM_EFFECT
+      ]
+    },
+    consume: {
+      actionId: "consume",
+      effects: [
+        TAKE_ONE_ITEM_EFFECT,
+        "modify_health(Actor, 10)",
+        "modify_energy(Actor, 10)"
+      ]
+    },
+    drop_item: {
+      actionId: "drop_item",
+      effects: [
+        "retract(has_item(Actor, Item, _))"
+      ]
+    },
+    collect_item: {
+      actionId: "collect_item",
+      effects: [
+        "assert(has_item(Actor, Item, 1))"
+      ]
+    }
+  };
+  var SURVIVAL_EFFECTS = {
+    rest: {
+      actionId: "rest",
+      effects: [
+        "modify_energy(Actor, 20)"
+      ]
+    },
+    sleep: {
+      actionId: "sleep",
+      effects: [
+        "modify_energy(Actor, 50)",
+        "modify_health(Actor, 10)"
+      ]
+    }
+  };
+  var MOVEMENT_EFFECTS = {
+    walk: { actionId: "walk", effects: ["modify_energy(Actor, -2)"] },
+    walk_formal: { actionId: "walk_formal", effects: ["modify_energy(Actor, -2)"] },
+    walk_carry: { actionId: "walk_carry", effects: ["modify_energy(Actor, -5)"] },
+    run: { actionId: "run", effects: ["modify_energy(Actor, -5)"] },
+    jog: { actionId: "jog", effects: ["modify_energy(Actor, -4)"] },
+    sprint: { actionId: "sprint", effects: ["modify_energy(Actor, -8)"] },
+    jump: { actionId: "jump", effects: ["modify_energy(Actor, -3)"] },
+    roll: { actionId: "roll", effects: ["modify_energy(Actor, -5)"] },
+    crouch_walk: { actionId: "crouch_walk", effects: ["modify_energy(Actor, -3)"] },
+    crouch_idle: { actionId: "crouch_idle", effects: ["modify_energy(Actor, -1)"] },
+    swim: { actionId: "swim", effects: ["modify_energy(Actor, -8)"] },
+    swim_idle: { actionId: "swim_idle", effects: ["modify_energy(Actor, -2)"] },
+    slide: { actionId: "slide", effects: ["modify_energy(Actor, -3)"] },
+    climb: { actionId: "climb", effects: ["modify_energy(Actor, -10)"] },
+    ninja_jump: { actionId: "ninja_jump", effects: ["modify_energy(Actor, -8)"] },
+    move: { actionId: "move", effects: ["modify_energy(Actor, -2)"] },
+    drive: { actionId: "drive", effects: ["modify_energy(Actor, -1)"] },
+    mount_vehicle: { actionId: "mount_vehicle", effects: [] }
+  };
+  var EXPRESSION_EFFECTS = {
+    idle: { actionId: "idle", effects: ["modify_energy(Actor, 1)"] },
+    sit: { actionId: "sit", effects: ["modify_energy(Actor, 5)"] },
+    sit_down: { actionId: "sit_down", effects: ["modify_energy(Actor, 2)"] },
+    sit_idle: { actionId: "sit_idle", effects: ["modify_energy(Actor, 3)"] },
+    sit_talk: { actionId: "sit_talk", effects: ["assert(met(Actor, Target))", "modify_energy(Actor, 2)"] },
+    stand_up: { actionId: "stand_up", effects: [] },
+    get_up: { actionId: "get_up", effects: [] },
+    fold_arms: { actionId: "fold_arms", effects: [] },
+    nod_yes: { actionId: "nod_yes", effects: ["modify_disposition(Target, Actor, 2)"] },
+    shake_head_no: { actionId: "shake_head_no", effects: ["modify_disposition(Target, Actor, -2)"] },
+    dance: { actionId: "dance", effects: ["modify_energy(Actor, -5)", "modify_disposition(Target, Actor, 5)"] },
+    wave: { actionId: "wave", effects: ["modify_disposition(Target, Actor, 3)"] },
+    clap: { actionId: "clap", effects: ["modify_disposition(Target, Actor, 3)"] },
+    point: { actionId: "point", effects: [] },
+    lean_railing: { actionId: "lean_railing", effects: ["modify_energy(Actor, 3)"] },
+    phone_call: { actionId: "phone_call", effects: [] },
+    call_out: { actionId: "call_out", effects: [] },
+    hold_torch: { actionId: "hold_torch", effects: [] },
+    hold_lantern: { actionId: "hold_lantern", effects: [] },
+    express: { actionId: "express", effects: [] },
+    pray: { actionId: "pray", effects: ["modify_energy(Actor, 5)"] }
+  };
+  var COMBAT_REACTION_EFFECTS = {
+    react: { actionId: "react", effects: [] },
+    die: { actionId: "die", effects: ["modify_health(Actor, -9999)"] },
+    hit_head: { actionId: "hit_head", effects: ["modify_health(Actor, -5)"] },
+    hit_reaction: { actionId: "hit_reaction", effects: [] },
+    knockback: { actionId: "knockback", effects: ["modify_energy(Actor, -5)"] },
+    sword_idle: { actionId: "sword_idle", effects: [] },
+    pistol_aim: { actionId: "pistol_aim", effects: ["modify_energy(Actor, -2)"] },
+    pistol_reload: { actionId: "pistol_reload", effects: ["modify_energy(Actor, -3)"] },
+    zombie_attack: { actionId: "zombie_attack", effects: ["modify_health(Target, -15)"] },
+    zombie_idle: { actionId: "zombie_idle", effects: [] },
+    zombie_walk: { actionId: "zombie_walk", effects: [] }
+  };
+  var MENTAL_EFFECTS = {
+    learn_word: {
+      actionId: "learn_word",
+      effects: ["modify_xp(Actor, language, 5)"]
+    },
+    solve_puzzle: {
+      actionId: "solve_puzzle",
+      effects: ["modify_xp(Actor, logic, 15)", "modify_energy(Actor, -10)"]
+    },
+    take_photo: {
+      actionId: "take_photo",
+      effects: ["modify_xp(Actor, observation, 5)"]
+    },
+    investigate: {
+      actionId: "investigate",
+      effects: ["modify_xp(Actor, observation, 5)", "modify_energy(Actor, -5)"]
+    },
+    interact: {
+      actionId: "interact",
+      effects: ["modify_xp(Actor, observation, 3)"]
+    },
+    observe_activity: {
+      actionId: "observe_activity",
+      effects: ["modify_xp(Actor, observation, 5)"]
+    },
+    discover_clue: {
+      actionId: "discover_clue",
+      effects: ["modify_xp(Actor, observation, 10)"]
+    },
+    translate: {
+      actionId: "translate",
+      effects: ["modify_xp(Actor, language, 10)"]
+    },
+    pronounce: {
+      actionId: "pronounce",
+      effects: ["modify_xp(Actor, language, 8)"]
+    },
+    complete_assessment: {
+      actionId: "complete_assessment",
+      effects: ["modify_xp(Actor, language, 50)"]
+    },
+    take_assessment: {
+      actionId: "take_assessment",
+      effects: []
+    },
+    build_friendship: {
+      actionId: "build_friendship",
+      effects: ["modify_disposition(Target, Actor, 15)"]
+    },
+    accept_quest: {
+      actionId: "accept_quest",
+      effects: ["assert(quest_active(Actor, QuestId))"]
+    }
+  };
+  var ALIAS_EFFECTS = {
+    talk: { actionId: "talk", effects: ["assert(met(Actor, Target))"] },
+    escort_npc: { actionId: "escort_npc", effects: ["modify_xp(Actor, social, 10)", "modify_energy(Actor, -15)"] },
+    mine: { actionId: "mine", effects: ["assert(has_item(Actor, ore, 1))", "modify_energy(Actor, -20)", "modify_skill_xp(Actor, mining, 1)"] },
+    harvest: { actionId: "harvest", effects: ["assert(has_item(Actor, crop, 1))", "modify_energy(Actor, -10)", "modify_skill_xp(Actor, farming, 1)"] },
+    craft: { actionId: "craft", effects: ["assert(has_item(Actor, crafted_item, 1))", "modify_energy(Actor, -15)", "modify_skill_xp(Actor, crafting, 1)"] },
+    chop_wood: { actionId: "chop_wood", effects: ["assert(has_item(Actor, wood, 1))", "modify_energy(Actor, -15)", "modify_skill_xp(Actor, woodcutting, 1)"] },
+    farm: { actionId: "farm", effects: ["modify_energy(Actor, -10)", "modify_skill_xp(Actor, farming, 1)"] },
+    pick_up: { actionId: "pick_up", effects: ["assert(has_item(Actor, Item, 1))"] },
+    open_container: { actionId: "open_container", effects: ["assert(has_item(Actor, Item, 1))"] }
+  };
+  var ACTION_EFFECTS = {
+    ...RESOURCE_EFFECTS,
+    ...COMMERCE_EFFECTS,
+    ...COMBAT_EFFECTS,
+    ...SOCIAL_EFFECTS,
+    ...LANGUAGE_EFFECTS,
+    ...EXPLORATION_EFFECTS,
+    ...ITEM_EFFECTS,
+    ...SURVIVAL_EFFECTS,
+    ...MOVEMENT_EFFECTS,
+    ...EXPRESSION_EFFECTS,
+    ...COMBAT_REACTION_EFFECTS,
+    ...MENTAL_EFFECTS,
+    ...ALIAS_EFFECTS
+  };
+
   // @insimul/core/src/prolog/quest-goal-text.ts
   function unescapeText(s) {
     return s.replace(/\\(['\\])/g, "$1");
@@ -1496,6 +2864,67 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const npc = read?.[1].trim().replace(/\\.|''/gs, (pair) => pair === "''" ? "'" : pair);
     if (!npc || npc === "any" || npc.startsWith("{")) return void 0;
     return { npc, turns: (read[2] ?? "").split(/e/i)[0] };
+  }
+
+  // @insimul/core/src/prolog/code-facts.ts
+  function commentSpans(content) {
+    const comments = [];
+    for (let at = 0; at < content.length; ) {
+      const c = content[at];
+      if (c === "'") {
+        const close = closingQuote(content, at);
+        if (close === -1) break;
+        at = close + 1;
+      } else if (c === "%" || c === "/" && content[at + 1] === "*") {
+        const end = c === "%" ? content.indexOf("\n", at) : content.indexOf("*/", at + 2);
+        const close = end === -1 ? content.length : c === "%" ? end : end + 2;
+        comments.push({ open: at, close });
+        at = close;
+      } else {
+        at++;
+      }
+    }
+    return comments;
+  }
+  function codeSpans(content) {
+    const comments = commentSpans(content);
+    let code = "";
+    let from = 0;
+    for (const { open, close } of comments) {
+      code += content.slice(from, open) + " ".repeat(close - open);
+      from = close;
+    }
+    code += content.slice(from);
+    const finder = quotedSpanFinder(code);
+    const quoted = [];
+    for (let span = finder(0); span; span = finder(span.close + 1)) quoted.push(span);
+    return { comments, quoted };
+  }
+  function codePlaces(content, spans = codeSpans(content)) {
+    const { comments, quoted } = spans;
+    let span = 0;
+    let comment = 0;
+    return (at) => {
+      while (span < quoted.length && quoted[span].close < at) span++;
+      while (comment < comments.length && comments[comment].close <= at) comment++;
+      const inComment = comment < comments.length && comments[comment].open <= at;
+      return !(inComment || span < quoted.length && quoted[span].open < at);
+    };
+  }
+  function* fieldFacts(content, pattern, spans) {
+    const isCode = codePlaces(content, spans);
+    pattern.lastIndex = 0;
+    for (let match = pattern.exec(content); match; match = pattern.exec(content)) {
+      if (!isCode(match.index)) {
+        pattern.lastIndex = match.index + 1;
+        continue;
+      }
+      yield match;
+    }
+  }
+  function firstFact(content, pattern, spans) {
+    for (const match of fieldFacts(content, pattern, spans)) return match;
+    return null;
   }
 
   // @insimul/core/src/quest-objective-types.ts
@@ -2182,12 +3611,19 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   var QUEST_OBJECTIVE_LIST_FIELDS = {
     target_word: "targetWords"
   };
+  var QUEST_OBJECTIVE_NUMBER_FIELDS = {
+    min_average_score: "minAverageScore"
+  };
+  var QUEST_OBJECTIVE_HINT_FIELDS = {
+    hint: "hints"
+  };
 
   // @insimul/core/src/prolog/quest-hydrator.ts
   function hydrateQuestFromProlog(quest) {
     const content = quest?.content;
     if (!content || typeof content !== "string") return quest;
-    const main = parseQuestFact(content);
+    const spans = codeSpans(content);
+    const main = parseQuestFact(content, spans);
     if (main) {
       quest.title = main.title;
       quest.questType = main.questType;
@@ -2195,16 +3631,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       if (!quest.status) {
         quest.status = main.status;
       } else if (quest.status === "unavailable" && main.status === "available") {
-        const prereqs2 = parsePrerequisites(content);
+        const prereqs2 = parsePrerequisites(content, spans);
         const hasNoPrereqs = prereqs2.length === 0 || prereqs2.length === 1 && prereqs2[0] === "none";
         if (hasNoPrereqs) {
           quest.status = "available";
         }
       }
     }
-    const objectives = parseObjectives(content);
+    const objectives = parseObjectives(content, spans);
     if (objectives.length > 0) {
-      const targetLang = parseAtomFact(content, "quest_language");
+      const targetLang = parseAtomFact(content, "quest_language", spans);
       if (targetLang) {
         for (const obj3 of objectives) {
           if (obj3.assessmentPhaseId && obj3.description) {
@@ -2226,26 +3662,26 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return obj3;
       });
     }
-    quest.assignedTo = parseStringFact(content, "quest_assigned_to") ?? quest.assignedTo;
-    quest.assignedBy = parseStringFact(content, "quest_assigned_by") ?? quest.assignedBy;
-    quest.targetLanguage = parseAtomFact(content, "quest_language") ?? quest.targetLanguage;
-    quest.questChainId = parseAtomFact(content, "quest_chain") ?? quest.questChainId ?? null;
-    quest.parentQuestId = parseAtomFact(content, "quest_parent") ?? quest.parentQuestId ?? null;
-    const chainOrder = parseNumberFact(content, "quest_chain_order");
+    quest.assignedTo = parseStringFact(content, "quest_assigned_to", spans) ?? quest.assignedTo;
+    quest.assignedBy = parseStringFact(content, "quest_assigned_by", spans) ?? quest.assignedBy;
+    quest.targetLanguage = parseAtomFact(content, "quest_language", spans) ?? quest.targetLanguage;
+    quest.questChainId = parseAtomFact(content, "quest_chain", spans) ?? quest.questChainId ?? null;
+    quest.parentQuestId = parseAtomFact(content, "quest_parent", spans) ?? quest.parentQuestId ?? null;
+    const chainOrder = parseNumberFact(content, "quest_chain_order", spans);
     if (chainOrder !== null) quest.questChainOrder = chainOrder;
-    const location = parseAtomOrStringFact(content, "quest_location");
+    const location = parseAtomOrStringFact(content, "quest_location", spans);
     if (location && location !== "anywhere") {
       quest.locationName = quest.locationName || location;
     }
-    const discoveryMethod = parseAtomFact(content, "quest_discovery");
+    const discoveryMethod = parseAtomFact(content, "quest_discovery", spans);
     if (discoveryMethod) quest.discoveryMethod = discoveryMethod;
-    const noticeText = parseStringFact(content, "quest_notice_text");
+    const noticeText = parseStringFact(content, "quest_notice_text", spans);
     if (noticeText) quest.noticeText = noticeText;
-    const cefrLevel = parseAtomFact(content, "quest_cefr_level");
+    const cefrLevel = parseAtomFact(content, "quest_cefr_level", spans);
     if (cefrLevel) quest.cefrLevel = cefrLevel;
-    const tags = parseAllAtomFacts(content, "quest_tag");
+    const tags = parseAllAtomFacts(content, "quest_tag", spans);
     if (tags.length > 0) quest.tags = tags;
-    const rewards = parseRewards(content);
+    const rewards = parseRewards(content, spans);
     if (rewards.experience) {
       quest.experienceReward = rewards.experience;
       delete rewards.experience;
@@ -2253,26 +3689,26 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (Object.keys(rewards).length > 0) {
       quest.rewards = { ...quest.rewards, ...rewards };
     }
-    const itemRewards = parseItemRewards(content);
+    const itemRewards = parseItemRewards(content, spans);
     if (itemRewards.length > 0) quest.itemRewards = itemRewards;
-    const skillRewards = parseSkillRewards(content);
+    const skillRewards = parseSkillRewards(content, spans);
     if (skillRewards.length > 0) quest.skillRewards = skillRewards;
-    const unlocks = parseUnlocks(content);
+    const unlocks = parseUnlocks(content, spans);
     if (unlocks.length > 0) quest.unlocks = unlocks;
-    const prereqs = parsePrerequisites(content);
+    const prereqs = parsePrerequisites(content, spans);
     if (prereqs.length > 0 && !(prereqs.length === 1 && prereqs[0] === "none")) {
       quest.prerequisiteQuestIds = prereqs;
     }
-    const activates = parseAllAtomFacts(content, "quest_activates");
+    const activates = parseAllAtomFacts(content, "quest_activates", spans);
     if (activates.length > 0) quest.activatesQuestIds = activates;
-    const completionCriteria = parseCompletionCriteria(content);
+    const completionCriteria = parseCompletionCriteria(content, spans);
     if (completionCriteria) quest.completionCriteria = completionCriteria;
-    const failureConditions = parseFailureConditions(content);
+    const failureConditions = parseFailureConditions(content, spans);
     if (failureConditions) quest.failureConditions = failureConditions;
     return quest;
   }
-  function parseQuestFact(content) {
-    const m = content.match(/quest\(\s*\w+\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)/);
+  function parseQuestFact(content, spans) {
+    const m = firstFact(content, /quest\(\s*\w+\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)/g, spans);
     if (!m) return null;
     return { title: unescapeText(m[1]), questType: m[2], difficulty: m[3], status: m[4] };
   }
@@ -2381,13 +3817,14 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     };
   }
   var factEnds = () => /\)(?=\s*\.)/g;
-  function factsOnOneLine(content, opening, to) {
+  function factsOnOneLine(content, opening, to, spans) {
     const facts = [];
     const closes = Array.from(content.matchAll(factEnds()), (close) => close.index);
     const factEnd = nextMatch(content, factEnds());
     const lineBreak = nextMatch(content, /[\n\r]/g);
     const separator = nextMatch(content, /[\u2028\u2029]/g);
     const quoted = quotedSpanFinder(content);
+    const isCode = codePlaces(content, spans);
     const lineEndAfter = (start) => {
       const end = lineBreak(start);
       for (let at = start; separator(at) < end; ) {
@@ -2400,6 +3837,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     let next = 0;
     let lineEnd = -1;
     for (let match = opening.exec(content); match; match = opening.exec(content)) {
+      if (!isCode(match.index)) {
+        opening.lastIndex = match.index + 1;
+        continue;
+      }
       const start = opening.lastIndex;
       if (lineEnd < start) lineEnd = lineEndAfter(start);
       while (closes[next] < (to === "last" ? lineEnd : start)) next++;
@@ -2415,10 +3856,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return facts;
   }
-  function parseObjectives(content) {
+  function parseObjectives(content, spans) {
     const objectives = [];
     const recovered = /* @__PURE__ */ new Set();
-    for (const { opening, argument } of factsOnOneLine(content, /quest_objective\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last")) {
+    for (const { opening, argument } of factsOnOneLine(content, /quest_objective\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last", spans)) {
       const index = parseInt(opening[1]);
       const goalStr = argument.trim();
       const parsed = parseObjectiveGoal(goalStr);
@@ -2443,7 +3884,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         obj3.description = descMatch[2].trim();
       }
     }
-    for (const { opening, argument } of factsOnOneLine(content, /quest_objective_location\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last")) {
+    for (const { opening, argument } of factsOnOneLine(content, /quest_objective_location\(\s*\w+\s*,\s*(\d+)\s*,\s*/g, "last", spans)) {
       const idx = parseInt(opening[1]);
       const locAtom = argument.trim().replace(/^'|'$/g, "");
       const obj3 = objectives.find((o) => o.id === `obj_${idx}`);
@@ -2463,8 +3904,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
     }
     const detailsPattern = /quest_objective_details\(\s*\w+\s*,\s*(\d+)\s*,\s*'((?:[^'\\]|\\.)*)'\s*\)\s*\./g;
-    let detailsMatch;
-    while ((detailsMatch = detailsPattern.exec(content)) !== null) {
+    for (const detailsMatch of fieldFacts(content, detailsPattern, spans)) {
       const idx = parseInt(detailsMatch[1]);
       const details = unescapeText(detailsMatch[2]);
       const obj3 = objectives.find((o) => o.id === `obj_${idx}`);
@@ -2473,10 +3913,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
     }
     const fieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*'((?:[^'\\]|\\.)*)'\s*\)\s*\./g;
-    let fieldMatch;
     const listStarted = /* @__PURE__ */ new Set();
     const namedByField = /* @__PURE__ */ new Set();
-    while ((fieldMatch = fieldPattern.exec(content)) !== null) {
+    for (const fieldMatch of fieldFacts(content, fieldPattern, spans)) {
       const obj3 = objectives.find((o) => o.id === `obj_${parseInt(fieldMatch[1])}`);
       const key = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_FIELDS, fieldMatch[2]) ? QUEST_OBJECTIVE_FIELDS[fieldMatch[2]] : void 0;
       if (obj3 && key) obj3[key] = unescapeText(fieldMatch[3]);
@@ -2497,21 +3936,37 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       obj3.description = talkDescription(obj3.npcName, obj3.requiredCount);
     }
     const integerFieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*(\d+)\s*\)\s*\./g;
-    let integerFieldMatch;
-    while ((integerFieldMatch = integerFieldPattern.exec(content)) !== null) {
+    for (const integerFieldMatch of fieldFacts(content, integerFieldPattern, spans)) {
       const obj3 = objectives.find((o) => o.id === `obj_${parseInt(integerFieldMatch[1])}`);
       const key = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_INTEGER_FIELDS, integerFieldMatch[2]) ? QUEST_OBJECTIVE_INTEGER_FIELDS[integerFieldMatch[2]] : void 0;
       if (obj3 && key) obj3[key] = Number(integerFieldMatch[3]);
     }
+    const numberFieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*(\d+(?:\.\d+)?)\s*\)\s*\./g;
+    for (const numberFieldMatch of fieldFacts(content, numberFieldPattern, spans)) {
+      const obj3 = objectives.find((o) => o.id === `obj_${parseInt(numberFieldMatch[1])}`);
+      const key = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_NUMBER_FIELDS, numberFieldMatch[2]) ? QUEST_OBJECTIVE_NUMBER_FIELDS[numberFieldMatch[2]] : void 0;
+      if (obj3 && key) obj3[key] = Number(numberFieldMatch[3]);
+    }
+    const hintFieldPattern = /quest_objective_field\(\s*\w+\s*,\s*(\d+)\s*,\s*(\w+)\s*,\s*hint\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\d+(?:\.\d+)?)\s*\)\s*\)\s*\./g;
+    const hintsStarted = /* @__PURE__ */ new Set();
+    for (const hintFieldMatch of fieldFacts(content, hintFieldPattern, spans)) {
+      const obj3 = objectives.find((o) => o.id === `obj_${parseInt(hintFieldMatch[1])}`);
+      const key = Object.prototype.hasOwnProperty.call(QUEST_OBJECTIVE_HINT_FIELDS, hintFieldMatch[2]) ? QUEST_OBJECTIVE_HINT_FIELDS[hintFieldMatch[2]] : void 0;
+      if (!obj3 || !key) continue;
+      const started = `${obj3.id}:${key}`;
+      if (!hintsStarted.has(started)) {
+        hintsStarted.add(started);
+        obj3[key] = [];
+      }
+      obj3[key].push({ text: unescapeText(hintFieldMatch[3]), scorePenalty: Number(hintFieldMatch[4]) });
+    }
     const orderPattern = /quest_objective_order\(\s*\w+\s*,\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*\./g;
-    let orderMatch;
-    while ((orderMatch = orderPattern.exec(content)) !== null) {
+    for (const orderMatch of fieldFacts(content, orderPattern, spans)) {
       const obj3 = objectives.find((o) => o.id === `obj_${parseInt(orderMatch[1])}`);
       if (obj3) obj3.order = Number(orderMatch[2]);
     }
     const dependsPattern = /quest_objective_depends_on\(\s*\w+\s*,\s*(\d+)\s*,\s*(\d+)\s*\)\s*\./g;
-    let dependsMatch;
-    while ((dependsMatch = dependsPattern.exec(content)) !== null) {
+    for (const dependsMatch of fieldFacts(content, dependsPattern, spans)) {
       const obj3 = objectives.find((o) => o.id === `obj_${parseInt(dependsMatch[1])}`);
       if (obj3) obj3.dependsOn = [...obj3.dependsOn ?? [], `obj_${parseInt(dependsMatch[2])}`];
     }
@@ -2717,35 +4172,33 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return { type: functor || "custom", description: capitalize(withoutArguments(goal.replace(/_/g, " ").replace(/'/g, "")).trim()), requiredCount: 1, required: 1 };
   }
-  function parseStringFact(content, predicate) {
-    const m = content.match(new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*\\)`));
+  function parseStringFact(content, predicate, spans) {
+    const m = firstFact(content, new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*\\)`, "g"), spans);
     return m ? unescapeText(m[1]) : null;
   }
-  function parseAtomFact(content, predicate) {
-    const m = content.match(new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\w+)\\s*\\)`));
+  function parseAtomFact(content, predicate, spans) {
+    const m = firstFact(content, new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\w+)\\s*\\)`, "g"), spans);
     return m ? m[1] : null;
   }
-  function parseAtomOrStringFact(content, predicate) {
-    return parseStringFact(content, predicate) ?? parseAtomFact(content, predicate);
+  function parseAtomOrStringFact(content, predicate, spans) {
+    return parseStringFact(content, predicate, spans) ?? parseAtomFact(content, predicate, spans);
   }
-  function parseNumberFact(content, predicate) {
-    const m = content.match(new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)`));
+  function parseNumberFact(content, predicate, spans) {
+    const m = firstFact(content, new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)`, "g"), spans);
     return m ? parseFloat(m[1]) : null;
   }
-  function parseAllAtomFacts(content, predicate) {
+  function parseAllAtomFacts(content, predicate, spans) {
     const results = [];
     const pattern = new RegExp(`${predicate}\\(\\s*\\w+\\s*,\\s*(\\w+)\\s*\\)`, "g");
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       results.push(m[1]);
     }
     return results;
   }
-  function parseRewards(content) {
+  function parseRewards(content, spans) {
     const rewards = {};
     const pattern = /quest_reward\(\s*\w+\s*,\s*(\w+)\s*,\s*(\d+(?:\.\d+)?)\s*\)/g;
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       rewards[m[1]] = parseFloat(m[2]);
     }
     return rewards;
@@ -2753,44 +4206,40 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function factName(quoted, atom4) {
     return quoted ? unescapeText(quoted) : atom4;
   }
-  function parseItemRewards(content) {
+  function parseItemRewards(content, spans) {
     const items = [];
     const pattern = /quest_item_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       items.push({ itemName: factName(m[1], m[2]), quantity: parseInt(m[3]) });
     }
     return items;
   }
-  function parseSkillRewards(content) {
+  function parseSkillRewards(content, spans) {
     const skills = [];
     const pattern = /quest_skill_reward\(\s*\w+\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*,\s*(\d+)\s*\)/g;
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       skills.push({ skillName: factName(m[1], m[2]), level: parseInt(m[3]) });
     }
     return skills;
   }
-  function parseUnlocks(content) {
+  function parseUnlocks(content, spans) {
     const unlocks = [];
     const pattern = /quest_unlock\(\s*\w+\s*,\s*(\w+)\s*,\s*(?:'((?:[^'\\]|\\.)*)'|(\w+))\s*\)/g;
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       unlocks.push({ type: m[1], name: factName(m[2], m[3]) });
     }
     return unlocks;
   }
-  function parsePrerequisites(content) {
+  function parsePrerequisites(content, spans) {
     const prereqs = [];
     const pattern = /quest_prerequisite\(\s*\w+\s*,\s*(\w+)\s*\)/g;
-    let m;
-    while ((m = pattern.exec(content)) !== null) {
+    for (const m of fieldFacts(content, pattern, spans)) {
       if (m[1] !== "none") prereqs.push(m[1]);
     }
     return prereqs;
   }
-  function parseCompletionCriteria(content) {
-    const [fact] = factsOnOneLine(content, /quest_completion\(\s*\w+\s*,\s*/g, "first");
+  function parseCompletionCriteria(content, spans) {
+    const [fact] = factsOnOneLine(content, /quest_completion\(\s*\w+\s*,\s*/g, "first", spans);
     if (!fact) return null;
     let goal = fact.argument.trim();
     const list3 = goal.match(/^vocabulary_usage\(\s*\[/);
@@ -2822,8 +4271,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     return { type: "all_objectives", description: "Complete all objectives" };
   }
-  function parseFailureConditions(content) {
-    const [fact] = factsOnOneLine(content, /quest_failure_condition\(\s*\w+\s*,\s*/g, "first");
+  function parseFailureConditions(content, spans) {
+    const [fact] = factsOnOneLine(content, /quest_failure_condition\(\s*\w+\s*,\s*/g, "first", spans);
     if (!fact) return null;
     const first = fact.start + fact.argument.length;
     const factEnd = nextMatch(content, factEnds());
@@ -2853,6 +4302,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     "dependsOn",
     "difficulty",
     "maxAttempts",
+    "minAverageScore",
+    "hints",
     "targetWords",
     "npcName",
     "details"
@@ -2898,6 +4349,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return obj3;
       });
     }
+    put("locationName", q.locationName);
+    put("cefrLevel", q.cefrLevel);
+    put("questChainId", q.questChainId);
+    put("questChainOrder", q.questChainOrder);
+    put("parentQuestId", q.parentQuestId);
+    if (q.rewards && typeof q.rewards === "object" && Object.keys(q.rewards).length > 0) out.rewards = q.rewards;
+    if (Array.isArray(q.activatesQuestIds) && q.activatesQuestIds.length > 0) out.activatesQuestIds = q.activatesQuestIds;
     return out;
   }
   function computeHydrationExpected(input) {
@@ -3516,18 +4974,18 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function isSurvivalNeedId(v) {
     return typeof v === "string" && SURVIVAL_NEED_IDS.includes(v);
   }
-  function needConfigFrom(row, id4) {
+  function needConfigFrom(row2, id4) {
     const d = DEFAULT_SURVIVAL_NEEDS.find((n) => n.id === id4);
-    const maxValue = fin(row.maxValue) && row.maxValue > 0 ? row.maxValue : d.maxValue;
+    const maxValue = fin(row2.maxValue) && row2.maxValue > 0 ? row2.maxValue : d.maxValue;
     return {
       id: id4,
-      name: typeof row.name === "string" && row.name !== "" ? row.name : d.name,
+      name: typeof row2.name === "string" && row2.name !== "" ? row2.name : d.name,
       maxValue,
-      startValue: clamp(numOr(row.startValue, Math.min(d.startValue, maxValue)), 0, maxValue),
-      decayRate: numOr(row.decayRate, d.decayRate),
-      warningThreshold: numOr(row.warningThreshold, d.warningThreshold),
-      criticalThreshold: numOr(row.criticalThreshold, d.criticalThreshold),
-      damageRate: numOr(row.damageRate, d.damageRate)
+      startValue: clamp(numOr(row2.startValue, Math.min(d.startValue, maxValue)), 0, maxValue),
+      decayRate: numOr(row2.decayRate, d.decayRate),
+      warningThreshold: numOr(row2.warningThreshold, d.warningThreshold),
+      criticalThreshold: numOr(row2.criticalThreshold, d.criticalThreshold),
+      damageRate: numOr(row2.damageRate, d.damageRate)
     };
   }
   function survivalTuningFromIR(ir, overrides) {
@@ -3536,10 +4994,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     let needs;
     if (Array.isArray(src.needs)) {
       needs = [];
-      for (const row of src.needs) {
-        if (!isObj(row) || !isSurvivalNeedId(row.id)) continue;
-        if (needs.some((n) => n.id === row.id)) continue;
-        needs.push(needConfigFrom(row, row.id));
+      for (const row2 of src.needs) {
+        if (!isObj(row2) || !isSurvivalNeedId(row2.id)) continue;
+        if (needs.some((n) => n.id === row2.id)) continue;
+        needs.push(needConfigFrom(row2, row2.id));
       }
     } else {
       needs = d.needs.map((n) => ({ ...n }));
@@ -3709,9 +5167,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return { ok: true, state: s, events };
   }
   function performSurvivalAction(state, tuning, action, at, amount) {
-    const row = Object.prototype.hasOwnProperty.call(tuning.restoreActions, action) ? tuning.restoreActions[action] : void 0;
-    if (!row) return { ok: false, reason: "unknown_action", state: cloneState(state) };
-    return restoreNeed(state, tuning, row.need, amount ?? row.amount, at);
+    const row2 = Object.prototype.hasOwnProperty.call(tuning.restoreActions, action) ? tuning.restoreActions[action] : void 0;
+    if (!row2) return { ok: false, reason: "unknown_action", state: cloneState(state) };
+    return restoreNeed(state, tuning, row2.need, amount ?? row2.amount, at);
   }
   function consumeForNeeds(state, tuning, effects, at) {
     let s = cloneState(state);
@@ -3833,13 +5291,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
           bad3.push(`modifiers[${i}]`);
           return;
         }
-        const row = m;
+        const row2 = m;
         modifiers.push({
-          id: row.id,
-          needType: row.needType,
-          rateMultiplier: row.rateMultiplier,
-          remainingMs: row.remainingMs,
-          source: row.source ?? ""
+          id: row2.id,
+          needType: row2.needType,
+          rateMultiplier: row2.rateMultiplier,
+          remainingMs: row2.remainingMs,
+          source: row2.source ?? ""
         });
       });
     }
@@ -4032,13 +5490,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const actions = {};
     if (v.actions !== void 0 && !isObj2(v.actions)) bad3.push("actions");
     else {
-      for (const [actor, row] of Object.entries(v.actions ?? {})) {
-        if (!isObj2(row)) {
+      for (const [actor, row2] of Object.entries(v.actions ?? {})) {
+        if (!isObj2(row2)) {
           bad3.push(`actions.${actor}`);
           continue;
         }
         const out = {};
-        for (const [action, n] of Object.entries(row)) {
+        for (const [action, n] of Object.entries(row2)) {
           if (fin2(n) && n >= 0) out[action] = n;
           else bad3.push(`actions.${actor}.${action}`);
         }
@@ -4059,7 +5517,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return { ok: true, value: { nodes, actions, production, business } };
   }
   function readBusiness(b, bad3) {
-    const list3 = (key, row) => {
+    const list3 = (key, row2) => {
       const out = [];
       const v = b[key];
       if (v === void 0) return out;
@@ -4068,7 +5526,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       v.forEach((r, i) => {
-        const got = row(r);
+        const got = row2(r);
         if (got === null) bad3.push(`business.${key}[${i}]`);
         else out.push(got);
       });
@@ -4101,7 +5559,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return { businesses, purses, day };
   }
   function readProduction(p, bad3) {
-    const list3 = (key, row) => {
+    const list3 = (key, row2) => {
       const out = [];
       const v = p[key];
       if (v === void 0) return out;
@@ -4110,7 +5568,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       v.forEach((r, i) => {
-        const got = row(r);
+        const got = row2(r);
         if (got === null) bad3.push(`production.${key}[${i}]`);
         else out.push(got);
       });
@@ -4138,7 +5596,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function gatheringBlockOf(b) {
     return {
       nodes: b.nodes.map((n) => ({ id: n.id, remaining: n.remaining, respawnInMs: n.respawnInMs })),
-      actions: Object.fromEntries(Object.entries(b.actions).map(([a, row]) => [a, { ...row }])),
+      actions: Object.fromEntries(Object.entries(b.actions).map(([a, row2]) => [a, { ...row2 }])),
       production: b.production ? copyProduction(b.production) : null,
       business: b.business ? copyBusiness(b.business) : null
     };
@@ -4198,16 +5656,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const base = DEFAULT_PERSONAL_VEHICLE_TUNING;
     const kinds = {};
     for (const [id4, k] of Object.entries(base.kinds)) kinds[id4] = { ...k };
-    for (const row of params.kinds ?? []) {
-      if (!row || typeof row.id !== "string" || row.id === "") continue;
-      const prior = kinds[row.id];
-      const walk = whole(row.walk) ?? prior?.walk;
-      const run = whole(row.run) ?? prior?.run;
-      const turn2 = whole(row.turn) ?? prior?.turn;
-      const label = typeof row.label === "string" && row.label !== "" ? row.label : prior?.label;
+    for (const row2 of params.kinds ?? []) {
+      if (!row2 || typeof row2.id !== "string" || row2.id === "") continue;
+      const prior = kinds[row2.id];
+      const walk = whole(row2.walk) ?? prior?.walk;
+      const run = whole(row2.run) ?? prior?.run;
+      const turn2 = whole(row2.turn) ?? prior?.turn;
+      const label = typeof row2.label === "string" && row2.label !== "" ? row2.label : prior?.label;
       if (walk === void 0 || run === void 0 || turn2 === void 0 || label === void 0) continue;
-      const mode = row.mode === null ? null : typeof row.mode === "string" && row.mode !== "" ? row.mode : prior?.mode ?? null;
-      kinds[row.id] = { id: row.id, label, walk, run, turn: turn2, mode };
+      const mode = row2.mode === null ? null : typeof row2.mode === "string" && row2.mode !== "" ? row2.mode : prior?.mode ?? null;
+      kinds[row2.id] = { id: row2.id, label, walk, run, turn: turn2, mode };
     }
     const sorted = {};
     for (const id4 of Object.keys(kinds).sort(compareIds)) sorted[id4] = kinds[id4];
@@ -4360,7 +5818,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (v === void 0 || v === null) return { ok: true, value: null };
     if (!isObj3(v)) return { ok: false, keys: [] };
     const bad3 = [];
-    const list3 = (owner, at, key, row) => {
+    const list3 = (owner, at, key, row2) => {
       const out = [];
       const value = owner[key];
       if (value === void 0) return out;
@@ -4369,7 +5827,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       value.forEach((r, i) => {
-        const got = row(r);
+        const got = row2(r);
         if (got === null) bad3.push(`${at}.${key}[${i}]`);
         else out.push(got);
       });
@@ -4788,7 +6246,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (v === void 0 || v === null) return { ok: true, value: null };
     if (!isObj4(v)) return { ok: false, keys: [] };
     const bad3 = [];
-    const list3 = (owner, at, key, row) => {
+    const list3 = (owner, at, key, row2) => {
       const out = [];
       const value = owner[key];
       if (value === void 0) return out;
@@ -4798,7 +6256,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
       const seen = /* @__PURE__ */ new Set();
       value.forEach((r, i) => {
-        const got = row(r, seen);
+        const got = row2(r, seen);
         if (got === null) bad3.push(`${at}.${key}[${i}]`);
         else out.push(got);
       });
@@ -4813,7 +6271,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
       return value;
     };
-    const map = (key, row) => {
+    const map = (key, row2) => {
       const out = {};
       const value = v[key];
       if (value === void 0) return out;
@@ -4822,7 +6280,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       for (const [k, r] of Object.entries(value)) {
-        const got = row(r);
+        const got = row2(r);
         if (got === null) bad3.push(`${key}.${k}`);
         else out[k] = got;
       }
@@ -4998,25 +6456,25 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (word.length === 0) return { ok: false, book, refusal: "empty_word" };
     const next = cloneBook(book);
     const language = e.language ?? next.language;
-    let row = next.words.find((w) => sameWord(w, word, language)) ?? null;
-    const isNew = row === null;
-    if (!row) {
-      row = { word, language, meaning: e.meaning ?? "", category: e.category ?? null, context: null, encountered: 0, correct: 0, incorrect: 0, halves: 0, last: 0, types: {} };
-      next.words.push(row);
+    let row2 = next.words.find((w) => sameWord(w, word, language)) ?? null;
+    const isNew = row2 === null;
+    if (!row2) {
+      row2 = { word, language, meaning: e.meaning ?? "", category: e.category ?? null, context: null, encountered: 0, correct: 0, incorrect: 0, halves: 0, last: 0, types: {} };
+      next.words.push(row2);
     }
-    const before = masteryOf(row.encountered, row.halves);
-    row.encountered += 1;
-    row.last = next.clockMs;
-    if (e.meaning) row.meaning = e.meaning;
-    if (e.category) row.category = e.category;
-    if (e.context) row.context = e.context;
-    if (type === "quiz_incorrect") row.incorrect += 1;
-    else if (type === "active_use" || type === "quiz_correct") row.correct += 1;
-    row.types[type] = (row.types[type] ?? 0) + 1;
-    row.halves += ENCOUNTER_HALVES[type];
+    const before = masteryOf(row2.encountered, row2.halves);
+    row2.encountered += 1;
+    row2.last = next.clockMs;
+    if (e.meaning) row2.meaning = e.meaning;
+    if (e.category) row2.category = e.category;
+    if (e.context) row2.context = e.context;
+    if (type === "quiz_incorrect") row2.incorrect += 1;
+    else if (type === "active_use" || type === "quiz_correct") row2.correct += 1;
+    row2.types[type] = (row2.types[type] ?? 0) + 1;
+    row2.halves += ENCOUNTER_HALVES[type];
     if (type === "active_use" || type === "quiz_correct") next.correctUsages += 1;
-    const after = masteryOf(row.encountered, row.halves);
-    return { ok: true, book: next, entry: wordView(row), isNew, masteryChanged: after !== before ? after : null };
+    const after = masteryOf(row2.encountered, row2.halves);
+    return { ok: true, book: next, entry: wordView(row2), isNew, masteryChanged: after !== before ? after : null };
   }
   function encounterOfEvent(event) {
     const s = (v) => typeof v === "string" ? v : void 0;
@@ -5538,7 +6996,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (v === void 0 || v === null) return { ok: true, value: null };
     if (!isObj6(v)) return { ok: false, keys: [] };
     const bad3 = [];
-    const list3 = (owner, at, key, row) => {
+    const list3 = (owner, at, key, row2) => {
       const out = [];
       const value = owner[key];
       if (value === void 0) return out;
@@ -5547,13 +7005,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       value.forEach((r2, i) => {
-        const got = row(r2);
+        const got = row2(r2);
         if (got === null) bad3.push(`${at === "" ? key : `${at}.${key}`}[${i}]`);
         else out.push(got);
       });
       return out;
     };
-    const map = (owner, at, key, row) => {
+    const map = (owner, at, key, row2) => {
       const out = {};
       const value = owner[key];
       const where = at === "" ? key : `${at}.${key}`;
@@ -5563,7 +7021,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         return out;
       }
       for (const id4 of Object.keys(value).sort(compareIds)) {
-        const got = row(value[id4]);
+        const got = row2(value[id4]);
         if (got === null) bad3.push(`${where}.${id4}`);
         else out[id4] = got;
       }
@@ -6709,6 +8167,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
 
   // @insimul/core/src/game-engine/logic/QuestCompletionEngine.ts
+  var VOCABULARY_OBJECTIVE_TYPES = ["use_vocabulary", "collect_vocabulary", "vocabulary"];
+  var vocabularyWordKey = (word) => word.toLowerCase();
   var QUEST_EVENT_TYPE_HANDLED = {
     text_read: ["read_text", "read_document"],
     clue_discovered: ["collect_clue"],
@@ -7125,10 +8585,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     // Also track against 'vocabulary' objective type (alias used in some quests)
     trackVocabularyUsage(word, questId) {
-      const lowerWord = word.toLowerCase();
-      this.forEachObjective(questId, ["use_vocabulary", "collect_vocabulary", "vocabulary"], (quest, obj3) => {
+      const lowerWord = vocabularyWordKey(word);
+      this.forEachObjective(questId, [...VOCABULARY_OBJECTIVE_TYPES], (quest, obj3) => {
         if (obj3.targetWords && obj3.targetWords.length > 0) {
-          if (!obj3.targetWords.some((w) => String(w).toLowerCase() === lowerWord)) return;
+          if (!obj3.targetWords.some((w) => vocabularyWordKey(String(w)) === lowerWord)) return;
         }
         obj3.wordsUsed = obj3.wordsUsed || [];
         if (obj3.wordsUsed.includes(lowerWord)) return;
@@ -8202,7 +9662,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     "bad_objective",
     "bad_progress",
     "bad_turns",
-    "bad_grant"
+    "bad_grant",
+    "bad_word"
   ];
   var DEFAULT_QUEST_PLAYER = "player";
   var QUEST_PICK_UP_MAX_COUNT = 1e3;
@@ -8222,6 +9683,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     "quest_offered",
     "objective_complete",
     "objective_progress",
+    "objective_word_used",
     "quest_progress",
     "experience_granted",
     "item_granted"
@@ -8231,6 +9693,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     quest_offered: 3,
     objective_complete: 3,
     objective_progress: 5,
+    objective_word_used: 4,
     quest_progress: 3,
     experience_granted: 3,
     item_granted: 4
@@ -8256,6 +9719,12 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   var isNonEmptyString = (v) => typeof v === "string" && v.length > 0;
   var isCompletionTimeMs = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0;
+  var keepsWords = (o) => VOCABULARY_OBJECTIVE_TYPES.includes(o.type);
+  var hasWordFacts = (status) => status === "active" || status === "completed";
+  function wordsCountedBy(o) {
+    const words = keepsWords(o) ? o.wordsUsed : void 0;
+    return Array.isArray(words) ? [...new Set(words.filter(isNonEmptyString).map(vocabularyWordKey))] : [];
+  }
   function createQuestLifecycle(input) {
     if (!Array.isArray(input?.quests)) return { ok: false, refusal: { code: "missing_field", field: "quests" } };
     if (input.player !== void 0 && !isNonEmptyString(input.player)) {
@@ -8371,6 +9840,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
           const p = this.progressOf(o);
           if (p !== null) facts.push({ predicate: "objective_progress", args: [P, r.id, index, p.current, p.required] });
         });
+        if (hasWordFacts(r.status)) {
+          r.objectives.forEach((o, index) => {
+            for (const word of wordsCountedBy(o)) facts.push({ predicate: "objective_word_used", args: [P, r.id, index, word] });
+          });
+        }
         if (r.rule.type === "conversation_turns" && r.turns > 0) {
           facts.push({ predicate: "quest_progress", args: [P, r.id, r.turns] });
         }
@@ -8490,8 +9964,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         own.push({ at: `facts[${i}]`, predicate: p, r, args });
       });
       const objectives = /* @__PURE__ */ new Map();
-      for (const f of own) if (!objectives.has(f.r)) objectives.set(f.r, { done: /* @__PURE__ */ new Set(), counts: /* @__PURE__ */ new Map() });
-      const refuse5 = (code, field) => ({ ok: false, refusal: { code, field } });
+      for (const f of own) if (!objectives.has(f.r)) objectives.set(f.r, { done: /* @__PURE__ */ new Set(), counts: /* @__PURE__ */ new Map(), words: /* @__PURE__ */ new Map() });
+      const refuse6 = (code, field) => ({ ok: false, refusal: { code, field } });
       const stated2 = /* @__PURE__ */ new Map();
       const conflicts = (f) => {
         const key = JSON.stringify([f.predicate, f.r.id]);
@@ -8507,50 +9981,61 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
           const value = args[2];
           switch (predicate) {
             case "quest_status":
-              if (!QUEST_LIFECYCLE_STATUSES.includes(value)) return refuse5("bad_status", `${at}.args[2]`);
-              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              if (!QUEST_LIFECYCLE_STATUSES.includes(value)) return refuse6("bad_status", `${at}.args[2]`);
+              if (conflicts(f)) return refuse6("conflicting_facts", at);
               r.status = value;
               break;
             case "quest_offered":
-              if (!isNonEmptyString(value)) return refuse5("bad_offer", `${at}.args[2]`);
-              if (r.status !== "available") return refuse5("bad_offer", at);
-              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              if (!isNonEmptyString(value)) return refuse6("bad_offer", `${at}.args[2]`);
+              if (r.status !== "available") return refuse6("bad_offer", at);
+              if (conflicts(f)) return refuse6("conflicting_facts", at);
               r.offeredBy = value;
               break;
             case "objective_complete":
-              if (!hasObjective(f)) return refuse5("bad_objective", `${at}.args[2]`);
+              if (!hasObjective(f)) return refuse6("bad_objective", `${at}.args[2]`);
               objectives.get(r).done.add(value);
               break;
             case "objective_progress": {
-              if (!hasObjective(f)) return refuse5("bad_objective", `${at}.args[2]`);
-              if (!this.counterOf(r.objectives[value])) return refuse5("bad_progress", `${at}.args[2]`);
+              if (!hasObjective(f)) return refuse6("bad_objective", `${at}.args[2]`);
+              if (!this.counterOf(r.objectives[value])) return refuse6("bad_progress", `${at}.args[2]`);
               const count = args[3];
-              if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return refuse5("bad_progress", `${at}.args[3]`);
+              if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return refuse6("bad_progress", `${at}.args[3]`);
               const { counts } = objectives.get(r);
               counts.set(value, Math.max(counts.get(value) ?? 0, count));
               break;
             }
+            case "objective_word_used": {
+              if (!hasObjective(f)) return refuse6("bad_objective", `${at}.args[2]`);
+              if (!keepsWords(r.objectives[value])) return refuse6("bad_word", `${at}.args[2]`);
+              const word = args[3];
+              if (!isNonEmptyString(word)) return refuse6("bad_word", `${at}.args[3]`);
+              if (!hasWordFacts(r.status)) return refuse6("bad_word", at);
+              const { words } = objectives.get(r);
+              words.set(value, (words.get(value) ?? /* @__PURE__ */ new Set()).add(vocabularyWordKey(word)));
+              break;
+            }
             case "quest_progress":
-              if (typeof value !== "number" || !Number.isInteger(value) || value < 1) return refuse5("bad_turns", `${at}.args[2]`);
-              if (r.status !== "active" && r.status !== "completed") return refuse5("bad_turns", at);
+              if (typeof value !== "number" || !Number.isInteger(value) || value < 1) return refuse6("bad_turns", `${at}.args[2]`);
+              if (r.status !== "active" && r.status !== "completed") return refuse6("bad_turns", at);
               r.turns = Math.max(r.turns, value);
               break;
             case "experience_granted":
-              if (r.status !== "completed") return refuse5("bad_grant", at);
-              if (conflicts(f)) return refuse5("conflicting_facts", at);
+              if (r.status !== "completed") return refuse6("bad_grant", at);
+              if (conflicts(f)) return refuse6("conflicting_facts", at);
               r.grants = [{ predicate, args: args.slice(2) }];
               break;
             case "item_granted":
-              if (r.status !== "completed") return refuse5("bad_grant", at);
+              if (r.status !== "completed") return refuse6("bad_grant", at);
               r.grants.push({ predicate, args: args.slice(2) });
               break;
           }
         }
       }
-      for (const [r, { done, counts }] of objectives) {
+      for (const [r, { done, counts, words }] of objectives) {
         r.objectives.forEach((o, index) => {
           const counter = this.counterOf(o);
           const fields = o;
+          if (words.has(index)) o.wordsUsed = [...words.get(index)];
           if (!done.has(index)) {
             o.completed = false;
             if (counter && (counts.has(index) || fields[counter.currentField] !== void 0)) {
@@ -8728,14 +10213,14 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const times = /* @__PURE__ */ new Map();
     const said = /* @__PURE__ */ new Set();
     const q = recordOf(quests);
-    for (const [id4, row] of Object.entries(recordOf(q?.[QUEST_TIMES_KEY]) ?? {})) {
-      const at = recordOf(row)?.completedAtMs;
+    for (const [id4, row2] of Object.entries(recordOf(q?.[QUEST_TIMES_KEY]) ?? {})) {
+      const at = recordOf(row2)?.completedAtMs;
       if (isCompletionTimeMs(at)) times.set(id4, at);
       else if (at !== null) continue;
       said.add(id4);
     }
-    for (const [id4, row] of Object.entries(recordOf(q?.progress) ?? {})) {
-      const r = recordOf(row);
+    for (const [id4, row2] of Object.entries(recordOf(q?.progress) ?? {})) {
+      const r = recordOf(row2);
       if (!said.has(id4) && r?.status === "completed" && isCompletionTimeMs(r.completedAtMs)) times.set(id4, r.completedAtMs);
     }
     return Object.fromEntries(times);
@@ -8927,11 +10412,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       const attempts = [];
       const raw = a.attempts ?? [];
       const riddles = /* @__PURE__ */ new Set();
-      const attemptsOk = Array.isArray(raw) && raw.every((row) => {
-        if (!Array.isArray(row) || row.length !== 2 || !id(row[0]) || !Number.isInteger(row[1]) || row[1] < 1) return false;
-        if (riddles.has(row[0]) || lists.solved.includes(row[0])) return false;
-        riddles.add(row[0]);
-        attempts.push([row[0], row[1]]);
+      const attemptsOk = Array.isArray(raw) && raw.every((row2) => {
+        if (!Array.isArray(row2) || row2.length !== 2 || !id(row2[0]) || !Number.isInteger(row2[1]) || row2[1] < 1) return false;
+        if (riddles.has(row2[0]) || lists.solved.includes(row2[0])) return false;
+        riddles.add(row2[0]);
+        attempts.push([row2[0], row2[1]]);
         return true;
       });
       if (!attemptsOk) {
@@ -8993,9 +10478,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       if (!numbers || level === null && checkpoints.length > 0) bad3.push(`${at}.checkpoints`);
       const cleared = r.cleared === void 0 ? [] : r.cleared;
       const levels = /* @__PURE__ */ new Set();
-      const clearedOk = Array.isArray(cleared) && cleared.every((row) => {
-        if (!Array.isArray(row) || row.length !== 2 || !id2(row[0]) || ![1, 2, 3].includes(row[1]) || levels.has(row[0])) return false;
-        levels.add(row[0]);
+      const clearedOk = Array.isArray(cleared) && cleared.every((row2) => {
+        if (!Array.isArray(row2) || row2.length !== 2 || !id2(row2[0]) || ![1, 2, 3].includes(row2[1]) || levels.has(row2[0])) return false;
+        levels.add(row2[0]);
         return true;
       });
       if (!clearedOk) bad3.push(`${at}.cleared`);
@@ -9050,34 +10535,34 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     };
     const holders = [];
     const held = /* @__PURE__ */ new Set();
-    list3("holders").forEach((row, i) => {
-      if (!Array.isArray(row) || row.length !== 2 || !id3(row[0]) || !id3(row[1]) || held.has(row[0])) {
+    list3("holders").forEach((row2, i) => {
+      if (!Array.isArray(row2) || row2.length !== 2 || !id3(row2[0]) || !id3(row2[1]) || held.has(row2[0])) {
         bad3.push(`holders[${i}]`);
         return;
       }
-      held.add(row[0]);
-      holders.push([row[0], row[1]]);
+      held.add(row2[0]);
+      holders.push([row2[0], row2[1]]);
     });
     const stock = [];
     const stocked = /* @__PURE__ */ new Set();
-    list3("stock").forEach((row, i) => {
-      const key = Array.isArray(row) ? `${String(row[0])}\0${String(row[1])}` : "";
-      if (!Array.isArray(row) || row.length !== 3 || !id3(row[0]) || !id3(row[1]) || !Number.isInteger(row[2]) || row[2] < 1 || stocked.has(key)) {
+    list3("stock").forEach((row2, i) => {
+      const key = Array.isArray(row2) ? `${String(row2[0])}\0${String(row2[1])}` : "";
+      if (!Array.isArray(row2) || row2.length !== 3 || !id3(row2[0]) || !id3(row2[1]) || !Number.isInteger(row2[2]) || row2[2] < 1 || stocked.has(key)) {
         bad3.push(`stock[${i}]`);
         return;
       }
       stocked.add(key);
-      stock.push([row[0], row[1], row[2]]);
+      stock.push([row2[0], row2[1], row2[2]]);
     });
     const workers = [];
     const working = /* @__PURE__ */ new Set();
-    list3("workers").forEach((row, i) => {
-      if (!Array.isArray(row) || row.length !== 2 || !id3(row[0]) || !id3(row[1]) || working.has(row[0]) || !held.has(row[1])) {
+    list3("workers").forEach((row2, i) => {
+      if (!Array.isArray(row2) || row2.length !== 2 || !id3(row2[0]) || !id3(row2[1]) || working.has(row2[0]) || !held.has(row2[1])) {
         bad3.push(`workers[${i}]`);
         return;
       }
-      working.add(row[0]);
-      workers.push([row[0], row[1]]);
+      working.add(row2[0]);
+      workers.push([row2[0], row2[1]]);
     });
     if (bad3.length > 0) return { ok: false, keys: [...new Set(bad3)].sort() };
     return { ok: true, value: { turn: turn2, holders, stock, workers } };
@@ -9473,15 +10958,15 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       const total = (typeof count === "number" && Number.isInteger(count) && count >= 0 ? count : 0) + added.length;
       const words = stringsOf(prev.wordsUsed);
       for (const w of e.words) if (!words.includes(w)) words.push(w);
-      const row = {
+      const row2 = {
         ...prev,
         npcCharacterName: e.name || (typeof prev.npcCharacterName === "string" ? prev.npcCharacterName : ""),
         recentTurns: [...turns, ...added],
         totalTurnCount: total,
         wordsUsed: words
       };
-      if (at >= 0) rows[at] = row;
-      else rows.push(row);
+      if (at >= 0) rows[at] = row2;
+      else rows.push(row2);
     }
     return rows;
   }
@@ -9489,13 +10974,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const out = [];
     if (!Array.isArray(rows)) return out;
     const seen = /* @__PURE__ */ new Set();
-    for (const row of rows) {
-      if (!isRec2(row) || typeof row.npcCharacterId !== "string" || row.npcCharacterId === "") continue;
-      const npcId = row.npcCharacterId;
+    for (const row2 of rows) {
+      if (!isRec2(row2) || typeof row2.npcCharacterId !== "string" || row2.npcCharacterId === "") continue;
+      const npcId = row2.npcCharacterId;
       if (seen.has(npcId)) continue;
       seen.add(npcId);
-      const turns = (Array.isArray(row.recentTurns) ? row.recentTurns : []).filter(isRowTurn);
-      const npcName = typeof row.npcCharacterName === "string" ? row.npcCharacterName : "";
+      const turns = (Array.isArray(row2.recentTurns) ? row2.recentTurns : []).filter(isRowTurn);
+      const npcName = typeof row2.npcCharacterName === "string" ? row2.npcCharacterName : "";
       const mine = [];
       for (const t of turns) {
         let cur = mine[mine.length - 1];
@@ -9506,7 +10991,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         cur.lines.push({ role: t.role, content: t.content });
         if (t.role === "player") cur.turnCount += 1;
       }
-      if (mine.length > 0) mine[mine.length - 1].wordsUsed = stringsOf(row.wordsUsed);
+      if (mine.length > 0) mine[mine.length - 1].wordsUsed = stringsOf(row2.wordsUsed);
       out.push(...mine);
     }
     return out;
@@ -9598,6 +11083,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       if (r.ok && r.value) ext[b.key] = b.write(r.value);
     }
     if (gs.interiorState !== void 0) cs.interiorState = readInteriorState(gs.interiorState);
+    if (typeof gs.level === "string") cs.level = gs.level;
     const records = readConversationRecords(gs.conversations);
     const stored = Array.isArray(save.conversations) ? clone(save.conversations) : [];
     return { currentState: cs, conversations: records.ok ? conversationRowsOf(stored, records.value) : stored };
@@ -9690,6 +11176,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const questTimes = readQuestTimes(cs.quests);
     const conversations = conversationRecordsOf(save.conversations);
     const interiorState = readInteriorState(cs.interiorState);
+    const level = typeof cs.level === "string" ? cs.level : null;
     return {
       version: GAME_STATE_VERSION,
       slotIndex: typeof save.slotIndex === "number" ? save.slotIndex : 0,
@@ -9712,6 +11199,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       questProgress: isRec2(quests.progress) ? clone(quests.progress) : {},
       ...timeState ? { timeState } : {},
       ...interiorState ? { interiorState } : {},
+      ...level !== null ? { level } : {},
       ...weather ? { weather } : {},
       ...survival ? { survival } : {},
       ...gathering ? { gathering } : {},
@@ -10036,487 +11524,289 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
   };
 
-  // @insimul/core/src/runtime-save.ts
-  var clone2 = (v) => JSON.parse(JSON.stringify(v));
-  var RuntimeSave = class {
-    /** `fresh`: the document the host builds for a new game. The runtime save starts as a copy of it. */
-    constructor(fresh) {
-      __publicField(this, "freshDoc");
-      __publicField(this, "doc");
-      this.freshDoc = clone2(fresh);
-      this.doc = clone2(fresh);
-    }
-    /** New Game: the runtime save becomes a copy of the fresh document, whatever was loaded or saved. */
-    newGame() {
-      this.doc = clone2(this.freshDoc);
-    }
-    /**
-     * Load `save` as `opts.worldId`'s game under `opts.runtime` (absent: the legacy runtime): {@link readRuntimeSave}
-     * accepts it and it becomes the runtime save, or it is refused and nothing changes.
-     */
-    load(save, opts) {
-      const read = readRuntimeSave(save, opts.worldId, opts.runtime ?? null);
-      if (!read.ok) {
-        const outcome = slotOutcomeOfLoadRefusal(read.refusal.code) ?? "invalid_format";
-        return { ok: false, refusal: read.refusal, outcome, message: loadRefusalMessage(read.refusal.code) };
-      }
-      this.doc = clone2(save);
-      return { ok: true, gameState: read.value };
-    }
-    /** Save `gs` into the runtime save with the checked writer; a refusal changes nothing. */
-    save(gs, opts) {
-      const written = writeVillageSave(this.doc, gs, opts);
-      if (!written.ok) return { ok: false, refusal: written.refusal };
-      this.doc = clone2({ ...this.doc, currentState: written.value.currentState, conversations: written.value.conversations });
-      return { ok: true, save: clone2(this.doc) };
-    }
-    /** A copy of the runtime save as it is now. */
-    current() {
-      return clone2(this.doc);
-    }
-    /** Whether the runtime save is the fresh document (compared as canonical JSON: key order does not count). */
-    isFresh() {
-      return canonicalJSONStringify(this.doc) === canonicalJSONStringify(this.freshDoc);
-    }
-  };
-
-  // @insimul/core/src/game-engine/logic/NotificationStore.ts
-  var NOTIFICATION_HISTORY_MAX = 200;
-  var NotificationLog = class {
-    constructor(options = {}) {
-      __publicField(this, "notifications", []);
-      __publicField(this, "idCounter", 0);
-      __publicField(this, "listeners", /* @__PURE__ */ new Set());
-      __publicField(this, "now");
-      __publicField(this, "maxItems");
-      this.now = options.now ?? (() => Date.now());
-      this.maxItems = options.maxItems ?? NOTIFICATION_HISTORY_MAX;
-    }
-    /** Push a new notification and notify listeners. */
-    push(opts) {
-      const n = {
-        ...opts,
-        id: this.idCounter++,
-        timestamp: this.now()
-      };
-      this.notifications.push(n);
-      if (this.notifications.length > this.maxItems) {
-        this.notifications.splice(0, this.notifications.length - this.maxItems);
-      }
-      this.emit();
-      return n;
-    }
-    /** Return the most recent `count` notifications (newest-first). */
-    recent(count) {
-      const start = Math.max(0, this.notifications.length - count);
-      return this.notifications.slice(start).reverse();
-    }
-    /** Return all notifications (newest-first). */
-    all() {
-      return [...this.notifications].reverse();
-    }
-    /** Number of stored notifications. */
-    get length() {
-      return this.notifications.length;
-    }
-    /** Clear all notifications. */
-    clear() {
-      this.notifications = [];
-      this.emit();
-    }
-    /** Subscribe to changes. Returns an unsubscribe function. */
-    subscribe(fn) {
-      this.listeners.add(fn);
-      return () => this.listeners.delete(fn);
-    }
-    emit() {
-      this.listeners.forEach((fn) => fn());
-    }
-  };
-  var NotificationStore = new NotificationLog();
-
-  // @insimul/core/src/ui/notifications.ts
-  var KIND_COLOR = {
-    info: "accent",
-    success: "success",
-    warning: "warning",
-    danger: "danger"
-  };
-  var DEFAULT_NOTIFICATION_LIFETIME = 4;
-  var NOTIFICATION_TUNING = Object.freeze({
-    lifetimeSec: DEFAULT_NOTIFICATION_LIFETIME,
-    historyMax: NOTIFICATION_HISTORY_MAX
-  });
-  var Notifications = class {
-    constructor() {
-      __publicField(this, "items", []);
-      __publicField(this, "nextId", 1);
-    }
-    /** Enqueue a notification. Returns its id (so a caller can `dismiss` it early). */
-    push(text4, kind = "info", lifetime2 = DEFAULT_NOTIFICATION_LIFETIME) {
-      const id4 = this.nextId++;
-      this.items.push({ id: id4, text: text4, kind, remaining: lifetime2, color: KIND_COLOR[kind] });
-      return id4;
-    }
-    /**
-     * Age every notification by `delta` seconds, dropping expired ones. Returns
-     * true if the visible set changed (so a view knows to repaint).
-     */
-    tick(delta) {
-      if (this.items.length === 0) return false;
-      const before = this.items.length;
-      this.items = this.items.filter((item2) => {
-        item2.remaining -= delta;
-        return item2.remaining > 0;
-      });
-      return this.items.length !== before;
-    }
-    /** Dismiss a notification by id early. Returns true if one was removed. */
-    dismiss(id4) {
-      const before = this.items.length;
-      this.items = this.items.filter((item2) => item2.id !== id4);
-      return this.items.length !== before;
-    }
-    /** Currently visible notifications (oldest first). */
-    visible() {
-      return this.items;
-    }
-    count() {
-      return this.items.length;
-    }
-    clear() {
-      this.items = [];
-    }
-  };
-
-  // @insimul/core/src/ui/compass-model.ts
-  var COMPASS_POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  var DEFAULT_COMPASS_SPAN_DEG = 150;
-  var COMPASS_TUNING = Object.freeze({ spanDeg: DEFAULT_COMPASS_SPAN_DEG });
-  var COMPASS_MIN_DISTANCE_M = 1e-9;
-  var RAD_TO_DEG = 180 / Math.PI;
-  function wrapDegrees(degrees) {
-    let r = degrees % 360;
-    if (r < 0) r += 360;
-    if (r >= 360 || r === 0) r = 0;
-    return r;
-  }
-  function wrapSignedDegrees(degrees) {
-    const r = wrapDegrees(degrees);
-    return r > 180 ? r - 360 : r;
-  }
-  function yawOfDirection(dx, dz) {
-    return Math.atan2(dx, dz);
-  }
-  function compassHeading(yaw, northYaw) {
-    return wrapDegrees((yaw - northYaw) * RAD_TO_DEG);
-  }
-  function stripRelative(bearing, heading, mirrored = false) {
-    return wrapSignedDegrees(mirrored ? heading - bearing : bearing - heading);
-  }
-  function compassCardinal(degrees) {
-    return COMPASS_POINTS[Math.round(wrapDegrees(degrees) / 45) % 8];
-  }
-  function refuse(code, field, message) {
-    return { ok: false, refusal: { code, field, message } };
-  }
-  function compassView(input) {
-    const span = input.span ?? DEFAULT_COMPASS_SPAN_DEG;
-    for (const [field, v] of [["yaw", input.yaw], ["northYaw", input.northYaw], ["span", span]]) {
-      if (!Number.isFinite(v)) return refuse("not_finite", field, `${field} must be a finite number, got ${v}`);
-    }
-    if (!(span > 0 && span <= 360)) return refuse("span_out_of_range", "span", `span must be in (0, 360], got ${span}`);
-    const mirroredIn = input.mirrored;
-    if (mirroredIn !== void 0 && typeof mirroredIn !== "boolean") {
-      return refuse("not_boolean", "mirrored", `mirrored must be true or false, got ${String(mirroredIn)}`);
-    }
-    const mirrored = mirroredIn === true;
-    for (const axis of ["x", "z"]) {
-      if (!Number.isFinite(input.position[axis])) {
-        return refuse("not_finite", `position.${axis}`, `position.${axis} must be a finite number`);
-      }
-    }
-    for (let i = 0; i < input.markers.length; i++) {
-      for (const axis of ["x", "z"]) {
-        if (!Number.isFinite(input.markers[i].position[axis])) {
-          return refuse("not_finite", `markers[${i}].position.${axis}`, `markers[${i}].position.${axis} must be a finite number`);
-        }
-      }
-    }
-    const heading = compassHeading(input.yaw, input.northYaw);
-    const half = span / 2;
-    const markers = input.markers.map((m) => {
-      const dx = m.position.x - input.position.x;
-      const dz = m.position.z - input.position.z;
-      const distance2 = Math.hypot(dx, dz);
-      const base = { id: m.id, distance: distance2, bearing: null, relative: null, visible: false, offset: null };
-      if (m.kind !== void 0) base.kind = m.kind;
-      if (m.label !== void 0) base.label = m.label;
-      if (distance2 < COMPASS_MIN_DISTANCE_M) return base;
-      const bearing = compassHeading(yawOfDirection(dx, dz), input.northYaw);
-      const relative = stripRelative(bearing, heading, mirrored);
-      const visible = Math.abs(relative) <= half;
-      return { ...base, bearing, relative, visible, offset: visible ? relative / half : null };
-    });
-    const value = { heading, cardinal: compassCardinal(heading), span, markers };
-    if (mirrored) value.mirrored = true;
-    return { ok: true, value };
-  }
-  var DEFAULT_NORTH_YAW = 0;
-  function worldNorth(facts) {
-    const geo = facts?.georeference;
-    if (geo === void 0 || geo === null) {
-      return { ok: true, value: { northYaw: DEFAULT_NORTH_YAW, source: "default" } };
-    }
-    const r = geo.rotationRad;
-    if (r === void 0) return { ok: true, value: { northYaw: 0, source: "georeference" } };
-    if (typeof r !== "number" || !Number.isFinite(r)) {
-      return {
-        ok: false,
-        refusal: { code: "not_finite", field: "georeference.rotationRad", message: `georeference.rotationRad must be a finite number, got ${r}` }
-      };
-    }
-    return { ok: true, value: { northYaw: r === 0 ? 0 : r, source: "georeference" } };
-  }
-  function worldCompassView(input) {
-    const north = worldNorth(input.geography);
-    if (!north.ok) return north;
-    const hasYaw = input.yaw !== void 0;
-    const facing = input.facing;
-    const hasFacing = facing !== void 0 && facing !== null;
-    const refuse22 = (code, field, message) => ({
-      ok: false,
-      refusal: { code, field, message }
-    });
-    if (hasYaw && hasFacing) return refuse22("facing_twice", "facing", "give yaw or facing, not both");
-    if (!hasYaw && !hasFacing) return refuse22("facing_unstated", "facing", "give yaw or facing");
-    let yaw = input.yaw;
-    if (hasFacing) {
-      for (const axis of ["x", "z"]) {
-        if (!Number.isFinite(facing[axis])) {
-          return refuse22("not_finite", `facing.${axis}`, `facing.${axis} must be a finite number`);
-        }
-      }
-      if (Math.hypot(facing.x, facing.z) < COMPASS_MIN_DISTANCE_M) {
-        return refuse22("facing_zero", "facing", "facing must be a direction, not a point");
-      }
-      yaw = yawOfDirection(facing.x, facing.z);
-    }
-    const view2 = { yaw, northYaw: north.value.northYaw, position: input.position, markers: input.markers };
-    if (input.span !== void 0) view2.span = input.span;
-    if (input.mirrored !== void 0) view2.mirrored = input.mirrored;
-    const r = compassView(view2);
-    if (!r.ok) return r;
-    return { ok: true, north: north.value, value: r.value };
-  }
-
-  // @insimul/core/src/ui/minimap-model.ts
-  var MINIMAP_MARKER_TYPES = [
-    "player",
-    "settlement",
-    "npc",
-    "quest",
-    "quest_objective",
+  // @insimul/core/src/archetypes/taxonomy.ts
+  var ARCHETYPE_ROOTS = [
     "building",
-    "exclamation",
-    "question",
-    "discovery"
+    "npc",
+    "item",
+    "prop",
+    "terrain"
   ];
-  var MINIMAP_FEED_OWNED = /^(player|settlement_|npc_|quest_|objective_|item_|board_)/;
-  var MARKER_SIZE_PX = {
-    player: 6,
-    settlement: 8,
-    quest: 7,
-    quest_objective: 5,
-    discovery: 6,
-    building: 3,
-    exclamation: 14,
-    question: 11
-  };
-  var DEFAULT_MARKER_SIZE_PX = 4;
-  var MinimapModel = class {
-    constructor(worldSize = 1024) {
-      __publicField(this, "store", /* @__PURE__ */ new Map());
-      __publicField(this, "world", 1024);
-      __publicField(this, "visible", false);
-      this.setWorldSize(worldSize);
+  var SEGMENT_RE = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/;
+  function parseArchetypeKey(key) {
+    if (typeof key !== "string" || key.length === 0) return null;
+    if (key.startsWith(".") || key.endsWith(".") || key.includes("..")) return null;
+    const parts = key.split(".");
+    let isWildcard = false;
+    if (parts.length > 1 && parts[parts.length - 1] === "*") {
+      isWildcard = true;
+      parts.pop();
     }
-    // ── The world this map covers ───────────────────────────────────────────
-    setWorldSize(size) {
-      this.world = size > 0 ? size : 1024;
+    if (parts.length === 0) return null;
+    for (const seg of parts) {
+      if (!SEGMENT_RE.test(seg)) return null;
     }
-    worldSize() {
-      return this.world;
+    return { raw: key, segments: parts, isWildcard, root: parts[0] };
+  }
+  function isValidArchetypeKey(key) {
+    const parsed = parseArchetypeKey(key);
+    return parsed !== null && !parsed.isWildcard && ARCHETYPE_ROOTS.includes(parsed.root);
+  }
+  function matchArchetypeKey(pattern, key) {
+    const p = parseArchetypeKey(pattern);
+    const k = parseArchetypeKey(key);
+    if (!p || !k || k.isWildcard) return false;
+    if (p.isWildcard) {
+      return isSameOrDescendant(p.segments, k.segments);
     }
-    // ── Markers ─────────────────────────────────────────────────────────────
-    /** Add or replace a marker. */
-    addMarker(marker) {
-      this.store.set(marker.id, marker);
+    if (segmentsEqual(p.segments, k.segments)) return true;
+    return isStrictDescendant(p.segments, k.segments);
+  }
+  function archetypeSpecificity(pattern, key) {
+    if (!matchArchetypeKey(pattern, key)) return -1;
+    const p = parseArchetypeKey(pattern);
+    const k = parseArchetypeKey(key);
+    const exact = !p.isWildcard && segmentsEqual(p.segments, k.segments);
+    return exact ? p.segments.length * 2 : p.segments.length * 2 - 1;
+  }
+  function segmentsEqual(a, b) {
+    return a.length === b.length && a.every((s, i) => s === b[i]);
+  }
+  function isStrictDescendant(ancestor, key) {
+    if (key.length <= ancestor.length) return false;
+    return ancestor.every((s, i) => s === key[i]);
+  }
+  function isSameOrDescendant(base, key) {
+    if (key.length < base.length) return false;
+    return base.every((s, i) => s === key[i]);
+  }
+  var GENRE_PIECE_MODULES = ["platformer", "puzzle", "strategy"];
+  var pieceKind = (root, module, kind, variants, source) => Object.freeze({
+    module,
+    kind,
+    archetype: `${root}.${module}.${kind}`,
+    variants: Array.isArray(variants) ? Object.freeze([...variants]) : variants,
+    source
+  });
+  var GENRE_PIECE_KINDS = Object.freeze([
+    pieceKind("prop", "platformer", "platform", [], "Course.places of kind 'junction' (a street junction the runner stands on)"),
+    pieceKind("prop", "platformer", "ledge", [], "Course.places of kind 'lot' (the doorstep a jump lands on)"),
+    pieceKind("prop", "platformer", "hazard", ["gap"], "Course.links of mode 'jump' (variant gap: the gap the jump crosses)"),
+    pieceKind("item", "platformer", "collectible", [], null),
+    pieceKind("prop", "platformer", "checkpoint", [], "CourseLevel.checkpoints (one per level and junction)"),
+    pieceKind("prop", "platformer", "goal", ["home", "work", "place"], "CourseLevel.goal (variant: CourseLevel.goalKind)"),
+    pieceKind("prop", "puzzle", "lock", ["final"], "PuzzleDefinition.locks, on PuzzleLock.target (variant final: PuzzleDefinition.finalLock)"),
+    pieceKind("item", "puzzle", "key", [], "PuzzleLock.holds items some lock needs ({kind: 'item'}), and needed items no lock holds"),
+    pieceKind("item", "puzzle", "clue", [], "PuzzleDefinition.clueTexts (a text to find and read)"),
+    pieceKind("prop", "puzzle", "block", [], null),
+    pieceKind("prop", "puzzle", "switch", [], null),
+    pieceKind("building", "strategy", "holding", "segment", "Campaign.holdings (variant: CampaignHolding.trade when it is a legal segment)"),
+    pieceKind("building", "strategy", "settlement", [], "Campaign.settlements"),
+    pieceKind("npc", "strategy", "worker", [], "Campaign.residents (one per settlement and resident)")
+  ]);
+  function isGenrePieceModule(value) {
+    return typeof value === "string" && GENRE_PIECE_MODULES.includes(value);
+  }
+  function genrePieceKind(kind, module) {
+    if (typeof kind !== "string") return null;
+    return GENRE_PIECE_KINDS.find((k) => k.kind === kind && (module === void 0 || k.module === module)) ?? null;
+  }
+  function isGenrePieceVariant(spec, variant) {
+    if (variant === void 0 || variant === null || variant === "") return true;
+    if (typeof variant !== "string") return false;
+    return spec.variants === "segment" ? SEGMENT_RE.test(variant) : spec.variants.includes(variant);
+  }
+  function genrePieceArchetype(module, kind, variant) {
+    if (!isGenrePieceModule(module)) return "";
+    const spec = genrePieceKind(kind, module);
+    if (!spec || !isGenrePieceVariant(spec, variant)) return "";
+    return typeof variant === "string" && variant ? `${spec.archetype}.${variant}` : spec.archetype;
+  }
+  function genrePieceArtSlots(module) {
+    const roots = new Set(GENRE_PIECE_KINDS.filter((k) => k.module === module).map((k) => k.archetype.split(".")[0]));
+    return [...roots].map((root) => `${root}.${module}.*`).sort();
+  }
+
+  // @insimul/core/src/traversal/traversal.ts
+  var TRAVERSAL_MODES = Object.freeze([
+    "walk",
+    "climb",
+    "swim",
+    "jump",
+    "ride",
+    "boat"
+  ]);
+  function traversalLinkId(link) {
+    return link.id ?? `${link.from}>${link.to}:${link.mode}`;
+  }
+  function edgeRequirements(links, from, to) {
+    const goals = /* @__PURE__ */ new Set();
+    for (const link of links) {
+      if (link.from !== from || link.to !== to) continue;
+      for (const goal of link.requires ?? []) goals.add(goal);
     }
-    removeMarker(id4) {
-      return this.store.delete(id4);
-    }
-    clearMarkers() {
-      this.store.clear();
-    }
-    getMarker(id4) {
-      return this.store.get(id4) ?? null;
-    }
-    markerCount() {
-      return this.store.size;
-    }
-    /** Every marker, in insertion order (the order both views draw them). */
-    markers() {
-      return [...this.store.values()];
-    }
-    markerIds() {
-      return [...this.store.keys()];
-    }
-    /** The player marker, which is also what drives the top-down re-capture. */
-    player() {
-      return this.store.get("player") ?? null;
-    }
-    // ── Visibility ──────────────────────────────────────────────────────────
-    setVisible(visible) {
-      this.visible = visible;
-    }
-    isVisible() {
-      return this.visible;
-    }
-    // ── The live feed ───────────────────────────────────────────────────────
-    /**
-     * Fold a live snapshot into the marker table. This is what makes the
-     * world-space slate show the map the player actually sees: the HUD minimap is
-     * driven by this stream, not by `addMarker`, so a VR view fed only by
-     * `addMarker` would show quest hotspots over an empty world.
-     *
-     * `buildings` is deliberately NOT ingested — the 2D panel paints thousands of
-     * footprints straight from the snapshot, and a per-tick marker per building
-     * would cost more than the slate is worth. Markers whose kind is absent from a
-     * snapshot are dropped, so a departed NPC leaves the map.
-     */
-    ingest(feed) {
-      if (Number.isFinite(feed.worldSize) && feed.worldSize > 0) {
-        this.setWorldSize(feed.worldSize);
-      }
-      const keep = /* @__PURE__ */ new Set();
-      const put = (id4, type, pos, extra = {}) => {
-        keep.add(id4);
-        this.store.set(id4, { id: id4, type, position: { x: pos.x, y: 0, z: pos.z }, ...extra });
-      };
-      if (feed.playerPosition) put("player", "player", feed.playerPosition);
-      for (const s of feed.settlements ?? []) put(`settlement_${s.id}`, "settlement", s.position, { label: s.name });
-      for (const n of feed.npcPositions ?? []) put(`npc_${n.id}`, "npc", n.position, { label: n.name });
-      for (const q of feed.questMarkers ?? []) put(`quest_${q.id}`, "quest", q.position, { label: q.title });
-      for (const o of feed.questObjectiveMarkers ?? []) {
-        put(`objective_${o.id}`, "quest_objective", o.position, {
-          label: o.questTitle,
-          color: o.color,
-          shape: o.shape
-        });
-      }
-      for (const i of feed.questItemMarkers ?? []) put(`item_${i.id}`, "quest_objective", i.position, { label: i.itemName });
-      for (const b of feed.noticeBoards ?? []) {
-        put(`board_${b.id}`, b.questCount > 0 ? "exclamation" : "question", b.position);
-      }
-      for (const id4 of [...this.store.keys()]) {
-        if (keep.has(id4)) continue;
-        if (MINIMAP_FEED_OWNED.test(id4)) this.store.delete(id4);
-      }
-    }
-    // ── Projection ──────────────────────────────────────────────────────────
-    /**
-     * Project a world position onto a square map `sizePx` across, as an offset
-     * from its centre. Unit-agnostic, exactly like `RadialMenuModel.slots`: the 2D
-     * overlay passes pixels, the VR slate passes its own panel pixels, so the two
-     * maps cannot drift.
-     *
-     * **Orientation (P2.core-north).** Given the world's `northYaw` (`worldNorth` in
-     * `./compass-model`), the map is drawn **north up, east right**, and so agrees with
-     * the compass: the offset right is the position's distance along east (the yaw a
-     * quarter turn clockwise of north) and the offset down is its distance along south.
-     * With the default north (core +Z) that is `x = p.x · k`, `y = -p.z · k`, where
-     * `k = sizePx / worldSize`. This is the form every engine binds.
-     *
-     * **A mirrored level** (`mirrored`, as the compass's `CompassInput.mirrored`): a level
-     * that lays the IR's plan out mirrored (Unreal's village, X = x and Y = z) shows the
-     * world with east on the LEFT of north, seen from above. The map then agrees with the
-     * level, not with a map of the IR: north up, east LEFT (`x` negated), so a marker on the
-     * player's right in the level is on the map's right too. It needs a `northYaw`: Babylon's
-     * rule has no stated orientation to mirror, so `mirrored` without one throws.
-     *
-     * Without a `northYaw`, Babylon's rule is kept unchanged (`y` follows +z down the
-     * page), which under the default north is north DOWN with east still right: the
-     * world seen mirrored. It is a legacy projection, not a second default north (the one
-     * default is the compass's `DEFAULT_NORTH_YAW`), kept only so Babylon's switch-over is
-     * an import swap; that switch-over retires it.
-     */
-    project(position, sizePx, northYaw, mirrored = false) {
-      if (northYaw !== void 0) {
-        const k = sizePx / this.world;
-        const east = { x: Math.cos(northYaw), z: -Math.sin(northYaw) };
-        const north = { x: Math.sin(northYaw), z: Math.cos(northYaw) };
-        const x = (mirrored ? -1 : 1) * (position.x * east.x + position.z * east.z) * k;
-        const y = -(position.x * north.x + position.z * north.z) * k;
-        return { x: x === 0 ? 0 : x, y: y === 0 ? 0 : y };
-      }
-      if (mirrored) throw new RangeError("minimap: mirrored needs a northYaw to mirror");
-      const half = this.world / 2;
-      const mapHalf = sizePx / 2;
+    return [...goals].sort(compareIds);
+  }
+  var DEFAULT_TRAVERSAL_TUNING = Object.freeze({
+    defaultCost: 5,
+    modeCost: Object.freeze({ walk: 1, climb: 3, swim: 2.5, jump: 2, ride: 0.2, boat: 0.2 }),
+    modeAction: Object.freeze({
+      walk: "walk",
+      climb: "climb",
+      swim: "swim",
+      jump: "jump",
+      ride: "ride",
+      boat: "row"
+    }),
+    defaultAction: "traverse"
+  });
+  function traversalTuningFromIR(ir) {
+    const d = DEFAULT_TRAVERSAL_TUNING;
+    if (!ir) return { ...d };
+    const num7 = (value, fallback) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
+    return {
+      defaultCost: num7(ir.defaultCost, d.defaultCost),
+      modeCost: { ...d.modeCost, ...ir.modeCost ?? {} },
+      modeAction: { ...d.modeAction, ...ir.modeAction ?? {} },
+      defaultAction: ir.defaultAction ?? d.defaultAction
+    };
+  }
+  function traversalLinksFromIR(ir) {
+    return (ir?.links ?? []).map((link) => linkFromIR(link));
+  }
+  function linkFromIR(link) {
+    return {
+      id: link.id,
+      from: link.from,
+      to: link.to,
+      mode: link.mode,
+      cost: link.cost,
+      requires: link.requires,
+      action: link.action,
+      geometric: link.geometric
+    };
+  }
+  function traversalCost(link, tuning) {
+    const base = link.cost ?? tuning.defaultCost;
+    const multiplier = tuning.modeCost[link.mode] ?? 1;
+    const cost = Math.floor(base * multiplier);
+    return Number.isFinite(cost) && cost > 0 ? cost : 0;
+  }
+  function traversalAction(link, tuning) {
+    return link.action ?? tuning.modeAction[link.mode] ?? tuning.defaultAction;
+  }
+  var TRAVERSAL_REFUSALS = Object.freeze([
+    /** No authored link goes that way at all. Not a refusal so much as an absence. */
+    "unreachable",
+    /** `traversal_blocked(From, To)` — the landslide closed the pass. */
+    "blocked",
+    /** `movement_mode(Actor, Mode)` does not hold — you cannot swim. */
+    "mode",
+    /** The host's geometry said no: the gap is too wide from here, the door is barred. */
+    "impassable",
+    /** `can_afford_stamina/2` — nothing left in the meter. */
+    "stamina",
+    /** A `traversal_requires/3` goal the rules layer did not satisfy. */
+    "requires",
+    /** `permissible/3` refused it — a norm, a law, a locked region, 123's skill gates. */
+    "forbidden"
+  ]);
+  function resolveAffordances(input) {
+    const tuning = input.tuning ?? DEFAULT_TRAVERSAL_TUNING;
+    const modes = new Set(input.modes);
+    const blocked = new Set((input.blocked ?? []).map((edge) => edgeKey(edge.from, edge.to)));
+    const affordances = input.links.filter((link) => link.from === input.from).map((link) => {
+      const id4 = traversalLinkId(link);
+      const cost = traversalCost(link, tuning);
+      const requires = edgeRequirements(input.links, link.from, link.to);
+      const refusal3 = refuse(link, id4, cost, { modes, blocked, input });
       return {
-        x: (position.x + half) / this.world * sizePx - mapHalf,
-        y: (position.z + half) / this.world * sizePx - mapHalf
+        id: id4,
+        from: link.from,
+        to: link.to,
+        mode: link.mode,
+        action: traversalAction(link, tuning),
+        cost,
+        available: refusal3 === void 0,
+        refusal: refusal3,
+        requires,
+        conditional: requires.length > 0
       };
+    });
+    affordances.sort(
+      (a, b) => compareIds(a.to, b.to) || compareIds(a.mode, b.mode) || compareIds(a.id, b.id)
+    );
+    return affordances;
+  }
+  function refuse(link, id4, cost, ctx) {
+    if (ctx.blocked.has(edgeKey(link.from, link.to))) return "blocked";
+    if (!ctx.modes.has(link.mode)) return "mode";
+    if (link.geometric && ctx.input.geometry?.[id4] === false) return "impassable";
+    const stamina = ctx.input.stamina;
+    if (stamina !== void 0 && stamina.current < cost) return "stamina";
+    return void 0;
+  }
+  function bestAffordance(affordances, to) {
+    let best;
+    for (const affordance of affordances) {
+      if (affordance.to !== to || !affordance.available) continue;
+      if (best === void 0 || affordance.cost < best.cost) best = affordance;
     }
-    /** The token role a marker type paints with. */
-    toneFor(type) {
-      switch (type) {
-        case "player":
-          return "accent";
-        case "settlement":
-          return "warning";
-        case "npc":
-          return "success";
-        case "quest":
-        case "quest_objective":
-        case "exclamation":
-        case "question":
-          return "quest";
-        case "building":
-          return "text_disabled";
-        case "discovery":
-          return "success";
-        default:
-          return "text_primary";
-      }
+    return best;
+  }
+  var DEFAULT_MAX_ROUTE_STEPS = 32;
+  function findRoute(input) {
+    const maxSteps = input.maxSteps ?? DEFAULT_MAX_ROUTE_STEPS;
+    if (input.to === input.from) {
+      return { from: input.from, to: input.to, steps: [], cost: 0, conditional: false };
     }
-    /** Marker diameter at the 2D overlay's scale. */
-    sizeFor(type) {
-      return MARKER_SIZE_PX[type] ?? DEFAULT_MARKER_SIZE_PX;
-    }
-    /**
-     * Every marker placed for a map `sizePx` across. `scale` multiplies the marker
-     * diameters (a world-space slate is drawn bigger than the corner overlay).
-     * `theme` resolves a marker's tone when it has no colour of its own; without
-     * one, such a marker's `color` is `null`. `northYaw` (and `mirrored`) orient the map as
-     * {@link MinimapModel.project} says (north up); without it, Babylon's rule.
-     */
-    placed(sizePx, scale2 = 1, theme, northYaw, mirrored = false) {
-      if (mirrored && northYaw === void 0) throw new RangeError("minimap: mirrored needs a northYaw to mirror");
-      return this.markers().map((marker) => {
-        const { x, y } = this.project(marker.position, sizePx, northYaw, mirrored);
-        const tone = this.toneFor(marker.type);
+    const settled = /* @__PURE__ */ new Set();
+    let frontier = [
+      { at: input.from, steps: [], cost: 0 }
+    ];
+    while (frontier.length > 0) {
+      frontier.sort(
+        (a, b) => a.cost - b.cost || a.steps.length - b.steps.length || compareIds(a.at, b.at) || compareIds(lastStepId(a.steps), lastStepId(b.steps))
+      );
+      const here = frontier.shift();
+      if (here.at === input.to) {
         return {
-          marker,
-          offsetX: x,
-          offsetY: y,
-          size: this.sizeFor(marker.type) * scale2,
-          color: marker.color ?? (theme ? theme.color(tone) : null),
-          tone
+          from: input.from,
+          to: input.to,
+          steps: here.steps,
+          cost: here.cost,
+          conditional: here.steps.some((step) => step.requires.length > 0)
         };
-      });
+      }
+      if (settled.has(here.at) || here.steps.length >= maxSteps) continue;
+      settled.add(here.at);
+      const next = resolveAffordances({ ...input, from: here.at });
+      frontier = frontier.concat(
+        next.filter((affordance) => affordance.available && !settled.has(affordance.to)).map((affordance) => ({
+          at: affordance.to,
+          cost: here.cost + affordance.cost,
+          steps: [
+            ...here.steps,
+            {
+              id: affordance.id,
+              from: affordance.from,
+              to: affordance.to,
+              mode: affordance.mode,
+              cost: affordance.cost,
+              requires: affordance.requires
+            }
+          ]
+        }))
+      );
     }
-  };
+    return void 0;
+  }
+  function lastStepId(steps) {
+    return steps.length === 0 ? "" : steps[steps.length - 1].id;
+  }
+  function edgeKey(from, to) {
+    return `${from.length}:${from}${to.length}:${to}`;
+  }
 
   // @insimul/core/src/feature-modules/genre-bundles.ts
   var ALL_MODULES = [
@@ -10910,6 +12200,6566 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function getDefaultModulesForGenre(genreId) {
     return GENRE_BUNDLES[genreId]?.defaultModules ?? [];
   }
+
+  // @insimul/core/src/ai/action-predicates.ts
+  var AI_ACTION_SELECTION_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Game-AI substrate \u2014 candidate actions and the legality gate
+% packages/core/docs/game-ai-substrate.md \xA74
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 The action block (AUTHORED \u2014 prolog/action-converter.ts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% action(ActionId, Name, Type, EnergyCost) \u2014 the action itself.
+% action_requires_target(ActionId) \u2014 it must be aimed at something.
+% action_target_type(ActionId, Kind) \u2014 at something of this kind.
+% action_prerequisite(ActionId, Goal) \u2014 the feasibility goals the converter
+%   folds into can_perform/2 (targetless) or can_perform/3 (targeted). This pack
+%   never re-evaluates a stored Goal term: its variables are fresh on retrieval
+%   and there is no portable way to bind Actor/Target by name, which is exactly
+%   why the converter generates a RULE whose head does the binding.
+% action_appeal(ActionId, Motive, 0..100) \u2014 how strongly the action serves a
+%   motive. Authored: "brawling serves anger, not hunger" is world design.
+% forbids(RuleId, Agent, ActionId, Target) \u2014 the legality gate's ONLY input.
+%   Content defines facts or rules for it; US-3's IRuleEnforcer composes social
+%   mores, faction law and taboo into it. A creator changes what an NPC may do
+%   by changing content, never by changing core.
+:- dynamic(action/4).
+:- dynamic(action_requires_target/1).
+:- dynamic(action_target_type/2).
+:- dynamic(action_prerequisite/2).
+:- dynamic(can_perform/2).
+:- dynamic(can_perform/3).
+:- dynamic(action_appeal/3).
+:- dynamic(forbids/4).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% target_kind(Target, Kind) \u2014 what exists to aim at right now, and what it is.
+%   Runtime, not authored: a spawned NPC and a dropped sword are a playthrough's,
+%   not a template's.
+% agent_motive(Agent, Motive, 0..100) \u2014 how strongly the agent wants that thing
+%   at this tick. Drives move; that is the point of them.
+% target_appeal(Agent, Target, -100..100) \u2014 how much more, or less, this agent
+%   wants THAT target: a grudge, a debt, a bond, a mark it has been watching.
+%   Without it every target of an action scores alike and the layer cannot tell
+%   "hit the guard" from "hit the priest", which is most of what a decision is.
+% action_bias(Agent, ActionId, -100..100) \u2014 a nudge from outside the KB: the
+%   blackboard's commitment to last tick's plan, or a local SLM's proposal. An
+%   ADVISOR's slot \u2014 it moves a score and can never make a forbidden action
+%   permissible, because it is not read by the gate below at all.
+:- dynamic(target_kind/2).
+:- dynamic(agent_motive/3).
+:- dynamic(target_appeal/3).
+:- dynamic(action_bias/3).
+
+% \u2500\u2500 Candidate enumeration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% What this agent could do: every action, aimed at every target it admits, that
+% the agent is capable of right now. The roster is the CALLER's \u2014 core hands the
+% agent in \u2014 so A is required to be bound; enumerating agents from the KB here
+% would make the answer depend on what the KB happens to hold.
+candidate_action(A, Act, T) :-
+  nonvar(A),
+  action(Act, _, _, _),
+  action_target_choice(Act, T),
+  feasible(A, Act, T).
+
+% A targetless action's target is the atom \`none\`, not an unbound variable: a
+% caller enumerating solutions must never receive a free variable, and \`none\`
+% is a value four engines spell the same way.
+action_target_choice(Act, T) :-
+  action_requires_target(Act),
+  action_target_type(Act, Kind),
+  target_kind(T, Kind).
+action_target_choice(Act, none) :-
+  \\+ action_requires_target(Act).
+
+% CAPABILITY, which is not permission. An action that declares no prerequisite
+% is unconstrained; one that does is exactly as feasible as the action block's
+% own can_perform rule says.
+feasible(_, Act, _) :-
+  \\+ action_prerequisite(Act, _).
+feasible(A, Act, T) :-
+  action_prerequisite(Act, _),
+  prerequisites_hold(A, Act, T).
+
+% The three clauses are mutually exclusive, so a candidate is never enumerated
+% twice: targetless goes to can_perform/2, targeted to can_perform/3, and a
+% targeted action whose content only wrote the targetless rule falls back to it.
+prerequisites_hold(A, Act, none) :-
+  can_perform(A, Act).
+prerequisites_hold(A, Act, T) :-
+  T \\== none,
+  can_perform(A, Act, T).
+prerequisites_hold(A, Act, T) :-
+  T \\== none,
+  \\+ can_perform(A, Act, T),
+  can_perform(A, Act).
+
+% \u2500\u2500 The legality gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% May the agent do it? A forbidden action is not a penalised one \u2014 it is not a
+% choice. The utility layer scores it and then cannot pick it.
+permissible(A, Act, T) :-
+  candidate_action(A, Act, T),
+  \\+ forbidden(A, Act, T).
+
+forbidden(A, Act, T) :-
+  forbids(_, A, Act, T).
+
+% Which rule forbade it \u2014 the reason the decision carries, so a refusal is
+% legible ("faction law", "hearth taboo") rather than a silent absence.
+forbidden_by(A, Act, T, Rule) :-
+  forbids(Rule, A, Act, T).
+
+% \u2500\u2500 Scoring inputs, projected as scalars \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% A query binding collapses a compound term to its functor (see
+% prolog/wasm-engine.ts), so every value the selection layer reads is projected
+% through a rule that yields an atom or a number. Never bind to action/4 itself.
+
+action_cost(Act, Cost) :-
+  action(Act, _, _, Cost).
+
+% One row of the utility sum: this agent's drive for a motive, and how far this
+% action serves it. Joined here rather than in TypeScript so the join is the
+% KB's answer, and so a native engine reads one predicate instead of two.
+motive_appeal(A, Act, Motive, Drive, Appeal) :-
+  agent_motive(A, Motive, Drive),
+  action_appeal(Act, Motive, Appeal).
+`;
+  var AI_ACTION_RUNTIME_PREDICATES = [
+    "target_kind/2",
+    "agent_motive/3",
+    "target_appeal/3",
+    "action_bias/3"
+  ];
+
+  // @insimul/core/src/ai/enforcement-predicates.ts
+  var AI_ENFORCEMENT_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Game-AI substrate \u2014 rule enforcement (COMPOSITION pack)
+% packages/core/docs/game-ai-substrate.md \xA76
+% Requires, in this order: identity/identity-predicates.ts (id_local/2),
+%   ai/perception-predicates.ts (witness/2), ai/action-predicates.ts (the
+%   :- dynamic(forbids/4) declaration this pack writes clauses for).
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 The rule block (AUTHORED \u2014 prolog/rule-converter.ts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% rule_active(RuleId) \u2014 the rule is in force. A disabled more is not a deleted
+%   one: content keeps it and stops declaring it active.
+% rule_category(RuleId, Category) \u2014 social, faction, legal, taboo, \u2026 The atom
+%   is the WORLD's; core enumerates no list of moral categories, for the same
+%   reason it enumerates no list of damage types.
+% rule_applies(RuleId, Actor, Target) \u2014 the rule block's own conditions, as the
+%   converter generates them. An unconditional more is authored as the fact
+%   rule_applies(RuleId, _, _), which is how "murder is always wrong" is spelled.
+:- dynamic(rule_active/1).
+:- dynamic(rule_category/2).
+:- dynamic(rule_applies/3).
+
+% \u2500\u2500 The norm vocabulary this pack adds (AUTHORED) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% rule_forbids_action(RuleId, ActionId) \u2014 the link the rule block has no place
+%   for: which action of the action block this rule prohibits. This is the ONE
+%   predicate that turns an editor rule into a legality gate, and it is content.
+% faction_law(RuleId, FactionId) \u2014 the rule is that faction's law and binds its
+%   members only. Absent = a norm binding on everyone (a social more, a taboo).
+% faction_law_protects(RuleId, hostile|neutral|allied) \u2014 a law that protects a
+%   CLASS of target rather than naming conditions: "do not raise a hand against
+%   an ally" is a stance, not a when-clause, and authoring it as one would mean
+%   re-authoring the law every time the diplomatic map moves.
+% norm_truth(RuleId, Predicate, Object) \u2014 what a WITNESSED violation makes true
+%   of its actor. The consequence is a claim the rest of the simulation reads
+%   like any other truth, which is what "legible to the simulation" means.
+% norm_reputation(RuleId, FactionId, Delta) \u2014 the reputation with FactionId that
+%   a witnessed violation costs. A negative Delta is the usual authoring; a
+%   positive one is a world where the thieves' guild approves.
+:- dynamic(rule_forbids_action/2).
+:- dynamic(faction_law/2).
+:- dynamic(faction_law_protects/2).
+:- dynamic(norm_truth/3).
+:- dynamic(norm_reputation/3).
+
+% \u2500\u2500 The combat block's faction facts (AUTHORED, adopted not re-minted) \u2500\u2500\u2500\u2500
+% faction(EntityId, FactionId) and faction_stance(A, B, hostile|neutral|allied)
+% are docs/mechanic-predicates.md \xA74's, unchanged. Declared here so this pack
+% loads standalone-ish; never redefined.
+:- dynamic(faction/2).
+:- dynamic(faction_stance/3).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% act(EventId, Actor, ActionId, Target) \u2014 an act that HAPPENED this tick. The
+%   EventId is the PERCEPT id of the same event (ai/perception.ts), not a second
+%   identifier: witnessing is then perception's answer rather than a parallel
+%   ledger, and an act nobody published as a percept is an act nobody could have
+%   seen. Target is the atom \`none\` for a targetless action, matching
+%   action_target_choice/2 in the decision pack.
+% violation_record(EventId, RuleId, Actor, Witness) \u2014 the durable memory of a
+%   witnessed violation, written by enforceActs/2. A percept lasts a tick; the
+%   fact that the guard saw Renaud take the ledger has to outlive it, or a
+%   consequence could only ever be immediate.
+:- dynamic(act/4).
+:- dynamic(violation_record/4).
+
+% \u2500\u2500 Norms: the rule block, read as prohibitions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A NORM is an active rule that prohibits an action. Its KIND is the rule's own
+% category, so "which body of rule refused this" is answerable without core
+% holding an opinion about what bodies of rule exist.
+norm(Rule, Kind) :-
+  rule_active(Rule),
+  rule_forbids_action(Rule, _),
+  norm_kind(Rule, Kind).
+
+norm_kind(Rule, Kind) :- rule_category(Rule, Kind).
+norm_kind(Rule, unclassified) :- rule_active(Rule), \\+ rule_category(Rule, _).
+
+% A norm is binding on EVERYONE unless something scoped it. faction_law/2 is one
+% scope; geo/region-predicates.ts adds a second (jurisdiction_law/2 \u2014 a law of
+% the ground you stand on rather than of the house you belong to). So the
+% exclusion is a predicate instead of a lengthening list of \\+ goals in the
+% universal clause below, and it is declared :- dynamic so a pack consulted LATER
+% can add a clause for it \u2014 the same extension seam this pack itself reaches
+% forbids/4 through. A scope that forgot to register here would make its norm
+% bind the whole world, which is why this is one predicate and not a convention.
+:- dynamic(scoped_norm/1).
+scoped_norm(Rule) :- faction_law(Rule, _).
+
+% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% forbids/4 is the ONLY thing US-2's permissible/3 reads. Everything above this
+% line exists to define these three clauses, and everything below reads them.
+
+% A norm binding on everyone, whose own conditions hold for this actor and
+% target. Most social mores and every taboo are this clause.
+forbids(Rule, A, Act, T) :-
+  norm(Rule, _),
+  \\+ scoped_norm(Rule),
+  rule_forbids_action(Rule, Act),
+  rule_applies(Rule, A, T).
+
+% Faction law, with its own conditions: binding on the faction's members, and
+% only on them. An outsider is not bound by a law they are not under \u2014 that is
+% the difference between a law and a more, and collapsing the two would make
+% every faction's code universal.
+forbids(Rule, A, Act, T) :-
+  norm(Rule, _),
+  faction_law(Rule, F),
+  faction(A, F),
+  rule_forbids_action(Rule, Act),
+  rule_applies(Rule, A, T).
+
+% Faction law by stance: forbidden because of who the TARGET is to the actor's
+% faction. Reads the diplomatic map at query time, so an alliance signed this
+% session changes what is permitted without re-authoring the law.
+forbids(Rule, A, Act, T) :-
+  norm(Rule, _),
+  faction_law(Rule, F),
+  faction(A, F),
+  rule_forbids_action(Rule, Act),
+  faction_law_protects(Rule, Stance),
+  faction(T, G),
+  faction_stance(F, G, Stance).
+
+% \u2500\u2500 Violations: a norm broken by an act that actually happened \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The gate refuses an action BEFORE it is taken; a violation is what a broken
+% norm looks like AFTER one was. Both read the same forbids/4, so an NPC that
+% was gated and a player who was not are judged by one body of rule.
+violation(E, Rule, Actor, Act, T) :-
+  act(E, Actor, Act, T),
+  forbids(Rule, Actor, Act, T).
+
+% The same question with every column projected to an atom \u2014 the form a caller
+% binds, since a query binding collapses a compound to its functor. The actor is
+% the only column that can be one; Act and T are already atoms of the action
+% block.
+violation_of(E, Rule, Actor, Act, T) :-
+  violation(E, Rule, Subject, Act, T),
+  agent_atom(Subject, Actor).
+
+% \u2500\u2500 Witnessing: the gate on social consequence \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Who saw a violation. witness/2 already excludes the actor from witnessing
+% their own act, so a crime is never self-reported.
+witnessed_violation(E, Rule, W) :-
+  violation(E, Rule, _, _, _),
+  witness(Agent, E),
+  agent_atom(Agent, W).
+
+% Nobody saw it. A violation with no witness has NO social consequence, which is
+% what makes stealth worth anything \u2014 and note it is still a VIOLATION, so a
+% world that wants a private guilt or a divine observer has a predicate to hang
+% it on rather than needing core to relax the gate.
+secret_violation(E, Rule) :-
+  violation(E, Rule, _, _, _),
+  \\+ witness(_, E).
+
+% \u2500\u2500 Consequences: structured, never a boolean \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% What a witnessed violation makes TRUE of its actor. The enforcement layer's
+% output is a fact the rest of the simulation reads like any other, not a
+% refusal: a reaction can be authored against claim/4 with no knowledge that an
+% enforcer produced it.
+enforced_truth(E, Rule, Actor, P, O) :-
+  violation(E, Rule, Subject, _, _),
+  witness(_, E),
+  norm_truth(Rule, P, O),
+  agent_atom(Subject, Actor).
+
+% What it costs. reputation_change/3 (prolog/helper-predicates.ts) is the
+% existing standing mechanism and reputation/3 already sums it; enforcement
+% contributes a row rather than minting a second scale.
+enforced_reputation(E, Rule, Actor, Faction, Delta) :-
+  violation(E, Rule, Subject, _, _),
+  witness(_, E),
+  norm_reputation(Rule, Faction, Delta),
+  agent_atom(Subject, Actor).
+
+% \u2500\u2500 Scalar projection \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% A query binding collapses a compound term to its functor (prolog/wasm-engine.ts),
+% so every column this pack yields to a caller must be an atom. Content spells an
+% agent either way \u2014 a legacy id atom, or the KINP id/3 term ai/perception.ts
+% emits \u2014 and both are projected here, in the pack, so a native engine reads one
+% rule instead of re-deriving the mapping.
+%
+% An id/3 term projects to its CURIE, because the CURIE is what the rest of the
+% substrate keys an agent by: agentRefKey() in ai/action-selection.ts, the
+% blackboard's slot key, and a perception's agent column are all the same string.
+% curie/2 is a ground fact identity-facts.ts emits per identifier, so this is a
+% lookup and not string surgery. A KB carrying no identity bridge falls back to
+% the local id \u2014 a degraded answer rather than no answer, since a witness core
+% cannot name is a witness the world cannot react to.
+agent_atom(A, A) :- atom(A).
+agent_atom(Id, Curie) :- nonvar(Id), \\+ atom(Id), curie(Id, Curie).
+agent_atom(Id, Local) :- nonvar(Id), \\+ atom(Id), \\+ curie(Id, _), id_local(Id, Local).
+`;
+  var AI_ENFORCEMENT_RUNTIME_PREDICATES = [
+    "act/4",
+    "violation_record/4"
+  ];
+
+  // @insimul/core/src/ai/perception-predicates.ts
+  var AI_PERCEPTION_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Game-AI substrate \u2014 perception provenance
+% packages/core/docs/game-ai-substrate.md \xA72
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% agent_belief_world(Agent, World) \u2014 the world an agent's beliefs are claimed
+%   at. Emitted by beliefWorldFacts/2; one per agent that can believe anything.
+% percept(PerceptId, Subject, Predicate, Object) \u2014 an observable published this
+%   tick: the SPO triple an observer would learn from perceiving it.
+% percept_channel(PerceptId, sight|hearing|smell|touch) \u2014 the sense it presents
+%   on. percept_actor(PerceptId, Actor) \u2014 who is responsible, when the percept
+%   is an act; that is the hook a witnessing rule hangs on.
+% perceived(Agent, PerceptId, Channel, clear|partial) \u2014 core's decision that
+%   this agent perceived it, and how well. Written by perceive/1, never by hand.
+:- dynamic(agent_belief_world/2).
+:- dynamic(percept/4).
+:- dynamic(percept_channel/2).
+:- dynamic(percept_actor/2).
+:- dynamic(perceived/4).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% "Did this agent perceive it at all?" \u2014 the question most rules ask, written
+% over perceived/4 so a new fidelity band tightens nothing.
+perceived(A, E) :- perceived(A, E, _, _).
+
+perceived_clearly(A, E) :- perceived(A, E, _, clear).
+
+% Through which sense. Distinct from the fidelity so "the guard HEARD something"
+% and "the guard saw it clearly" are different answers.
+perceived_via(A, E, Channel) :- perceived(A, E, Channel, _).
+
+% A witness is someone OTHER than the actor who perceived the act. The actor
+% perceiving their own act is not a witness to it \u2014 otherwise every crime is
+% self-reported and nothing is ever secret.
+witness(A, E) :-
+  perceived(A, E, _, _),
+  percept_actor(E, Actor),
+  A \\== Actor.
+
+% Nobody saw it. This is the predicate that makes stealth mean something: an
+% enforcement rule that conjoins a violation with witness/2 has no consequence
+% to produce when this holds.
+unwitnessed(E) :- percept_actor(E, _), \\+ witness(_, E).
+
+% The triple an agent would have learned, restricted to what it actually
+% perceived. The BELIEF it produces is claimed at the agent's belief world \u2014
+% see the bridge pack \u2014 this is only the perceived content.
+perceived_content(A, S, P, O) :-
+  perceived(A, E, _, _),
+  percept(E, S, P, O).
+`;
+  var AI_PERCEPTION_RUNTIME_PREDICATES = [
+    "agent_belief_world/2",
+    "percept/4",
+    "percept_channel/2",
+    "percept_actor/2",
+    "perceived/4"
+  ];
+  var AI_BELIEF_BRIDGE_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Game-AI substrate \u2014 belief as a world (composition pack)
+% packages/core/docs/game-ai-substrate.md \xA71
+% Requires: identity/world-predicates.ts (holds/4) + ai/perception-predicates.ts
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% What the agent holds true, reasoning in its own world. A belief world is a
+% ROOT world, so this returns what the agent has been told or has perceived \u2014
+% never the world's truths by default.
+believes(A, S, P, O) :-
+  agent_belief_world(A, W),
+  holds(S, P, O, '@world'(W)).
+
+% The agent has no belief about (S, P) at all. Ignorance, as distinct from
+% believing something false. A must be bound.
+unaware_of(A, S, P) :-
+  agent_belief_world(A, _),
+  \\+ believes(A, S, P, _).
+
+% The agent believes something the world does not: the predicate stealth,
+% deception and every "he thinks the ledger is still in the drawer" plot depend
+% on. Truth is read at the world the caller names, so "mistaken about canon" and
+% "mistaken about this playthrough" are different questions.
+mistaken(A, TruthWorld, S, P, Believed, Actual) :-
+  believes(A, S, P, Believed),
+  holds(S, P, Actual, '@world'(TruthWorld)),
+  Believed \\== Actual.
+
+% True in the world, and this agent does not know it.
+ignorant_of(A, TruthWorld, S, P, O) :-
+  holds(S, P, O, '@world'(TruthWorld)),
+  agent_belief_world(A, _),
+  \\+ believes(A, S, P, O).
+`;
+
+  // @insimul/core/src/ai/planning-predicates.ts
+  var AI_PLANNING_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Game-AI substrate \u2014 goals, plan steps and the planning frontier
+% packages/core/docs/game-ai-substrate.md \xA77
+%
+% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack reads
+% permissible/3, forbidden/3 and action_target_choice/2, which that pack owns.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Goals (AUTHORED \u2014 world content) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% goal(GoalId, Name) \u2014 a goal this world knows about. Authored, because what an
+%   NPC may want is world design: "keep the shop stocked", "get home by dark".
+% goal_requires(GoalId, Condition) \u2014 the conditions that must hold for the goal
+%   to be met. A goal with no requirement is met the moment it is adopted, which
+%   is a legitimate way to author a goal that is only a label.
+% action_achieves(ActionId, Condition) \u2014 what taking the action makes true. The
+%   link from the action block to the condition vocabulary, and the reason a plan
+%   can be built at all.
+% action_needs(ActionId, Condition) \u2014 what must be true BEFORE the action can be
+%   taken, in the same vocabulary. Deliberately NOT action_prerequisite/2: a
+%   prerequisite is arbitrary world state a plan cannot bring about, while a
+%   condition is exactly the thing another step can achieve.
+:- dynamic(goal/2).
+:- dynamic(goal_requires/2).
+:- dynamic(action_achieves/2).
+:- dynamic(action_needs/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% agent_goal(Agent, GoalId, Priority 0..100) \u2014 what this agent is pursuing now.
+%   Runtime: an NPC adopts and drops goals as the world moves, and which goal it
+%   holds at a tick belongs in the save file, never on a world template.
+% condition_met(Agent, Condition) \u2014 what is already true for it. Agent-relative
+%   because most conditions are ("has the key", "is at the forge"); a world with
+%   a global condition authors the rule condition_met(_, door_open) :- ... over
+%   its own state, which is the intended escape hatch and the reason nothing here
+%   assumes this predicate is a plain fact.
+:- dynamic(agent_goal/3).
+:- dynamic(condition_met/2).
+
+% \u2500\u2500 Goals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The goals this agent holds. The roster is the CALLER's, exactly as in the
+% decision pack: an unbound agent enumerates nothing, so "who is planning" never
+% depends on which facts happened to load.
+pursuing(A, G, P) :-
+  nonvar(A),
+  agent_goal(A, G, P),
+  goal(G, _).
+
+% What the goal still wants \u2014 the planning frontier, one condition per solution.
+goal_unmet(A, G, C) :-
+  goal_requires(G, C),
+  \\+ condition_met(A, C).
+
+% A goal with nothing unmet. Checked against the goal block so a typo'd goal id
+% is unsatisfied rather than vacuously satisfied.
+goal_satisfied(A, G) :-
+  goal(G, _),
+  \\+ goal_unmet(A, G, _).
+
+% \u2500\u2500 Steps \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A step the agent can take THIS TICK: it achieves the condition, the decision
+% layer's gate both enumerates it and permits it, and nothing the PLAN can see
+% blocks it. The only kind of step a plan may start with, because a plan whose
+% first step cannot be taken is a plan that never moves.
+%
+% step_ready/2 is not redundant with the gate. permissible/3 goes through
+% can_perform/2,3 \u2014 the action block's own feasibility \u2014 which knows nothing
+% about the condition vocabulary: an action with no action_prerequisite/2 is
+% feasible by default and would otherwise be reported takeable while the plan
+% still owed it a bucket.
+plan_step(A, C, Act, T) :-
+  action_achieves(Act, C),
+  permissible(A, Act, T),
+  step_ready(A, Act).
+
+% A step the plan may REACH: it achieves the condition and is not forbidden, but
+% its feasibility is left to the tick it actually runs on. Without this, chaining
+% is impossible \u2014 "open the door" is not feasible until "take the key" has run,
+% so a planner that only saw plan_step/4 could never plan past length one.
+%
+% The gate is applied here too, and that is the point: a forbidden action is not
+% a candidate at any depth of any plan.
+projected_step(A, C, Act, T) :-
+  action_achieves(Act, C),
+  action_target_choice(Act, T),
+  \\+ forbidden(A, Act, T).
+
+% What a step still needs before it can be taken. The planner's chaining edge:
+% every solution here is a sub-goal an earlier step has to achieve.
+step_blocked(A, Act, C) :-
+  action_needs(Act, C),
+  \\+ condition_met(A, C).
+
+% A step nothing blocks. Act is required to be bound: an unbound action would ask
+% "is there an action nothing blocks", which is a different question and one whose
+% answer depends on what the KB happens to hold.
+step_ready(A, Act) :-
+  nonvar(Act),
+  \\+ step_blocked(A, Act, _).
+
+% One row of the frontier, joined: an unmet condition of the goal and a step that
+% would achieve it. The planner reads this to seed its search and then bounds the
+% search itself \u2014 see ./planner, and \xA77 for why the SEARCH is TypeScript's while
+% the truth and the permission stay the KB's.
+goal_step(A, G, Act, T, C) :-
+  goal_unmet(A, G, C),
+  plan_step(A, C, Act, T).
+`;
+  var AI_PLANNING_RUNTIME_PREDICATES = [
+    "agent_goal/3",
+    "condition_met/2"
+  ];
+
+  // @insimul/core/src/ai/substrate-pack.ts
+  var AI_SUBSTRATE_AREA = "agentAi";
+  var AI_SUBSTRATE_PACK_TEXTS = [
+    AI_PERCEPTION_PREDICATES_PROLOG,
+    AI_BELIEF_BRIDGE_PROLOG,
+    AI_ACTION_SELECTION_PROLOG,
+    AI_ENFORCEMENT_PROLOG,
+    AI_PLANNING_PROLOG
+  ];
+  var AI_SUBSTRATE_PROLOG = AI_SUBSTRATE_PACK_TEXTS.join("\n");
+  var AI_SUBSTRATE_RUNTIME_PREDICATES = Array.from(
+    /* @__PURE__ */ new Set([
+      ...AI_PERCEPTION_RUNTIME_PREDICATES,
+      ...AI_ACTION_RUNTIME_PREDICATES,
+      ...AI_ENFORCEMENT_RUNTIME_PREDICATES,
+      ...AI_PLANNING_RUNTIME_PREDICATES
+    ])
+  );
+  var AI_SUBSTRATE_PACK = Object.freeze({
+    area: AI_SUBSTRATE_AREA,
+    prolog: AI_SUBSTRATE_PROLOG,
+    runtimePredicates: AI_SUBSTRATE_RUNTIME_PREDICATES
+  });
+  var AI_PREDICATE_PACKS = Object.freeze([
+    AI_SUBSTRATE_PACK
+  ]);
+
+  // @insimul/core/src/business/business-predicates.ts
+  var BUSINESS_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Business lifecycle \u2014 what a trade costs to open, what a day of it costs to
+% run, what it brings in, and the day the doors do not open again
+% packages/core/docs/business-lifecycle.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER prolog/mechanics/equipment-predicates.ts:
+% this pack reads business_owner/2 and vendor/2 and defines clauses for
+% neither. It declares them dynamic so it loads alone, exactly as the volition
+% pack declares the substrate's facts.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% trade_kind(Type) \u2014 a kind of business this world knows how to open. The atom
+%   business_type/2 already names; declaring it is what turns a generated
+%   business into one with a price on its door.
+% trade_capital(Type, Coin) \u2014 what founding one takes out of the founder's
+%   purse, and what the till therefore opens holding.
+% trade_upkeep(Type, Coin) \u2014 what a day of being open costs before a single
+%   wage: rent, fuel, spoilage. A trade that authored none costs nothing to
+%   keep, which is the correct answer for a stall.
+% trade_post(Type, Role) \u2014 a post this kind of business hires for. More than
+%   one holder of a role is allowed: two bakers is two employed_at/3 facts,
+%   never a seat count, because a seat count is a number no rule could read
+%   off the world.
+% post_wage(Role, Coin) \u2014 the day's wage of a post.
+% post_yield(Role, Coin) \u2014 what a day of that post brings the till. It is the
+%   POST that earns, not the business, which is what makes an empty shop earn
+%   nothing without a rule saying so.
+% ruin_grace(Days) \u2014 how many consecutive days a business may fail to cover
+%   its own day before the doors stay shut. The world's patience, authored:
+%   a guild town carries its own and a frontier one does not.
+:- dynamic(trade_kind/1).
+:- dynamic(trade_capital/2).
+:- dynamic(trade_upkeep/2).
+:- dynamic(trade_post/2).
+:- dynamic(post_wage/2).
+:- dynamic(post_yield/2).
+:- dynamic(ruin_grace/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% business_capital(B, Coin) \u2014 what is in the till. THE ledger, and the fact the
+%   whole module turns on: v1 had no such number, so a business could not be
+%   robbed, subsidised, inherited or run into the ground.
+% business_arrears(B, Days) \u2014 consecutive days it could not cover its own
+%   outgoings. Reset by any day it could, so a bad week is survivable and a bad
+%   season is not.
+:- dynamic(business_capital/2).
+:- dynamic(business_arrears/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% The business block of prolog/predicate-schema.ts owns the first seven,
+% prolog/tott-predicates.ts owns employed_at/3, the gameplay-state block owns
+% gold/2, gameplay-predicates.ts owns day_number/1, and the trade half of
+% prolog/mechanics/equipment-predicates.ts owns vendor/2.
+:- dynamic(business/1).
+:- dynamic(business_type/2).
+:- dynamic(business_owner/2).
+:- dynamic(business_of_settlement/2).
+:- dynamic(business_founded/2).
+:- dynamic(business_closed/2).
+:- dynamic(business_out_of_business/1).
+:- dynamic(employed_at/3).
+:- dynamic(gold/2).
+:- dynamic(day_number/1).
+:- dynamic(vendor/2).
+
+% \u2500\u2500 Adding up \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The pack's own sum, for equipment_sum/2's reason: the shared engine has no
+% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
+% a library) and sum_list/2 is a static builtin it will not let a program
+% define. See docs/tau-wasm-parity.md D-1.
+business_sum([], 0).
+business_sum([X | T], S) :-
+  business_sum(T, S0),
+  S is S0 + X.
+
+% \u2500\u2500 Open, or not \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A business that has not shut. business_out_of_business/1 is the generator's
+% own flag, so a world that arrives already carrying failed shops is read the
+% same way as one that fails them during play.
+business_trading(B) :-
+  business(B),
+  \\+ business_out_of_business(B).
+
+% \u2500\u2500 Employment \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+business_staff(B, Who, Role) :-
+  employed_at(Who, B, Role).
+
+business_employs(B, Who) :-
+  employed_at(Who, B, _).
+
+% A post the trade authorises and nobody holds. What "hiring" means, said as a
+% fact about the world rather than as an event somebody has to catch.
+business_post_open(B, Role) :-
+  business_trading(B),
+  business_type(B, T),
+  trade_post(T, Role),
+  \\+ employed_at(_, B, Role).
+
+% \u2500\u2500 The day's books \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% What the doors cost to keep open, before a wage. A trade the world priced
+% nothing for costs nothing, and that is an answer rather than a failure \u2014
+% the same stance stock_level/3 takes about a bare shelf.
+business_upkeep(B, Cost) :-
+  nonvar(B),
+  business_type(B, T),
+  trade_upkeep(T, Cost),
+  !.
+business_upkeep(B, 0) :-
+  nonvar(B),
+  business(B).
+
+% Every wage this business owes for one day.
+business_wage_bill(B, Total) :-
+  business(B),
+  findall(W, (employed_at(_, B, Role), post_wage(Role, W)), Ws),
+  business_sum(Ws, Total).
+
+% What a day of work brings the till. It is the sum over the POSTS that are
+% filled, so a shop whose staff have all left earns nothing without a rule
+% anywhere saying that an empty shop earns nothing.
+business_yield(B, Total) :-
+  business(B),
+  findall(Y, (employed_at(_, B, Role), post_yield(Role, Y)), Ys),
+  business_sum(Ys, Total).
+
+% Upkeep plus wages: the number the till has to cover to open tomorrow.
+business_outgoings(B, Total) :-
+  business_upkeep(B, Upkeep),
+  business_wage_bill(B, Wages),
+  Total is Upkeep + Wages.
+
+% What the day made. Negative is an ordinary answer and the interesting one.
+business_profit(B, Profit) :-
+  business_yield(B, In),
+  business_outgoings(B, Out),
+  Profit is In - Out.
+
+% Can it pay for the day it is about to have? Solvency is about the TILL
+% against the outgoings, not about the profit: a shop can be losing money for a
+% month and still be solvent, which is exactly how a business dies slowly.
+business_solvent(B) :-
+  business_capital(B, C),
+  business_outgoings(B, Out),
+  C >= Out.
+
+% What the owner draws when the day made something. A day that lost money pays
+% its proprietor nothing rather than paying them a negative wage.
+business_draw(B, Owner, Profit) :-
+  business_owner(B, Owner),
+  business_profit(B, Profit),
+  Profit > 0.
+
+% \u2500\u2500 Founding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% May this person open one of those? The founder must be BOUND, exactly as
+% candidate_action/3 and volition_proposal/4 require: an unbound founder would
+% enumerate whoever the KB happened to hold.
+%
+% It asks about money and about nothing else. Whether founding is ALLOWED \u2014 a
+% guild that admits no outsiders, a jurisdiction that licenses trades \u2014 is one
+% more clause of forbids/4, so permissible/3 refuses an unlicensed opening with
+% no line added here (docs/business-lifecycle.md \xA72).
+can_found_business(Founder, Type) :-
+  nonvar(Founder),
+  trade_kind(Type),
+  trade_capital(Type, Cap),
+  gold(Founder, G),
+  G >= Cap.
+
+% \u2500\u2500 Hiring \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A post it authorises and a till that covers a day of it. A business that
+% cannot pay tomorrow's wage does not take somebody on today.
+can_hire(B, Role) :-
+  business_trading(B),
+  business_type(B, T),
+  trade_post(T, Role),
+  post_wage(Role, W),
+  business_capital(B, C),
+  C >= W.
+
+% \u2500\u2500 Failing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Trading, and unable to cover the day it is having. One bad day, not a verdict.
+business_failing(B) :-
+  business_trading(B),
+  \\+ business_solvent(B).
+
+% The verdict: as many consecutive days in arrears as the world allows. A world
+% that authored no ruin_grace/1 never ruins anybody, which is the correct answer
+% for a world whose shops are scenery.
+business_ruined(B) :-
+  business_trading(B),
+  ruin_grace(G),
+  business_arrears(B, D),
+  D >= G.
+
+% \u2500\u2500 The join to trade \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The shop a business sells through \u2014 vendor/2 read in the direction a business
+% asks it. This is the ONE clause connecting this pack to the economy, and it is
+% a lookup rather than a rule, because what is on the shelf, what it costs and
+% whether the sale happens are all answered already
+% (prolog/mechanics/equipment-predicates.ts, src/items/economy.ts).
+business_shop(B, V) :-
+  vendor(V, B).
+`;
+  var BUSINESS_AREA = "business";
+  var BUSINESS_AUTHORED_PREDICATES = Object.freeze([
+    "trade_kind/1",
+    "trade_capital/2",
+    "trade_upkeep/2",
+    "trade_post/2",
+    "post_wage/2",
+    "post_yield/2",
+    "ruin_grace/1"
+  ]);
+  var BUSINESS_RUNTIME_PREDICATES = Object.freeze([
+    "business_capital/2",
+    "business_arrears/2"
+  ]);
+  var BUSINESS_PACK = Object.freeze({
+    area: BUSINESS_AREA,
+    prolog: BUSINESS_PREDICATES_PROLOG,
+    runtimePredicates: BUSINESS_RUNTIME_PREDICATES
+  });
+  var BUSINESS_PREDICATE_PACKS = Object.freeze([
+    BUSINESS_PACK
+  ]);
+
+  // @insimul/core/src/narrative/dialogue-predicates.ts
+  var DIALOGUE_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Dialogue goals \u2014 what was asked of a conversation, what counts as having
+% done it, and which quest step it discharges
+% packages/core/docs/dialogue-goals.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER prolog/helper-predicates.ts: this pack reads
+% quest_active/2, quest_objective/3 and conversational_action/4 and defines
+% clauses for none of them \u2014 it declares them dynamic so it loads alone,
+% exactly as the volition pack declares the substrate's facts. It adds NO
+% clause to objective_complete/3: the helper library already reads
+% conversational_action/4, and a second completion rule here would be a second
+% answer to a settled question.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% dialogue_goal(GoalId) \u2014 a thing this world asks of a conversation. The atom
+%   everything below is keyed by.
+% dialogue_goal_quest(GoalId, QuestId, ObjIndex) \u2014 the quest step it
+%   discharges, spelled as quest_objective/3's own key. A goal that names no
+%   quest step is authoring debris, never a quest of its own: dialogueIssues
+%   reports it, because a goal nothing asks for is a goal nothing can finish.
+% dialogue_goal_act(GoalId, Act) \u2014 the conversational_action/4 atom asserted
+%   when it is met. ADOPTED from the quest-objective vocabulary
+%   (introduce_self, ask_for_directions, order_food, haggle_price, \u2026), which
+%   is what makes a met goal legible to objective_complete/3 with no clause
+%   added anywhere.
+% dialogue_goal_npc(GoalId, NpcId) \u2014 the NPC it must be said to. NO fact at
+%   all means anybody will do, which is the right answer for "ask three
+%   people the way" \u2014 an absence rather than a wildcard atom, for
+%   desire_target_kind/2's reason.
+% dialogue_cue(GoalId, CueId, Weight) \u2014 one piece of evidence this goal
+%   accepts and what it is worth, as an integer. A cue is what a host
+%   OBSERVED \u2014 a keyword matched, a model's extraction, a dialogue-tree
+%   branch, a menu pick \u2014 never a verdict it reached.
+% dialogue_goal_threshold(GoalId, Need) \u2014 the integer total of cue weights the
+%   goal needs. Emitted for every goal by the layer that publishes the table,
+%   carrying the RESOLVED number rather than the raw authored one, for the
+%   reason post_wage/2 does: a rule that reads the bar and the layer that
+%   clears it have to agree.
+:- dynamic(dialogue_goal/1).
+:- dynamic(dialogue_goal_quest/3).
+:- dynamic(dialogue_goal_act/2).
+:- dynamic(dialogue_goal_npc/2).
+:- dynamic(dialogue_cue/3).
+:- dynamic(dialogue_goal_threshold/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% dialogue_cue_shown(Actor, GoalId, CueId) \u2014 this actor has produced that
+%   evidence for that goal. THE fact the module mints, and the only one: what
+%   was said toward a goal is exactly what a world template cannot carry and
+%   what v1 kept in a transcript array no rule could read.
+:- dynamic(dialogue_cue_shown/3).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% prolog/helper-predicates.ts owns quest_objective/3, conversational_action/4
+% and talked_to/3; prolog/gameplay-predicates.ts owns quest_active/2.
+:- dynamic(quest_active/2).
+:- dynamic(quest_objective/3).
+:- dynamic(conversational_action/4).
+:- dynamic(talked_to/3).
+
+% \u2500\u2500 Adding up \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The pack's own sum, for business_sum/2's reason: the shared engine has no
+% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
+% a library) and sum_list/2 is a static builtin it will not let a program
+% define. See docs/tau-wasm-parity.md D-1.
+dialogue_sum([], 0).
+dialogue_sum([X | T], S) :-
+  dialogue_sum(T, S0),
+  S is S0 + X.
+
+% \u2500\u2500 Who may be told \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The NPCs a goal may be satisfied by talking to. A goal that authored a
+% dialogue_goal_npc/2 is that NPC's; one that authored none is anybody's, and
+% the second clause says so by leaving the argument unbound rather than by
+% inventing an 'any' atom no world would author.
+dialogue_goal_addressee(G, Npc) :-
+  dialogue_goal_npc(G, Npc).
+dialogue_goal_addressee(G, _) :-
+  dialogue_goal(G),
+  \\+ dialogue_goal_npc(G, _).
+
+% \u2500\u2500 What has been said toward it \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The weight of the evidence on the record, for one BOUND actor. Unbound would
+% enumerate whoever the KB happened to hold, exactly as candidate_action/3 and
+% can_found_business/2 refuse to.
+%
+% The join is over dialogue_cue/3, so a cue shown for a goal that does not
+% accept it is worth nothing without a rule anywhere saying so \u2014 which is what
+% makes a host's evidence safe to take at face value.
+dialogue_goal_score(A, G, S) :-
+  nonvar(A),
+  dialogue_goal(G),
+  findall(W, (dialogue_cue_shown(A, G, C), dialogue_cue(G, C, W)), Ws),
+  dialogue_sum(Ws, S).
+
+% Met: enough of it. Threshold and score are integers, so two engines reading
+% the same transcript reach the same verdict rather than the same number to two
+% decimal places.
+dialogue_goal_met(A, G) :-
+  dialogue_goal_threshold(G, Need),
+  dialogue_goal_score(A, G, S),
+  S >= Need.
+
+% How much more is wanted. The "why not" a host shows, and an ordinary answer
+% rather than a failure \u2014 a goal already met simply has no solution here.
+dialogue_goal_short(A, G, Short) :-
+  dialogue_goal_threshold(G, Need),
+  dialogue_goal_score(A, G, S),
+  S < Need,
+  Short is Need - S.
+
+% \u2500\u2500 The quest step \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Already written down: the conversational_action/4 for this goal is on the
+% record against its own quest. This is the only place the module asks whether
+% something has HAPPENED, and it asks the quest vocabulary rather than a memory
+% of its own.
+dialogue_goal_discharged(A, G) :-
+  dialogue_goal_act(G, Act),
+  dialogue_goal_quest(G, Q, _),
+  conversational_action(A, _, Act, Q).
+
+% Live: the quest is running, the step it discharges exists, and it has not
+% been discharged already. A goal whose quest was never started is not open,
+% which is what stops one conversation from finishing a dozen quests at once \u2014
+% v1 sliced its candidate list to five to control an LLM bill instead.
+dialogue_goal_live(A, G) :-
+  dialogue_goal_quest(G, Q, Idx),
+  quest_active(A, Q),
+  quest_objective(Q, Idx, _),
+  \\+ dialogue_goal_discharged(A, G).
+
+% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% May what this actor says to that NPC count toward this goal? Actor bound,
+% for dialogue_goal_score/3's reason.
+%
+% It asks about the world and about nothing else. Whether the actor may SPEAK
+% to them at all \u2014 a curfew, an outlawry, a language they do not share \u2014 is one
+% more clause of forbids/4, so permissible/3 refuses a forbidden conversation
+% with no line added here (docs/dialogue-goals.md \xA72).
+can_advance_dialogue(A, G, Npc) :-
+  nonvar(A),
+  dialogue_goal(G),
+  dialogue_goal_addressee(G, Npc),
+  dialogue_goal_live(A, G).
+
+% Met, live, and not yet written down \u2014 the one thing the decision layer acts
+% on, and a rule rather than a stored flag for business_profit/2's reason: a
+% persisted dialogue_goal_pending(a, g) is a fact that contradicts the evidence
+% beside it after a reload.
+dialogue_goal_pending(A, G) :-
+  dialogue_goal_met(A, G),
+  dialogue_goal_live(A, G).
+`;
+  var DIALOGUE_AREA = "dialogue";
+  var DIALOGUE_AUTHORED_PREDICATES = Object.freeze([
+    "dialogue_goal/1",
+    "dialogue_goal_quest/3",
+    "dialogue_goal_act/2",
+    "dialogue_goal_npc/2",
+    "dialogue_cue/3",
+    "dialogue_goal_threshold/2"
+  ]);
+  var DIALOGUE_RUNTIME_PREDICATES = Object.freeze([
+    "dialogue_cue_shown/3"
+  ]);
+  var DIALOGUE_PACK = Object.freeze({
+    area: DIALOGUE_AREA,
+    prolog: DIALOGUE_PREDICATES_PROLOG,
+    runtimePredicates: DIALOGUE_RUNTIME_PREDICATES
+  });
+  var DIALOGUE_PREDICATE_PACKS = Object.freeze([
+    DIALOGUE_PACK
+  ]);
+
+  // @insimul/core/src/geo/region-predicates.ts
+  var GEO_REGION_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Regions and jurisdiction \u2014 where am I, and whose is it
+% packages/core/docs/geopolitical-layer.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts (which declares
+% :- dynamic(forbids/4)) and ai/enforcement-predicates.ts (whose norm/2 the
+% jurisdiction clause below calls).
+%
+% Every coordinate is an INTEGER on the geo grid (\xA74): world units multiplied
+% by GEO_GRID_SCALE and rounded once, at mint time, by geoUnit() in
+% geo/regions.ts. Nothing here rounds, and nothing here compares floats.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Extents (AUTHORED \u2014 projected from the World IR by geo/regions.ts) \u2500\u2500\u2500\u2500
+% region(Id) \u2014 this world knows where Id is. Id is the DOCUMENT's atom: a
+%   country, a state, a settlement, a terrain feature, a water body. There is no
+%   region id space, which is why a region needs no name, no world and no
+%   identifier of its own.
+% region_kind(Id, country|state|settlement|terrain|water) \u2014 which axis the
+%   extent belongs to. political_kind/1 and geographic_kind/1 below classify
+%   them; core enumerates these five because they are the five the World IR
+%   exports geometry for, not because a world may not have districts.
+% region_bounds(Id, MinX, MinZ, MaxX, MaxZ) \u2014 an axis-aligned extent, inclusive
+%   on all four edges. The World IR's BoundsIR.
+% region_disc(Id, CenterX, CenterZ, Radius) \u2014 a settlement's footprint, which is
+%   what SettlementIR actually carries (a position and a radius).
+% region_biome(Id, Biome) \u2014 the biome of the land this extent covers.
+% region_watershed(Id, WaterId) \u2014 the water body this extent drains to. A
+%   watershed is a RELATION to a water region, not a third geometry: the water
+%   body already has an extent of its own.
+% region_feature(Id, FeatureType) \u2014 a terrain feature's own type (mountain,
+%   ridge, canyon). Read by region_terrain/2 beside the terrain the state and
+%   settlement blocks already carry.
+:- dynamic(region/1).
+:- dynamic(region_kind/2).
+:- dynamic(region_bounds/5).
+:- dynamic(region_disc/4).
+:- dynamic(region_biome/2).
+:- dynamic(region_watershed/2).
+:- dynamic(region_feature/2).
+
+% place_position(Place, X, Z) \u2014 where a location atom is on the map. The bridge
+%   between at_location/2 (which carries a place, not a coordinate) and every
+%   rule below (which takes a point). AUTHORED: a lot, a landmark and a camp all
+%   have positions in the World IR.
+:- dynamic(place_position/3).
+
+% jurisdiction_law(RuleId, JurisdictionId) \u2014 AUTHORED. The rule is that
+%   jurisdiction's law and binds an act committed inside it. The territorial
+%   twin of faction_law/2: one binds by WHO you are, this one by WHERE you
+%   stand, and a world needs both to say that smuggling is legal across the
+%   border and heresy is not, whoever you are.
+:- dynamic(jurisdiction_law/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% The political blocks are prolog/predicate-schema.ts's country/state/settlement
+% entries, unchanged and never re-minted. at_location/2 is the world-state
+% predicate traversal writes. entity_id/2 and entity_curie/2 are the KINP bridge
+% identity-facts.ts emits. The three rule-block predicates belong to
+% prolog/rule-converter.ts and ai/enforcement-predicates.ts.
+:- dynamic(country/1).
+:- dynamic(state/1).
+:- dynamic(settlement/1).
+:- dynamic(state_of_country/2).
+:- dynamic(settlement_of_state/2).
+:- dynamic(settlement_of_country/2).
+:- dynamic(state_terrain/2).
+:- dynamic(settlement_terrain/2).
+:- dynamic(lot_of_settlement/2).
+:- dynamic(residence_of_settlement/2).
+:- dynamic(business_of_settlement/2).
+:- dynamic(at_location/2).
+:- dynamic(entity_id/2).
+:- dynamic(entity_curie/2).
+:- dynamic(rule_forbids_action/2).
+:- dynamic(rule_applies/3).
+:- dynamic(scoped_norm/1).
+
+% \u2500\u2500 The two axes \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% Which extents answer "whose is it" and which answer "what is it". A terrain
+% feature is never a jurisdiction and a country is never a biome, and keeping
+% the two lists here is what lets one containment test serve both questions.
+
+political_kind(country).
+political_kind(state).
+political_kind(settlement).
+
+geographic_kind(terrain).
+geographic_kind(water).
+
+% \u2500\u2500 Containment \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% Integer comparison, on the grid the facts were minted on. A point on a border
+% is INSIDE \u2014 inclusive on all four edges \u2014 so a coastline shared by two states
+% resolves to both and jurisdiction_conflict/3 can say so, rather than to
+% neither.
+
+% A region's extent as ONE term, so the containment arithmetic can be stated
+% once and asked twice. geo/history-predicates.ts resolves an extent through the
+% world chain instead of reading these facts, and then calls the very same
+% region_extent_contains/3 and region_extent_area/2 \u2014 a border that moved and a
+% border that never did are compared by identical arithmetic, which is the whole
+% reason this indirection exists.
+region_extent(R, rect(MinX, MinZ, MaxX, MaxZ)) :- region_bounds(R, MinX, MinZ, MaxX, MaxZ).
+region_extent(R, disc(Cx, Cz, Rad)) :- region_disc(R, Cx, Cz, Rad).
+
+region_extent_contains(rect(MinX, MinZ, MaxX, MaxZ), X, Z) :-
+  X >= MinX,
+  X =< MaxX,
+  Z >= MinZ,
+  Z =< MaxZ.
+
+region_extent_contains(disc(Cx, Cz, Rad), X, Z) :-
+  DX is X - Cx,
+  DZ is Z - Cz,
+  DX * DX + DZ * DZ =< Rad * Rad.
+
+% The area of an extent's AXIS-ALIGNED BOUND, so a rectangle and a disc are
+% ordered in one commensurate unit. A disc's bound is its enclosing square,
+% which is why a settlement inside a state always ranks smaller even when its
+% radius is generous.
+region_extent_area(rect(MinX, MinZ, MaxX, MaxZ), S) :- S is (MaxX - MinX) * (MaxZ - MinZ).
+region_extent_area(disc(_, _, Rad), S) :- S is 4 * Rad * Rad.
+
+in_region(X, Z, R) :-
+  region_extent(R, E),
+  region_extent_contains(E, X, Z).
+
+region_size(R, S) :-
+  region_extent(R, E),
+  region_extent_area(E, S).
+
+% A TOTAL order over extents: area first, atom order to break ties. This is the
+% whole of AC4 \u2014 "the innermost region" is never "the first solution the engine
+% enumerated", so two KBs holding the same facts in different orders answer the
+% same thing. A region is never smaller than itself under either clause.
+smaller_region(A, B) :-
+  region_size(A, SA),
+  region_size(B, SB),
+  SA < SB.
+
+smaller_region(A, B) :-
+  region_size(A, SA),
+  region_size(B, SB),
+  SA =:= SB,
+  A @< B.
+
+% The innermost region of a KIND containing a point: the one no containing
+% region of that kind is smaller than.
+region_at(X, Z, Kind, R) :-
+  in_region(X, Z, R),
+  region_kind(R, Kind),
+  \\+ ( in_region(X, Z, Other),
+        region_kind(Other, Kind),
+        smaller_region(Other, R) ).
+
+% \u2500\u2500 What the land is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A region's terrain is the terrain the DOCUMENT already carries. The state and
+% settlement blocks have had state_terrain/2 and settlement_terrain/2 since the
+% first world was exported; a region_terrain/2 fact beside them would be the
+% second vocabulary for one fact that docs/mechanic-predicates.md \xA710.1 exists
+% to prevent. Only a terrain FEATURE \u2014 a thing with no document field for it \u2014
+% contributes a fact of its own.
+region_terrain(R, T) :- settlement_terrain(R, T).
+region_terrain(R, T) :- state_terrain(R, T).
+region_terrain(R, T) :- region_feature(R, T).
+
+% The three descriptors, each read off the INNERMOST containing region that
+% carries one. A position inside a settlement inside a state answers with the
+% settlement's terrain, and falls through to the state's when the settlement
+% names none \u2014 which is what makes a sparse world answer at all.
+position_terrain(X, Z, T) :-
+  in_region(X, Z, R),
+  region_terrain(R, T),
+  \\+ ( in_region(X, Z, Other),
+        region_terrain(Other, _),
+        smaller_region(Other, R) ).
+
+position_biome(X, Z, B) :-
+  in_region(X, Z, R),
+  region_biome(R, B),
+  \\+ ( in_region(X, Z, Other),
+        region_biome(Other, _),
+        smaller_region(Other, R) ).
+
+position_watershed(X, Z, W) :-
+  in_region(X, Z, R),
+  region_watershed(R, W),
+  \\+ ( in_region(X, Z, Other),
+        region_watershed(Other, _),
+        smaller_region(Other, R) ).
+
+% \u2500\u2500 Whose it is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+jurisdiction_level(J, settlement) :- settlement(J).
+jurisdiction_level(J, state) :- state(J).
+jurisdiction_level(J, country) :- country(J).
+
+% ONE step up the document chain: the superior the world's own blocks name. A
+% settlement names its state and, when content authored both links, its country
+% directly as well \u2014 normal authoring, and neither link is preferred.
+jurisdiction_parent(S, St) :- settlement_of_state(S, St).
+jurisdiction_parent(S, C) :- settlement_of_country(S, C).
+jurisdiction_parent(St, C) :- state_of_country(St, C).
+
+% The document chain above a jurisdiction: one step, or two. NO recursion \u2014 so it
+% is acyclic by construction rather than by a depth guard, and a malformed world
+% cannot make it loop. A settlement reaches its country both directly and through
+% its state when content authored both; the duplicate solution is folded by the
+% caller, which is cheaper than teaching the KB to prefer one path.
+%
+% geo/history-predicates.ts re-states these two clauses over a WORLD-resolved
+% parent instead of jurisdiction_parent/2, which is the only part of the chain a
+% regime can move \u2014 the shape of the chain is the same at every time.
+jurisdiction_above(J, Above) :- jurisdiction_parent(J, Above).
+jurisdiction_above(S, C) :- jurisdiction_parent(S, St), jurisdiction_parent(St, C).
+
+% THE ONE POLITICAL QUESTION GEOMETRY IS ASKED: the smallest political extent
+% containing this point, across all three levels at once. Inside a settlement
+% that is the settlement; out in the province it is the state; in the marches it
+% is the country.
+innermost_jurisdiction(X, Z, J) :-
+  political_kind(Kind),
+  region_at(X, Z, Kind, J),
+  \\+ ( political_kind(OtherKind),
+        region_at(X, Z, OtherKind, Other),
+        smaller_region(Other, J) ).
+
+% ...and everything above it is the DOCUMENTS' answer, never a second reading of
+% the map. This is the predicate the rest of the ecosystem asks: the rule
+% enforcer, fast travel's discovery, a quest that wants a border crossed.
+position_jurisdiction(X, Z, Level, J) :-
+  innermost_jurisdiction(X, Z, J),
+  jurisdiction_level(J, Level).
+
+position_jurisdiction(X, Z, Level, J) :-
+  innermost_jurisdiction(X, Z, Inner),
+  jurisdiction_above(Inner, J),
+  jurisdiction_level(J, Level).
+
+% Geometry and the documents disagree about this point: a political region
+% contains it that the innermost jurisdiction's own chain never reaches. A
+% content defect \u2014 a settlement placed across a border, a state whose bounds
+% outgrew its country \u2014 NAMED rather than silently resolved, because a silent
+% resolution is how a world ships with two capitals.
+jurisdiction_conflict(X, Z, J) :-
+  political_kind(Kind),
+  region_at(X, Z, Kind, J),
+  \\+ position_jurisdiction(X, Z, _, J).
+
+% \u2500\u2500 Places, and the actors standing in them \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% at_location/2 carries a PLACE, not a coordinate, so a place reaches the map
+% three ways: it has a position, it IS a jurisdiction, or the lot/residence/
+% business blocks already say which settlement it belongs to. The third is the
+% one that costs nothing \u2014 those facts have been exported since the beginning.
+
+place_jurisdiction(P, Level, J) :-
+  place_position(P, X, Z),
+  position_jurisdiction(X, Z, Level, J).
+
+place_jurisdiction(P, Level, J) :-
+  jurisdiction_of(P, Level, J).
+
+place_jurisdiction(P, Level, J) :-
+  place_of_settlement(P, S),
+  jurisdiction_of(S, Level, J).
+
+% A jurisdiction, and everything the documents put above it. The third clause of
+% place_jurisdiction/3 calls THIS rather than calling itself, so nothing in this
+% pack is recursive: a world that authored lot_of_settlement/2 in a cycle gets a
+% wrong answer, which is a content defect, instead of an engine that never
+% returns, which is a crash in whatever frame asked.
+jurisdiction_of(J, Level, J) :-
+  jurisdiction_level(J, Level).
+
+jurisdiction_of(J, Level, Above) :-
+  jurisdiction_level(J, _),
+  jurisdiction_above(J, Above),
+  jurisdiction_level(Above, Level).
+
+place_of_settlement(P, S) :- lot_of_settlement(P, S).
+place_of_settlement(P, S) :- residence_of_settlement(P, S).
+place_of_settlement(P, S) :- business_of_settlement(P, S).
+
+% Every jurisdiction an actor is currently under. The agent must be BOUND, for
+% the same reason candidate_action/3 requires it: an unbound one would enumerate
+% every at_location/2 fact in the world.
+agent_jurisdiction(A, Level, J) :-
+  nonvar(A),
+  at_location(A, P),
+  place_jurisdiction(P, Level, J).
+
+in_jurisdiction(A, J) :-
+  agent_jurisdiction(A, _, J).
+
+% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% One more clause for forbids/4, and no change to anything that reads it.
+% permissible/3, forbidden_by/4, checkAction() and enforceActs() are untouched:
+% permissibility differs by territory because content authored a jurisdiction's
+% law, not because the gate learned about borders.
+%
+% A territorial law is SCOPED, so the enforcement pack's universal clause must
+% not also match it \u2014 a law of Aldermark that bound every actor everywhere would
+% be a more, and the whole point is that it is not. scoped_norm/1 is that pack's
+% extension seam and this is the clause that registers the second scope; without
+% it, every jurisdiction_law/2 in the world would silently become universal.
+scoped_norm(Rule) :- jurisdiction_law(Rule, _).
+
+% The law binds by where the ACTOR stands. Not the target's jurisdiction and not
+% the act's: a smuggler in free waters is beyond a customs law even when the
+% cargo's owner is not, and "where the act happened" is where its actor was.
+forbids(Rule, A, Act, T) :-
+  norm(Rule, _),
+  jurisdiction_law(Rule, J),
+  in_jurisdiction(A, J),
+  rule_forbids_action(Rule, Act),
+  rule_applies(Rule, A, T).
+
+% \u2500\u2500 Identity \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% A region is referable across worlds because the atom it is named by is an
+% ENTITY, and entity_id/2 / entity_curie/2 already name every entity with its
+% KINP identifier. These two rules exist so a caller asking "what is this region
+% called elsewhere" has a predicate to ask rather than a convention to follow \u2014
+% and so nothing downstream is tempted to mint a region id space.
+region_id(R, Id) :- region(R), entity_id(R, Id).
+region_curie(R, Curie) :- region(R), entity_curie(R, Curie).
+`;
+  var GEO_AUTHORED_PREDICATES = Object.freeze([
+    "region/1",
+    "region_kind/2",
+    "region_bounds/5",
+    "region_disc/4",
+    "region_biome/2",
+    "region_watershed/2",
+    "region_feature/2",
+    "place_position/3",
+    "jurisdiction_law/2"
+  ]);
+  var GEO_ADOPTED_PREDICATES = Object.freeze([
+    "country/1",
+    "state/1",
+    "settlement/1",
+    "state_of_country/2",
+    "settlement_of_state/2",
+    "settlement_of_country/2",
+    "state_terrain/2",
+    "settlement_terrain/2",
+    "lot_of_settlement/2",
+    "residence_of_settlement/2",
+    "business_of_settlement/2",
+    "at_location/2",
+    "entity_id/2",
+    "entity_curie/2",
+    "rule_forbids_action/2",
+    "rule_applies/3",
+    "scoped_norm/1"
+  ]);
+  var GEO_RUNTIME_PREDICATES = Object.freeze([]);
+  var MAP_PREDICATE_PACK = Object.freeze({
+    area: "map",
+    prolog: GEO_REGION_PREDICATES_PROLOG,
+    runtimePredicates: GEO_RUNTIME_PREDICATES
+  });
+  var MAP_PREDICATE_PACKS = Object.freeze([
+    MAP_PREDICATE_PACK
+  ]);
+
+  // @insimul/core/src/placement/placement-predicates.ts
+  var PLACEMENT_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Placement painting \u2014 what a stroke put where, which variation of it, and
+% whether the stroke was allowed to land at all
+% packages/core/docs/placement-painting.md \xA73
+%
+% COMPOSITION PACK. It defines clauses for nothing anybody else declares: it
+% reads the entity vocabulary (item/1, person/1, entity_id/2) and the place
+% vocabulary (place_position/3, region/1, lot/1, settlement/1), declaring all
+% of them dynamic so it loads into an empty engine and FAILS rather than
+% raising. Metric coordinates are deliberately not here \u2014 where a painted node
+% stands in metres is the scene manifest's (editor/scene/placement.ts), and a
+% second copy of a transform is a transform free to disagree with the first.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% placement_prop(PropId) \u2014 a thing this world may paint. The palette, and the
+%   reason a stroke can be refused for naming something that does not exist:
+%   an oak is paintable because the world says an oak is a thing, not because
+%   an editor had a button for it.
+% placement_prop_variation(PropId, Variation) \u2014 a variation that prop
+%   declares. NO fact at all means the prop has exactly one form, which is the
+%   right answer for a signpost \u2014 an absence rather than a 'default' atom no
+%   world would author, for dialogue_goal_npc/2's reason.
+% placement_painted(InstanceId, PropId, PlaceId) \u2014 WHAT and WHERE. One fact
+%   per painted instance, keyed by an id the scene manifest carries as its
+%   entityId, which is what makes a hand-moved tree survive a regeneration.
+% placement_variation(InstanceId, Variation) \u2014 WHICH. The half of variation
+%   that is world truth rather than an asset binding: a quest may be about the
+%   split oak, and no rule can say "the split one" if the split-ness lives in
+%   a mesh name.
+% placement_stroke(InstanceId, StrokeId) \u2014 the stroke that laid it. Provenance,
+%   and the unit of erasure: a creator undoes a gesture, not four hundred
+%   individual trees.
+:- dynamic(placement_prop/1).
+:- dynamic(placement_prop_variation/2).
+:- dynamic(placement_painted/3).
+:- dynamic(placement_variation/2).
+:- dynamic(placement_stroke/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% placement_removed(InstanceId) \u2014 this painted instance is gone in THIS
+%   playthrough: felled, mined out, burned down. The one runtime fact the area
+%   has, and it is runtime for \xA73's reason \u2014 where a world STARTS its trees is
+%   the template's, and which of them are stumps on the fortieth day is the
+%   save's. Retracting the authored fact instead would edit the world template
+%   from inside a playthrough.
+:- dynamic(placement_removed/1).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% The entity vocabulary is PREDICATE_SCHEMA's item and character blocks plus
+% the KINP bridge (identity/identity-facts.ts); the place vocabulary is
+% geo/region-predicates.ts's and the settlement/lot blocks'.
+:- dynamic(item/1).
+:- dynamic(person/1).
+:- dynamic(entity_id/2).
+:- dynamic(place_position/3).
+:- dynamic(region/1).
+:- dynamic(lot/1).
+:- dynamic(settlement/1).
+
+% \u2500\u2500 Counting \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The pack's own fold, for dialogue_sum/2's reason: the shared engine has no
+% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
+% a library) and a pack may not redefine a static builtin. See
+% docs/tau-wasm-parity.md D-1.
+placement_length([], 0).
+placement_length([_ | T], N) :-
+  placement_length(T, N0),
+  N is N0 + 1.
+
+% \u2500\u2500 What the world knows \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A subject a stroke may name. Four clauses, and they are four DIFFERENT
+% answers to "the world has heard of this": the paint palette itself, the item
+% catalogue, the people, and anything KINP gave an identifier to. A world
+% extends the set by asserting facts, never by editing this rule.
+placement_subject(S) :- placement_prop(S).
+placement_subject(S) :- item(S).
+placement_subject(S) :- person(S).
+placement_subject(S) :- entity_id(S, _).
+
+% A place a stroke may target. Same shape: a location atom that is on the map,
+% a region, a lot, a settlement. There is no clause for "anywhere", which is
+% the whole of why a stroke over a place nobody generated is refused.
+placement_place(P) :- place_position(P, _, _).
+placement_place(P) :- region(P).
+placement_place(P) :- lot(P).
+placement_place(P) :- settlement(P).
+
+% THE GATE. May a stroke put that there? Asked of the KB by
+% game-engine/logic/PlacementPainter.ts before a single fact is written, and
+% asked with both arguments BOUND \u2014 unbound, it would enumerate the cross
+% product of everything the world knows with everywhere it could go, which is
+% not a question anybody is asking.
+placement_paintable(S, P) :-
+  nonvar(S),
+  nonvar(P),
+  placement_subject(S),
+  placement_place(P).
+
+% \u2500\u2500 What is actually there \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Painted, and not removed since. The predicate every other reader should use:
+% placement_painted/3 alone is what the TEMPLATE says, and a felled tree is
+% still in the template.
+placement_present(I) :-
+  placement_painted(I, _, _),
+  \\+ placement_removed(I).
+
+% Which props stand in which places, live. The join a quest, a norm or an
+% ambient-life rule asks: is there an oak in the grove at all.
+placement_at(Prop, Place) :-
+  placement_painted(I, Prop, Place),
+  placement_present(I).
+
+% How many of them. Integer, over live instances only.
+placement_density(Prop, Place, N) :-
+  nonvar(Prop),
+  nonvar(Place),
+  findall(I, (placement_painted(I, Prop, Place), placement_present(I)), Is),
+  placement_length(Is, N).
+
+% The instances one gesture laid \u2014 the unit of erasure.
+placement_of_stroke(Stroke, I) :-
+  placement_stroke(I, Stroke).
+
+% \u2500\u2500 What is wrong with it \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% An instance carrying a variation its prop never declared. It cannot happen
+% through PlacementPainter \u2014 the gate refuses the whole delta first \u2014 so a
+% solution here means facts arrived some other way: a hand-edited world file,
+% an importer, a prop whose variation list was narrowed after the painting.
+% The corpus pins it as a NEGATIVE, which is what stops an engine from
+% answering yes to every variation it is shown.
+placement_misvaried(I) :-
+  placement_variation(I, V),
+  placement_painted(I, Prop, _),
+  \\+ placement_prop_variation(Prop, V).
+
+% An instance whose prop the world no longer declares, and which no other part
+% of the vocabulary knows either \u2014 content deleted out from under a stroke.
+placement_orphan(I) :-
+  placement_painted(I, Prop, _),
+  \\+ placement_subject(Prop).
+`;
+  var PLACEMENT_AREA = "placement";
+  var PLACEMENT_AUTHORED_PREDICATES = Object.freeze([
+    "placement_prop/1",
+    "placement_prop_variation/2",
+    "placement_painted/3",
+    "placement_variation/2",
+    "placement_stroke/2"
+  ]);
+  var PLACEMENT_RUNTIME_PREDICATES = Object.freeze([
+    "placement_removed/1"
+  ]);
+  var PLACEMENT_RULE_PREDICATES = Object.freeze([
+    "placement_length/2",
+    "placement_subject/1",
+    "placement_place/1",
+    "placement_paintable/2",
+    "placement_present/1",
+    "placement_at/2",
+    "placement_density/3",
+    "placement_of_stroke/2",
+    "placement_misvaried/1",
+    "placement_orphan/1"
+  ]);
+  var PLACEMENT_PACK = Object.freeze({
+    area: PLACEMENT_AREA,
+    prolog: PLACEMENT_PREDICATES_PROLOG,
+    runtimePredicates: PLACEMENT_RUNTIME_PREDICATES
+  });
+  var PLACEMENT_PREDICATE_PACKS = Object.freeze([
+    PLACEMENT_PACK
+  ]);
+
+  // @insimul/core/src/platformer/platformer-predicates.ts
+  var PLATFORMER_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Platformer \u2014 levels over the world's places, goals at homes and workplaces
+% packages/core/docs/genre-mechanics.md \xA74
+%
+% COMPOSITION PACK. Consult WITH prolog/mechanics/traversal-predicates.ts:
+% platformer_goal_reachable/2 calls reachable/3. at_location/2 is the
+% traversal pack's world-state fact; it is declared dynamic here so the pack
+% loads alone.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% platformer_level(L, Order) \u2014 a level, and where it comes in the course (1..).
+% platformer_level_start(L, Place) / platformer_level_goal(L, Place) \u2014 place
+%   atoms of the traversal graph.
+% platformer_level_goal_kind(L, home|work|place) and
+%   platformer_level_subject(L, Character) \u2014 whose home or workplace it is.
+% platformer_level_checkpoint(L, Place, N) \u2014 the N-th place to touch on the way.
+% platformer_level_par(L, Cost) \u2014 the cost a three-star run stays within.
+:- dynamic(platformer_level/2).
+:- dynamic(platformer_level_start/2).
+:- dynamic(platformer_level_goal/2).
+:- dynamic(platformer_level_goal_kind/2).
+:- dynamic(platformer_level_subject/2).
+:- dynamic(platformer_level_checkpoint/3).
+:- dynamic(platformer_level_par/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% platformer_running(Runner, L) \u2014 the level this runner is on.
+% platformer_checkpoint_reached(Runner, L, N) \u2014 checkpoint N touched this run.
+% platformer_run_cost(Runner, L, Cost) \u2014 what this run has cost so far.
+% platformer_cleared(Runner, L, Stars) \u2014 the best clear of L.
+:- dynamic(platformer_running/2).
+:- dynamic(platformer_checkpoint_reached/3).
+:- dynamic(platformer_run_cost/3).
+:- dynamic(platformer_cleared/3).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned by traversal) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(at_location/2).
+
+% \u2500\u2500 Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+platformer_max([X], X).
+platformer_max([X | T], M) :-
+  T \\== [],
+  platformer_max(T, M0),
+  ( X >= M0 -> M = X ; M = M0 ).
+
+% \u2500\u2500 Order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The first level is open to everybody; every other one opens when the level
+% before it has been cleared.
+platformer_unlocked(R, L) :-
+  nonvar(R),
+  platformer_level(L, 1).
+platformer_unlocked(R, L) :-
+  nonvar(R),
+  platformer_level(L, N),
+  N > 1,
+  P is N - 1,
+  platformer_level(Prev, P),
+  platformer_cleared(R, Prev, _).
+
+% \u2500\u2500 Reachability (traversal's question, asked of a level) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A test, once per level: reachable/3 finds every route, and how many there
+% are is not the question.
+platformer_goal_reachable(R, L) :-
+  nonvar(R),
+  platformer_level_start(L, S),
+  platformer_level_goal(L, G),
+  \\+ \\+ reachable(R, S, G).
+
+% \u2500\u2500 The run \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+platformer_checkpoint_missed(R, L, N) :-
+  platformer_level_checkpoint(L, _, N),
+  \\+ platformer_checkpoint_reached(R, L, N).
+
+% A level is complete when the runner is on it, stands at its goal, and has
+% touched every checkpoint.
+platformer_level_complete(R, L) :-
+  nonvar(R),
+  platformer_running(R, L),
+  platformer_level_goal(L, G),
+  at_location(R, G),
+  \\+ platformer_checkpoint_missed(R, L, _).
+
+% Where a runner who falls goes back to: the furthest checkpoint touched this
+% run, or the level's start.
+platformer_respawn(R, L, Place) :-
+  nonvar(R),
+  platformer_running(R, L),
+  findall(N, platformer_checkpoint_reached(R, L, N), Ns),
+  Ns \\== [],
+  !,
+  platformer_max(Ns, Max),
+  platformer_level_checkpoint(L, Place, Max).
+platformer_respawn(R, L, Place) :-
+  nonvar(R),
+  platformer_running(R, L),
+  platformer_level_start(L, Place).
+
+% Stars for a run of this cost: within par is three, within half as much
+% again is two, anything else that finishes is one. Integer arithmetic only.
+platformer_stars_for(L, Cost, 3) :-
+  platformer_level_par(L, Par),
+  Cost =< Par,
+  !.
+platformer_stars_for(L, Cost, 2) :-
+  platformer_level_par(L, Par),
+  2 * Cost =< 3 * Par,
+  !.
+platformer_stars_for(L, _, 1) :-
+  platformer_level(L, _).
+
+platformer_run_stars(R, L, Stars) :-
+  platformer_level_complete(R, L),
+  platformer_run_cost(R, L, Cost),
+  platformer_stars_for(L, Cost, Stars).
+
+% The course is finished when every level has been cleared.
+platformer_course_complete(R) :-
+  nonvar(R),
+  \\+ \\+ platformer_level(_, _),
+  \\+ (platformer_level(L, _), \\+ platformer_cleared(R, L, _)).
+`;
+  var PLATFORMER_AREA = "platformer";
+  var PLATFORMER_AUTHORED_PREDICATES = Object.freeze([
+    "platformer_level/2",
+    "platformer_level_start/2",
+    "platformer_level_goal/2",
+    "platformer_level_goal_kind/2",
+    "platformer_level_subject/2",
+    "platformer_level_checkpoint/3",
+    "platformer_level_par/2"
+  ]);
+  var PLATFORMER_RUNTIME_PREDICATES = Object.freeze([
+    "platformer_running/2",
+    "platformer_checkpoint_reached/3",
+    "platformer_run_cost/3",
+    "platformer_cleared/3"
+  ]);
+  var PLATFORMER_PACK = Object.freeze({
+    area: PLATFORMER_AREA,
+    prolog: PLATFORMER_PREDICATES_PROLOG,
+    runtimePredicates: PLATFORMER_RUNTIME_PREDICATES
+  });
+  var PLATFORMER_PREDICATE_PACKS = Object.freeze([PLATFORMER_PACK]);
+
+  // @insimul/core/src/puzzle/puzzle-predicates.ts
+  var PUZZLE_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Puzzle \u2014 riddles answered by the world, locks opened by what was found
+% packages/core/docs/genre-mechanics.md \xA73
+%
+% COMPOSITION PACK. Reads the world generator's facts (business_owner/2,
+% lives_at/2, married_to/2, parent_of/2, occupation/2, truth_about/2,
+% text_author/2, business_type/2) and the equipment vocabulary's has_item/3, and
+% defines clauses for none of them. They are declared dynamic so the pack loads
+% alone.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% puzzle_riddle(R, Relation, Subject) \u2014 a question about Subject, answered by
+%   the world's own facts through puzzle_relation_answer/3.
+% puzzle_riddle_prompt(R, Text) \u2014 what the player is asked. Display only.
+% puzzle_riddle_clue(R, TextId) \u2014 a text that must have been found before the
+%   riddle is put to anybody.
+% puzzle_lock(L, Target) \u2014 a lock on Target (a container or building atom).
+% puzzle_lock_needs(L, Need) \u2014 riddle(R), item(I), clue(T) or lock(L2).
+% puzzle_lock_holds(L, Item) \u2014 what opening L makes available to take.
+% puzzle_final(L) \u2014 the lock whose opening completes the puzzle.
+% puzzle_max_attempts(N) \u2014 wrong answers a riddle tolerates before it is spent.
+%   A world that authored none never spends a riddle.
+:- dynamic(puzzle_riddle/3).
+:- dynamic(puzzle_riddle_prompt/2).
+:- dynamic(puzzle_riddle_clue/2).
+:- dynamic(puzzle_lock/2).
+:- dynamic(puzzle_lock_needs/2).
+:- dynamic(puzzle_lock_holds/2).
+:- dynamic(puzzle_final/1).
+:- dynamic(puzzle_max_attempts/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% puzzle_clue_found(Actor, TextId) \u2014 the actor has found and read that text.
+% puzzle_solved(Actor, R) \u2014 the actor answered R correctly.
+% puzzle_attempts(Actor, R, N) \u2014 wrong answers so far. Absent means none.
+% puzzle_opened(Actor, L) \u2014 the actor opened L.
+:- dynamic(puzzle_clue_found/2).
+:- dynamic(puzzle_solved/2).
+:- dynamic(puzzle_attempts/3).
+:- dynamic(puzzle_opened/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(business_owner/2).
+:- dynamic(business_type/2).
+:- dynamic(lives_at/2).
+:- dynamic(married_to/2).
+:- dynamic(parent_of/2).
+:- dynamic(occupation/2).
+:- dynamic(truth_about/2).
+:- dynamic(text_author/2).
+:- dynamic(has_item/3).
+
+% \u2500\u2500 What the world says \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% One clause per relation, each a lookup in the world's own vocabulary. A
+% relation with several true answers (two residents of one house, two
+% parents) accepts any of them.
+puzzle_relation_answer(owner_of, B, X) :- business_owner(B, X).
+puzzle_relation_answer(trade_of, B, X) :- business_type(B, X).
+puzzle_relation_answer(resident_of, P, X) :- lives_at(X, P).
+puzzle_relation_answer(home_of, Who, X) :- lives_at(Who, X).
+puzzle_relation_answer(spouse_of, Who, X) :- married_to(Who, X).
+puzzle_relation_answer(parent_of, Who, X) :- parent_of(X, Who).
+puzzle_relation_answer(child_of, Who, X) :- parent_of(Who, X).
+puzzle_relation_answer(occupation_of, Who, X) :- occupation(Who, X).
+puzzle_relation_answer(subject_of, T, X) :- truth_about(T, X).
+puzzle_relation_answer(author_of, T, X) :- text_author(T, X).
+
+puzzle_answer(R, X) :-
+  puzzle_riddle(R, Rel, S),
+  puzzle_relation_answer(Rel, S, X).
+
+% A riddle the world can answer at all. \\+ \\+ keeps it a test: it binds
+% nothing and enumerates each riddle once.
+puzzle_answerable(R) :-
+  puzzle_riddle(R, _, _),
+  \\+ \\+ puzzle_answer(R, _).
+
+% Is this answer right? The answer must be GIVEN: an unbound one would unify
+% with the truth and every guess would be correct.
+puzzle_correct(R, Given) :-
+  nonvar(Given),
+  puzzle_riddle(R, _, _),
+  \\+ \\+ puzzle_answer(R, Given).
+
+% \u2500\u2500 Asking \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+puzzle_spent(A, R) :-
+  puzzle_max_attempts(M),
+  puzzle_attempts(A, R, N),
+  N >= M.
+
+% A riddle may be put to this actor: not yet solved, not spent, and every clue
+% it waits on found. The actor must be bound, as every actor-keyed gate in the
+% build requires.
+puzzle_riddle_open(A, R) :-
+  nonvar(A),
+  puzzle_riddle(R, _, _),
+  \\+ puzzle_solved(A, R),
+  \\+ puzzle_spent(A, R),
+  \\+ (puzzle_riddle_clue(R, T), \\+ puzzle_clue_found(A, T)).
+
+puzzle_can_answer(A, R) :-
+  puzzle_riddle_open(A, R),
+  puzzle_answerable(R).
+
+% \u2500\u2500 Opening \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+puzzle_need_met(A, riddle(R)) :- puzzle_solved(A, R).
+puzzle_need_met(A, item(I)) :- has_item(A, I, N), N > 0.
+puzzle_need_met(A, clue(T)) :- puzzle_clue_found(A, T).
+puzzle_need_met(A, lock(L)) :- puzzle_opened(A, L).
+
+% What still stands between this actor and this lock.
+puzzle_unmet(A, L, Need) :-
+  nonvar(A),
+  puzzle_lock_needs(L, Need),
+  \\+ puzzle_need_met(A, Need).
+
+% The same, with the need taken apart \u2014 riddle(r1) as riddle and r1 \u2014 for a
+% caller that compares atoms rather than terms.
+puzzle_unmet_need(A, L, Kind, Ref) :-
+  puzzle_unmet(A, L, Need),
+  Need =.. [Kind, Ref].
+
+puzzle_can_unlock(A, L) :-
+  nonvar(A),
+  puzzle_lock(L, _),
+  \\+ puzzle_opened(A, L),
+  \\+ puzzle_unmet(A, L, _).
+
+% What an opened lock now lets this actor take, once.
+puzzle_can_take(A, I) :-
+  nonvar(A),
+  puzzle_lock_holds(L, I),
+  puzzle_opened(A, L),
+  \\+ has_item(A, I, _).
+
+puzzle_complete(A) :-
+  nonvar(A),
+  puzzle_final(L),
+  puzzle_opened(A, L).
+`;
+  var PUZZLE_AREA = "puzzle";
+  var PUZZLE_AUTHORED_PREDICATES = Object.freeze([
+    "puzzle_riddle/3",
+    "puzzle_riddle_prompt/2",
+    "puzzle_riddle_clue/2",
+    "puzzle_lock/2",
+    "puzzle_lock_needs/2",
+    "puzzle_lock_holds/2",
+    "puzzle_final/1",
+    "puzzle_max_attempts/1"
+  ]);
+  var PUZZLE_RUNTIME_PREDICATES = Object.freeze([
+    "puzzle_clue_found/2",
+    "puzzle_solved/2",
+    "puzzle_attempts/3",
+    "puzzle_opened/2"
+  ]);
+  var PUZZLE_RELATIONS = Object.freeze([
+    "owner_of",
+    "trade_of",
+    "resident_of",
+    "home_of",
+    "spouse_of",
+    "parent_of",
+    "child_of",
+    "occupation_of",
+    "subject_of",
+    "author_of"
+  ]);
+  var PUZZLE_PACK = Object.freeze({
+    area: PUZZLE_AREA,
+    prolog: PUZZLE_PREDICATES_PROLOG,
+    runtimePredicates: PUZZLE_RUNTIME_PREDICATES
+  });
+  var PUZZLE_PREDICATE_PACKS = Object.freeze([PUZZLE_PACK]);
+
+  // @insimul/core/src/strategy/strategy-predicates.ts
+  var STRATEGY_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Strategy \u2014 holdings, resources and the settlements they add up to
+% packages/core/docs/genre-mechanics.md \xA75
+%
+% COMPOSITION PACK over the world generator's business, settlement and
+% residence blocks: reads them, defines clauses for none of them.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% strategy_resource(Res) \u2014 a resource the campaign counts.
+% strategy_trade_output(Trade, Res, Amount) \u2014 what one hand at a holding of
+%   that trade yields per turn. The holding itself counts as one hand.
+% strategy_claim_cost(Trade, Res, Amount) \u2014 what taking a holding of that trade
+%   costs. strategy_default_claim_cost(Res, Amount) prices a trade with none.
+% strategy_worker_upkeep(Res, Amount) \u2014 what one assigned worker eats per turn.
+% strategy_workers_per_holding(N) \u2014 hands one holding takes.
+% strategy_adjacent(S1, S2) \u2014 settlements a faction may expand between.
+% strategy_faction(F) \u2014 a faction in the campaign.
+:- dynamic(strategy_resource/1).
+:- dynamic(strategy_trade_output/3).
+:- dynamic(strategy_claim_cost/3).
+:- dynamic(strategy_default_claim_cost/2).
+:- dynamic(strategy_worker_upkeep/2).
+:- dynamic(strategy_workers_per_holding/1).
+:- dynamic(strategy_adjacent/2).
+:- dynamic(strategy_faction/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% strategy_holds(F, B) \u2014 faction F runs business B.
+% strategy_stock(F, Res, Amount) \u2014 F's stockpile. Absent means none.
+% strategy_worker(B, W) \u2014 W works at holding B.
+% strategy_turn(N) \u2014 the campaign's turn counter.
+:- dynamic(strategy_holds/2).
+:- dynamic(strategy_stock/3).
+:- dynamic(strategy_worker/2).
+:- dynamic(strategy_turn/1).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(business/1).
+:- dynamic(business_type/2).
+:- dynamic(business_of_settlement/2).
+:- dynamic(business_out_of_business/1).
+:- dynamic(settlement/1).
+:- dynamic(lives_at/2).
+:- dynamic(residence_of_settlement/2).
+
+% \u2500\u2500 Helpers (library-free, as every pack is) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+strategy_sum([], 0).
+strategy_sum([X | T], S) :- strategy_sum(T, S0), S is S0 + X.
+strategy_length([], 0).
+strategy_length([_ | T], N) :- strategy_length(T, N0), N is N0 + 1.
+
+% \u2500\u2500 Holdings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+strategy_trading(B) :-
+  business(B),
+  \\+ business_out_of_business(B).
+
+strategy_holding_in(F, B, S) :-
+  strategy_holds(F, B),
+  business_of_settlement(B, S).
+
+% What F holds of Res, zero when it holds none. F must be bound.
+strategy_stock_of(F, Res, Amount) :-
+  nonvar(F),
+  strategy_resource(Res),
+  ( strategy_stock(F, Res, A0) -> Amount = A0 ; Amount = 0 ).
+
+strategy_hands(B, Hands) :-
+  findall(W, strategy_worker(B, W), Ws),
+  strategy_length(Ws, N),
+  Hands is N + 1.
+
+% \u2500\u2500 A turn's books \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+strategy_output(B, Res, Amount) :-
+  strategy_trading(B),
+  business_type(B, T),
+  strategy_trade_output(T, Res, Per),
+  strategy_hands(B, Hands),
+  Amount is Per * Hands.
+
+strategy_income(F, Res, Total) :-
+  strategy_faction(F),
+  strategy_resource(Res),
+  findall(A, (strategy_holds(F, B), strategy_output(B, Res, A)), As),
+  strategy_sum(As, Total).
+
+strategy_upkeep(F, Res, Total) :-
+  strategy_faction(F),
+  strategy_resource(Res),
+  findall(W, (strategy_holds(F, B), strategy_worker(B, W)), Ws),
+  strategy_length(Ws, N),
+  ( strategy_worker_upkeep(Res, Per) -> true ; Per = 0 ),
+  Total is N * Per.
+
+strategy_net(F, Res, Net) :-
+  strategy_income(F, Res, In),
+  strategy_upkeep(F, Res, Out),
+  Net is In - Out.
+
+% A resource this faction is short of next turn: what it has plus what the
+% turn brings is below zero.
+strategy_shortfall(F, Res, Short) :-
+  strategy_net(F, Res, Net),
+  strategy_stock_of(F, Res, Have),
+  Short is 0 - (Have + Net),
+  Short > 0.
+
+% \u2500\u2500 Taking a holding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+strategy_claim_price(B, Res, Amount) :-
+  business_type(B, T),
+  strategy_claim_cost(T, _, _),
+  !,
+  strategy_claim_cost(T, Res, Amount).
+strategy_claim_price(B, Res, Amount) :-
+  business(B),
+  strategy_default_claim_cost(Res, Amount).
+
+strategy_cannot_afford(F, B) :-
+  strategy_claim_price(B, Res, Cost),
+  strategy_stock_of(F, Res, Have),
+  Have < Cost.
+
+% Where a faction may reach: a settlement it already holds in, one adjacent to
+% a settlement it controls, or anywhere at all while it holds nothing.
+strategy_frontier(F, S) :-
+  strategy_holding_in(F, _, S).
+strategy_frontier(F, S) :-
+  strategy_controls(F, S0),
+  ( strategy_adjacent(S0, S) ; strategy_adjacent(S, S0) ).
+strategy_frontier(F, S) :-
+  nonvar(F),
+  \\+ strategy_holds(F, _),
+  settlement(S).
+
+strategy_can_claim(F, B) :-
+  nonvar(F),
+  strategy_faction(F),
+  strategy_trading(B),
+  \\+ strategy_holds(F, B),
+  business_of_settlement(B, S),
+  \\+ \\+ strategy_frontier(F, S),
+  \\+ strategy_cannot_afford(F, B).
+
+% \u2500\u2500 Hands \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+strategy_resident_of(W, S) :-
+  lives_at(W, R),
+  residence_of_settlement(R, S).
+
+strategy_can_assign(F, W, B) :-
+  nonvar(F),
+  nonvar(W),
+  strategy_holds(F, B),
+  strategy_trading(B),
+  business_of_settlement(B, S),
+  strategy_resident_of(W, S),
+  \\+ strategy_worker(_, W),
+  findall(X, strategy_worker(B, X), Xs),
+  strategy_length(Xs, N),
+  strategy_workers_per_holding(Max),
+  N < Max.
+
+% \u2500\u2500 Control \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+strategy_trading_in(S, N) :-
+  settlement(S),
+  findall(B, (business_of_settlement(B, S), strategy_trading(B)), Bs),
+  strategy_length(Bs, N).
+
+strategy_held_in(F, S, N) :-
+  findall(B, (strategy_holding_in(F, B, S), strategy_trading(B)), Bs),
+  strategy_length(Bs, N).
+
+% A strict majority of the settlement's trading businesses.
+strategy_controls(F, S) :-
+  strategy_faction(F),
+  strategy_trading_in(S, Total),
+  Total > 0,
+  strategy_held_in(F, S, Held),
+  2 * Held > Total.
+
+strategy_victory(F) :-
+  nonvar(F),
+  strategy_faction(F),
+  \\+ (strategy_trading_in(S, Total), Total > 0, \\+ strategy_controls(F, S)),
+  \\+ \\+ strategy_controls(F, _).
+`;
+  var STRATEGY_AREA = "strategy";
+  var STRATEGY_AUTHORED_PREDICATES = Object.freeze([
+    "strategy_resource/1",
+    "strategy_trade_output/3",
+    "strategy_claim_cost/3",
+    "strategy_default_claim_cost/2",
+    "strategy_worker_upkeep/2",
+    "strategy_workers_per_holding/1",
+    "strategy_adjacent/2",
+    "strategy_faction/1"
+  ]);
+  var STRATEGY_RUNTIME_PREDICATES = Object.freeze([
+    "strategy_holds/2",
+    "strategy_stock/3",
+    "strategy_worker/2",
+    "strategy_turn/1"
+  ]);
+  var STRATEGY_PACK = Object.freeze({
+    area: STRATEGY_AREA,
+    prolog: STRATEGY_PREDICATES_PROLOG,
+    runtimePredicates: STRATEGY_RUNTIME_PREDICATES
+  });
+  var STRATEGY_PREDICATE_PACKS = Object.freeze([STRATEGY_PACK]);
+
+  // @insimul/core/src/production/production-predicates.ts
+  var CRAFTING_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Crafting \u2014 what this world knows how to make, out of what, where, with what
+% packages/core/docs/native-production.md \xA73.1
+%
+% COMPOSITION PACK. Consult AFTER prolog/mechanics/equipment-predicates.ts and
+% prolog/mechanics/skill-predicates.ts: it reads has_item/3, item_type/2 and
+% has_skill/3 and defines clauses for none of them. It declares them dynamic so
+% it loads alone, exactly as the business pack declares the trade layer's.
+%
+% It mints NO runtime predicate. What crafting does is move items, and the
+% vocabulary already had one name for that.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% recipe(R) \u2014 something this world knows how to make.
+% recipe_station(R, Type) \u2014 the at_location_type/2 atom it must be made at. A
+%   recipe with none may be made anywhere, which is the right answer for
+%   lashing two sticks together.
+% recipe_tool(R, Type) \u2014 an item_type/2 atom, never an item id, so any hammer
+%   serves. There is no tool predicate of this module's own: the taxonomy is
+%   the equipment module's and is read rather than restated.
+% recipe_input(R, ItemId, Qty) \u2014 consumed. ItemId is an authored item atom.
+% recipe_output(R, ItemId, Qty) \u2014 produced. Also an authored item atom, which
+%   is what makes a crafted sword the same thing as a bought one.
+% recipe_skill(R, SkillId, MinLevel) \u2014 what making it asks of an actor.
+% recipe_time(R, Ticks) \u2014 whole ticks.
+:- dynamic(recipe/1).
+:- dynamic(recipe_station/2).
+:- dynamic(recipe_tool/2).
+:- dynamic(recipe_input/3).
+:- dynamic(recipe_output/3).
+:- dynamic(recipe_skill/3).
+:- dynamic(recipe_time/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(has_item/3).
+:- dynamic(item_type/2).
+:- dynamic(has_skill/3).
+:- dynamic(at_location/2).
+:- dynamic(at_location_type/2).
+
+% \u2500\u2500 What a recipe is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+recipe_yields(R, ItemId) :-
+  recipe_output(R, ItemId, _).
+
+% Every input present in sufficient quantity. Stated as "nothing it asks for
+% is unmet" rather than as a fold, because a fold would need the pack's own
+% sum and because "which one am I short of" is the question a player asks.
+has_inputs(A, R) :-
+  nonvar(A),
+  recipe(R),
+  \\+ (recipe_input(R, ItemId, Qty), \\+ (has_item(A, ItemId, Held), Held >= Qty)).
+
+% The one they are short of. More than one is more than one solution.
+missing_input(A, R, ItemId) :-
+  nonvar(A),
+  recipe_input(R, ItemId, Qty),
+  \\+ (has_item(A, ItemId, Held), Held >= Qty).
+
+% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% May this actor make that? The actor must be BOUND, exactly as
+% can_found_business/2 and candidate_action/3 require: an unbound actor would
+% enumerate whoever the KB happened to hold.
+%
+% It asks about place, tool, skill and inputs, and about nothing else. Whether
+% making it is ALLOWED \u2014 a guild recipe, a proscribed poison \u2014 is one more
+% clause of forbids/4, so permissible/3 refuses it with no line added here.
+can_craft(A, R) :-
+  nonvar(A),
+  recipe(R),
+  \\+ (recipe_station(R, Type), \\+ at_location_type(A, Type)),
+  \\+ (recipe_tool(R, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
+  \\+ (recipe_skill(R, S, Min), \\+ (has_skill(A, S, L), L >= Min)),
+  has_inputs(A, R).
+
+% \u2500\u2500 The choice (PL.core-craft-chooser, U110(4) Q2) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% With NO recipe stated, the one a crafting action makes: the first, in the
+% standard order of atoms (core's id order), that this actor may make here and
+% now. No solution is "nothing to make" \u2014 there is no fallback to a recipe the
+% gate would refuse. A stated recipe is asked of can_craft/2 itself. Like
+% can_craft/2 this is the arithmetic half only: whether the world FORBIDS a
+% recipe is forbids/4's, and a host composes the two by taking the first
+% solution of can_craft(A, R), \\+ forbidden_by(A, Act, R, _) \u2014 which is what
+% ProductionDirector.craft does, candidate by candidate.
+craft_choice(A, R) :-
+  nonvar(A),
+  can_craft(A, R),
+  \\+ (can_craft(A, Other), Other @< R).
+`;
+  var FARMING_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Farming \u2014 a seed in a plot, a wait, a harvest
+% packages/core/docs/native-production.md \xA73.2
+%
+% COMPOSITION PACK. Consult AFTER the mechanic packs: it reads has_item/3,
+% item_type/2, has_skill/3, at_location/2 and day_number/1 and defines clauses
+% for none of them.
+%
+% There is NO ROLL here, and its absence is the finding. v1's
+% FarmingSystem.rollCropType() picked the crop AT HARVEST out of a hardcoded
+% table weighted by rarity, so a plot sown with wheat came up tomatoes.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% crop(C) \u2014 a kind this world grows.
+% crop_seed(C, ItemId) \u2014 the item atom planting consumes, one per planting.
+% crop_yield(C, ItemId, Qty) \u2014 what a ripe plot gives up. More than one row is
+%   more than one thing off the same field.
+% crop_growth(C, Days) \u2014 whole days from sowing.
+% crop_water_bonus(C, Days) \u2014 what one watering takes off the wait.
+% crop_skill(C, SkillId, MinLevel), crop_tool(C, Type) \u2014 the same two gates
+%   every one of these four mechanics has.
+% plot(P) \u2014 a field the world placed. Also the at_location/2 atom a farmer has
+%   to be standing on, which is why a plot is a place and not a record.
+% plot_of_settlement(P, S) \u2014 whose fields these are.
+:- dynamic(crop/1).
+:- dynamic(crop_seed/2).
+:- dynamic(crop_yield/3).
+:- dynamic(crop_growth/2).
+:- dynamic(crop_water_bonus/2).
+:- dynamic(crop_skill/3).
+:- dynamic(crop_tool/2).
+:- dynamic(plot/1).
+:- dynamic(plot_of_settlement/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% plot_crop(P, C) \u2014 what is in the ground. Absent = the plot is empty, which
+%   is why there is no plot_empty/2 flag: absence IS the empty plot.
+% plot_planted(P, Day) \u2014 the absolute day it went in.
+% plot_watered(P, N) \u2014 how many times it has been tended. Absent = none, for
+%   business_arrears/2's reason: a zero written as a fact is a zero every rule
+%   has to remember to read.
+:- dynamic(plot_crop/2).
+:- dynamic(plot_planted/2).
+:- dynamic(plot_watered/2).
+
+% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(has_item/3).
+:- dynamic(item_type/2).
+:- dynamic(has_skill/3).
+:- dynamic(at_location/2).
+:- dynamic(day_number/1).
+
+% \u2500\u2500 The state of a field \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+plot_empty(P) :-
+  plot(P),
+  \\+ plot_crop(P, _).
+
+plot_tended(P, N) :-
+  nonvar(P),
+  plot_watered(P, N),
+  !.
+plot_tended(P, 0) :-
+  nonvar(P),
+  plot(P).
+
+% How many days THIS planting needs: the crop's growth less one bonus per
+% watering, floored at a day. The floor is the mechanic rather than a guard \u2014
+% a crop that is ready the instant it is sown is not a crop, and without it a
+% generous crop_water_bonus/2 would let a farmer plant and reap one morning.
+plot_wait(P, Days) :-
+  nonvar(P),
+  plot_crop(P, C),
+  crop_growth(C, Growth),
+  plot_tended(P, N),
+  crop_water_bonus(C, Bonus),
+  Raw is Growth - N * Bonus,
+  Raw >= 1,
+  !,
+  Days = Raw.
+plot_wait(P, 1) :-
+  nonvar(P),
+  plot_crop(P, _).
+
+% How long it has been in the ground, against the world's own clock.
+plot_age(P, Age) :-
+  plot_planted(P, Sown),
+  day_number(Today),
+  Age is Today - Sown.
+
+% Binding the plot FIRST is deliberate: plot_wait/2 cuts, so a caller that let
+% it enumerate would get one plot's answer for every plot in the world.
+plot_ready(P) :-
+  plot_crop(P, _),
+  plot_wait(P, Days),
+  plot_age(P, Age),
+  Age >= Days.
+
+plot_yields(P, ItemId, Qty) :-
+  plot_crop(P, C),
+  crop_yield(C, ItemId, Qty).
+
+% \u2500\u2500 The gates \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+can_plant(A, P, C) :-
+  nonvar(A),
+  plot(P),
+  crop(C),
+  \\+ plot_crop(P, _),
+  at_location(A, P),
+  crop_seed(C, Seed),
+  has_item(A, Seed, Held),
+  Held >= 1,
+  \\+ (crop_tool(C, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
+  \\+ (crop_skill(C, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
+
+can_harvest(A, P) :-
+  nonvar(A),
+  plot_crop(P, C),
+  at_location(A, P),
+  plot_ready(P),
+  \\+ (crop_tool(C, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
+  \\+ (crop_skill(C, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
+
+% \u2500\u2500 The choice (PL.core-craft-chooser, U110(4) Q2) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% With NO crop stated, the one a planting sows in plot P: the first, in the
+% standard order of atoms (core's id order), that this actor may plant there
+% now. Both the actor and the plot must be BOUND. No solution is "nothing to
+% sow" \u2014 there is no fallback to a crop whose seed nobody holds. A stated crop
+% is asked of can_plant/3 itself.
+plant_choice(A, P, C) :-
+  nonvar(A),
+  nonvar(P),
+  can_plant(A, P, C),
+  \\+ (can_plant(A, P, Other), Other @< C).
+`;
+  var FISHING_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Fishing \u2014 a cast at a pool that runs down
+% packages/core/docs/native-production.md \xA73.3
+%
+% COMPOSITION PACK. Consult AFTER the mechanic packs.
+%
+% What this pack answers is what the water HOLDS. What came up on THIS cast is
+% a seeded draw, it is not expressible as a rule, and core owns it \u2014
+% divergence P-1 of docs/native-production.md \xA76.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% fishery(Kind) \u2014 a kind of water: river, lake, coast.
+% fishery_catch(Kind, ItemId, Weight) \u2014 what it holds, in WHOLE relative
+%   weights rather than probabilities. There is no percentage anywhere in
+%   these four packs, for the business pack's reason: a float that differs in
+%   its last bits gives one engine a trout and another a boot.
+% fishery_tool(Kind, Type), fishery_skill(Kind, SkillId, MinLevel) \u2014 the two
+%   gates, in the item and skill vocabularies rather than in one of ours.
+% fishery_stock(Kind, Casts) \u2014 how many casts a FRESH spot of it holds. v1 had
+%   no such number, so a river was a vending machine.
+% fishing_spot(S, Kind) \u2014 a pool the world placed. Also the at_location/2 atom.
+% spot_of_settlement(S, Settlement).
+:- dynamic(fishery/1).
+:- dynamic(fishery_catch/3).
+:- dynamic(fishery_tool/2).
+:- dynamic(fishery_skill/3).
+:- dynamic(fishery_stock/2).
+:- dynamic(fishing_spot/2).
+:- dynamic(spot_of_settlement/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% spot_stock(S, Casts) \u2014 what is LEFT. Absent = untouched, so a template
+%   describes where the water is and a save file describes how hard it has
+%   been fished.
+:- dynamic(spot_stock/2).
+
+% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(has_item/3).
+:- dynamic(item_type/2).
+:- dynamic(has_skill/3).
+:- dynamic(at_location/2).
+
+% \u2500\u2500 What a pool has left \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+spot_left(S, N) :-
+  nonvar(S),
+  spot_stock(S, N),
+  !.
+spot_left(S, N) :-
+  nonvar(S),
+  fishing_spot(S, Kind),
+  fishery_stock(Kind, N).
+
+spot_fished_out(S) :-
+  fishing_spot(S, _),
+  spot_left(S, 0).
+
+% What this water holds at all. A weight-0 row is authored and never drawn,
+% which is how a world says "there are no salmon in this river any more"
+% without deleting the row a quest still reads.
+spot_holds(S, ItemId) :-
+  fishing_spot(S, Kind),
+  fishery_catch(Kind, ItemId, Weight),
+  Weight > 0.
+
+% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+can_fish(A, S) :-
+  nonvar(A),
+  fishing_spot(S, Kind),
+  at_location(A, S),
+  spot_left(S, Left),
+  Left > 0,
+  \\+ (fishery_tool(Kind, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
+  \\+ (fishery_skill(Kind, Sk, Min), \\+ (has_skill(A, Sk, L), L >= Min)).
+`;
+  var MINING_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Mining \u2014 a swing at a vein that runs out
+% packages/core/docs/native-production.md \xA73.4
+%
+% COMPOSITION PACK. Consult AFTER the mechanic packs.
+%
+% Structurally the twin of the fishing pack, and deliberately so: a pool and a
+% seam differ in what they are called, what tool they take and what they hold,
+% and in nothing else. What is NOT shared is the vocabulary, because "is this
+% seam dug out" is a different question from "is this river fished out" and a
+% rule that had to ask both through one name would be asking neither.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% seam(Kind) \u2014 a kind of seam: iron, copper, salt.
+% seam_ore(Kind, ItemId, Weight) \u2014 what it holds, in whole relative weights.
+%   The v1 action block asserted has_item(Actor, ore, 1) for every swing at
+%   every rock in the world (prolog/action-effects.ts); this is the row that
+%   replaces it.
+% seam_tool(Kind, Type), seam_skill(Kind, SkillId, MinLevel) \u2014 the two gates.
+% seam_deposit(Kind, Swings) \u2014 how much a FRESH vein of it holds.
+% vein(V, Kind) \u2014 a digging the world placed. Also the at_location/2 atom.
+% vein_of_settlement(V, Settlement) \u2014 the fact a settlement whose reason to
+%   exist has run out is legible from.
+:- dynamic(seam/1).
+:- dynamic(seam_ore/3).
+:- dynamic(seam_tool/2).
+:- dynamic(seam_skill/3).
+:- dynamic(seam_deposit/2).
+:- dynamic(vein/2).
+:- dynamic(vein_of_settlement/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% vein_remaining(V, Swings) \u2014 what is LEFT.
+:- dynamic(vein_remaining/2).
+
+% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(has_item/3).
+:- dynamic(item_type/2).
+:- dynamic(has_skill/3).
+:- dynamic(at_location/2).
+
+% \u2500\u2500 What a vein has left \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+vein_left(V, N) :-
+  nonvar(V),
+  vein_remaining(V, N),
+  !.
+vein_left(V, N) :-
+  nonvar(V),
+  vein(V, Kind),
+  seam_deposit(Kind, N).
+
+vein_exhausted(V) :-
+  vein(V, _),
+  vein_left(V, 0).
+
+vein_holds(V, ItemId) :-
+  vein(V, Kind),
+  seam_ore(Kind, ItemId, Weight),
+  Weight > 0.
+
+% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+can_mine(A, V) :-
+  nonvar(A),
+  vein(V, Kind),
+  at_location(A, V),
+  vein_left(V, Left),
+  Left > 0,
+  \\+ (seam_tool(Kind, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
+  \\+ (seam_skill(Kind, Sk, Min), \\+ (has_skill(A, Sk, L), L >= Min)).
+`;
+  var CRAFTING_AREA = "crafting";
+  var FARMING_AREA = "farming";
+  var FISHING_AREA = "fishing";
+  var MINING_AREA = "mining";
+  var PRODUCTION_AUTHORED_PREDICATES = Object.freeze([
+    "recipe/1",
+    "recipe_station/2",
+    "recipe_tool/2",
+    "recipe_input/3",
+    "recipe_output/3",
+    "recipe_skill/3",
+    "recipe_time/2",
+    "crop/1",
+    "crop_seed/2",
+    "crop_yield/3",
+    "crop_growth/2",
+    "crop_water_bonus/2",
+    "crop_skill/3",
+    "crop_tool/2",
+    "plot/1",
+    "plot_of_settlement/2",
+    "fishery/1",
+    "fishery_catch/3",
+    "fishery_tool/2",
+    "fishery_skill/3",
+    "fishery_stock/2",
+    "fishing_spot/2",
+    "spot_of_settlement/2",
+    "seam/1",
+    "seam_ore/3",
+    "seam_tool/2",
+    "seam_skill/3",
+    "seam_deposit/2",
+    "vein/2",
+    "vein_of_settlement/2"
+  ]);
+  var CRAFTING_RUNTIME_PREDICATES = Object.freeze([]);
+  var FARMING_RUNTIME_PREDICATES = Object.freeze([
+    "plot_crop/2",
+    "plot_planted/2",
+    "plot_watered/2"
+  ]);
+  var FISHING_RUNTIME_PREDICATES = Object.freeze(["spot_stock/2"]);
+  var MINING_RUNTIME_PREDICATES = Object.freeze(["vein_remaining/2"]);
+  var CRAFTING_PACK = Object.freeze({
+    area: CRAFTING_AREA,
+    prolog: CRAFTING_PREDICATES_PROLOG,
+    runtimePredicates: CRAFTING_RUNTIME_PREDICATES
+  });
+  var FARMING_PACK = Object.freeze({
+    area: FARMING_AREA,
+    prolog: FARMING_PREDICATES_PROLOG,
+    runtimePredicates: FARMING_RUNTIME_PREDICATES
+  });
+  var FISHING_PACK = Object.freeze({
+    area: FISHING_AREA,
+    prolog: FISHING_PREDICATES_PROLOG,
+    runtimePredicates: FISHING_RUNTIME_PREDICATES
+  });
+  var MINING_PACK = Object.freeze({
+    area: MINING_AREA,
+    prolog: MINING_PREDICATES_PROLOG,
+    runtimePredicates: MINING_RUNTIME_PREDICATES
+  });
+  var PRODUCTION_PREDICATE_PACKS = Object.freeze([
+    CRAFTING_PACK,
+    FARMING_PACK,
+    FISHING_PACK,
+    MINING_PACK
+  ]);
+  var PRODUCTION_PACK_TEXT = Object.freeze({
+    crafting: CRAFTING_PREDICATES_PROLOG,
+    farming: FARMING_PREDICATES_PROLOG,
+    fishing: FISHING_PREDICATES_PROLOG,
+    mining: MINING_PREDICATES_PROLOG
+  });
+
+  // @insimul/core/src/narrative/script-predicates.ts
+  var SCRIPT_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Imported scripts \u2014 the nodes, lines and choices an authoring format was
+% compiled into, and where a playthrough stands inside them
+% packages/core/docs/ink-mapping.md \xA73
+%
+% STANDALONE PACK. It defines clauses for nothing anybody else declares and
+% calls no rule of another pack, so it loads into an empty engine and FAILS
+% rather than raising. What it does NOT own is the point: whether a
+% conversation satisfied a quest step is dialogue_goal_pending/2's answer over
+% the dialogue module's own facts, and a script reaches it through an authored
+% dialogue_cue/3 naming a node.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% script_source(ScriptId, Format) \u2014 an imported script and the front end that
+%   produced it (ink | yarn). The atom everything below is keyed by, and the
+%   provenance a re-import needs: a world may carry scripts from both formats
+%   at once, because the mapping target is one and the front ends are two.
+% script_node(ScriptId, NodeId) \u2014 a place the flow can stand. An ink knot, an
+%   ink stitch, a gather, or a Yarn node \u2014 the front end decides what deserves
+%   one, the KB knows only that it is a node.
+% script_entry(ScriptId, NodeId) \u2014 where the flow starts.
+% script_line(ScriptId, NodeId, Seq, Text) \u2014 one line of content, Seq
+%   ordering it within the node. Text is the authored string and stays a
+%   string: it is the one thing in a script that is genuinely for a human to
+%   read, and a rule has no business branching on it.
+% script_line_speaker(ScriptId, NodeId, Seq, SpeakerId) \u2014 who says it. NO
+%   fact at all means the line is narration, which is an absence rather than a
+%   'narrator' atom nobody authored (dialogue_goal_npc/2's reason).
+% script_line_condition(ScriptId, NodeId, Seq, Cond) \u2014 a condition gating the
+%   line. Several facts for one line are a CONJUNCTION; none means always.
+% script_choice(ScriptId, NodeId, ChoiceId, Label, TargetNodeId) \u2014 a branch:
+%   what the player is offered, and where taking it lands them.
+% script_choice_line(ScriptId, NodeId, ChoiceId, Text) \u2014 what is printed
+%   AFTER it is taken. ink's [bracket] syntax separates the two, and losing
+%   the distinction would silently rewrite half the lines in a real script.
+% script_choice_condition(ScriptId, NodeId, ChoiceId, Cond) \u2014 as
+%   script_line_condition/4, conjunctive in the same way.
+% script_choice_sticky(ScriptId, NodeId, ChoiceId) \u2014 the choice may be taken
+%   again (ink's '+'). NO fact means once-only (ink's '*'), which is the
+%   commoner case and therefore the absence.
+% script_divert(ScriptId, NodeId, TargetNodeId) \u2014 where the flow goes when
+%   the node's content runs out and it offers no choice.
+% script_end(ScriptId, NodeId) \u2014 a terminal node. The flow stops here.
+% script_var(ScriptId, VarId, Initial) \u2014 a declared variable and the value the
+%   AUTHOR gave it. The initial only: what it is worth in a playthrough is
+%   script_var_value/4, one directory over in the save file.
+% script_effect(ScriptId, NodeId, VarId, Op, Value) \u2014 what standing on a node
+%   does to a variable. Op is set | add | sub, and Value is an INTEGER: no
+%   float, no string, no expression, for docs/mechanic-predicates.md \xA711's
+%   reason \u2014 an expression evaluated by an importer is an expression three
+%   native engines cannot reproduce.
+% script_tag(ScriptId, NodeId, Tag) \u2014 an authored tag on the node. ink tags
+%   are how a writer says something to the game, so they are carried whole
+%   rather than interpreted here.
+:- dynamic(script_source/2).
+:- dynamic(script_node/2).
+:- dynamic(script_entry/2).
+:- dynamic(script_line/4).
+:- dynamic(script_line_speaker/4).
+:- dynamic(script_line_condition/4).
+:- dynamic(script_choice/5).
+:- dynamic(script_choice_line/4).
+:- dynamic(script_choice_condition/4).
+:- dynamic(script_choice_sticky/3).
+:- dynamic(script_divert/3).
+:- dynamic(script_end/2).
+:- dynamic(script_var/3).
+:- dynamic(script_effect/5).
+:- dynamic(script_tag/3).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% script_at(Actor, ScriptId, NodeId) \u2014 where this actor stands. THE fact that
+%   makes the KB the story's memory instead of an importer object's.
+% script_visits(Actor, ScriptId, NodeId, Count) \u2014 how often they have been
+%   here. ink conditions read visit counts, so a world that dropped them would
+%   silently re-offer content the writer wrote once.
+% script_var_value(Actor, ScriptId, VarId, Value) \u2014 THE variable store. It is
+%   in the KB, it is in the save, and it is per-actor because two players of
+%   one world are two playthroughs of its script.
+% script_taken(Actor, ScriptId, NodeId, ChoiceId) \u2014 a choice already used,
+%   which is what makes a once-only choice once-only.
+:- dynamic(script_at/3).
+:- dynamic(script_visits/4).
+:- dynamic(script_var_value/4).
+:- dynamic(script_taken/4).
+
+% \u2500\u2500 What a variable is worth \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The playthrough's value if there is one, the author's otherwise. The second
+% clause's negation is what stops a variable never written from being answered
+% twice, and it is why nothing has to seed the store at import time.
+script_value(A, S, Var, V) :-
+  script_var_value(A, S, Var, V).
+script_value(A, S, Var, V) :-
+  script_var(S, Var, V),
+  \\+ script_var_value(A, S, Var, _).
+
+% \u2500\u2500 What has been seen \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% How often, INCLUDING never: a node with no script_visits/4 fact has been
+% visited zero times, and a rule that simply failed there could not answer
+% "not yet" \u2014 which is the condition ink writers reach for most.
+script_visit_count(A, S, Node, C) :-
+  script_visits(A, S, Node, C).
+script_visit_count(A, S, Node, 0) :-
+  script_node(S, Node),
+  \\+ script_visits(A, S, Node, _).
+
+script_visited(A, S, Node) :-
+  script_visit_count(A, S, Node, C),
+  C > 0.
+
+% \u2500\u2500 Conditions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The four condition shapes the mapping admits, and no others: a comparison
+% against a variable, a comparison against a visit count, and the two visit
+% tests that are its common cases spelled readably. An importer that meets an
+% expression it cannot reduce to one of these REPORTS it (INK_CONSTRUCTS marks
+% it unsupported) rather than emitting a term no rule can evaluate.
+script_holds(A, S, var_cmp(Var, Op, N)) :-
+  script_value(A, S, Var, V),
+  script_compare(Op, V, N).
+script_holds(A, S, visited(Node)) :-
+  script_visited(A, S, Node).
+script_holds(A, S, not_visited(Node)) :-
+  script_node(S, Node),
+  \\+ script_visited(A, S, Node).
+script_holds(A, S, visit_cmp(Node, Op, N)) :-
+  script_visit_count(A, S, Node, C),
+  script_compare(Op, C, N).
+
+% Each clause type-checks its arguments first. Arithmetic comparison on an
+% unbound variable RAISES rather than fails, and a pack that raises on an empty
+% KB is a pack that takes the whole KB down when a world consults it before its
+% content \u2014 the property mechanic-packs.test.ts holds every pack in the build
+% to.
+script_compare(eq, V, N) :- number(V), number(N), V =:= N.
+script_compare(ne, V, N) :- number(V), number(N), V =\\= N.
+script_compare(lt, V, N) :- number(V), number(N), V < N.
+script_compare(le, V, N) :- number(V), number(N), V =< N.
+script_compare(gt, V, N) :- number(V), number(N), V > N.
+script_compare(ge, V, N) :- number(V), number(N), V >= N.
+
+% \u2500\u2500 What is on screen \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A line whose every condition holds. The double negation is a FORALL, which
+% is what makes several conditions on one line a conjunction with no list, no
+% aggregate and no library (docs/tau-wasm-parity.md D-1).
+script_line_live(A, S, Node, Seq, Text) :-
+  script_line(S, Node, Seq, Text),
+  \\+ ( script_line_condition(S, Node, Seq, C), \\+ script_holds(A, S, C) ).
+
+% A choice already used up: taken, and not sticky. ink's '*' and '+' in one
+% clause.
+script_choice_spent(A, S, Node, Choice) :-
+  script_taken(A, S, Node, Choice),
+  \\+ script_choice_sticky(S, Node, Choice).
+
+script_choice_live(A, S, Node, Choice, Label) :-
+  script_choice(S, Node, Choice, Label, _),
+  \\+ ( script_choice_condition(S, Node, Choice, C), \\+ script_holds(A, S, C) ),
+  \\+ script_choice_spent(A, S, Node, Choice).
+
+% \u2500\u2500 Where this actor actually is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Actor BOUND, for dialogue_goal_score/3's reason: unbound would enumerate
+% whoever the KB happened to hold and offer one player another's choices.
+script_available(A, S, Choice, Label) :-
+  nonvar(A),
+  script_at(A, S, Node),
+  script_choice_live(A, S, Node, Choice, Label).
+
+script_next(A, S, Choice, Target) :-
+  nonvar(A),
+  script_at(A, S, Node),
+  script_choice(S, Node, Choice, _, Target).
+
+% The flow has nowhere left to go by design.
+script_finished(A, S) :-
+  script_at(A, S, Node),
+  script_end(S, Node).
+
+% ...and the failure that looks like it: a node that is not terminal, diverts
+% nowhere, and offers this actor nothing. A writer's dead end, and an ordinary
+% query rather than a crash \u2014 which is the only way a host can report one.
+script_stuck(A, S) :-
+  nonvar(A),
+  script_at(A, S, Node),
+  \\+ script_end(S, Node),
+  \\+ script_divert(S, Node, _),
+  \\+ script_choice_live(A, S, Node, _, _).
+
+% \u2500\u2500 Authoring debris \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+script_reaches(S, Node) :- script_choice(S, _, _, _, Node).
+script_reaches(S, Node) :- script_divert(S, _, Node).
+
+% A node nothing reaches and nothing starts at. Content the writer can no
+% longer see, and the check an importer cannot make for itself \u2014 a knot may be
+% reached from another script's divert only once both are in the KB.
+script_orphan(S, Node) :-
+  script_node(S, Node),
+  \\+ script_entry(S, Node),
+  \\+ script_reaches(S, Node).
+
+% A choice pointing at a node this script does not have. The importer refuses
+% one (scriptIssues), and this is the same question asked of a KB that several
+% imports have landed in.
+script_dangling(S, Node, Choice) :-
+  script_choice(S, Node, Choice, _, Target),
+  \\+ script_node(S, Target).
+`;
+  var SCRIPT_AREA = "script";
+  var SCRIPT_AUTHORED_PREDICATES = Object.freeze([
+    "script_source/2",
+    "script_node/2",
+    "script_entry/2",
+    "script_line/4",
+    "script_line_speaker/4",
+    "script_line_condition/4",
+    "script_choice/5",
+    "script_choice_line/4",
+    "script_choice_condition/4",
+    "script_choice_sticky/3",
+    "script_divert/3",
+    "script_end/2",
+    "script_var/3",
+    "script_effect/5",
+    "script_tag/3"
+  ]);
+  var SCRIPT_RUNTIME_PREDICATES = Object.freeze([
+    "script_at/3",
+    "script_visits/4",
+    "script_var_value/4",
+    "script_taken/4"
+  ]);
+  var SCRIPT_RULE_PREDICATES = Object.freeze([
+    "script_value/4",
+    "script_visit_count/4",
+    "script_visited/3",
+    "script_holds/3",
+    "script_compare/3",
+    "script_line_live/5",
+    "script_choice_spent/4",
+    "script_choice_live/5",
+    "script_available/4",
+    "script_next/4",
+    "script_finished/2",
+    "script_stuck/2",
+    "script_reaches/2",
+    "script_orphan/2",
+    "script_dangling/3"
+  ]);
+  var SCRIPT_PACK = Object.freeze({
+    area: SCRIPT_AREA,
+    prolog: SCRIPT_PREDICATES_PROLOG,
+    runtimePredicates: SCRIPT_RUNTIME_PREDICATES
+  });
+  var SCRIPT_PREDICATE_PACKS = Object.freeze([
+    SCRIPT_PACK
+  ]);
+
+  // @insimul/core/src/routines/routine-predicates.ts
+  var ROUTINE_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% NPC routines \u2014 a standing goal, and the clock that decides when it is held
+% packages/core/docs/npc-routines.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER ai/planning-predicates.ts: this pack adds
+% clauses for goal_requires/2 and condition_met/2, which that pack declares
+% :- dynamic, and a dynamic directive arriving after clauses for the same
+% predicate is a permission_error on a strict ISO engine.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% routine(RoutineId, Name) \u2014 a routine this world knows about.
+% routine_block(RoutineId, BlockId) \u2014 the blocks it is made of.
+% routine_block_window(BlockId, StartHour, EndHour) \u2014 whole hours. Start is
+%   inclusive, End exclusive, and End =< Start WRAPS midnight, so the night
+%   watch is one block rather than two.
+% routine_block_day(BlockId, Weekday) \u2014 the days it runs, counted
+%   day_number mod routine_week_length. NO fact at all means every day.
+% routine_block_goal(BlockId, GoalId) \u2014 the goal/2 it puts the NPC in pursuit
+%   of. The whole of what a routine decides.
+% routine_block_place(BlockId, Location) \u2014 where that goal is pursued.
+% routine_block_priority(BlockId, 0..100) \u2014 what it is worth against a quest,
+%   an errand or a threat, on agent_goal/3's own scale.
+% routine_week_length(N) \u2014 how many days the week has.
+:- dynamic(routine/2).
+:- dynamic(routine_block/2).
+:- dynamic(routine_block_window/3).
+:- dynamic(routine_block_day/2).
+:- dynamic(routine_block_goal/2).
+:- dynamic(routine_block_place/2).
+:- dynamic(routine_block_priority/2).
+:- dynamic(routine_week_length/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% follows_routine(Agent, RoutineId) \u2014 whose routine this is. Runtime, because
+%   an NPC takes a job, loses one and retires, and which routine they keep at a
+%   tick belongs in the save file.
+% routine_suspended(Agent, Reason) \u2014 the routine is preempted: a threat, a
+%   conversation, a rule violation. While it holds, the routine adopts nothing
+%   and whatever displaced it is the only goal in play.
+:- dynamic(follows_routine/2).
+:- dynamic(routine_suspended/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% The clock is gameplay-predicates.ts's, at_location/2 is what traversal
+% writes, and the two planning predicates are ai/planning-predicates.ts's.
+:- dynamic(time_of_day/1).
+:- dynamic(day_number/1).
+:- dynamic(at_location/2).
+:- dynamic(goal_requires/2).
+:- dynamic(condition_met/2).
+
+% \u2500\u2500 The clock \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Which day of the week it is. The week's length is AUTHORED rather than seven:
+% a world with a ten-day week should not need three engines recompiled.
+routine_weekday(W) :-
+  day_number(D),
+  routine_week_length(N),
+  N > 0,
+  W is D mod N.
+
+% Is this hour inside that window? Semidet either way \u2014 a window that matched
+% twice would make a due block a duplicate solution and a routine's priority
+% depend on how many ways it happened to match.
+%
+% Start < End is the ordinary window. Otherwise it WRAPS, and a window whose
+% ends coincide (22 to 22) is the whole day, which is how a routine with one
+% block is authored.
+routine_hour_in(H, Start, End) :- Start < End, !, H >= Start, H < End.
+routine_hour_in(H, Start, End) :- ( H >= Start ; H < End ), !.
+
+routine_window_open(B) :-
+  routine_block_window(B, Start, End),
+  time_of_day(H),
+  routine_hour_in(H, Start, End).
+
+% A block with no routine_block_day/2 fact runs every day. Semidet, for the
+% same reason routine_hour_in/3 is.
+routine_day_matches(B) :- \\+ routine_block_day(B, _), !.
+routine_day_matches(B) :- routine_weekday(W), routine_block_day(B, W), !.
+
+% \u2500\u2500 What is due \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A block of this agent's routine whose time condition holds right now.
+%
+% The agent must be BOUND, exactly as pursuing/3 and candidate_action/3 require:
+% an unbound agent would enumerate every follows_routine/2 fact, which is the
+% roster being decided by which facts happened to load.
+routine_due(A, B) :-
+  nonvar(A),
+  follows_routine(A, R),
+  routine_block(R, B),
+  routine_window_open(B),
+  routine_day_matches(B).
+
+% The goal a routine wants held, and what it is worth. THIS IS THE WHOLE OF
+% WHAT A ROUTINE DECIDES: a goal id and a number, which RoutineDirector writes
+% as one agent_goal/3 fact. Everything after that \u2014 which goal wins, which
+% actions serve it, whether they are permitted \u2014 is the substrate's, unchanged.
+routine_goal(A, G, P) :-
+  routine_due(A, B),
+  \\+ routine_suspended(A, _),
+  routine_block_goal(B, G),
+  routine_block_priority(B, P).
+
+% \u2500\u2500 Place \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A block's place is a REQUIREMENT of its goal, stated in the planner's own
+% condition vocabulary \u2014 so "get to the forge" is planned by the planner, out of
+% the actions the world already authored, rather than by a routine that walks
+% people around.
+%
+% The condition atom IS the location atom: an action the world authored
+% action_achieves(walk_to_forge, forge) for is what the planner commits to.
+% Because the requirement hangs on the GOAL, two blocks pursuing one goal in two
+% places are an authoring error (routineIssues says so) \u2014 that is two goals.
+goal_requires(G, Place) :-
+  routine_block_goal(B, G),
+  routine_block_place(B, Place).
+
+% ...and it is met exactly when the actor is there. at_location/2 is the
+% predicate traversal already writes; nothing here moves anybody.
+condition_met(A, Place) :-
+  routine_block_place(_, Place),
+  at_location(A, Place).
+
+% Where the routine wants this agent to be, and whether they are there. US-2
+% turns the gap between the two into movement intent; this pack states it and
+% executes nothing.
+routine_destination(A, Place) :-
+  routine_due(A, B),
+  routine_block_place(B, Place).
+
+routine_in_place(A) :-
+  routine_destination(A, Place),
+  at_location(A, Place).
+`;
+  var ROUTINE_AREA = "routine";
+  var ROUTINE_AUTHORED_PREDICATES = Object.freeze([
+    "routine/2",
+    "routine_block/2",
+    "routine_block_window/3",
+    "routine_block_day/2",
+    "routine_block_goal/2",
+    "routine_block_place/2",
+    "routine_block_priority/2",
+    "routine_week_length/1"
+  ]);
+  var ROUTINE_RUNTIME_PREDICATES = Object.freeze([
+    "follows_routine/2",
+    "routine_suspended/2"
+  ]);
+  var ROUTINE_PACK = Object.freeze({
+    area: ROUTINE_AREA,
+    prolog: ROUTINE_PREDICATES_PROLOG,
+    runtimePredicates: ROUTINE_RUNTIME_PREDICATES
+  });
+  var ROUTINE_PREDICATE_PACKS = Object.freeze([
+    ROUTINE_PACK
+  ]);
+
+  // @insimul/core/src/volition/volition-predicates.ts
+  var VOLITION_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% NPC volition \u2014 what an NPC wants of its own accord, and who it wants it with
+% packages/core/docs/npc-volition.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack reads
+% target_kind/2 and agent_goal/3 and its decision layer writes agent_motive/3
+% and target_appeal/3. It defines clauses for none of them \u2014 it declares them
+% dynamic so it loads alone, exactly as the routine pack declares the clock.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% desire(DesireId, Motive) \u2014 a want this world knows about, and the motive it
+%   feeds. The motive is agent_motive/3's own, so a desire reaches behaviour
+%   through the utility function that already exists.
+% desire_class(DesireId, romantic|social|ambient) \u2014 which of the three kinds of
+%   life this is. Only 'ambient' is read by a rule (it yields, below); the other
+%   two are for a reader, a debug overlay and a corpus.
+% desire_base(DesireId, 0..100) \u2014 what the want is worth before disposition.
+% desire_trait(DesireId, Trait, Above, Bonus) \u2014 the ONE personality trait this
+%   desire hangs on, the fraction above which it pulls, and what it adds. At
+%   most one fact per desire (volitionIssues reports a second): a sum over
+%   traits needs findall/3, and a pack that reaches for a library is a pack
+%   three native engines cannot consult verbatim.
+% desire_action(DesireId, ActionId) \u2014 the AUTHORED action that serves it. The
+%   action block's own id, so the candidate a desire is behind is a candidate
+%   the substrate already enumerates and never a second one.
+% desire_target_kind(DesireId, Kind) \u2014 the target_kind/2 it is aimed at. No
+%   fact at all means the desire is targetless.
+% desire_stage(DesireId, Stage) \u2014 the courtship rung a pair must already stand
+%   at for this desire to open. No fact means ungated.
+% courtship_stage(Stage, Rank) \u2014 the ladder, ranked. A world authors its own
+%   rungs; nothing here knows the name of one. Rank 0 is the floor a pair the
+%   world has recorded nothing about stands at.
+% stage_threshold(Stage, 0..100) \u2014 the spark BOTH of them need for the pair to
+%   take that rung.
+% ambient_yield(0..100) \u2014 the agent_goal/3 priority ambient life stands down
+%   to. What an NPC does when nobody asked it to is what it does when nothing
+%   was asked of it.
+:- dynamic(desire/2).
+:- dynamic(desire_class/2).
+:- dynamic(desire_base/2).
+:- dynamic(desire_trait/4).
+:- dynamic(desire_action/2).
+:- dynamic(desire_target_kind/2).
+:- dynamic(desire_stage/2).
+:- dynamic(courtship_stage/2).
+:- dynamic(stage_threshold/2).
+:- dynamic(ambient_yield/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% spark(A, B, 0..100) \u2014 how drawn A is to B right now. ADOPTED from the social
+%   vocabulary (prolog/tott-predicates.ts); this is the scalar RomanceSystem
+%   kept as a hydrated field, and it is mutation state, so it is a fact.
+% romantic_status(A, B, Stage) \u2014 the rung the pair stand at. ADOPTED likewise.
+% desire_spent(A, DesireId) \u2014 this urge has just been served, so it offers
+%   nothing until the layer that remembers clears it. Runtime, because "what
+%   this NPC has just done" is a fact about one playthrough at one tick.
+:- dynamic(spark/3).
+:- dynamic(romantic_status/3).
+:- dynamic(desire_spent/2).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% personality/3 is the character stack's, target_kind/2, agent_motive/3 and
+% target_appeal/3 are ai/action-predicates.ts's, and agent_goal/3 is
+% ai/planning-predicates.ts's \u2014 the fact a routine writes, which is what
+% ambient life yields to.
+:- dynamic(personality/3).
+:- dynamic(target_kind/2).
+:- dynamic(agent_motive/3).
+:- dynamic(target_appeal/3).
+:- dynamic(agent_goal/3).
+
+% \u2500\u2500 The ladder \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Which rung a pair stand at. A pair the world has recorded nothing about
+% stands at 0 \u2014 the floor \u2014 rather than at a stage this pack named, because
+% the names of the rungs are the world's.
+volition_rank(A, B, R) :- romantic_status(A, B, S), courtship_stage(S, R).
+volition_rank(A, B, 0) :- \\+ romantic_status(A, B, _).
+
+% May this pair take that rung? The next one up, the authored spark, and BOTH
+% of them over it. Mutual by construction: a courtship one side wants is not a
+% courtship, and an engine that could advance it unilaterally is an engine that
+% married somebody to their stalker.
+volition_may_advance(A, B, S) :-
+  nonvar(A), nonvar(B),
+  courtship_stage(S, R),
+  volition_rank(A, B, Cur),
+  R =:= Cur + 1,
+  stage_threshold(S, Need),
+  spark(A, B, X), X >= Need,
+  spark(B, A, Y), Y >= Need.
+
+% \u2500\u2500 Drive \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% What disposition adds. A COMPARISON against an authored fraction, never a
+% multiplication: personality/3 carries floats and a drive four engines must
+% agree on may not turn on one. Semidet \u2014 at most one desire_trait/4 per
+% desire, which volitionIssues enforces on the authoring side.
+volition_pull(A, D, Bonus) :-
+  desire_trait(D, Trait, Above, Bonus),
+  personality(A, Trait, V),
+  V > Above,
+  !.
+volition_pull(_, _, 0).
+
+volition_clamp(R, 0) :- R < 0, !.
+volition_clamp(R, 100) :- R > 100, !.
+volition_clamp(R, R).
+
+% What this desire is worth to this agent: its standing strength plus whatever
+% its disposition adds, on agent_motive/3's own 0..100 scale. Integer
+% arithmetic throughout.
+volition_drive(A, D, Drive) :-
+  nonvar(A),
+  desire_base(D, Base),
+  volition_pull(A, D, Pull),
+  Raw is Base + Pull,
+  volition_clamp(Raw, Drive).
+
+% \u2500\u2500 Ambient life yields \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Is something already asked of this agent? agent_goal/3 is the fact the
+% ROUTINE module writes (docs/npc-routines.md \xA73) \u2014 ambient life reads it and
+% stands down, which is what makes this module an extension of that one rather
+% than a second day running beside it.
+volition_yielding(A) :-
+  ambient_yield(P),
+  agent_goal(A, _, Q),
+  Q >= P.
+
+% A desire is active unless it is ambient life during a day that has something
+% in it.
+volition_active(A, D) :- desire_class(D, ambient), !, \\+ volition_yielding(A).
+volition_active(_, D) :- \\+ desire_class(D, ambient).
+
+% \u2500\u2500 What the agent proposes \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Who a desire could be aimed at. A targetless desire's target is the atom
+% 'none', exactly as action_target_choice/2 spells it, and an agent is never
+% its own target.
+volition_target(A, D, T) :-
+  desire_target_kind(D, Kind),
+  target_kind(T, Kind),
+  T \\== A.
+volition_target(_, D, none) :- \\+ desire_target_kind(D, _).
+
+% The stage gate on a romantic desire: the pair must ALREADY stand at or above
+% the rung the desire names. A desire naming no stage is ungated, and a
+% targetless one has no pair to stand anywhere.
+volition_stage_met(_, _, D) :- \\+ desire_stage(D, _).
+volition_stage_met(A, T, D) :-
+  desire_stage(D, S),
+  courtship_stage(S, Need),
+  volition_rank(A, T, R),
+  R >= Need.
+
+% A PROPOSAL: this desire, aimed at that target, worth this much.
+%
+% It is not a decision and not an action. The whole of what a proposal does is
+% become a number on agent_motive/3 and target_appeal/3 \u2014 after which the
+% substrate enumerates candidates from the action block, the utility layer
+% scores them and permissible/3 decides which of them the agent may have. A
+% desire that never clears the gate never happens, however hard it is wanted,
+% and that is the sentence this module exists to make true.
+%
+% The agent must be BOUND, exactly as candidate_action/3 and routine_due/2
+% require: an unbound agent would enumerate whatever the KB happened to hold.
+volition_proposal(A, D, T, Drive) :-
+  nonvar(A),
+  desire(D, _),
+  volition_active(A, D),
+  \\+ desire_spent(A, D),
+  volition_target(A, D, T),
+  volition_stage_met(A, T, D),
+  volition_drive(A, D, Drive).
+
+% The motive a proposal feeds, and how hard. This is what the decision layer
+% writes as agent_motive/3 \u2014 the substrate's own fact \u2014 so a want reaches
+% behaviour through the utility function that already exists. Two desires on
+% one motive are two solutions; the strongest is the one the layer writes.
+volition_motive(A, M, Drive) :-
+  volition_proposal(A, D, _, Drive),
+  desire(D, M).
+
+% How much more this agent wants THAT one \u2014 target_appeal/3's grudge-or-bond
+% term, said in the romance vocabulary. Keyed by TARGET and not by (desire,
+% target), for the reason ai/action-selection.ts reads it that way: how an agent
+% feels about somebody does not change with what it is about to do to them. One
+% solution per direction, because spark/3 is one fact per direction, so the
+% layer that writes target_appeal/3 is never folding a rule's duplicates.
+volition_appeal(A, T, V) :-
+  nonvar(A),
+  spark(A, T, V).
+
+% The candidate a desire would be behind: the AUTHORED action that serves it,
+% aimed where the desire is aimed. It is not a candidate_action/3 clause and
+% must never become one \u2014 enumeration, capability and the gate are the
+% substrate's, and this only says which of its answers this want was hoping for.
+volition_candidate(A, Act, T) :-
+  volition_proposal(A, D, T, _),
+  desire_action(D, Act).
+`;
+  var VOLITION_AREA = "volition";
+  var VOLITION_AUTHORED_PREDICATES = Object.freeze([
+    "desire/2",
+    "desire_class/2",
+    "desire_base/2",
+    "desire_trait/4",
+    "desire_action/2",
+    "desire_target_kind/2",
+    "desire_stage/2",
+    "courtship_stage/2",
+    "stage_threshold/2",
+    "ambient_yield/1"
+  ]);
+  var VOLITION_RUNTIME_PREDICATES = Object.freeze([
+    "spark/3",
+    "romantic_status/3",
+    "desire_spent/2"
+  ]);
+  var VOLITION_PACK = Object.freeze({
+    area: VOLITION_AREA,
+    prolog: VOLITION_PREDICATES_PROLOG,
+    runtimePredicates: VOLITION_RUNTIME_PREDICATES
+  });
+  var VOLITION_PREDICATE_PACKS = Object.freeze([
+    VOLITION_PACK
+  ]);
+
+  // @insimul/core/src/weather/weather-predicates.ts
+  var WEATHER_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Weather and seasons \u2014 what the sky is doing, and what it closes
+% packages/core/docs/weather-seasons.md \xA73
+%
+% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack writes
+% CLAUSES for forbids/4, which that pack declares dynamic, so it must not
+% declare it here. Everything else it touches it declares, so it loads alone.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% season_order(SeasonId, Index) \u2014 the wheel of the year, ranked from 0. A world
+%   authors its own seasons; nothing here knows the name of one, and a world
+%   with two seasons or with six is the same amount of code.
+% season_length(SeasonId, Days) \u2014 how many days that season lasts.
+% season_start(SeasonId, Day) \u2014 the day of the year that season opens on, which
+%   is the running sum of the lengths before it. RESOLVED and emitted rather
+%   than derived in a rule, for the reason desire_base/2 is: summing a list
+%   needs findall/3, and a pack that reaches for a library is a pack three
+%   native engines cannot consult verbatim.
+% year_length(Days) \u2014 the sum of every season's length. Resolved likewise.
+% weather_kind(CondId) \u2014 a condition this world knows about. A condition with
+%   no chance in any season is still a condition: a quest may impose one.
+% weather_chance(SeasonId, CondId, Weight) \u2014 the relative weight of that
+%   condition in that season, 0..100. Weight 0 means the season never brings it,
+%   which is what makes 'a drought in winter' expressible as content.
+% weather_severity(CondId, 0..100) \u2014 how hard the world is to live in under it.
+% weather_bars(CondId, ActionId) \u2014 an action this condition CLOSES. The action
+%   block's own id, so what a blizzard stops is an action the substrate already
+%   enumerates and never a second one.
+% weather_harsh_above(0..100) \u2014 the severity above which the weather is harsh.
+:- dynamic(season_order/2).
+:- dynamic(season_length/2).
+:- dynamic(season_start/2).
+:- dynamic(year_length/1).
+:- dynamic(weather_kind/1).
+:- dynamic(weather_chance/3).
+:- dynamic(weather_severity/2).
+:- dynamic(weather_bars/2).
+:- dynamic(weather_harsh_above/1).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% weather(CondId) \u2014 what the sky is doing RIGHT NOW. ADOPTED from the world
+%   state vocabulary (prolog/gameplay-predicates.ts), which the twelve
+%   environment-awareness rules in prolog/npc-reasoning.ts have always read and
+%   which nothing in core had ever written.
+% season(SeasonId) \u2014 which season the world is in. ADOPTED likewise
+%   (prolog/npc-reasoning.ts).
+% weather_day(Day) \u2014 the absolute day the sky was last rolled for. Runtime,
+%   because 'how far this playthrough's weather has been advanced' is a fact
+%   about one playthrough \u2014 and it is what makes the progression resumable
+%   rather than re-rolled from the clock on every load.
+:- dynamic(weather/1).
+:- dynamic(season/1).
+:- dynamic(weather_day/1).
+
+% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% day_number/1 is the CLOCK, and it is the host's through GameTruthSync \u2014 this
+% module reads it and never writes it, exactly as the routine pack does.
+:- dynamic(day_number/1).
+
+% \u2500\u2500 The wheel of the year \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Which season an absolute day falls in. The whole calendar is this one rule:
+% fold the day into the year, then find the span that contains it. Integer
+% arithmetic only, and mod is floor-based, so day 0 and a day before the epoch
+% both land inside the year rather than outside it.
+%
+% The day must be BOUND, exactly as candidate_action/3 requires its agent: an
+% unbound day would ask the engine to enumerate the integers.
+season_of_day(Day, S) :-
+  nonvar(Day),
+  year_length(L),
+  L > 0,
+  D is Day mod L,
+  season_start(S, Start),
+  season_length(S, Len),
+  D >= Start,
+  End is Start + Len,
+  D < End.
+
+% How far into its season that day is, counting from 0.
+season_day_of(Day, N) :-
+  season_of_day(Day, S),
+  year_length(L),
+  D is Day mod L,
+  season_start(S, Start),
+  N is D - Start.
+
+% The season after this one, wrapping at the turn of the year. By the resolved
+% start and length rather than by season_order/2, so a world that numbers its
+% seasons 0, 10, 20 means the same thing as one that numbers them 0, 1, 2.
+season_next(S, T) :-
+  season_start(S, Start),
+  season_length(S, Len),
+  year_length(L),
+  L > 0,
+  Next is (Start + Len) mod L,
+  season_start(T, Next).
+
+% \u2500\u2500 What a season can bring \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A condition this season brings at all. Weight 0 is a real answer and the
+% reason this is a rule rather than a lookup: a world that authors snow at 0 in
+% summer has SAID something, and an engine that treated every authored row as
+% possible would give a July blizzard.
+weather_possible(S, C) :-
+  weather_kind(C),
+  weather_chance(S, C, W),
+  W > 0.
+
+% \u2500\u2500 What the sky is doing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Harsh weather: above the authored threshold, never at it. A world that
+% authors no threshold has no harsh weather, which is the right direction \u2014
+% inventing one would make every unconfigured world's winter dangerous.
+weather_harsh(C) :-
+  weather_severity(C, V),
+  weather_harsh_above(T),
+  V > T.
+
+% The severity of what the sky is doing right now, for a rule that wants the
+% number rather than the name.
+weather_severity_now(V) :-
+  weather(C),
+  weather_severity(C, V).
+
+% An action the current sky closes. This is the whole of what weather DOES to
+% behaviour, said as a query; the clause below is the same thing said to the
+% gate.
+weather_bars_now(Act) :-
+  weather(C),
+  weather_bars(C, Act).
+
+% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% One more clause for forbids/4, and no change to anything that reads it.
+% permissible/3, forbidden_by/4 and the utility layer are untouched: an actor
+% cannot set out across the pass in a blizzard because content authored what a
+% blizzard closes, not because the gate learned about the sky.
+%
+% The RULE ID is the condition itself, so forbidden_by/4 reports 'blizzard'
+% rather than a synthetic rule atom \u2014 the reason a refusal is legible at all.
+% It binds nobody in particular, because weather binds everybody: there is no
+% actor argument on the right-hand side and that is the claim, not an omission.
+forbids(C, _A, Act, _T) :-
+  weather(C),
+  weather_bars(C, Act).
+`;
+  var WEATHER_AREA = "weather";
+  var WEATHER_AUTHORED_PREDICATES = Object.freeze([
+    "season_order/2",
+    "season_length/2",
+    "season_start/2",
+    "year_length/1",
+    "weather_kind/1",
+    "weather_chance/3",
+    "weather_severity/2",
+    "weather_bars/2",
+    "weather_harsh_above/1"
+  ]);
+  var WEATHER_RUNTIME_PREDICATES = Object.freeze([
+    "weather/1",
+    "season/1",
+    "weather_day/1"
+  ]);
+  var WEATHER_PACK = Object.freeze({
+    area: WEATHER_AREA,
+    prolog: WEATHER_PREDICATES_PROLOG,
+    runtimePredicates: WEATHER_RUNTIME_PREDICATES
+  });
+  var WEATHER_PREDICATE_PACKS = Object.freeze([
+    WEATHER_PACK
+  ]);
+
+  // @insimul/core/src/scaffold/scaffold-predicates.ts
+  var SCAFFOLD_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Whole-game scaffolding \u2014 the pacing and the endings, evaluated
+% packages/core/docs/whole-game-scaffolding.md \xA77
+%
+% The authored facts are src/scaffold/scaffold-document.ts's sixteen; the rules
+% here are the only thing in the build that READS a gate. Nothing below names a
+% mechanic, a threshold or an ending: a scaffold that needed a rule of its own
+% per genre would be a game designer, which \xA75 of the design refuses.
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (the scaffold document \u2014 world content, never in a save) \u2500
+% scaffold(ScaffoldId) \u2014 the scaffold itself.
+% scaffold_genre/2, scaffold_world/2, scaffold_seed/2 \u2014 provenance.
+% scaffold_module(S, ModuleId) \u2014 the mechanics this game HAS.
+% scaffold_start_place/2, scaffold_start_role/2, scaffold_start_time/2 \u2014 where
+%   the player begins, as what, and when.
+% scaffold_start_because(S, Goal) \u2014 a goal that was true of the world when the
+%   start was chosen. Evidence a creator can re-read and a rule can re-check.
+% scaffold_objective(S, Key, Source, Ref, Order) \u2014 one initial objective, by
+%   reference to the machinery that owns it (quest / radiant / arc).
+% scaffold_stage(S, Stage, Order), scaffold_stage_gate(S, Stage, Goal),
+%   scaffold_stage_unlocks(S, Stage, ObjectiveKey) \u2014 the pacing.
+% scaffold_ending(S, Key, Outcome), scaffold_ending_when(S, Key, Goal) \u2014 what
+%   finishes this game, and on what.
+% scaffold_edited(S, Section) \u2014 the section a creator has taken over.
+:- dynamic(scaffold/1).
+:- dynamic(scaffold_genre/2).
+:- dynamic(scaffold_world/2).
+:- dynamic(scaffold_seed/2).
+:- dynamic(scaffold_module/2).
+:- dynamic(scaffold_start_place/2).
+:- dynamic(scaffold_start_role/2).
+:- dynamic(scaffold_start_time/2).
+:- dynamic(scaffold_start_because/2).
+:- dynamic(scaffold_objective/5).
+:- dynamic(scaffold_stage/3).
+:- dynamic(scaffold_stage_gate/3).
+:- dynamic(scaffold_stage_unlocks/3).
+:- dynamic(scaffold_ending/3).
+:- dynamic(scaffold_ending_when/3).
+:- dynamic(scaffold_edited/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% scaffold_active(ScaffoldId) \u2014 which scaffold this playthrough is running.
+% The ONLY thing this layer remembers. Which stage is open, which objectives
+% are available and whether the game has ended are questions about the world,
+% and the world already answers them; a second copy could disagree.
+:- dynamic(scaffold_active/1).
+
+% \u2500\u2500 The meta-call \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Does this authored goal hold right now?
+%
+% Every gate, ending and justification below is reached through here, and the
+% catch is load-bearing: a goal naming a predicate no active pack defines
+% RAISES under ISO rather than failing, so a mechanic the creator switched off
+% would end a playthrough with an existence error instead of a closed gate.
+scaffold_holds(G) :- catch(call(G), _, fail).
+
+% \u2500\u2500 Which scaffold is in play \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The running scaffold: the one a host declared, or \u2014 in a KB carrying exactly
+% the scaffold it was built from \u2014 that one. Semidet either way, so a host that
+% never declares one still gets an answer rather than an enumeration.
+scaffold_in_play(S) :- scaffold_active(S), !, scaffold(S).
+scaffold_in_play(S) :- \\+ scaffold_active(_), scaffold(S), !.
+
+% Where the player begins, as one question.
+scaffold_start(S, Place, Role, Time) :-
+  scaffold_start_place(S, Place),
+  scaffold_start_role(S, Role),
+  scaffold_start_time(S, Time).
+
+% A reason the start was chosen for that is no longer true of the world.
+%
+% Not an error \u2014 worlds move, and a mayor dying does not invalidate a start.
+% It is the question a creator regenerating a scaffold wants answered, and it
+% is only askable because US-1 stored the reasoning rather than the result.
+scaffold_start_unjustified(S, Goal) :-
+  scaffold_start_because(S, Goal),
+  \\+ scaffold_holds(Goal).
+
+% \u2500\u2500 Pacing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% A stage whose gate holds. The gate is a GOAL, so faction standing, genealogy
+% and the world clock reach this slot exactly as a quest count does, and
+% nothing here knows the difference.
+scaffold_stage_open(S, Stage) :-
+  scaffold_stage(S, Stage, _),
+  scaffold_stage_gate(S, Stage, Gate),
+  scaffold_holds(Gate).
+
+scaffold_stage_blocked(S, Stage) :-
+  scaffold_stage(S, Stage, _),
+  \\+ scaffold_stage_open(S, Stage).
+
+% The furthest-along open stage \u2014 what a host shows as "where you are".
+% Defined by the authored ORDER and not by arrival, because a gate that closes
+% again (a faction made peace) must be able to take the game back a step.
+scaffold_current_stage(S, Stage) :-
+  scaffold_stage_open(S, Stage),
+  scaffold_stage(S, Stage, N),
+  \\+ ( scaffold_stage_open(S, Other),
+        scaffold_stage(S, Other, M),
+        M > N ).
+
+% \u2500\u2500 Objectives \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+scaffold_objective_gated(S, Key) :- scaffold_stage_unlocks(S, _, Key).
+
+% Semidet on purpose: two open stages unlocking one objective is an authoring
+% choice, not two objectives, and a duplicate solution here would double it in
+% every list a host draws.
+scaffold_objective_unlocked(S, Key) :- \\+ scaffold_objective_gated(S, Key), !.
+scaffold_objective_unlocked(S, Key) :-
+  scaffold_stage_unlocks(S, Stage, Key),
+  scaffold_stage_open(S, Stage),
+  !.
+
+scaffold_objective_available(S, Key) :-
+  scaffold_objective(S, Key, _, _, _),
+  scaffold_objective_unlocked(S, Key).
+
+scaffold_objective_locked(S, Key) :-
+  scaffold_objective(S, Key, _, _, _),
+  \\+ scaffold_objective_unlocked(S, Key).
+
+% How much of the game is open. Total is what the scaffold seeded, so a
+% progress readout can never promise more than exists.
+scaffold_progress(S, Available, Total) :-
+  scaffold(S),
+  findall(A, scaffold_objective_available(S, A), Open),
+  length(Open, Available),
+  findall(T, scaffold_objective(S, T, _, _, _), All),
+  length(All, Total).
+
+% \u2500\u2500 Endings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% An end condition that has been met, and what reaching it means.
+scaffold_ending_reached(S, Key, Outcome) :-
+  scaffold_ending(S, Key, Outcome),
+  scaffold_ending_when(S, Key, When),
+  scaffold_holds(When).
+
+% Is this game finished? Semidet \u2014 a world may satisfy two endings at once and
+% that is still one finished game.
+scaffold_over(S) :- scaffold_ending_reached(S, _, _), !.
+
+% What the finished game was. Enumerates when more than one ending holds: which
+% of them the host announces is a presentation decision, and the authored order
+% is the answer core hands it rather than one it invents here.
+scaffold_outcome(S, Outcome) :- scaffold_ending_reached(S, _, Outcome).
+`;
+  var SCAFFOLD_AREA = "scaffold";
+  var SCAFFOLD_AUTHORED_PREDICATES = Object.freeze([
+    "scaffold/1",
+    "scaffold_genre/2",
+    "scaffold_world/2",
+    "scaffold_seed/2",
+    "scaffold_module/2",
+    "scaffold_start_place/2",
+    "scaffold_start_role/2",
+    "scaffold_start_time/2",
+    "scaffold_start_because/2",
+    "scaffold_objective/5",
+    "scaffold_stage/3",
+    "scaffold_stage_gate/3",
+    "scaffold_stage_unlocks/3",
+    "scaffold_ending/3",
+    "scaffold_ending_when/3",
+    "scaffold_edited/2"
+  ]);
+  var SCAFFOLD_RUNTIME_PREDICATES = Object.freeze([
+    "scaffold_active/1"
+  ]);
+  var SCAFFOLD_RULE_PREDICATES = Object.freeze([
+    "scaffold_holds/1",
+    "scaffold_in_play/1",
+    "scaffold_start/4",
+    "scaffold_start_unjustified/2",
+    "scaffold_stage_open/2",
+    "scaffold_stage_blocked/2",
+    "scaffold_current_stage/2",
+    "scaffold_objective_gated/2",
+    "scaffold_objective_unlocked/2",
+    "scaffold_objective_available/2",
+    "scaffold_objective_locked/2",
+    "scaffold_progress/3",
+    "scaffold_ending_reached/3",
+    "scaffold_over/1",
+    "scaffold_outcome/2"
+  ]);
+  var SCAFFOLD_PACK = Object.freeze({
+    area: SCAFFOLD_AREA,
+    prolog: SCAFFOLD_PREDICATES_PROLOG,
+    runtimePredicates: SCAFFOLD_RUNTIME_PREDICATES
+  });
+  var SCAFFOLD_PREDICATE_PACKS = Object.freeze([
+    SCAFFOLD_PACK
+  ]);
+
+  // @insimul/core/src/prolog/mechanics/combat-predicates.ts
+  var COMBAT_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Combat \u2014 reach, legality and effectiveness
+% docs/mechanic-predicates.md \xA74
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% faction(EntityId, FactionId).
+% faction_stance(FactionA, FactionB, hostile|neutral|allied).
+% resists_damage(EntityId, DamageType) / vulnerable_to(EntityId, DamageType) \u2014
+%   DamageType is an atom the WORLD declares (slashing, fire, silver, \u2026); core
+%   fixes no list, because the set is content.
+:- dynamic(faction/2).
+:- dynamic(faction_stance/3).
+:- dynamic(resists_damage/2).
+:- dynamic(vulnerable_to/2).
+
+% \u2500\u2500 Runtime facts (per playthrough \u2014 save.currentState.prologFacts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% in_combat/1, combat_target/2, threat/3 and incapacitated/1 differ between two
+% playthroughs of the same world, so authoring any of them on a world template
+% is a design error, not a schema entry (\xA73).
+:- dynamic(in_combat/1).
+:- dynamic(combat_target/2).
+:- dynamic(threat/3).
+:- dynamic(incapacitated/1).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% alive/1 is the character block's (see the module header); near/3 and
+% has_equipped/3 are runtime gameplay state (\xA710.1); item_range/2 and
+% item_damage_type/2 are authored weapon stats on the item block.
+% Declared here so this pack answers "no" instead of raising in a KB that
+% carries none of them.
+:- dynamic(alive/1).
+:- dynamic(near/3).
+:- dynamic(has_equipped/3).
+:- dynamic(item_range/2).
+:- dynamic(item_damage_type/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Hostility is a property of the factions, not of the pair: two members of
+% mutually hostile factions are hostile without anyone authoring the pair.
+hostile_to(A, B) :-
+  faction(A, FA),
+  faction(B, FB),
+  faction_stance(FA, FB, hostile).
+
+% A legal target: still standing, not already down, and an enemy. incapacitated/1
+% is deliberately distinct from dead/1 \u2014 "down but not dead" is its own decision
+% state (lootable, untalkable, and NOT a legal attack target).
+can_attack(A, T) :-
+  alive(T),
+  \\+ incapacitated(T),
+  hostile_to(A, T).
+
+% "You may only swing at something you can actually reach with what you're
+% holding." W is the weapon that reaches, so a caller can name it.
+in_reach(A, T, W) :-
+  has_equipped(A, weapon, W),
+  item_range(W, R),
+  near(A, T, R).
+
+% The weapon's damage type means something against this target. The world
+% authors what resists what; core owns no damage formula.
+effective_against(W, T) :-
+  item_damage_type(W, DT),
+  \\+ resists_damage(T, DT).
+`;
+  var COMBAT_RUNTIME_PREDICATES = [
+    "in_combat/1",
+    "combat_target/2",
+    "threat/3",
+    "incapacitated/1"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/perception-predicates.ts
+  var PERCEPTION_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Stealth and perception \u2014 detection and trespass
+% docs/mechanic-predicates.md \xA75
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% senses(EntityId, sight|hearing|smell, Range) \u2014 what this creature can use.
+% restricted_area(LocationId) / access_permitted(Actor, LocationId): "the
+%   innkeeper's family may enter the back room" is a fact about the WORLD, not
+%   about a playthrough, so both are authored. A key picked up mid-game asserts
+%   nothing here \u2014 a trespass rule reads has/2 separately.
+:- dynamic(senses/3).
+:- dynamic(restricted_area/1).
+:- dynamic(access_permitted/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% line_of_sight/2 is HOST-SUPPLIED: the engine raycasts and asserts it.
+% light_level/2 is runtime and not authored on purpose (\xA73's test case): a cave's
+%   darkness looks like template data, but the value that decides the query is
+%   the one at query time \u2014 night, a doused torch, a spell.
+% Level is 0\u2013100 for both noise_level/2 and light_level/2.
+:- dynamic(line_of_sight/2).
+:- dynamic(concealed/1).
+:- dynamic(noise_level/2).
+:- dynamic(light_level/2).
+:- dynamic(alerted/2).
+
+% \u2500\u2500 The graded detection state (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% awareness(Observer, Target, Level) \u2014 0\u2013100, accumulated over ticks by
+%   game-engine/logic/DetectionTracker.ts out of what the host's senses reported.
+% detection_state(Observer, Target, unaware|suspicious|searching|alerted).
+:- dynamic(awareness/3).
+:- dynamic(detection_state/3).
+
+% \u2500\u2500 Authored bands (world content \u2014 published at load, never in a save) \u2500\u2500\u2500\u2500
+% detection_threshold(suspicious|searching|alerted, Level) \u2014 the world's
+%   thresholds, out of WorldIR.perception, the way stamina_threshold/2 is (\xA79).
+:- dynamic(detection_threshold/2).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(near/3).
+:- dynamic(at_location/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Detection, and the sense that produced it. detects_via/3 is the one that
+% carries the reason; detects/2 is the question every authored rule asks.
+detects(O, T) :- detects_via(O, T, _).
+
+detects_via(O, T, sight) :-
+  senses(O, sight, R),
+  near(O, T, R),
+  line_of_sight(O, T),
+  \\+ concealed(T),
+  at_location(T, L),
+  light_level(L, Lx),
+  Lx >= 20.
+
+detects_via(O, T, hearing) :-
+  senses(O, hearing, R),
+  near(O, T, R),
+  noise_level(T, N),
+  N >= 30.
+
+% Nobody detects T. Written over detects/2 so a new sense clause tightens it
+% automatically.
+unseen(T) :- \\+ detects(_, T).
+
+% Somewhere you are not allowed to be. Being SEEN there is a separate question \u2014
+% the guard's rule conjoins trespassing/2 with detects/2 (\xA75).
+trespassing(A, L) :-
+  at_location(A, L),
+  restricted_area(L),
+  \\+ access_permitted(A, L).
+
+% \u2500\u2500 The rungs of the ladder \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% Named, so an authored rule says "the guard is searching for the thief" rather
+% than comparing a number to a band it would have to know the value of.
+suspicious_of(O, T) :- detection_state(O, T, suspicious).
+
+searching_for(O, T) :- detection_state(O, T, searching).
+
+% alerted/2 stays dynamic \u2014 a scripted alarm or a quest script asserts it \u2014 AND
+% is derived from the ladder, so a graded state and the boolean every existing
+% rule already asks can never contradict each other.
+alerted(O, T) :- detection_state(O, T, alerted).
+
+% Noticed at all: any rung above unaware. Written over detection_state/3 so a
+% world that adds a rung gets it here for free.
+noticed(O, T) :-
+  detection_state(O, T, S),
+  S \\== unaware.
+
+% Nobody has noticed T. unseen/1 asks that of THIS instant's sensing;
+% undetected/1 asks it of the accumulated state, which is the one a stealth
+% mechanic actually pays out on.
+undetected(T) :- \\+ noticed(_, T).
+`;
+  var PERCEPTION_RUNTIME_PREDICATES = [
+    "line_of_sight/2",
+    "concealed/1",
+    "noise_level/2",
+    "light_level/2",
+    "alerted/2",
+    "awareness/3",
+    "detection_state/3"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/skill-predicates.ts
+  var SKILL_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Skills \u2014 what exists, what it costs, what it requires
+% docs/mechanic-predicates.md \xA76
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% skill_defined(SkillId, Category).
+% skill_max_level(SkillId, Max).
+% skill_requires(SkillId, PrereqSkillId, MinLevel).
+% skill_level_xp(SkillId, Level, XpNeeded) \u2014 the progression CURVE, kept in
+%   content. Without it the curve is a constant in four engines and the same
+%   save levels up in three of them.
+:- dynamic(skill_defined/2).
+:- dynamic(skill_max_level/2).
+:- dynamic(skill_requires/3).
+:- dynamic(skill_level_xp/3).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(skill_xp/3).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(has_skill/3).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% At the world's cap for this skill.
+skill_capped(A, S) :-
+  has_skill(A, S, L),
+  skill_max_level(S, L).
+
+% A skill the world declares, that this actor does not have yet, and whose every
+% prerequisite is met. The double negation is "no prerequisite is unmet", so a
+% skill with no skill_requires/3 facts qualifies.
+can_learn_skill(A, S) :-
+  skill_defined(S, _),
+  \\+ has_skill(A, S, _),
+  \\+ (skill_requires(S, P, Min), \\+ (has_skill(A, P, L), L >= Min)).
+
+% Enough XP banked for the next level, and not already capped.
+can_advance(A, S) :-
+  has_skill(A, S, L),
+  \\+ skill_capped(A, S),
+  Next is L + 1,
+  skill_level_xp(S, Next, Need),
+  skill_xp(A, S, X),
+  X >= Need.
+
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Skill trees \u2014 nodes, what they ask, what they cost, what they do
+% US-1 of 123-skill-trees-and-progression
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% skill_tree(TreeId, SkillId) \u2014 the skill whose levels FUND this tree. It is
+%   the whole coupling between the two halves of progression: advancing
+%   smithing grants points to the trees rooted on smithing, and nothing else
+%   does. A guild or faction tree is authored the same way over a standing.
+% skill_node(NodeId, TreeId).
+% skill_node_cost(NodeId, Points).
+% skill_node_requires(NodeId, Goal) \u2014 Goal is a Prolog goal evaluated with the
+%   actor bound, the convention traversal_requires/3 uses. An authored parent
+%   edge arrives here as skill_node_requires(N, skill_unlocked(Actor, Parent)),
+%   so tree structure and an arbitrary condition are ONE gate.
+% skill_node_effect(NodeId, Effect) \u2014 what taking it does, as a term:
+%   unlocks(Action), modifies(Param, Amount), permits(Thing). The set is
+%   authored; a world that wants a fourth writes it and a rule reads it.
+:- dynamic(skill_tree/2).
+:- dynamic(skill_node/2).
+:- dynamic(skill_node_cost/2).
+:- dynamic(skill_node_requires/2).
+:- dynamic(skill_node_effect/2).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% What is unspent, per tree, and what has been taken. Both are per-playthrough:
+% two saves of one world differ by exactly this (\xA73).
+:- dynamic(skill_points/3).
+:- dynamic(skill_unlocked/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% An authored requirement is written with the ACTOR as its first argument \u2014
+% skill_node_requires(guild_forge, reputation(Actor, smiths_guild, 50)). That
+% variable is a FRESH one every time the fact is read, so it is not the caller's
+% actor and call/1 on the term as stored would be satisfied by anybody at all
+% with the standing \u2014 one guild member's reputation unlocking the whole roster's
+% node. The goal is therefore rebuilt with A in the first argument position
+% before it is called. A requirement authored as a plain atom (bridge_repaired)
+% says nothing about the actor and is called as written.
+skill_goal_met(_, Goal) :-
+  atom(Goal),
+  !,
+  call(Goal).
+skill_goal_met(A, Goal) :-
+  Goal =.. [F, _ | Rest],
+  Bound =.. [F, A | Rest],
+  call(Bound).
+
+% What a node costs. A loaded world publishes a cost for every node (the
+% world's default applied), so the second clause is what keeps the pack
+% answerable about a tree asserted by hand.
+skill_node_price(N, C) :- skill_node_cost(N, C), !.
+skill_node_price(N, 0) :- skill_node(N, _).
+
+% What is unspent in a tree the actor has never earned a point in.
+skill_points_held(A, T, P) :- skill_points(A, T, P), !.
+skill_points_held(_, T, 0) :- skill_tree(T, _).
+
+% A node this actor has not taken, can pay for, and whose every requirement
+% holds. The double negation is "no requirement is unmet", so a node with no
+% skill_node_requires/2 fact qualifies. Whether it is PERMITTED is forbids/4's,
+% exactly as a climb's is: a guild's own rules refuse an unlock without this
+% rule knowing that guilds exist.
+can_unlock(A, N) :-
+  skill_node(N, T),
+  \\+ skill_unlocked(A, N),
+  skill_node_price(N, C),
+  skill_points_held(A, T, P),
+  P >= C,
+  \\+ (skill_node_requires(N, G), \\+ skill_goal_met(A, G)).
+
+% What an actor's skills DO \u2014 the one thing another module asks. A module reads
+% effects; it never reads nodes, which is what keeps a skill tree data over
+% combat, traversal and crafting rather than a system inside them.
+skill_effect(A, E) :- skill_unlocked(A, N), skill_node_effect(N, E).
+`;
+  var SKILL_RUNTIME_PREDICATES = [
+    "skill_xp/3",
+    "skill_points/3",
+    "skill_unlocked/2"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/traversal-predicates.ts
+  var TRAVERSAL_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Traversal \u2014 links, blockage, and reachability
+% docs/mechanic-predicates.md \xA77
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% traversal_link(FromLoc, ToLoc, walk|climb|swim|ride|boat) \u2014 DIRECTED. Mode is
+%   authored, and it is where mounts and boats land: the decision layer's whole
+%   interest in a boat is "this link needs boat and you have it", so there is no
+%   vehicle vocabulary (\xA712).
+% traversal_cost(FromLoc, ToLoc, Cost) \u2014 read by authored rules (travel time,
+%   stamina spend); the pack imposes no cost model of its own.
+% traversal_requires(FromLoc, ToLoc, Goal) \u2014 Goal is a Prolog goal evaluated
+%   with Actor bound, the same convention radiant_precondition/3 uses.
+:- dynamic(traversal_link/3).
+:- dynamic(traversal_cost/3).
+:- dynamic(traversal_requires/3).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% "The landslide closed the pass" is a playthrough event, never world content.
+:- dynamic(traversal_blocked/2).
+:- dynamic(movement_mode/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Pack-local, library-free membership (see the module header).
+traversal_member(X, [X|_]).
+traversal_member(X, [_|T]) :- traversal_member(X, T).
+
+% An authored requirement is written with the ACTOR as its first argument \u2014
+% traversal_requires(camp, ford, has_item(Actor, rope, 1)). That variable is a
+% FRESH one every time the fact is read, so it is not the caller's actor and
+% call/1 on the term as stored would be satisfied by anyone at all holding a
+% rope. The goal is therefore rebuilt with A in the first argument position
+% before it is called. A requirement authored as a plain atom (bridge_repaired)
+% says nothing about the actor and is called as written.
+traversal_goal_met(_, Goal) :-
+  atom(Goal),
+  !,
+  call(Goal).
+traversal_goal_met(A, Goal) :-
+  Goal =.. [F, _ | Rest],
+  Bound =.. [F, A | Rest],
+  call(Bound).
+
+% One link, open, in a mode this actor is using, whose requirement (if any)
+% holds. The \\+ (Requirement, \\+ Met) shape means a link with no
+% traversal_requires/3 fact passes; calling an authored goal is the trust
+% boundary radiant_precondition/3 already accepts.
+can_traverse(A, From, To) :-
+  traversal_link(From, To, Mode),
+  \\+ traversal_blocked(From, To),
+  movement_mode(A, Mode),
+  \\+ (traversal_requires(From, To, Goal), \\+ traversal_goal_met(A, Goal)).
+
+% Reachability over one or more links. Cycle-safe by carrying the visited set,
+% so a loop of links terminates instead of spinning.
+reachable(A, From, To) :- reachable_via(A, From, To, [From]).
+
+reachable_via(A, From, To, _) :- can_traverse(A, From, To).
+reachable_via(A, From, To, Seen) :-
+  can_traverse(A, From, Mid),
+  \\+ traversal_member(Mid, Seen),
+  reachable_via(A, Mid, To, [Mid | Seen]).
+
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Vehicles \u2014 ridden entities, in the same vocabulary
+% US-2 of 122-traversal-and-travel
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% vehicle_mode(VehicleId, ride|boat|...) \u2014 what the thing IS, said as the
+%   traversal mode it lends whoever is driving it. \xA712 cut vehicle/1 and that cut
+%   stands: a kind predicate would say strictly less than this one does.
+:- dynamic(vehicle_mode/2).
+
+% \u2500\u2500 Runtime (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% Ownership is runtime because a horse is bought, inherited, confiscated and
+% stolen; the world's authored owner is where the playthrough STARTS (\xA73).
+% at_location/2 is the world-state predicate, not a vehicle-private one: a
+% vehicle is an entity, and a rule asking what is at the dock must see the boat.
+:- dynamic(vehicle_owner/2).
+:- dynamic(vehicle_occupant/2).
+:- dynamic(vehicle_driver/2).
+:- dynamic(at_location/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The mode a vehicle lends its driver \u2014 the ONLY thing a vehicle changes about
+% traversal, and the reason there is no vehicle mechanic beside this one. A
+% passenger is carried; the driver is the one movement_mode/2 becomes true of.
+riding_mode(A, Mode) :- vehicle_driver(V, A), vehicle_mode(V, Mode).
+
+% Boarding: same place, not already aboard. Colocation is asked of the location
+% ATOMS \u2014 "three metres from the horse" is the host's question, not this one's.
+% Capacity is deliberately absent: \xA712 cut vehicle_capacity/2, so a world that
+% wants to know whether the cart is full counts vehicle_occupant/2 itself.
+can_board(A, V) :-
+  vehicle_mode(V, _),
+  at_location(V, L),
+  at_location(A, L),
+  \\+ vehicle_occupant(V, A).
+
+% Taking the reins: aboard, and nobody else at the helm. Permission is NOT here
+% \u2014 whether taking somebody else's cart is a crime is forbids/4's answer, which
+% is what lets one world police the roads and another leave them common.
+can_drive(A, V) :-
+  vehicle_occupant(V, A),
+  \\+ (vehicle_driver(V, Other), Other \\== A).
+
+% Nobody has the reins \u2014 what an NPC's candidate_action/3 keys on to notice that
+% the cart at the mill is there for the taking.
+vehicle_unattended(V) :- vehicle_mode(V, _), \\+ vehicle_driver(V, _).
+
+% "It is not theirs" \u2014 the FACT a theft norm is authored over
+% (rule_applies(cart_theft, Actor, V) :- vehicle_not_owned_by(Actor, V)). A
+% vehicle nobody owns is nobody's to steal, so an absent owner FAILS rather than
+% succeeds: core states ownership and never invents a prohibition.
+vehicle_not_owned_by(A, V) :- vehicle_owner(V, Owner), Owner \\== A.
+
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Fast travel \u2014 you may go where you have BEEN and can still GET to
+% US-3 of 122-traversal-and-travel
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% location_discovered/1 is gameplay-predicates.ts's, already asserted whenever a
+% player reaches somewhere. It is DECLARED here rather than re-minted as a
+% traversal-private "known destination" fact, for \xA710.1's reason: two vocabularies
+% for one fact is how a place discovered through a rumour, a map or a quest stops
+% counting as discovered for travel.
+:- dynamic(location_discovered/1).
+
+% \xA77's own worked example, promoted from an authored can_perform/2 clause to a
+% pack rule because the decision layer asks it: fast travel is gated by DISCOVERY
+% and by REACHABILITY, and reachability is what makes it a world operation rather
+% than a teleport \u2014 you cannot fast travel past a landslide you could not have
+% walked past, and a route that needs a rope needs the rope either way.
+%
+% Whether it is PERMITTED is forbids/4's, exactly as a climb's is, and is not here:
+% a closed border, a quarantine and 123's skill gates refuse a journey without this
+% rule knowing they exist. What is also not here is time \u2014 how long the journey
+% takes is arithmetic over traversal_cost/3 and belongs in src/traversal/, never in
+% a predicate a save could carry a stale copy of.
+can_fast_travel(A, Dest) :-
+  location_discovered(Dest),
+  at_location(A, Here),
+  Here \\== Dest,
+  reachable(A, Here, Dest).
+`;
+  var TRAVERSAL_RUNTIME_PREDICATES = [
+    "traversal_blocked/2",
+    "movement_mode/2",
+    "vehicle_owner/2",
+    "vehicle_occupant/2",
+    "vehicle_driver/2"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/equipment-predicates.ts
+  var EQUIPMENT_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Equipment \u2014 slots, requirements, weight and armour
+% docs/mechanic-predicates.md \xA78
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% equip_slot(ItemId, Slot) / equip_slot_capacity(Slot, N) \u2014 "two rings, not five".
+% item_requires(ItemId, SkillId, MinLevel) \u2014 "heavy plate isn't something you
+%   just put on".
+:- dynamic(equip_slot/2).
+:- dynamic(equip_slot_capacity/2).
+:- dynamic(item_requires/3).
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+:- dynamic(carry_capacity/2).
+:- dynamic(item_condition/2).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% has_equipped/3 and has_item/3 are runtime gameplay state; item_weight/2 and
+% item_armor/2 are authored stats on the item block.
+:- dynamic(has_equipped/3).
+:- dynamic(has_item/3).
+:- dynamic(has_skill/3).
+:- dynamic(item_weight/2).
+:- dynamic(item_armor/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% The compat bridge for helper-predicates.ts's objective_complete/3 clauses \u2014
+% note the argument order differs from has_equipped/3, which is why this rule
+% exists at all (\xA710.3).
+equipped(Actor, Item, Slot) :- has_equipped(Actor, Slot, Item).
+
+% Pack-local total. findall/3 and length/2 are ISO builtins the shared engine
+% has; aggregate_all/3 is NOT (it lives in library(aggregate), which a pack may
+% not depend on \u2014 see the module header), and the name is prefixed so this pack
+% cannot shadow a builtin the way sum_list/2 once did.
+equipment_sum([], 0).
+equipment_sum([X | T], S) :-
+  equipment_sum(T, S0),
+  S is S0 + X.
+
+% Room left in a slot the world gave a capacity to.
+slot_free(A, Slot) :-
+  equip_slot_capacity(Slot, N),
+  findall(I, has_equipped(A, Slot, I), Equipped),
+  length(Equipped, Used),
+  Used < N.
+
+% Held, has a slot, the slot has room, and every skill requirement is met. The
+% comparison is inline rather than helper-predicates.ts's skill_gte/3 so this
+% pack consults standalone (see the module header).
+can_equip(A, I) :-
+  has_item(A, I, _),
+  equip_slot(I, Slot),
+  slot_free(A, Slot),
+  \\+ (item_requires(I, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
+
+% Everything carried, by weight. A rule and not a fact: a stored total goes
+% stale against has_item/3 the moment anything is picked up (\xA712). An actor
+% carrying nothing weighs 0 rather than failing, so a caller never has to
+% distinguish "empty" from "unknown".
+carried_weight(A, W) :-
+  findall(Wi, (has_item(A, I, Q), item_weight(I, U), Wi is U * Q), Weights),
+  equipment_sum(Weights, W).
+
+encumbered(A) :-
+  carried_weight(A, W),
+  carry_capacity(A, Max),
+  W > Max.
+
+% Armour from everything worn, whatever slot it is in.
+armor_value(A, V) :-
+  findall(Av, (has_equipped(A, _, I), item_armor(I, Av)), Values),
+  equipment_sum(Values, V).
+
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Trade \u2014 who sells what, whether the shelf is bare, and who is paid
+% docs/mechanic-predicates.md \xA78, US-2 of 124-items-equipment-economy
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% vendor(VendorId, BusinessId) \u2014 who trades, and on whose behalf. A vendor
+%   trading for themselves is said with their own atom in both places, so
+%   vendor(V, B), business_owner(B, O) is one query rather than two shapes.
+% vendor_markup(BusinessId, Percent) \u2014 the SHOP's margin: the business sets the
+%   price and the clerk does not.
+% item_stock_normal(ItemId, Qty) \u2014 what a well-supplied shelf carries. Scarcity
+%   is meaningless without it: three left is a glut of warhorses and a famine of
+%   arrows.
+% item_loot_weight(ItemId, Weight) \u2014 how likely the thing is to turn up at all.
+:- dynamic(vendor/2).
+:- dynamic(vendor_markup/2).
+:- dynamic(item_stock_normal/2).
+:- dynamic(item_loot_weight/2).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% gold/2 belongs to the gameplay-state block and predates this pack; it is
+% declared here so this pack stands alone, exactly as has_item/3 above is, and
+% gameplay-state-predicates.ts is what OWNS the signature (\xA710.1).
+:- dynamic(gold/2).
+% A merchant's shelf is a CONTAINER: container_contains/3 already says "this
+% many of that, in that place", and a shelf is a place \u2014 so trade mints no
+% stock predicate of its own. business_owner/2 is the business block's.
+:- dynamic(container_contains/3).
+:- dynamic(business_owner/2).
+:- dynamic(item_tradeable/1).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% What is on the shelf, with "none" as an answer rather than a failure \u2014 the
+% same stance carried_weight/2 takes, so a caller never has to distinguish
+% "empty" from "unknown".
+stock_level(V, I, Q) :-
+  container_contains(V, I, Q),
+  !.
+stock_level(_, _, 0).
+
+in_stock(V, I, Q) :-
+  vendor(V, _),
+  stock_level(V, I, Q),
+  Q > 0.
+
+% Availability: they have one AND it is merchandise. A quest letter in a
+% merchant's pack is not for sale.
+sells(V, I) :-
+  in_stock(V, I, _),
+  item_tradeable(I).
+
+% Fewer on the shelf than the world calls a normal stock. HOW MUCH that costs is
+% arithmetic and stays out of the vocabulary (\xA711) \u2014 src/items/economy.ts \u2014 for
+% the reason \xA712 gives: a stored price goes stale the moment a shelf moves.
+scarce(V, I) :-
+  vendor(V, _),
+  item_stock_normal(I, N),
+  stock_level(V, I, Q),
+  Q < N.
+
+% Who the money belongs to. A vendor with no separate owner is their own.
+proceeds_to(V, Owner) :-
+  vendor(V, B),
+  business_owner(B, Owner),
+  !.
+proceeds_to(V, V) :-
+  vendor(V, _).
+
+% Whether a purse covers an amount. Named can_pay/2 rather than can_afford/2
+% because the latter belongs to the ToTT economics vocabulary and a pack may not
+% quietly redefine another's rule.
+can_pay(A, Amount) :-
+  gold(A, G),
+  G >= Amount.
+
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Placement \u2014 things in the world before anybody owns them
+% docs/mechanic-predicates.md \xA78, US-3 of 124-items-equipment-economy
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% item_at(ItemId, LocationId, Qty) \u2014 lying in the world, owned by nobody. The
+%   fourth place an item can be and the ONLY one that had no predicate: carried
+%   is has_item/3, in a chest is container_contains/3, worn is has_equipped/3.
+%   It carries a quantity because those two do and because the ledger holds one:
+%   forty arrows on a barrow floor said as item_at(arrow, barrow) would be a KB
+%   that means "some arrows" about a stack core knows the size of.
+%   Runtime, not authored: where the world STARTS its things is the template's,
+%   where they are on the fortieth day is the playthrough's (\xA73).
+:- dynamic(item_at/3).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% Containers already had a vocabulary \u2014 helper-predicates.ts declares five
+% container predicates and reasons over them with container_accessible/2 \u2014 so
+% placement mints none of its own and declares them the way it declares
+% has_item/3 above. at_location/2 is the world-state predicate, not a
+% placement-private one: a chest is an entity, and a rule asking what is in the
+% crypt must see it (traversal-predicates.ts makes the same call for a boat).
+:- dynamic(container/1).
+:- dynamic(container_locked/1).
+:- dynamic(at_location/2).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Something lying where this actor is standing \u2014 what a "take" is offered over.
+% Whether they MAY take it is permissible/3's answer, asked by whoever takes it.
+item_here(A, I) :-
+  at_location(A, L),
+  item_at(I, L, _).
+
+% A container within reach. Whether it opens is container_accessible/2, which
+% belongs to helper-predicates.ts and is not called here: a pack that calls
+% another pack's rule is unusable without it (the AC4 coupling \xA78 refuses).
+container_here(A, C) :-
+  at_location(A, L),
+  container(C),
+  at_location(C, L).
+`;
+  var EQUIPMENT_RUNTIME_PREDICATES = [
+    "carry_capacity/2",
+    "item_condition/2",
+    // US-3's one minted predicate — the fourth place, and the one US-1 and US-2
+    // each deferred to placement so its shape would be decided by the story that
+    // needed it. Everything else placement writes belongs to somebody else:
+    // containers are `helper-predicates.ts`'s, `at_location/2` is the world's.
+    "item_at/3"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/stamina-predicates.ts
+  var STAMINA_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Stamina \u2014 thresholds, affordability and regeneration
+% docs/mechanic-predicates.md \xA79
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% stamina_regen_base(EntityId, RatePerTick) \u2014 the rate the HOST applies per tick.
+% stamina_threshold(winded|exhausted, Pct) \u2014 the world's balance numbers.
+:- dynamic(stamina_regen_base/2).
+:- dynamic(stamina_threshold/2).
+
+% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+% energy/3 is runtime gameplay state, in_combat/1 is \xA74's runtime fact, and
+% action/4 is the authored action catalogue whose 4th argument IS the energy
+% cost \u2014 which is why no stamina_cost/2 exists (\xA712).
+:- dynamic(energy/3).
+:- dynamic(in_combat/1).
+:- dynamic(action/4).
+
+% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+% Integer arithmetic on both sides (C * 100 =< M * P), so no float rounding can
+% make two engines disagree about who is winded. M > 0 keeps a zero-max actor
+% out of the comparison instead of dividing by it.
+winded(A) :-
+  energy(A, C, M),
+  M > 0,
+  stamina_threshold(winded, P),
+  C * 100 =< M * P.
+
+exhausted(A) :-
+  energy(A, C, M),
+  M > 0,
+  stamina_threshold(exhausted, P),
+  C * 100 =< M * P.
+
+% Enough in the tank for what action/4 says this action costs.
+can_afford_stamina(A, ActionId) :-
+  action(ActionId, _, _, Cost),
+  energy(A, C, _),
+  C >= Cost.
+
+% The rate the host applies per tick; core decides only the modifier. You don't
+% catch your breath mid-fight \u2014 hence the cut on the first clause.
+stamina_regen(A, 0) :- in_combat(A), !.
+stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
+`;
+  var STAMINA_RUNTIME_PREDICATES = [];
+
+  // @insimul/core/src/prolog/mechanics/gameplay-state-predicates.ts
+  var GAMEPLAY_STATE_PREDICATES_PROLOG = `
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+% Runtime gameplay state \u2014 declarations only, no rules
+% docs/mechanic-predicates.md \xA710.1
+% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+%
+% Declared so a KB that carries none of them FAILS a query rather than raising
+% existence_error, and so a fact restored from a save validates instead of being
+% dropped. Per-playthrough state: these belong in save.currentState.prologFacts
+% and never on a world template (\xA73).
+
+:- dynamic(health/3).            % health(Actor, Current, Max).
+:- dynamic(energy/3).            % energy(Actor, Current, Max).
+:- dynamic(has_equipped/3).      % has_equipped(Actor, Slot, ItemId).
+:- dynamic(has_status/3).        % has_status(Actor, Status, Duration).
+:- dynamic(has_ability/2).       % has_ability(Actor, Ability).
+:- dynamic(near/3).              % near(Actor, Target, Distance).
+:- dynamic(at_location_type/2).  % at_location_type(Actor, LocationType).
+:- dynamic(level/2).             % level(Actor, Level).
+:- dynamic(xp/3).                % xp(Actor, Current, Max).
+:- dynamic(gold/2).              % gold(Actor, Amount).
+`;
+  var GAMEPLAY_STATE_RUNTIME_PREDICATES = [
+    "health/3",
+    "energy/3",
+    "has_equipped/3",
+    "has_status/3",
+    "has_ability/2",
+    "near/3",
+    "at_location_type/2",
+    "level/2",
+    "xp/3",
+    "gold/2"
+  ];
+
+  // @insimul/core/src/prolog/mechanics/index.ts
+  var MECHANIC_PREDICATE_PACKS = [
+    { area: "combat", prolog: COMBAT_PREDICATES_PROLOG, runtimePredicates: COMBAT_RUNTIME_PREDICATES },
+    {
+      area: "perception",
+      prolog: PERCEPTION_PREDICATES_PROLOG,
+      runtimePredicates: PERCEPTION_RUNTIME_PREDICATES
+    },
+    { area: "skill", prolog: SKILL_PREDICATES_PROLOG, runtimePredicates: SKILL_RUNTIME_PREDICATES },
+    {
+      area: "traversal",
+      prolog: TRAVERSAL_PREDICATES_PROLOG,
+      runtimePredicates: TRAVERSAL_RUNTIME_PREDICATES
+    },
+    {
+      area: "equipment",
+      prolog: EQUIPMENT_PREDICATES_PROLOG,
+      runtimePredicates: EQUIPMENT_RUNTIME_PREDICATES
+    },
+    {
+      area: "stamina",
+      prolog: STAMINA_PREDICATES_PROLOG,
+      runtimePredicates: STAMINA_RUNTIME_PREDICATES
+    },
+    {
+      area: "gameplayState",
+      prolog: GAMEPLAY_STATE_PREDICATES_PROLOG,
+      runtimePredicates: GAMEPLAY_STATE_RUNTIME_PREDICATES
+    }
+  ];
+  var MECHANIC_RUNTIME_PREDICATES = Array.from(
+    new Set(MECHANIC_PREDICATE_PACKS.flatMap((pack) => pack.runtimePredicates))
+  );
+
+  // @insimul/core/src/prolog/predicate-packs.ts
+  var PREDICATE_PACKS = Object.freeze([
+    ...MECHANIC_PREDICATE_PACKS,
+    ...AI_PREDICATE_PACKS,
+    ...ROUTINE_PREDICATE_PACKS,
+    ...VOLITION_PREDICATE_PACKS,
+    ...WEATHER_PREDICATE_PACKS,
+    ...BUSINESS_PREDICATE_PACKS,
+    ...PRODUCTION_PREDICATE_PACKS,
+    ...DIALOGUE_PREDICATE_PACKS,
+    ...PUZZLE_PREDICATE_PACKS,
+    ...PLATFORMER_PREDICATE_PACKS,
+    ...STRATEGY_PREDICATE_PACKS,
+    ...SCRIPT_PREDICATE_PACKS,
+    ...PLACEMENT_PREDICATE_PACKS,
+    ...MAP_PREDICATE_PACKS,
+    ...SCAFFOLD_PREDICATE_PACKS
+  ]);
+  var PREDICATE_PACK_AREAS = Object.freeze(
+    PREDICATE_PACKS.map((pack) => pack.area)
+  );
+  var PREDICATE_PACK_RUNTIME_PREDICATES = Object.freeze(
+    Array.from(new Set(PREDICATE_PACKS.flatMap((pack) => pack.runtimePredicates)))
+  );
+
+  // @insimul/core/src/modules/module-contract.ts
+  var INSIMUL_MODULES = [
+    {
+      id: "combat",
+      name: "Combat",
+      summary: "May this actor attack that one, with what, from how far, and does the attack mean anything against that target.",
+      parts: {
+        predicatePack: "combat",
+        irSection: "combat",
+        // US-1 of `120-combat-and-stamina`. The pure resolution is
+        // `src/combat/resolution.ts` — a function of (attacker, defender, action,
+        // tuning, separation, seed, tick) that four engines reproduce — and this
+        // is the half that remembers: the roster, the accumulated `threat/3`, the
+        // `can_attack/2` gate it asks before anything resolves, and the fact delta
+        // it writes back so a hit is legible to every rule in the world.
+        decisionLayer: ["CombatResolver"],
+        // Two, and they run in opposite directions. `ICombatSystem` is TOLD damage
+        // core already decided; `ITrajectoryProbe` (US-3) is ASKED the one question
+        // core cannot answer — is the line to that target clear — because hit
+        // detection is geometry per frame (`docs/mechanic-predicates.md` §11). A
+        // ranged attack needs the answer; nothing else about it leaves core.
+        hostInterface: ["ICombatSystem", "ITrajectoryProbe"],
+        conformanceCorpus: ["mechanic-combat"],
+        // The bundles whose GenreConfig turns combat on (`features.combat`,
+        // `combatStyle` other than `none`). An adventure or puzzle world does not
+        // consult the combat pack at all — see `module-activation.ts`. P9a.core
+        // added the five registry genres that are about fighting and had no bundle:
+        // action and fighting (melee), shooter (ranged, which is what
+        // `ITrajectoryProbe` is for), sandbox and roguelike (hybrid).
+        genreBundles: ["rpg", "survival", "action", "fighting", "shooter", "sandbox", "roguelike"]
+      }
+    },
+    {
+      id: "perception",
+      name: "Stealth and perception",
+      summary: "Who can see whom, who has noticed, and what a hidden actor may still do.",
+      parts: {
+        predicatePack: "perception",
+        // US-1 of `121-stealth-and-perception`. The bands, the rates and what a
+        // stance or a shadow is worth — the whole of stealth's balance, so a world
+        // where guards are jumpy and one where they are half-asleep differ by
+        // content. What is NOT authored here is every per-tick measurement
+        // (`IPerceptionProbe`): a scene does not exist at authoring time. US-2
+        // added `actions` to the same section — stealth's COLUMNS on the shared
+        // action rows, the way `CombatIR.actions` extends them, never a second
+        // action table.
+        irSection: "perception",
+        // The pure pass is `src/perception/detection.ts` — a function of (host
+        // readings, memory, tuning, seed, tick) four engines reproduce — and this
+        // is the half that remembers: how convinced each pair has become, which
+        // rung that puts them on, and what each observer BELIEVES about where its
+        // target is, which is not where the target is.
+        decisionLayer: ["DetectionTracker"],
+        // One, and it is a question rather than an executor. The host answers what
+        // an observer's senses can reach — a raycast, a light probe, an occlusion
+        // test, the animation state that says a body is prone — and core alone
+        // decides what follows from it (`docs/mechanic-predicates.md` §5, §11).
+        hostInterface: ["IPerceptionProbe"],
+        // The manifest names the QUERY corpus, because that is the shape the C,
+        // Rust and wasm harnesses run (`docs/module-contract.md` §2.5). It cannot
+        // pin a suspicion level — no rule computes one — so US-3 added the second
+        // artifact a native port actually diffs against: `conformance/stealth/`,
+        // one detection tick per case down to the rung, the belief and the fact
+        // delta, driven end to end with no engine by
+        // `src/conformance/__tests__/headless-stealth-host.ts`.
+        conformanceCorpus: ["mechanic-perception"],
+        // Stealth is a mechanic an RPG offers (`rpg`'s proficiency dimensions
+        // include it by name) and an exploration game is built on. It is not one a
+        // strategy, puzzle or simulation world asks for.
+        genreBundles: ["rpg", "adventure"]
+      }
+    },
+    {
+      id: "skill",
+      name: "Skills",
+      summary: "What an actor is good enough at to attempt, and what practising it does.",
+      parts: {
+        predicatePack: "skill",
+        // US-1 of `123-skill-trees-and-progression`. The pending block used to
+        // name `entities.characters.skills`, and that field is real and
+        // unchanged: it is the level each character STARTS at. What a
+        // `Record<string, number>` cannot carry is the thing that makes a tree a
+        // tree — which skills exist at all, the cap, the curve, which nodes hang
+        // off which, what each asks of an actor and what taking it does. Those
+        // are properties of the WORLD, so `WorldIR.skills` is where they live,
+        // exactly as `WorldIR.traversal` is the link graph the road geometry
+        // could not be read as. The two coexist.
+        irSection: "skills",
+        // The pure resolution is `src/skills/skills.ts` — what a level prices,
+        // what a node costs, which refusal applies and in what order — and this
+        // is the half that remembers: levels (`has_skill/3`, adopted rather than
+        // re-minted), banked XP, unspent points per tree and taken nodes. The
+        // same two-part shape `combat`, `stamina`, `perception` and `traversal`
+        // have.
+        decisionLayer: ["SkillProgression"],
+        // US-3, and the part US-1 recorded as an open QUESTION rather than a
+        // to-do. Both halves of the answer matter. The panel is NOT an interface:
+        // what a host draws a tree from is the value `buildSkillView` returns
+        // (`src/skills/skill-view.ts`), so layout stays in the engine and the
+        // tree's meaning stays in core — an `ISkillTreeUi` would have been a UI
+        // callback on the C ABI (§3). What is left over is one thing, and it is
+        // real: a `modifies(Param, Amount)` effect is applied by whoever owns the
+        // field it names, US-2 wired every parameter core owns
+        // (`withSkillModifiers`), and the rest name a quantity only the engine
+        // holds — how fast a body moves, how far it reaches. Those reached nobody
+        // in any engine until this. Told, never asked; absolute, never a delta;
+        // once per change to an actor's taken nodes, never on a frame.
+        hostInterface: ["ISkillModifierSink"],
+        conformanceCorpus: ["mechanic-skill"],
+        // Skill CHECKS, which is a different thing from the language-learning
+        // proficiency stack: `educational` and `language-learning` deliberately do
+        // not select this module even though both track proficiency. P9a.core:
+        // the four bundleless genres whose registry entry switches `features.skills`
+        // on and grows a fighter — action, shooter, sandbox, roguelike. Fighting
+        // switches skills off (a bout is the character it starts with).
+        genreBundles: ["rpg", "survival", "action", "shooter", "sandbox", "roguelike"]
+      }
+    },
+    {
+      id: "traversal",
+      name: "Traversal",
+      summary: "Whether an actor can get from here to there, by what mode, and what blocks it.",
+      parts: {
+        predicatePack: "traversal",
+        // US-1 of `122-traversal-and-travel`, and the part the pending block above
+        // named for longest: the World IR carried roads, street networks and water
+        // as GEOMETRY, which is what a renderer needs and what a decision layer
+        // cannot read — geometry does not say whether an actor may go that way, in
+        // what mode, or what it costs them. `WorldIR.traversal` is the authored
+        // link graph `traversal_link/3` always described and nothing exported. The
+        // two coexist: a host lays its navmesh over the geometry and asks core
+        // about the graph.
+        irSection: "traversal",
+        // The pure resolution is `src/traversal/traversal.ts` — affordances, cost
+        // and reachability as functions of the authored graph plus the runtime
+        // facts — and this is the half that remembers: who is where (a location
+        // atom, never a coordinate), which mode each actor is using, which links
+        // this playthrough closed, and the fact delta that makes all of it legible
+        // to every rule in the world. It charges 120's `energy/3` and grows no
+        // meter of its own.
+        // `VehicleRegistry` is the second half (US-2): a vehicle handed entirely to
+        // the engine is an opaque object, and an opaque object has no owner, so
+        // taking it is not theft; no NPC can choose it, because `candidate_action/3`
+        // cannot see it; and no law can forbid riding it. It holds identity,
+        // ownership, occupancy and the reins — and nothing else, because speed and
+        // handling are the host's and it exposes no surface for them.
+        // `FastTravelDirector` is the third (US-3), and the one a generic engine
+        // cannot supply: every engine can put a character somewhere else, and none
+        // of them can say what the WORLD did meanwhile. A journey advances the
+        // clock in bounded steps so the systems that hang off it run forward
+        // through it, and it is gated on discovery and permissibility rather than
+        // on a menu — `can_fast_travel/2` is the KB's own statement of that.
+        decisionLayer: ["TraversalPlanner", "VehicleRegistry", "FastTravelDirector"],
+        // Two, and they run in opposite directions — the same shape `combat` has.
+        // `ITraversalProbe` is ASKED the one question core cannot answer (could
+        // this actor actually get across that, from where they are standing);
+        // `ILocomotionHost` is TOLD to carry out a movement core has already
+        // afforded, permitted and charged for. Between them sits the whole of
+        // locomotion — the path, the speed, the animation, the character
+        // controller — and none of it crosses the boundary
+        // (`docs/mechanic-predicates.md` §11, `docs/module-contract.md` §3).
+        // Vehicles (US-2) add NO third interface, deliberately: riding somewhere is
+        // an ordinary traversal, so it goes out through `ILocomotionHost` with the
+        // vehicle named in the order. A vehicle-shaped host hook is where a speed
+        // and a handling model would arrive. Fast travel (US-3) adds none either,
+        // for the same reason in the other direction: a journey needs nothing from
+        // an engine that a movement does not, and a travel-shaped hook is where a
+        // transition animation and a loading screen would arrive in core.
+        hostInterface: ["ITraversalProbe", "ILocomotionHost"],
+        conformanceCorpus: ["mechanic-traversal"],
+        // The three bundles whose worlds are navigated rather than managed from
+        // above: `adventure` is exploration by definition, `survival` scores
+        // navigation, `rpg` gates regions on whether the player can reach them.
+        // `platformer` (Features Round track G) is a game about getting from here
+        // to there and nothing else: whether a level's households and businesses
+        // can be reached is this module's `can_traverse/3` over the authored link
+        // graph, and the run and the jump are the host's `ILocomotionHost`. It
+        // needs no other module's pack — its `energy/3` is the always-active
+        // `gameplayState` vocabulary — which is why it can be selected without
+        // `map` (whose jurisdiction clause needs `agentAi`'s `norm/2`). P9a.core:
+        // action, shooter, sandbox and roguelike move a body through a world whose
+        // regions it may or may not reach. Fighting is one arena with nothing to
+        // reach, and city-building moves no body at all. U87(6): `simulation`
+        // activates `routine`, whose LocomotionDirector walks an NPC to the
+        // destination its routine adopts over this module's planner; without it the
+        // director has no graph and nothing walks.
+        genreBundles: ["rpg", "survival", "adventure", "simulation", "platformer", "action", "shooter", "sandbox", "roguelike"]
+      }
+    },
+    {
+      id: "equipment",
+      name: "Equipment",
+      summary: "What may be equipped, into which slot, what it weighs, what it protects, and what wearing it does to the numbers.",
+      parts: {
+        predicatePack: "equipment",
+        // US-1 of `124-items-equipment-economy` moved this from `systems.items`,
+        // and both are real. `systems.items` is the item CATALOGUE — what a thing
+        // weighs, what it is worth, what it does — and it is unchanged; what an
+        // array of items cannot carry is the WORLD's own table, and that was the
+        // gap. `EquipmentManager` shipped with `EquipmentSlot` as a compiled union
+        // of three, so "two rings, not five" — the pack's own justifying example
+        // for `equip_slot_capacity/2` — was unrepresentable and a back slot for a
+        // cloak was a TypeScript change in four engines. `WorldIR.items` is the
+        // slot table those authored facts always described and nothing exported,
+        // exactly as `WorldIR.traversal` is the link graph the road geometry could
+        // not be read as. The two coexist.
+        irSection: "items",
+        // Two, and they divide by what they remember. `EquipmentManager` holds one
+        // actor's worn loadout and totals it into `CombatStats` for a host that
+        // supplied `ICombatStatSink` (US-1 of `112-core-inverted-module-seam`).
+        // `ItemLedger` (US-1 of `124-items-equipment-economy`) holds the thing that
+        // was missing under it: WHERE every item is. Three systems existed —
+        // `ContainerManager` for chests, `EquipmentManager` for slots, an
+        // `assert(has_item(...))` in the action block for a pickup — and none of
+        // them agreed on what an item is, so a sword in a chest, a sword in a pack
+        // and a sword in a hand were three records that shared a name. The ledger
+        // is one representation, four places, and NOT ONE new predicate: the
+        // vocabulary already had `has_item/3`, `container_contains/3` and
+        // `has_equipped/3`, every one keyed by the same authored item atom.
+        // `Market` is the third (US-2 of `124-items-equipment-economy`), and the
+        // one that had to exist for this module to be about ITEMS rather than
+        // about equipment: an item nobody can buy, sell or price is a thing the
+        // world hands out. It is also where the module stops resembling a generic
+        // inventory system — businesses, owners, occupations, factions and
+        // genealogy already exist as simulation here, so a price is resolved from
+        // them (`vendor_markup/2`, `business_owner/2`, `reputation/3`, a shelf's
+        // own `container_contains/3`) rather than read off a table, and a
+        // transaction is `permissible/3` under `buy_item` like any other action —
+        // which is what makes a theft a transaction that failed the gate rather
+        // than a mechanism of its own. It holds no item state: a shelf is a
+        // `container` place in `ItemLedger`.
+        // `ItemPlacer` is the fourth (US-3 of `124-items-equipment-economy`), and
+        // the one the brief lists FIRST: a world whose every sword starts in a
+        // merchant's pack has no exploration in it, and a generated world that
+        // cannot carry its own loot has nothing for the generation band to
+        // generate. It remembers what the world INTENDED to place and how much of
+        // that has happened; where the things themselves are is the ledger's
+        // `world` and `container` places, so this is the third module in a row
+        // that holds no item state. Its scene half is not here at all — the
+        // manifest is `editor/scene/placement.ts` and the re-import policy is
+        // `editor/reimport/diff.ts`, both used unchanged, because a placement id
+        // is the node's `entityId` and therefore the diff's match key: that is
+        // what makes a creator's hand-moved chest survive a regeneration.
+        decisionLayer: ["EquipmentManager", "ItemLedger", "Market", "ItemPlacer"],
+        // Still one, and deliberately: `ItemLedger` adds no host interface at all.
+        // Where an item physically is, the paper doll, the pickup animation and the
+        // dropped-sword mesh are the engine's and core never asks about them; the
+        // numbers a loadout totals go out the way they always did (`ICombatStatSink`)
+        // or through the parameter seam a module already takes as input
+        // (`items/item-effects.ts`, `withEquipmentModifiers`). An item-shaped host
+        // hook is where a mesh handle and a per-frame position would arrive in core.
+        // `Market` (US-2) adds none either, and the answer is the same one in a
+        // different key: money and stock are core state, a price is core's
+        // arithmetic over facts core already reads, and the shop panel — the
+        // layout, the haggling animation, the coin sound — is presentation. A
+        // trade-shaped host hook is where a UI callback would arrive on the C ABI
+        // (`docs/module-contract.md` §3). Adding none is a legitimate answer to
+        // part 4, and this is twice it has been the right one. `ItemPlacer` (US-3)
+        // makes it three, and it is the case that would most obviously have needed
+        // one: a placed sword has a mesh, a transform and a pickup radius. It gets
+        // no hook because the engine is already told where to draw it by the
+        // placement MANIFEST — an artifact, computed once, not a per-frame call
+        // across the ABI (UNIFICATION_ROADMAP decision 1) — and what a node IS
+        // comes back the other way, through `ItemPlacer.placementOf`.
+        //
+        // US-4 is where that answer stopped being an assertion: the headless
+        // reference host (`src/conformance/__tests__/headless-items-host.ts`) runs a
+        // whole playthrough — a placed wreck, a pickup, two equips, a purchase and a
+        // purchase the law refuses — and `asked` ends it holding one entry,
+        // `base_stats(nessa)`. An item-shaped probe would show up there as traffic
+        // and nowhere else. The Babylon host is tasklist 144.
+        hostInterface: ["ICombatStatSink"],
+        // Part 5 names the VOCABULARY corpus, as every module's does. The module's
+        // second artifact is `conformance/items/` (US-4): equipping, pricing,
+        // transaction resolution and placement identity, which no query corpus can
+        // pin because no rule computes a price, a refusal, a hoard or an identity —
+        // the same split `conformance/combat/` and `conformance/skills/` make.
+        // `npm run items-corpus` regenerates it.
+        conformanceCorpus: ["mechanic-equipment"],
+        // The bundles whose registry entry carries an inventory to equip from
+        // (`features.inventory`) and a fight to equip for. P9a.core added action,
+        // shooter, sandbox and roguelike; fighting has no inventory.
+        genreBundles: ["rpg", "survival", "action", "shooter", "sandbox", "roguelike"]
+      }
+    },
+    {
+      id: "stamina",
+      name: "Stamina",
+      summary: "Whether an actor has the energy for this, and what exhaustion stops them doing.",
+      parts: {
+        predicatePack: "stamina",
+        irSection: "survival.staminaConfig",
+        // US-2 of `120-combat-and-stamina`, ahead of the 125 it was assigned to,
+        // because combat spends this resource and a mechanic cannot spend a
+        // resource no module owns. The pure model is `src/stamina/stamina.ts` —
+        // cost, recovery and the two threshold bands as integer functions of
+        // authored tuning — and this is the half that remembers one meter per
+        // actor and writes `energy/3` back where every rule can read it.
+        decisionLayer: ["StaminaPool"],
+        hostInterface: ["ISurvivalSystem"],
+        conformanceCorpus: ["mechanic-stamina"],
+        // One bundle, on purpose. Stamina is authored in `SurvivalIR`, which
+        // `WorldIR` itself marks "if genre enables it" — a genre that exports no
+        // survival section has nothing for this module to read. An RPG world still
+        // fights: `CombatResolver` takes a pool when one exists and prices nothing
+        // when it does not, which is what "does nothing when not selected" means
+        // for a resource other mechanics spend.
+        genreBundles: ["survival"]
+      }
+    },
+    {
+      id: "agentAi",
+      name: "Agent AI",
+      summary: "What each NPC does next: what it believes, which of the actions it could take are permitted, which is best, and what it has committed to over the next several ticks.",
+      parts: {
+        // One area for five pack texts, in the only order they consult in — see
+        // `ai/substrate-pack.ts`. The substrate is not one of the six mechanic
+        // areas; it is the layer that decides over whichever of them a world
+        // selected, which is why it registers in `PREDICATE_PACKS` rather than in
+        // `MECHANIC_PREDICATE_PACKS`.
+        predicatePack: "agentAi",
+        // The action block. Every plan step and every candidate is an `ActionIR`
+        // the creator authored, which is the whole of "one action vocabulary, not
+        // two": there is no second authored section for AI-only actions, and there
+        // must never be. Goals and norms ride in `systems.rules` and the world's
+        // `knowledgeBase` as authored Prolog (US-3's AC3 — a creator changes a more
+        // by changing content), so the section that carries the module's OWN
+        // authored data is this one.
+        irSection: "systems.actions",
+        decisionLayer: ["AgentPlanner"],
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["agent-ai"],
+        // The four bundles whose worlds are populated by characters who act on
+        // their own: an RPG's NPCs have routines and factions, a survival world's
+        // wildlife and raiders decide, an adventure's inhabitants are most of the
+        // content, and a life simulation is nothing else. A puzzle or strategy
+        // world moves pieces the player commands, and a language-learning or
+        // educational world's NPCs are conversation partners driven by the
+        // dialogue stack rather than by utility over a world model. P9a.core:
+        // action, shooter and roguelike enemies decide for themselves, and a
+        // sandbox's wildlife and inhabitants do too. A fighting game's one opponent
+        // is a combat roster entry, and a city-building world is strategy's board.
+        genreBundles: ["rpg", "survival", "adventure", "simulation", "action", "shooter", "sandbox", "roguelike"]
+      }
+    },
+    {
+      id: "routine",
+      name: "NPC routines",
+      summary: "What this NPC is standing here to do at this hour of this day, where it wants to be doing it, and what displaced it.",
+      parts: {
+        // US-1 of `125-npc-routines-and-locomotion`. Not one of the six mechanic
+        // areas and not the substrate either: it is a CLOCK OVER GOALS, which is
+        // why it registers in `PREDICATE_PACKS` beside `agentAi` rather than in
+        // `MECHANIC_PREDICATE_PACKS`. It is also the build's first composition
+        // pack outside the substrate, and `prolog/predicate-packs.ts` registers it
+        // last for the reason its header gives.
+        predicatePack: "routine",
+        // The World IR carried `NPCDailyScheduleIR` — hours, an activity atom and
+        // a building id per NPC — which is what a behaviour tree needs and what a
+        // decision layer cannot read: an activity is a LABEL, and a label says
+        // nothing about what the NPC wants. `WorldIR.routines` is the same day
+        // authored as goals, and `routineFromDailySchedule` converts one into the
+        // other so the schedule stops being a parallel system.
+        irSection: "routines",
+        // The pure resolution is `src/routines/routines.ts` — which authored block
+        // is open at this hour on this day, as integer arithmetic four engines
+        // reproduce — and this is the half that remembers: whose routine is whose,
+        // what each has adopted, and what preempted it. Its entire output is one
+        // `agent_goal/3` fact per NPC; `AgentPlanner` does everything after that
+        // and has no idea routines exist, which is the whole of "no second
+        // scheduler" (`docs/npc-routines.md` §2).
+        // `LocomotionDirector` is the second half (US-2), and it is what closes the
+        // sentence US-1 opened: a block's place is a REQUIREMENT of its goal, so an
+        // NPC whose day says "be at the forge" holds a goal it cannot satisfy from
+        // where it stands. This turns that standing wish into movement INTENT — a
+        // destination, an urgency and a stance, all atoms — orders ONE adjacent leg
+        // at a time through 122's `TraversalPlanner`, and treats a host that could
+        // not get there as an outcome rather than an exception: it counts the
+        // failures and, after an authored number of them, invalidates the plan so
+        // the substrate re-plans. It computes no path and owns no notion of what is
+        // passable; both are `traversal`'s, asked through one structural interface.
+        decisionLayer: ["RoutineDirector", "LocomotionDirector"],
+        // One, and it is `traversal`'s own — the ONLY part of this manifest two
+        // modules name (US-2 of `125-npc-routines-and-locomotion`). That is the
+        // answer, not a shortcut: an NPC walking to the forge because its day says
+        // so is an ordinary movement, so it leaves through the interface a player's
+        // step leaves through, with the intent named in the order
+        // (`LocomotionOrder.urgency`, `.stance`). A routine-shaped host hook is
+        // precisely where a path, a speed and an animation would have arrived in
+        // core — the same reasoning that gave vehicles and fast travel no interface
+        // of their own, and the reason US-1's pending block refused to invent one
+        // before this story defined the contract. What US-2 DID add is two atoms on
+        // the order every engine already had to implement.
+        //
+        // US-3 added no interface either, and for the third time the absence IS the
+        // contract: an ANIMATION intent (`ActionOrder.animation`, one atom of
+        // `ANIMATION_INTENTS`) rides the order `agentAi`'s `IAgentActionHost`
+        // already carries, so a host learns what a body should be doing in the same
+        // call that tells it the body is doing anything at all. An `IAnimationHost`
+        // beside it would be a second call about one decision, and the cadence of
+        // that second call is a frame loop (`docs/animation-intent.md` §4).
+        hostInterface: ["ILocomotionHost"],
+        conformanceCorpus: ["mechanic-routine"],
+        // The same four bundles `agentAi` names, and necessarily a subset of them:
+        // a routine is a goal for the substrate's planner to serve, so a genre that
+        // selects routines without the substrate would author days nothing acts on.
+        // A puzzle or strategy world moves pieces the player commands and its
+        // inhabitants keep no hours.
+        genreBundles: ["rpg", "survival", "adventure", "simulation"]
+      }
+    },
+    {
+      id: "map",
+      name: "Map and geopolitics",
+      summary: "Which region a position is in, which authority claims it, what that authority claimed in 1850, what this playthrough has found, and what an engine draws from all of it.",
+      parts: {
+        // US-1 of `133-map-and-geopolitical-layer` wrote the pack and deliberately
+        // left it UNregistered (`docs/geopolitical-layer.md` §9): four of the six
+        // parts depended on what the map surface turned out to need, and a
+        // `pending` block written in ignorance of its own answer is worse than no
+        // entry at all. US-3 is that answer, so the area is registered — last in
+        // `PREDICATE_PACKS`, because the pack writes clauses for `forbids/4` and
+        // `scoped_norm/1` that the substrate's enforcement pack declares
+        // `:- dynamic`, and its territorial clause calls that pack's `norm/2`.
+        // The area carries the REGION half only. The temporal half
+        // (`geo/history-predicates.ts`) reads `world_resolve/4` out of the identity
+        // layer, which `GamePrologEngine` does not consult, so registering it would
+        // put a pack in every selected KB whose rules call something that KB has no
+        // definition for — `docs/political-history.md` §6 is the consult order a
+        // caller that wants borders over time follows instead.
+        predicatePack: "map",
+        // The geometry the World IR has exported since the first world:
+        // `CountryIR.bounds`, `StateIR.bounds`, `SettlementIR.position` + `radius`,
+        // `TerrainFeatureIR`, `WaterFeatureIR`. `regionsFromGeography` is the
+        // projection and it adds no field — a region is an extent for a document
+        // that already exists, so a country's name, its laws and its government
+        // stay in the country block where they always were.
+        irSection: "geography",
+        // The pure half is `src/geo/` — the facts, the readers and
+        // `buildMapSurface`, all functions of their inputs — and this is the half
+        // that remembers: what this playthrough has FOUND. That is the module's
+        // only runtime state, it is per-playthrough by definition, and it is
+        // written in `location_discovered/1`, the predicate travel and quests were
+        // already asserting. There is no `map_discovered/1`.
+        decisionLayer: ["MapDirector"],
+        // `traversal`'s own, and the second time in this manifest a module names
+        // another's (after `routine`). It is the answer rather than a shortcut:
+        // what a host DRAWS is the value `MapDirector.surface()` returns — an
+        // `IMapUi` would be a UI callback on the C ABI (§3), and a map is the most
+        // per-frame surface in a game, so it is exactly where one would arrive —
+        // and the only thing a map DOES is send somebody to a place they found,
+        // which is an ordinary fast travel and leaves through the interface every
+        // other movement leaves through. A map-shaped locomotion hook would be a
+        // second way to move a character; a map-shaped UI hook would be a frame
+        // loop across the ABI. Neither exists (`docs/map-surface.md` §5).
+        hostInterface: ["ILocomotionHost"],
+        // The query corpus. It cannot pin the surface — no rule computes one — so
+        // `conformance/map/` is the artifact a native port diffs against, with the
+        // resolution re-run against a REVERSED world in every case.
+        conformanceCorpus: ["geo-map"],
+        // The four bundles whose worlds are places rather than boards, and
+        // necessarily a subset of `agentAi`'s: the pack's jurisdiction clause calls
+        // the substrate's `norm/2`, so a genre that selected the map without the
+        // substrate would author a territorial law with no gate to evaluate it. A
+        // puzzle world has no territory; an educational or language-learning world
+        // has locations without jurisdiction over them.
+        genreBundles: ["rpg", "survival", "adventure", "simulation"]
+      }
+    },
+    {
+      id: "volition",
+      name: "NPC volition",
+      summary: "What this NPC wants that nobody asked it for, who it wants it with, and whether the world will let it have it.",
+      parts: {
+        // US-1 of `193-module-v2-characters-environments`. The tenth module and
+        // the third whose pack is not one of the six mechanic areas: it is a WANT
+        // OVER CANDIDATES, the mirror of what `routine` is to goals, which is why
+        // it registers in `PREDICATE_PACKS` beside `agentAi` and `routine` rather
+        // than in `MECHANIC_PREDICATE_PACKS`. It mints no scalar the build already
+        // had — `spark/3`, `romantic_status/3` and `personality/3` are the social
+        // vocabulary `prolog/tott-predicates.ts` and `prolog/npc-reasoning.ts`
+        // already carry, and what `RomanceSystem` kept as a hydrated field.
+        predicatePack: "volition",
+        // v1 had NO authored section: `VolitionSystem`'s action grammar and
+        // `RomanceSystem`'s stage ladder were `Record` constants in core's source,
+        // so a world where courtship goes differently — or where nobody courts —
+        // meant forking the runtime. `WorldIR.volition` is that content authored,
+        // in the substrate's own vocabulary: a desire names a motive and an
+        // authored `action/4`, never a verb of its own.
+        irSection: "volition",
+        // The pure resolution is `src/volition/volition.ts` — what a desire is
+        // worth to an agent and which rung of a courtship a spark reaches, as
+        // integer arithmetic four engines reproduce — and this is the half that
+        // remembers: every spark in each direction, what the pair are to each
+        // other, and which urge has just been served. Its entire output is
+        // `agent_motive/3` and `target_appeal/3`; `selectActions()` does
+        // everything after that and has no idea desires exist, which is the whole
+        // of "no fourth selection mechanism" (`docs/npc-volition.md` §2).
+        decisionLayer: ["VolitionDirector"],
+        // One, and it is `agentAi`'s own — the third time in this manifest a
+        // module names another's (after `routine` and `map`), and the first time
+        // the shared interface is the substrate's. That is the answer, not a
+        // shortcut: a desire's whole output is two numbers the utility layer
+        // already reads, so what finally crosses to a host is an ordinary
+        // `ActionOrder` from an ordinary selection. A volition-shaped host hook is
+        // precisely where a romance UI, a flirt animation and an ambient-life
+        // scheduler would have arrived in core — the same reasoning that gave
+        // vehicles, fast travel and the map surface no interface of their own.
+        // `src/conformance/__tests__/headless-volition-host.ts` is the seam proved
+        // the only way `packages/core` can prove it, and the engine adoption is
+        // the 144–147 wave.
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-volition"],
+        // Three of `agentAi`'s four, and necessarily a subset of them: a desire is
+        // a drive for the substrate's utility layer to weigh, so a genre that
+        // selected volition without the substrate would author wants nothing acts
+        // on. `survival` is the one left out — the pressure on a survival world's
+        // NPCs is the environment rather than each other, and its bundle already
+        // carries routines for the day and the substrate for the deciding.
+        genreBundles: ["rpg", "adventure", "simulation"]
+      }
+    },
+    {
+      id: "weather",
+      name: "Weather and seasons",
+      summary: "Which season this world is in, what its sky is doing today, and what that closes.",
+      parts: {
+        // US-2 of `193-module-v2-characters-environments`. The eleventh module and
+        // the fourth whose pack is not one of the six mechanic areas. It is the
+        // first raised from a mechanic that existed only as a HOLE: `weather/1`
+        // (`prolog/gameplay-predicates.ts`) and `season/1`
+        // (`prolog/npc-reasoning.ts`) have been in the vocabulary since the
+        // beginning, twelve authored rules read them by name, and nothing in core
+        // ever wrote either one — a host synced a string in and every rule quoted
+        // whichever engine was running. This pack mints no second name for them.
+        predicatePack: "weather",
+        // v1 had NO authored section, which is why the mechanic could not exist:
+        // a world where autumn is long, where snow closes the pass and where the
+        // wet season IS the game had nowhere to say so. `WorldIR.weather` is that
+        // content, in the vocabulary the rules already speak — a season names a
+        // span of the year and a condition names an `action/4` it closes, and
+        // neither names a colour, a particle count or a skybox.
+        irSection: "weather",
+        // The pure resolution is `src/weather/weather.ts` — the calendar and the
+        // seeded roll as integer arithmetic four engines reproduce, with no float
+        // anywhere in it — and this is the half that remembers: the day the sky
+        // was rolled for, the season, the condition, and the fact delta that makes
+        // all three legible. It gates nothing: what a blizzard CLOSES is one more
+        // clause of `forbids/4` in the pack, so `permissible/3` refuses a
+        // snowbound errand with no line added here (`docs/weather-seasons.md` §2).
+        decisionLayer: ["WeatherDirector"],
+        // One, and it is MINTED rather than borrowed — the decision worth reading,
+        // because `volition` went the other way in the same tasklist. The sky is
+        // not an actor: it performs no action, holds no goal and appears in no
+        // roster, so there is no `ActionOrder` for it to ride and no probe to
+        // answer. And a blizzard no engine ever hears about is a rule with no
+        // world attached. `IWeatherSink` is told the whole current sky, absolutely,
+        // once per change, and returns `void` — the property that stops a host
+        // telling core it is raining, which is how four engines ended up with four
+        // skies in v1 (`docs/weather-seasons.md` §4).
+        hostInterface: ["IWeatherSink"],
+        // Two, and the split is the one `routine` and `traversal` make. The query
+        // corpus pins the VOCABULARY — the calendar, the possibility of a
+        // condition, the gate's refusal. It cannot pin a seeded progression,
+        // because no rule rolls one, so `conformance/weather/progression.json` is
+        // the second artifact a native port diffs against: whole multi-day runs,
+        // day by day, from a seed.
+        conformanceCorpus: ["mechanic-weather"],
+        // All four of `agentAi`'s, and necessarily a subset of them: this pack
+        // writes clauses for the substrate's `forbids/4`, so a genre that selected
+        // weather without the substrate would author a storm ban with no gate to
+        // evaluate it. `survival` is the one bundle where it is not optional —
+        // the pressure on a survival world's NPCs is the environment, which is
+        // exactly the sentence `volition`'s registration used to explain leaving
+        // that bundle out.
+        genreBundles: ["rpg", "survival", "adventure", "simulation"]
+      }
+    },
+    {
+      id: "business",
+      name: "Business lifecycle",
+      summary: "Whether this trade can be opened here, what a day of it costs to run, who it pays, and whether it is still open tomorrow.",
+      parts: {
+        // US-1 of `194-module-v2-settlements-economy`. The twelfth module and the
+        // fifth whose pack is not one of the six mechanic areas. It mints exactly
+        // two names — `business_capital/2` and `business_arrears/2` — and both are
+        // the same finding: a world TEMPLATE describes an opening day, and neither
+        // what is in a till nor how long it has been empty survives one.
+        // Everything else it writes belongs to somebody: `business/1`,
+        // `business_owner/2` and five more are the world generator's
+        // (`prolog/predicate-schema.ts`), `employed_at/3` is the hiring
+        // vocabulary's, `gold/2` is the gameplay-state block's.
+        predicatePack: "business",
+        // v1 had `entities.businesses` — an id, a type, an owner, a founding year,
+        // an `isOutOfBusiness` flag and a `businessData: Record<string, any>` — and
+        // nowhere at all that said what a bakery COSTS. So a business could not
+        // fail for a reason; it failed on `should_close_business/1`'s
+        // `random_chance(0.02)`. `WorldIR.business` is the world's TABLE, keyed by
+        // the trade rather than the instance, exactly as `WorldIR.items` is the
+        // slot table `systems.items` could not be read as. The two coexist.
+        irSection: "business",
+        // The pure resolution is `src/business/business.ts` — the day's books and
+        // the two refusal ladders as integer arithmetic four engines reproduce,
+        // with no percentage anywhere in the module — and this is the half that
+        // remembers: every till, every arrears count, every post held. It is also
+        // the first decision layer in this manifest to validate its mutation
+        // against the predicate schema BEFORE any of it lands, whole delta at a
+        // time, because a business is the first mechanic whose state is written
+        // into predicates the world generator owns and a half-applied founding is
+        // a shop whose owner never paid for it (`docs/business-lifecycle.md` §5).
+        decisionLayer: ["BusinessDirector"],
+        // One, and it is `agentAi`'s own — the fourth time in this manifest a
+        // module names another's and the second time it is the substrate's, for
+        // exactly `volition`'s reason. Founding a shop, taking a post and turning
+        // up to work are things an ACTOR does: each is an authored `action/4` the
+        // substrate already enumerates, gates on `forbids/4` and dispatches, so
+        // what crosses to a host is an ordinary `ActionOrder` and an adopted engine
+        // contributes nothing extra for a smithy to go under. A business-shaped
+        // host hook is precisely where a shop-management panel, a hiring dialogue
+        // and a till animation would have arrived in core — the same reasoning that
+        // gave `Market`, `ItemLedger` and `ItemPlacer` no interface of their own,
+        // three times over in the module this one extends.
+        hostInterface: ["IAgentActionHost"],
+        // One, and for `volition`'s reason rather than `weather`'s: everything this
+        // module decides IS a query. `business_profit/2` is the arithmetic,
+        // `business_solvent/1` and `business_ruined/1` are the verdicts, and
+        // `can_found_business/2` and `can_hire/2` are the gates. What
+        // `BusinessDirector` adds is memory and a schema gate, and memory is pinned
+        // by a save round trip rather than by a case.
+        conformanceCorpus: ["mechanic-business"],
+        // `equipment`'s two, plus `simulation`. The first two are where money
+        // already changes hands, so a business that can go broke is a business
+        // whose shelf and purse the world already has. `simulation` is the one
+        // added rather than inherited: a world whose whole subject is the town
+        // running itself is the world in which a smithy failing is the CONTENT,
+        // and it is the bundle `routine`, `volition` and `map` all name for the
+        // same reason. `adventure` is left out deliberately — an exploration world
+        // has shops, and `equipment` gives it every one of them, but nothing in it
+        // turns on whether the innkeeper makes payroll.
+        genreBundles: ["rpg", "survival", "simulation"]
+      }
+    },
+    {
+      id: "crafting",
+      name: "Crafting",
+      summary: "Whether this actor may make that here, out of what, with what tool, and what it takes off them.",
+      parts: {
+        // US-2 of `194-module-v2-settlements-economy`. It mints NOT ONE runtime
+        // predicate, which is the entry worth reading twice: what crafting does is
+        // move items, `has_item/3` already said that, and a `crafted_by/2` beside
+        // it would be the second vocabulary for one fact. `ItemLedger`'s answer,
+        // arrived at again by a different route.
+        predicatePack: "crafting",
+        // v1 had `RECIPES` as a TypeScript constant inside `RecipeCraftingSystem`
+        // and a second one inside `CraftingSystem`, so a world that wanted a new
+        // recipe needed a change in four engines. `WorldIR.production.crafting` is
+        // the book, keyed by the recipe rather than by the maker.
+        irSection: "production.crafting",
+        // One class for four modules, deliberately: four directors over four
+        // kernels is precisely the v1 shape these four were raised out of.
+        decisionLayer: ["ProductionDirector"],
+        // `agentAi`'s own. `craft_item` is an authored `action/4` the substrate
+        // already enumerates, gates on `forbids/4` and dispatches, so a proscribed
+        // recipe is refused with no line added to any decision layer and an adopted
+        // engine contributes nothing extra to make a sword.
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-crafting"],
+        // Making things is what an RPG, a survival game and a town simulation all
+        // do. A puzzle or language-learning world's bread simply exists. P9a.core:
+        // sandbox, whose registry entry switches `features.crafting` on.
+        genreBundles: ["rpg", "survival", "simulation", "sandbox"]
+      }
+    },
+    {
+      id: "farming",
+      name: "Farming",
+      summary: "What is in this field, how long it still needs, and what comes off it when it is ready.",
+      parts: {
+        // US-2 of `194-module-v2-settlements-economy`. Three runtime predicates
+        // and they are exactly the three a world template cannot carry: what is in
+        // the ground, when it went in, and how often it has been tended. The plot
+        // itself is AUTHORED, because a world's fields are placed by its generator
+        // — the same split `business` makes between `trade_kind/1` and
+        // `business_capital/2`.
+        predicatePack: "farming",
+        // v1's `CROP_TYPES` held five crops, their growth times, their values and
+        // their French vocabulary, compiled in. Worse, `rollCropType()` chose the
+        // crop AT HARVEST, so a plot sown with wheat came up tomatoes.
+        irSection: "production.farming",
+        decisionLayer: ["ProductionDirector"],
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-farming"],
+        // Fields are a survival mechanic and a simulation's subject. An RPG has
+        // farms as scenery and nothing in it turns on whether the barley came up.
+        // P9a.core: sandbox, whose `features.resources` is survival's.
+        genreBundles: ["survival", "simulation", "sandbox"]
+      }
+    },
+    {
+      id: "fishing",
+      name: "Fishing",
+      summary: "Whether this water may be fished, what it holds, and how much of it is left.",
+      parts: {
+        // US-2 of `194-module-v2-settlements-economy`. `spot_stock/2` is the whole
+        // of what v1 was missing under the roll: `FishingSystem` drew a float
+        // ladder against three hardcoded `FISH_TYPES` at a pool that never ran
+        // down, so a river was a vending machine and there was never a reason to
+        // walk to the next one.
+        predicatePack: "fishing",
+        irSection: "production.fishing",
+        decisionLayer: ["ProductionDirector"],
+        hostInterface: ["IAgentActionHost"],
+        // One QUERY corpus, plus a share of `conformance/production/draws.json` —
+        // the manifest names the query corpus because that is the shape the C,
+        // Rust and wasm harnesses run (`docs/module-contract.md` §2.5), and the
+        // draw file is the second artifact a native port diffs against, because
+        // the seeded draw is not expressible as a rule at all
+        // (`docs/native-production.md` §6, divergence P-1).
+        conformanceCorpus: ["mechanic-fishing"],
+        // P9a.core: sandbox, with farming, for the same `features.resources`.
+        genreBundles: ["survival", "simulation", "sandbox"]
+      }
+    },
+    {
+      id: "mining",
+      name: "Mining",
+      summary: "Whether this vein may be worked, what the rock holds, and how much of it is left.",
+      parts: {
+        // US-2 of `194-module-v2-settlements-economy`. `fishing`'s structural twin
+        // and deliberately so — a pool and a seam differ in what they are called,
+        // what tool they take and what they hold, and in nothing else a rule could
+        // read. What is not shared is the vocabulary, because a rule that had to
+        // ask "is this site used up" through one name would be asking neither
+        // question (`docs/native-production.md` §3).
+        predicatePack: "mining",
+        irSection: "production.mining",
+        decisionLayer: ["ProductionDirector"],
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-mining"],
+        // A mine is an RPG's dungeon with a purpose, a survival game's iron and a
+        // simulation's reason for a town to be where it is — `vein_of_settlement/2`
+        // is the fact a settlement whose seam has run out is legible from.
+        // P9a.core: a sandbox's blocks come out of the ground.
+        genreBundles: ["rpg", "survival", "simulation", "sandbox"]
+      }
+    },
+    {
+      id: "dialogue",
+      name: "Dialogue goals",
+      summary: "Whether what was said in this conversation satisfies what was asked of it, and which quest step that discharges.",
+      parts: {
+        // US-1 of `195-module-v2-narrative-placement-skills`. It mints exactly ONE
+        // runtime predicate — `dialogue_cue_shown/3` — and the singleness is the
+        // finding: what has been SAID toward a goal is the one thing neither a
+        // world template nor the quest vocabulary had a place for, while "this
+        // conversational action was performed" (`conversational_action/4`) and
+        // "this pair has talked" (`talked_to/3`) have had one in
+        // `prolog/helper-predicates.ts` since quests existed. This module is
+        // simply the first thing in core that WRITES them as the output of a
+        // decision rather than as an event a bridge happened to catch.
+        predicatePack: "dialogue",
+        // v1 had no authored section at all. A quest objective carried a
+        // `conversationGoal` STRING and a `keywords` array, and
+        // `ConversationGoalEvaluator` decided satisfaction by counting how many of
+        // the keywords appeared as substrings of the transcript and dividing.
+        // `WorldIR.narrative` is the world's TABLE — the goals, the evidence each
+        // accepts, what that evidence is worth and which quest step it discharges
+        // — keyed by the goal rather than by the objective, exactly as
+        // `WorldIR.business` is keyed by the trade rather than by the shop.
+        irSection: "narrative",
+        // The pure resolution is `src/narrative/dialogue.ts` — integer arithmetic
+        // over the authored table and one refusal ladder, with no confidence, no
+        // ratio and no rounding anywhere in the module — and this is the half that
+        // remembers: every cue produced, every turn spent. It is the third
+        // decision layer in this manifest to validate its whole mutation against
+        // the predicate schema before any of it lands, and the reason is the
+        // shortest yet: it writes `conversational_action/4`, which
+        // `objective_complete/3` reads, which `quest_complete/2` reads, so a
+        // clause it gets wrong is a quest that finishes itself
+        // (`docs/dialogue-goals.md` §5).
+        decisionLayer: ["DialogueDirector"],
+        // One, and it is `agentAi`'s own — the sixth time in this manifest a
+        // module names another's, for exactly `business`'s and `production`'s
+        // reason and with the same sharper claim behind it: `talk_to_npc`,
+        // `introduce_self`, `haggle_price` and `order_food` are rows
+        // `game-engine/action-matrix.ts` ALREADY enumerates, so a curfew, an
+        // outlawry or a garrison that speaks to nobody refuses a conversation
+        // through `forbids/4` with no line added to any decision layer, and what
+        // crosses to a host is an ordinary `ActionOrder`. A dialogue-shaped host
+        // hook is precisely where a chat window, a subtitle track and a barks
+        // system would have arrived in core.
+        hostInterface: ["IAgentActionHost"],
+        // One, and for `business`'s reason: everything this module decides is a
+        // query. `dialogue_goal_score/3` is the arithmetic, `dialogue_goal_met/2`
+        // is the verdict, `dialogue_goal_live/2` and `can_advance_dialogue/3` are
+        // the gates. What `DialogueDirector` adds is memory and a schema gate, and
+        // memory is pinned by a save round trip rather than by a case.
+        conformanceCorpus: ["mechanic-dialogue"],
+        // The four bundles with quests AND conversations in them.
+        // `language-learning` and `educational` are where the mechanic was born —
+        // "order food in French" is a conversation goal and nothing else — and
+        // `rpg` and `adventure` are where it earns its keep, because asking the
+        // right person the right question is what an adventure IS. `survival`,
+        // `simulation`, `strategy` and `puzzle` are left out deliberately: they
+        // all have NPCs and some have quests, but nothing in them turns on what
+        // was said to get one.
+        genreBundles: ["rpg", "adventure", "language-learning", "educational"]
+      }
+    },
+    {
+      id: "puzzle",
+      name: "Puzzle",
+      summary: "Whether this riddle may be put to this player, whether their answer is what the world says, and whether what they have found out opens this lock.",
+      parts: {
+        // Features Round track G. A riddle is a RELATION over a SUBJECT
+        // (`puzzle_riddle/3`) and its answer is never authored: it is the world's
+        // own fact — `business_owner/2`, `married_to/2`, `truth_about/2` and the
+        // rest — asked through `puzzle_relation_answer/3`. A lock names what
+        // opening it needs: a riddle solved, an item held (`has_item/3`, adopted),
+        // a text found, another lock opened.
+        predicatePack: "puzzle",
+        // Optional and usually absent: a world with no authored riddles gets a
+        // puzzle GENERATED from what it already is (`src/puzzle/puzzle.ts`).
+        irSection: "puzzle",
+        // Remembers, per actor, clues found, riddles solved and the wrong answers
+        // each cost, locks opened and keys taken; every verdict is the KB's.
+        decisionLayer: ["PuzzleDirector"],
+        // `agentAi`'s own, for `business`'s reason: opening a lock is the action
+        // block's `open_container` row, so once core decides a lock opens it TELLS
+        // the host with an ordinary `ActionOrder`. What the host gives back is
+        // evidence — this text was read, this answer was chosen — and the verdict
+        // never leaves core, the boundary `dialogue` drew.
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-puzzle"],
+        // The puzzle bundle, and only it: an adventure has mysteries, but its
+        // mysteries are quests and conversations (`dialogue`), not locks.
+        genreBundles: ["puzzle"]
+      }
+    },
+    {
+      id: "platformer",
+      name: "Platformer",
+      summary: "Which level this runner may play, whether its goal can be reached, which checkpoints the run has touched, and how well it went.",
+      parts: {
+        // Level structure over the world's own places: a level's goal is where
+        // somebody lives or works (`platformer_level_goal/2`,
+        // `platformer_level_subject/2`), and whether it can be reached is
+        // `traversal`'s `reachable/3` — the pack asks it rather than owning a path.
+        predicatePack: "platformer",
+        // Optional: a world with no authored levels gets a course GENERATED over
+        // its streets, homes and workplaces (`src/platformer/course.ts`).
+        irSection: "platformer",
+        // Remembers, per runner, the level they are on, the checkpoints touched,
+        // the run's cost and the best clear of each level. Every step goes through
+        // `TraversalPlanner`, which is the module that moves anybody.
+        decisionLayer: ["PlatformerDirector"],
+        // `traversal`'s two, the fourth module to name them: a run is a sequence of
+        // ordinary movements, the jump onto a doorstep is a geometric link the
+        // host's probe is asked about, and the arc of the jump is the engine's. A
+        // jump-shaped hook is where a physics step would arrive in core.
+        hostInterface: ["ITraversalProbe", "ILocomotionHost"],
+        conformanceCorpus: ["mechanic-platformer"],
+        genreBundles: ["platformer"]
+      }
+    },
+    {
+      id: "strategy",
+      name: "Strategy",
+      summary: "Which of the world's businesses a faction holds, what they yield and cost it each turn, whether it may take another, and which settlements that adds up to.",
+      parts: {
+        // Holdings, stockpiles, workers and control over the world generator's
+        // business, residence and settlement blocks, read and never written.
+        predicatePack: "strategy",
+        // Optional; every field falls back on core's table (`src/strategy/strategy.ts`).
+        irSection: "strategy",
+        // Remembers who holds what, every stockpile, who works where and the turn.
+        // Only the player's faction acts (minimal: no opponent AI).
+        decisionLayer: ["StrategyDirector"],
+        // `agentAi`'s own: a worker turning up at a holding is the action block's
+        // `work` row, told once per worker per turn. The board and the turn button
+        // are the host's presentation of values the director returns.
+        hostInterface: ["IAgentActionHost"],
+        conformanceCorpus: ["mechanic-strategy"],
+        // P9a.core: city-building is the same board seen from above — stockpiles,
+        // holdings and workers (`features.building`, `features.resources`), no combat.
+        genreBundles: ["strategy", "city-building"]
+      }
+    }
+  ];
+  var PACKS_WITHOUT_A_MODULE = Object.freeze({
+    gameplayState: "Shared state vocabulary, not a mechanic \u2014 `health/3`, `energy/3`, `near/3` and the rest of the adopted gameplay predicates (docs/mechanic-predicates.md \xA710.1). Every module reads it; none owns it.",
+    script: "What a WRITER authored in somebody else's tool, not a mechanic the world runs (US-1 of 253-ink-yarn-authoring-inputs, docs/ink-mapping.md \xA76). ink and Yarn Spinner are adopted as AUTHORING INPUTS, so this pack is the shape a compiled `.ink` or `.yarn` file takes in the KB \u2014 the same classification `placement` has, said about narrative instead of props. It fails part 6 by construction and the failure is the right answer: a genre does not select an imported script, because a world in any genre may have had one written for it in Inky, so the pack is ALWAYS active. It fails part 4 too: the host interface a script needs is the one that already exists \u2014 a host shows lines and returns a choice id, exactly as it supplies a dialogue cue rather than a verdict \u2014 and adding an IScriptHost beside it would be the second vocabulary docs/mechanic-predicates.md \xA710.1 exists to prevent. What core owns is the COMPILER (src/narrative/ink-importer.ts), the emit path every front end shares (src/narrative/script-graph.ts) and the vocabulary a corpus can pin, which is why the other parts are real. Part 1 is also where the module contract BINDS a creator who brings a third format: src/narrative/script-importers.ts registers a front end by format, so ink and Yarn Spinner are two registrations rather than two branches, and a creator swaps or extends one without forking core \u2014 but every importer in that registry emits into THIS pack through the one emit path, and checkScriptFacts() refuses a clause outside it. A new syntax is a registration; a new vocabulary is not on offer (US-2 of 253, docs/yarn-mapping.md \xA76).",
+    placement: "What a creator PAINTED into the world, not a mechanic the world runs (US-2 of 195-module-v2-narrative-placement-skills, docs/placement-painting.md \xA76). It fails part 6 by construction and the failure is the right answer: a genre does not select painted placement, because a world in any genre may have had trees put on a hill by hand \u2014 so the pack is ALWAYS active, exactly as the scaffold is. It fails part 4 too, and for the sharper reason: the host interface a paint tool needs is an in-editor brush in Unreal, Unity, Godot and the Babylon editor, which is the per-engine leg this tasklist explicitly leaves to the 190-192 default-UI ports and the 144-147 adoption wave. What core owns is the DATA a stroke asserts and the gate it passes first, which is why the other four parts are real: the pack (src/placement/placement-predicates.ts), the IR section (WorldIR.placement), the decision layer (game-engine/logic/PlacementPainter.ts) and \u2014 through the pack's own rules \u2014 the vocabulary a corpus can pin.",
+    scaffold: "The shell AROUND the mechanics, not one of them (136-whole-game-scaffolding, docs/whole-game-scaffolding.md \xA77). It fails three of the six parts by construction and each failure is the right answer: no irSection, because a scaffold is authored Prolog a creator edits beside the world rather than a field of WorldIR; no hostInterface, because its decisions are a value core returns and a game that ended is something a host is told through the event bus it already has; and no genreBundles, because \xA72.6 is explicit that a mechanic which is always on is not a module \u2014 every game has a shell, whichever mechanics it selected, so this pack is ALWAYS active. src/scaffold/__tests__/module-position.test.ts holds the classification in both directions."
+  });
+
+  // @insimul/core/src/modules/module-activation.ts
+  var ALWAYS_ACTIVE_PACKS = Object.freeze(
+    Object.keys(PACKS_WITHOUT_A_MODULE)
+  );
+  var PACK_ORDER = PREDICATE_PACKS.map((pack) => pack.area);
+  function describe(module) {
+    return {
+      id: module.id,
+      name: module.name,
+      predicatePack: module.parts.predicatePack ?? null,
+      irSection: module.parts.irSection ?? null,
+      decisionLayer: [...module.parts.decisionLayer ?? []],
+      hostInterface: [...module.parts.hostInterface ?? []],
+      conforms: module.pending === void 0
+    };
+  }
+  function packsFor(modules) {
+    const owned = new Set(modules.map((m) => m.predicatePack).filter((a) => a !== null));
+    return PACK_ORDER.filter((area) => owned.has(area) || ALWAYS_ACTIVE_PACKS.includes(area));
+  }
+  function build(genre, known, modules) {
+    return Object.freeze({
+      genre,
+      known,
+      modules: Object.freeze(modules),
+      predicatePacks: Object.freeze(packsFor(modules)),
+      hostInterfaces: Object.freeze([
+        ...new Set(modules.flatMap((m) => [...m.hostInterface]))
+      ])
+    });
+  }
+  function resolveActiveModules(genreId) {
+    if (!(genreId in GENRE_BUNDLES)) return build(genreId, false, []);
+    return build(
+      genreId,
+      true,
+      INSIMUL_MODULES.filter((m) => m.parts.genreBundles?.includes(genreId)).map(describe)
+    );
+  }
+  function resolveModuleSet(genreId, moduleIds) {
+    const wanted = new Set(moduleIds);
+    return build(genreId, genreId in GENRE_BUNDLES, INSIMUL_MODULES.filter((m) => wanted.has(m.id)).map(describe));
+  }
+  var MECHANIC_IDS = new Set(INSIMUL_MODULES.map((m) => m.id));
+  var NO_MECHANIC_MODULES = "none";
+  function isMechanicModuleId(id4) {
+    return typeof id4 === "string" && MECHANIC_IDS.has(id4);
+  }
+  function resolveWorldActivation(genreId, enabledModules) {
+    const list3 = Array.isArray(enabledModules) ? enabledModules : [];
+    const unknownModules = [
+      ...new Set(list3.filter((id4) => !isMechanicModuleId(id4) && id4 !== NO_MECHANIC_MODULES).map((id4) => String(id4)))
+    ];
+    const selected = list3.filter(isMechanicModuleId);
+    if (selected.length > 0 || list3.includes(NO_MECHANIC_MODULES)) {
+      return Object.freeze({ ...resolveModuleSet(genreId, selected), source: "enabledModules", unknownModules: Object.freeze(unknownModules) });
+    }
+    return Object.freeze({ ...resolveActiveModules(genreId), source: "genre", unknownModules: Object.freeze(unknownModules) });
+  }
+  function activeModulesForWorld(ir) {
+    return resolveWorldActivation(ir.meta.genreConfig.id, ir.meta.enabledModules);
+  }
+  function packAreasForModules(moduleIds) {
+    const wanted = new Set(moduleIds);
+    return packsFor(INSIMUL_MODULES.filter((m) => wanted.has(m.id)).map(describe));
+  }
+  var MODULE_ACTIVATION_TABLE = Object.freeze(
+    Object.fromEntries(Object.keys(GENRE_BUNDLES).map((id4) => [id4, resolveActiveModules(id4)]))
+  );
+  function moduleActivationTable() {
+    return {
+      description: "Genre bundle \u2192 active Insimul modules. Emitted from INSIMUL_MODULES by npm run module-activation; see packages/core/docs/module-contract.md \xA77.",
+      alwaysActivePacks: ALWAYS_ACTIVE_PACKS,
+      genres: Object.fromEntries(
+        Object.entries(MODULE_ACTIVATION_TABLE).map(([id4, set]) => [id4, set])
+      )
+    };
+  }
+
+  // @insimul/core/src/genre-systems/genre-pieces.ts
+  var GENRE_PIECE_DEFINITIONS = Object.freeze({
+    platformer: "course",
+    puzzle: "puzzle",
+    strategy: "campaign"
+  });
+  function genrePieceModulesFor(genre) {
+    if (typeof genre !== "string") return null;
+    const set = resolveActiveModules(genre);
+    if (!set.known) return null;
+    const active = new Set(set.modules.map((m) => m.id));
+    return GENRE_PIECE_MODULES.filter((m) => active.has(m));
+  }
+  function genrePieceKindsFor(genre) {
+    const modules = genrePieceModulesFor(genre);
+    if (!modules) return { refused: "unknown-genre" };
+    return {
+      genre,
+      modules,
+      kinds: GENRE_PIECE_KINDS.filter((k) => modules.includes(k.module)),
+      artSlots: modules.flatMap((m) => genrePieceArtSlots(m))
+    };
+  }
+  function genrePieceKeyFor(genre, kind, variant) {
+    const modules = genrePieceModulesFor(genre);
+    if (!modules) return { refused: "unknown-genre" };
+    const spec = genrePieceKind(kind);
+    if (!spec) return { refused: "unknown-kind" };
+    if (!modules.includes(spec.module)) return { refused: "kind-not-placed" };
+    if (!isGenrePieceVariant(spec, variant)) return { refused: "invalid-variant" };
+    return { module: spec.module, archetype: genrePieceArchetype(spec.module, spec.kind, variant) };
+  }
+  function genrePieceIdSegment(ref) {
+    return ref.replace(/%/g, "%25").replace(/\./g, "%2E");
+  }
+  function genrePieceId(module, kind, refs) {
+    return [module, kind, ...refs.map(genrePieceIdSegment)].join(".");
+  }
+  function piece(module, kind, refs, fields) {
+    const spec = genrePieceKind(kind, module);
+    const variant = fields.variant && isGenrePieceVariant(spec, fields.variant) ? fields.variant : void 0;
+    const out = { id: genrePieceId(module, kind, refs), module, kind, ref: fields.ref };
+    if (variant !== void 0) out.variant = variant;
+    if (fields.at !== void 0) out.at = fields.at;
+    if (fields.level !== void 0) out.level = fields.level;
+    out.archetype = genrePieceArchetype(module, kind, variant);
+    return out;
+  }
+  function ordered(module, pieces) {
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const spec of GENRE_PIECE_KINDS) {
+      if (spec.module !== module) continue;
+      for (const p of pieces) {
+        if (p.kind !== spec.kind || seen.has(p.id)) continue;
+        seen.add(p.id);
+        out.push(p);
+      }
+    }
+    return out;
+  }
+  function coursePieces(course) {
+    const out = [];
+    for (const place of course.places ?? []) {
+      if (place.kind === "junction") out.push(piece("platformer", "platform", [place.id], { ref: place.id }));
+      else if (place.kind === "lot") out.push(piece("platformer", "ledge", [place.id], { ref: place.id }));
+    }
+    for (const link of course.links ?? []) {
+      if (link.mode !== "jump") continue;
+      const id4 = traversalLinkId(link);
+      out.push(piece("platformer", "hazard", [id4], { ref: id4, variant: "gap" }));
+    }
+    for (const level of course.levels ?? []) {
+      for (const junction of level.checkpoints ?? []) {
+        out.push(piece("platformer", "checkpoint", [level.id, junction], { ref: junction, level: level.id }));
+      }
+      out.push(piece("platformer", "goal", [level.id], { ref: level.goal, level: level.id, variant: level.goalKind }));
+    }
+    return ordered("platformer", out);
+  }
+  function puzzlePieces(definition) {
+    const out = [];
+    const locks = definition.locks ?? [];
+    const needed = /* @__PURE__ */ new Set();
+    for (const lock of locks) for (const need of lock.needs ?? []) if (need.kind === "item") needed.add(need.ref);
+    const held = /* @__PURE__ */ new Set();
+    for (const lock of locks) {
+      out.push(
+        piece("puzzle", "lock", [lock.id], {
+          ref: lock.id,
+          at: lock.target,
+          ...definition.finalLock === lock.id ? { variant: "final" } : {}
+        })
+      );
+      for (const item2 of lock.holds ?? []) {
+        held.add(item2);
+        if (needed.has(item2)) out.push(piece("puzzle", "key", [lock.id, item2], { ref: item2, at: lock.id }));
+      }
+    }
+    for (const lock of locks) {
+      for (const need of lock.needs ?? []) {
+        if (need.kind === "item" && !held.has(need.ref)) out.push(piece("puzzle", "key", [need.ref], { ref: need.ref }));
+      }
+    }
+    for (const text4 of definition.clueTexts ?? []) out.push(piece("puzzle", "clue", [text4.id], { ref: text4.id }));
+    return ordered("puzzle", out);
+  }
+  function campaignPieces(campaign) {
+    const out = [];
+    for (const h of campaign.holdings ?? []) {
+      out.push(piece("strategy", "holding", [h.business], { ref: h.business, at: h.settlement, variant: h.trade }));
+    }
+    for (const s of campaign.settlements ?? []) out.push(piece("strategy", "settlement", [s], { ref: s }));
+    const residents = campaign.residents ?? {};
+    for (const s of Object.keys(residents).sort()) {
+      for (const r of residents[s] ?? []) out.push(piece("strategy", "worker", [s, r], { ref: r, at: s }));
+    }
+    return ordered("strategy", out);
+  }
+  function genrePiecesFor(genre, definitions) {
+    const modules = genrePieceModulesFor(genre);
+    if (!modules) return { refused: "unknown-genre" };
+    for (const module of GENRE_PIECE_MODULES) {
+      const given = definitions[GENRE_PIECE_DEFINITIONS[module]] !== void 0;
+      if (given && !modules.includes(module)) return { refused: "definition-not-placed", module };
+      if (!given && modules.includes(module)) return { refused: "missing-definition", module };
+    }
+    const pieces = [];
+    for (const module of modules) {
+      if (module === "platformer") pieces.push(...coursePieces(definitions.course));
+      else if (module === "puzzle") pieces.push(...puzzlePieces(definitions.puzzle));
+      else pieces.push(...campaignPieces(definitions.campaign));
+    }
+    return { pieces };
+  }
+
+  // @insimul/core/src/genre-systems/build-plan.ts
+  var GENRE_BUILD_ANCHOR_TABLES = [
+    "places",
+    "links",
+    "containers",
+    "locks",
+    "clues",
+    "businesses",
+    "settlements",
+    "people"
+  ];
+  var isNum = (v) => typeof v === "number" && Number.isFinite(v);
+  function pointOf(p) {
+    if (!p || typeof p !== "object") return null;
+    const { x, z } = p;
+    return isNum(x) && isNum(z) ? { x, z } : null;
+  }
+  var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  var Table = class {
+    constructor() {
+      __publicField(this, "values", /* @__PURE__ */ new Map());
+    }
+    put(atom4, value) {
+      if (!this.values.has(atom4)) this.values.set(atom4, value);
+      else if (!same(this.values.get(atom4), value)) this.values.set(atom4, null);
+    }
+    /** Keep the first value given (a rule, not an ambiguity: the clue's first lock). */
+    first(atom4, value) {
+      if (!this.values.has(atom4)) this.values.set(atom4, value);
+    }
+    done() {
+      const out = {};
+      for (const k of [...this.values.keys()].sort((a, b) => a === b ? 0 : a < b ? -1 : 1)) out[k] = this.values.get(k);
+      return out;
+    }
+  };
+  function genreBuildAnchors(world2, definitions = {}) {
+    const places = new Table();
+    const links = new Table();
+    const containers = new Table();
+    const locks = new Table();
+    const clues = new Table();
+    const businesses = new Table();
+    const settlements = new Table();
+    const people = new Table();
+    for (const place of definitions.course?.places ?? []) {
+      const p = pointOf(place.position);
+      if (typeof place.id === "string" && p) places.put(place.id, p);
+    }
+    for (const link of definitions.course?.links ?? []) {
+      if (typeof link.from !== "string" || typeof link.to !== "string") continue;
+      links.put(traversalLinkId(link), { from: link.from, to: link.to });
+    }
+    for (const lock of definitions.puzzle?.locks ?? []) {
+      if (typeof lock.id !== "string" || typeof lock.target !== "string") continue;
+      locks.put(lock.id, lock.target);
+      for (const need of lock.needs ?? []) if (need.kind === "clue" && typeof need.ref === "string") clues.first(need.ref, lock.id);
+    }
+    const lotPoint = /* @__PURE__ */ new Map();
+    for (const s of world2?.geography?.settlements ?? []) {
+      const p = pointOf(s.position);
+      if (typeof s.name === "string" && p) settlements.put(worldAtom(s.name), p);
+      for (const lot of s.lots ?? []) {
+        const lp = pointOf(lot.position);
+        if (typeof lot.id === "string" && lp && !lotPoint.has(lot.id)) lotPoint.set(lot.id, lp);
+      }
+    }
+    const buildings = world2?.entities?.buildings ?? [];
+    const buildingPoint = /* @__PURE__ */ new Map();
+    for (const b of buildings) {
+      const p = b.lotId ? lotPoint.get(b.lotId) : void 0;
+      if (p && !buildingPoint.has(b.id)) buildingPoint.set(b.id, p);
+    }
+    for (const c of world2?.entities?.containers ?? []) {
+      if (typeof c.id !== "string") continue;
+      const p = pointOf(c.position) ?? (c.buildingId ? buildingPoint.get(c.buildingId) : void 0);
+      if (p) containers.put(worldAtom(c.id), p);
+    }
+    for (const biz of world2?.entities?.businesses ?? []) {
+      if (typeof biz.name !== "string") continue;
+      let p = biz.lotId ? lotPoint.get(biz.lotId) : void 0;
+      if (!p) {
+        const b = buildings.find((x) => x.businessId === biz.id && buildingPoint.has(x.id));
+        p = b ? buildingPoint.get(b.id) : void 0;
+      }
+      if (p) businesses.put(worldAtom(biz.name), p);
+    }
+    const homeOf = /* @__PURE__ */ new Map();
+    for (const npc of world2?.entities?.npcs ?? []) {
+      const home = npc.schedule?.homeBuildingId;
+      if (typeof npc.characterId === "string" && home && !homeOf.has(npc.characterId)) homeOf.set(npc.characterId, home);
+    }
+    for (const c of world2?.entities?.characters ?? []) {
+      const name = [c.firstName, c.lastName].filter((p2) => !!p2).join(" ");
+      if (!name) continue;
+      let p = homeOf.has(c.id) ? buildingPoint.get(homeOf.get(c.id)) : void 0;
+      if (!p) {
+        const b = buildings.find((x) => (x.occupantIds ?? []).includes(c.id) && buildingPoint.has(x.id));
+        p = b ? buildingPoint.get(b.id) : void 0;
+      }
+      if (p) people.put(worldAtom(name), p);
+    }
+    return {
+      places: places.done(),
+      links: links.done(),
+      containers: containers.done(),
+      locks: locks.done(),
+      clues: clues.done(),
+      businesses: businesses.done(),
+      settlements: settlements.done(),
+      people: people.done()
+    };
+  }
+  var GENRE_PIECE_PLACEMENT = Object.freeze({
+    platform: [{ field: "ref", table: "places" }],
+    ledge: [{ field: "ref", table: "places" }],
+    hazard: [{ field: "ref", table: "links" }],
+    collectible: [{ field: "at", table: "places" }],
+    checkpoint: [{ field: "ref", table: "places" }],
+    goal: [{ field: "ref", table: "places" }],
+    lock: [{ field: "at", table: "containers" }],
+    key: [{ field: "at", table: "locks" }],
+    clue: [
+      { field: "at", table: "containers" },
+      { field: "ref", table: "clues" }
+    ],
+    block: [{ field: "at", table: "containers" }],
+    switch: [{ field: "at", table: "containers" }],
+    holding: [
+      { field: "ref", table: "businesses" },
+      { field: "at", table: "settlements" }
+    ],
+    settlement: [{ field: "ref", table: "settlements" }],
+    worker: [
+      { field: "ref", table: "people" },
+      { field: "at", table: "settlements" }
+    ]
+  });
+  var GENRE_BUILD_SETTLE_STEP_M = 2;
+  var GENRE_BUILD_SETTLE_DIRECTIONS = Object.freeze([
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1]
+  ]);
+  function genreBuildSettleOffset(n) {
+    if (!Number.isInteger(n) || n < 1) return { x: 0, z: 0 };
+    const ring = Math.floor((n - 1) / GENRE_BUILD_SETTLE_DIRECTIONS.length) + 1;
+    const [dx, dz] = GENRE_BUILD_SETTLE_DIRECTIONS[(n - 1) % GENRE_BUILD_SETTLE_DIRECTIONS.length];
+    return { x: dx * ring * GENRE_BUILD_SETTLE_STEP_M, z: dz * ring * GENRE_BUILD_SETTLE_STEP_M };
+  }
+  function lookup(anchors, table2, atom4) {
+    const t = anchors?.[table2] ?? {};
+    if (!Object.prototype.hasOwnProperty.call(t, atom4)) return { fail: "missing-anchor", table: table2, atom: atom4 };
+    const v = t[atom4];
+    if (v === null) return { fail: "ambiguous-anchor", table: table2, atom: atom4 };
+    return { value: v };
+  }
+  function resolveStep(anchors, table2, atom4) {
+    if (table2 === "links") {
+      const ends = lookup(anchors, "links", atom4);
+      if (!("value" in ends)) return ends;
+      const from = lookup(anchors, "places", ends.value.from);
+      if (!("value" in from)) return from;
+      const to = lookup(anchors, "places", ends.value.to);
+      if (!("value" in to)) return to;
+      const a = pointOf(from.value);
+      const b = pointOf(to.value);
+      if (!a || !b) return { fail: "missing-anchor", table: "places", atom: !a ? ends.value.from : ends.value.to };
+      return { point: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, span: { from: a, to: b } };
+    }
+    if (table2 === "clues") {
+      const lock = lookup(anchors, "clues", atom4);
+      if (!("value" in lock)) return lock;
+      return resolveStep(anchors, "locks", lock.value);
+    }
+    if (table2 === "locks") {
+      const target = lookup(anchors, "locks", atom4);
+      if (!("value" in target)) return target;
+      return resolveStep(anchors, "containers", target.value);
+    }
+    const p = lookup(anchors, table2, atom4);
+    if (!("value" in p)) return p;
+    const point4 = pointOf(p.value);
+    return point4 ? { point: point4 } : { fail: "missing-anchor", table: table2, atom: atom4 };
+  }
+  function resolvePiece(piece2, anchors) {
+    let first = null;
+    for (const step of GENRE_PIECE_PLACEMENT[piece2.kind] ?? []) {
+      const atom4 = piece2[step.field];
+      if (typeof atom4 !== "string" || atom4 === "") continue;
+      const r = resolveStep(anchors, step.table, atom4);
+      if (!("fail" in r) || r.fail === "ambiguous-anchor") return r;
+      first ?? (first = r);
+    }
+    return first ?? { fail: "no-anchor" };
+  }
+  function placed(p, archetype, position, span) {
+    const out = { id: p.id, module: p.module, kind: p.kind, ref: p.ref };
+    if (typeof p.variant === "string" && p.variant !== "") out.variant = p.variant;
+    if (typeof p.at === "string") out.at = p.at;
+    if (typeof p.level === "string") out.level = p.level;
+    out.archetype = archetype;
+    out.position = { x: position.x, z: position.z };
+    if (span) out.span = { from: { ...span.from }, to: { ...span.to } };
+    return out;
+  }
+  function placeGenrePieces(genre, pieces, anchors) {
+    const r = placeTracked(genre, pieces, anchors);
+    return "refused" in r ? r : r.plan;
+  }
+  function placeTracked(genre, pieces, anchors) {
+    if (!genrePieceModulesFor(genre)) return { refused: "unknown-genre" };
+    const out = [];
+    const anchored = [];
+    const unplaced = [];
+    const settles = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const raw of pieces ?? []) {
+      const p = raw && typeof raw === "object" ? raw : {};
+      const id4 = typeof p.id === "string" && p.id !== "" ? p.id : null;
+      if (!id4 || typeof p.module !== "string" || typeof p.kind !== "string" || typeof p.ref !== "string") {
+        unplaced.push({ id: id4, reason: "invalid-piece" });
+        continue;
+      }
+      if (seen.has(id4)) {
+        unplaced.push({ id: id4, reason: "duplicate-id" });
+        continue;
+      }
+      seen.add(id4);
+      const piece2 = p;
+      if (!genrePieceKind(piece2.kind, piece2.module)) {
+        unplaced.push({ id: id4, reason: "unknown-kind" });
+        continue;
+      }
+      const key = genrePieceKeyFor(genre, piece2.kind, piece2.variant);
+      if ("refused" in key) {
+        unplaced.push({ id: id4, reason: key.refused });
+        continue;
+      }
+      const archetype = typeof piece2.archetype === "string" && piece2.archetype !== "" ? piece2.archetype : key.archetype;
+      if (piece2.position !== void 0) {
+        const point4 = pointOf(piece2.position);
+        if (!point4) {
+          unplaced.push({ id: id4, reason: "invalid-position" });
+          continue;
+        }
+        out.push(placed(piece2, archetype, point4));
+        settles.push(false);
+        anchored.push(false);
+        continue;
+      }
+      const r = resolvePiece(piece2, anchors);
+      if ("fail" in r) {
+        const u = { id: id4, reason: r.fail };
+        if (r.table) u.table = r.table;
+        if (r.atom !== void 0) u.atom = r.atom;
+        unplaced.push(u);
+        continue;
+      }
+      out.push(placed(piece2, archetype, r.point, r.span));
+      settles.push(!r.span);
+      anchored.push(true);
+    }
+    settle(out, settles);
+    return { plan: { genre, pieces: out, unplaced }, anchored };
+  }
+  function clearOf(o, at, off) {
+    return Math.abs(at.x - o.at.x + (off.x - o.off.x)) >= GENRE_BUILD_SETTLE_STEP_M || Math.abs(at.z - o.at.z + (off.z - o.off.z)) >= GENRE_BUILD_SETTLE_STEP_M;
+  }
+  function settle(out, settles) {
+    const onPoint = /* @__PURE__ */ new Map();
+    const rank2 = out.map((p, i) => {
+      if (!settles[i]) return -1;
+      const k = `${p.position.x}|${p.position.z}`;
+      const n = onPoint.get(k) ?? 0;
+      onPoint.set(k, n + 1);
+      return n;
+    });
+    const standing = [];
+    out.forEach((p, i) => {
+      if (rank2[i] < 1) standing.push({ at: p.position, off: { x: 0, z: 0 } });
+    });
+    out.forEach((p, i) => {
+      const n = rank2[i];
+      if (n < 1) return;
+      const at = p.position;
+      let off = genreBuildSettleOffset(n);
+      for (let s = 1, last = 4 * standing.length + 1; s <= last; s++) {
+        const d = genreBuildSettleOffset(s);
+        if (standing.every((o) => clearOf(o, at, d))) {
+          off = d;
+          break;
+        }
+      }
+      p.position = { x: at.x + off.x, z: at.z + off.z };
+      standing.push({ at, off });
+    });
+  }
+  function worldGenrePieces(world2) {
+    const list3 = world2?.entities?.genrePieces;
+    return Array.isArray(list3) ? list3 : [];
+  }
+  function authoredKind(p) {
+    const spec = genrePieceKind(p.kind, p.module);
+    return spec && spec.source === null ? spec : null;
+  }
+  function genreBuildPlan(genre, world2, definitions) {
+    const r = planTracked(genre, world2, definitions);
+    return "refused" in r ? r : r.plan;
+  }
+  function planTracked(genre, world2, definitions) {
+    const derived = genrePiecesFor(genre, definitions);
+    if ("refused" in derived) return derived;
+    const modules = genrePieceModulesFor(genre) ?? [];
+    const derivedIds = new Set(derived.pieces.map((p) => p.id));
+    const authored = [];
+    const stale = [];
+    for (const raw of worldGenrePieces(world2)) {
+      const p = raw && typeof raw === "object" ? raw : {};
+      const spec = genrePieceKind(p.kind, p.module);
+      const id4 = typeof p.id === "string" && p.id !== "" ? p.id : null;
+      if (id4 && spec && spec.source !== null && modules.includes(spec.module)) {
+        if (!derivedIds.has(id4)) stale.push({ id: id4, reason: "not-derived" });
+        continue;
+      }
+      if (typeof p.at === "string" && p.at !== "" && "position" in p) {
+        const { position: _written, ...rest } = p;
+        authored.push(rest);
+      } else authored.push(raw);
+    }
+    const placedAll = placeTracked(genre, [...derived.pieces, ...authored], genreBuildAnchors(world2, definitions));
+    placedAll.plan.unplaced.push(...stale);
+    return placedAll;
+  }
+  var GENRE_GROUND_MODULES = Object.freeze(["platformer", "puzzle"]);
+  var GENRE_BUILD_GROUND_MARGIN_M = 2;
+  function onGround(g, p) {
+    return p.x >= g.extent.min.x && p.x <= g.extent.max.x && p.z >= g.extent.min.z && p.z <= g.extent.max.z;
+  }
+  function groundOf(module, plan2, anchored) {
+    let box = null;
+    const take = (p) => {
+      if (!box) box = { min: { x: p.x, z: p.z }, max: { x: p.x, z: p.z } };
+      else {
+        box.min = { x: Math.min(box.min.x, p.x), z: Math.min(box.min.z, p.z) };
+        box.max = { x: Math.max(box.max.x, p.x), z: Math.max(box.max.z, p.z) };
+      }
+    };
+    plan2.pieces.forEach((p, i) => {
+      if (anchored[i] && p.module === module) take(p.position);
+    });
+    if (!box) return null;
+    const m = GENRE_BUILD_GROUND_MARGIN_M;
+    const { min, max } = box;
+    const extent = { min: { x: min.x - m, z: min.z - m }, max: { x: max.x + m, z: max.z + m } };
+    const ref = GENRE_PIECE_DEFINITIONS[module];
+    return {
+      id: genrePieceId(module, "ground", [ref]),
+      module,
+      kind: "ground",
+      ref,
+      archetype: `prop.${module}.ground`,
+      position: { x: (extent.min.x + extent.max.x) / 2, z: (extent.min.z + extent.max.z) / 2 },
+      extent
+    };
+  }
+  function genreBuildGround(genre, world2, definitions) {
+    const r = planTracked(genre, world2, definitions);
+    if ("refused" in r) return r;
+    const { plan: plan2, anchored } = r;
+    const placedModules = genrePieceModulesFor(genre) ?? [];
+    const grounds = /* @__PURE__ */ new Map();
+    for (const m of GENRE_GROUND_MODULES) if (placedModules.includes(m)) grounds.set(m, groundOf(m, plan2, anchored));
+    const pieces = [];
+    const off = [];
+    for (const p of plan2.pieces) {
+      if (!grounds.has(p.module)) pieces.push(p);
+      else {
+        const g = grounds.get(p.module);
+        if (g && onGround(g, p.position)) pieces.push(p);
+        else off.push({ id: p.id, reason: "off-ground" });
+      }
+    }
+    const ground = [...grounds.values()].filter((g) => g !== null);
+    return { genre: plan2.genre, ground, pieces, unplaced: [...plan2.unplaced, ...off] };
+  }
+  function spotOf(p) {
+    if (!p || typeof p !== "object") return null;
+    const { x, z } = p;
+    return Number.isInteger(x) && Number.isInteger(z) ? { x, z } : null;
+  }
+  function groundUnder(g, spot) {
+    const x = spot.x / 1e3;
+    const z = spot.z / 1e3;
+    return x >= g.extent.min.x && x <= g.extent.max.x && z >= g.extent.min.z && z <= g.extent.max.z;
+  }
+  function levelGrounds(genre, ground) {
+    const modules = genrePieceModulesFor(genre);
+    if (!modules) return null;
+    const grounded = GENRE_GROUND_MODULES.filter((m) => modules.includes(m));
+    const grounds = [];
+    for (const raw of ground ?? []) {
+      const g = raw && typeof raw === "object" ? raw : {};
+      if (g.kind !== "ground" || typeof g.id !== "string" || !grounded.includes(g.module)) continue;
+      const min = pointOf(g.extent?.min);
+      const max = pointOf(g.extent?.max);
+      if (!min || !max || min.x > max.x || min.z > max.z) continue;
+      grounds.push(g);
+    }
+    return { grounded: grounded.length > 0, grounds };
+  }
+  function genreLevelVillagers(genre, ground, villagers) {
+    const level = levelGrounds(genre, ground);
+    if (!level) return { refused: "unknown-genre" };
+    const kept = [];
+    const unplaced = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const raw of villagers ?? []) {
+      const v = raw && typeof raw === "object" ? raw : {};
+      const id4 = typeof v.id === "string" && v.id !== "" ? v.id : null;
+      if (!id4) {
+        unplaced.push({ id: null, reason: "invalid-villager" });
+        continue;
+      }
+      if (seen.has(id4)) {
+        unplaced.push({ id: id4, reason: "duplicate-id" });
+        continue;
+      }
+      seen.add(id4);
+      const spot = spotOf(v.spot);
+      if (!spot) {
+        unplaced.push({ id: id4, reason: "invalid-position" });
+        continue;
+      }
+      if (level.grounded && !level.grounds.some((g) => groundUnder(g, spot))) {
+        unplaced.push({ id: id4, reason: "off-ground" });
+        continue;
+      }
+      kept.push({ id: id4, spot });
+    }
+    return { genre, grounded: level.grounded, ground: level.grounds.map((g) => g.id), villagers: kept, unplaced };
+  }
+  function genreLevelConfine(genre, ground, at, to) {
+    const level = levelGrounds(genre, ground);
+    if (!level) return { refused: "unknown-genre" };
+    const from = spotOf(at);
+    const next = spotOf(to);
+    if (!from || !next) return { refused: "invalid-position" };
+    if (!level.grounded) return { to: next, held: false };
+    const under = level.grounds.filter((g) => groundUnder(g, from));
+    if (under.length === 0) return { refused: "off-ground" };
+    if (under.some((g) => groundUnder(g, next))) return { to: next, held: false };
+    return { to: from, held: true, reason: "off-ground" };
+  }
+  function writeGenreBuildPlan(world2, plan2) {
+    const pieces = plan2.pieces.map((p) => structuredClone(p));
+    const written = new Set(pieces.map((p) => p.id));
+    for (const raw of worldGenrePieces(world2)) {
+      const p = raw && typeof raw === "object" ? raw : {};
+      if (typeof p.id !== "string" || p.id === "" || written.has(p.id) || typeof p.ref !== "string" || !authoredKind(p)) continue;
+      const opt = [p.variant, p.at, p.level, p.archetype];
+      if (opt.some((v) => v !== void 0 && typeof v !== "string")) continue;
+      const kept = { id: p.id, module: p.module, kind: p.kind, ref: p.ref };
+      if (p.variant !== void 0) kept.variant = p.variant;
+      if (p.at !== void 0) kept.at = p.at;
+      if (p.level !== void 0) kept.level = p.level;
+      if (p.archetype !== void 0) kept.archetype = p.archetype;
+      pieces.push(kept);
+      written.add(p.id);
+    }
+    const entities = { ...world2.entities ?? {}, genrePieces: pieces };
+    if ("ground" in plan2) entities.genreGround = plan2.ground.map((g) => structuredClone(g));
+    else delete entities.genreGround;
+    return { ...world2, entities };
+  }
+  var VILLAGE_LEVEL_ID = "village";
+  function isGenreLevelId(id4) {
+    if (typeof id4 !== "string" || id4 === VILLAGE_LEVEL_ID) return false;
+    const modules = genrePieceModulesFor(id4);
+    return modules !== null && modules.length > 0;
+  }
+  function isLevelId(id4) {
+    return id4 === VILLAGE_LEVEL_ID || isGenreLevelId(id4);
+  }
+
+  // @insimul/core/src/save-level.ts
+  function readSaveLevel(v) {
+    if (v === void 0 || v === null) return { ok: true, level: VILLAGE_LEVEL_ID, legacy: true };
+    if (isLevelId(v)) return { ok: true, level: v, legacy: false };
+    return { ok: false, found: typeof v === "string" ? v : null };
+  }
+  function saveLevelLabel(level) {
+    return level === VILLAGE_LEVEL_ID ? "the village" : `the ${level} level`;
+  }
+  function saveLevelRefusalMessage(code, level) {
+    if (code === "level_not_built") {
+      const where = level ?? VILLAGE_LEVEL_ID;
+      if (where === VILLAGE_LEVEL_ID) {
+        return "This save was made in the village, which this game does not include, so it cannot be loaded here. Your current game is unchanged.";
+      }
+      return `This save was made in ${saveLevelLabel(where)}, which this game has not built. Build it, then load the save again. Your current game is unchanged.`;
+    }
+    return "This save was made in a level this game does not know, so it cannot be loaded here. Your current game is unchanged.";
+  }
+  var refuse2 = (code, level, current) => ({
+    ok: false,
+    refusal: { code, level, current, message: saveLevelRefusalMessage(code, level) }
+  });
+  function saveLevelLoadOf(savedLevel, host) {
+    const current = host.level;
+    const read = readSaveLevel(savedLevel);
+    if (!read.ok) return refuse2("unknown_level", read.found, current);
+    if (read.level === current) return { ok: true, level: read.level, from: current, open: false, legacy: read.legacy };
+    const built = Array.isArray(host.built) && host.built.some((b) => b === read.level && isLevelId(b));
+    if (!built) return refuse2("level_not_built", read.level, current);
+    return { ok: true, level: read.level, from: current, open: true, legacy: read.legacy };
+  }
+
+  // @insimul/core/src/runtime-save.ts
+  var clone2 = (v) => JSON.parse(JSON.stringify(v));
+  var RuntimeSave = class {
+    /** `fresh`: the document the host builds for a new game. The runtime save starts as a copy of it. */
+    constructor(fresh) {
+      __publicField(this, "freshDoc");
+      __publicField(this, "doc");
+      this.freshDoc = clone2(fresh);
+      this.doc = clone2(fresh);
+    }
+    /** New Game: the runtime save becomes a copy of the fresh document, whatever was loaded or saved. */
+    newGame() {
+      this.doc = clone2(this.freshDoc);
+    }
+    /**
+     * Load `save` as `opts.worldId`'s game under `opts.runtime` (absent: the legacy runtime): {@link readRuntimeSave}
+     * accepts it and it becomes the runtime save, or it is refused and nothing changes.
+     */
+    load(save, opts) {
+      const read = readRuntimeSave(save, opts.worldId, opts.runtime ?? null);
+      if (!read.ok) {
+        const outcome = slotOutcomeOfLoadRefusal(read.refusal.code) ?? "invalid_format";
+        return { ok: false, refusal: read.refusal, outcome, message: loadRefusalMessage(read.refusal.code) };
+      }
+      this.doc = clone2(save);
+      return { ok: true, gameState: read.value };
+    }
+    /**
+     * Load `save` in a game that is in `host.level` and has built `host.built` (PL.core-save-built-level, U175(5)):
+     * {@link readRuntimeSave} first, refusing as {@link RuntimeSave.load} does; then `saveLevelLoadOf` over the save's
+     * `currentState.level`. A level refusal changes nothing (the current game is kept) and answers `levelRefusal` with
+     * core's message. Otherwise the save becomes the runtime save, and the answer says which level the player stands in
+     * and whether the game opens it first; `saveLevelPlacementOf` then says where.
+     */
+    loadInLevel(save, opts, host) {
+      const read = readRuntimeSave(save, opts.worldId, opts.runtime ?? null);
+      if (!read.ok) {
+        const outcome = slotOutcomeOfLoadRefusal(read.refusal.code) ?? "invalid_format";
+        return { ok: false, refusal: read.refusal, outcome, message: loadRefusalMessage(read.refusal.code) };
+      }
+      const cs = save.currentState;
+      const decided = saveLevelLoadOf(cs && typeof cs === "object" ? cs.level : void 0, host);
+      if (!decided.ok) return { ok: false, levelRefusal: decided.refusal, message: decided.refusal.message };
+      this.doc = clone2(save);
+      return { ok: true, gameState: read.value, level: decided };
+    }
+    /** Save `gs` into the runtime save with the checked writer; a refusal changes nothing. */
+    save(gs, opts) {
+      const written = writeVillageSave(this.doc, gs, opts);
+      if (!written.ok) return { ok: false, refusal: written.refusal };
+      this.doc = clone2({ ...this.doc, currentState: written.value.currentState, conversations: written.value.conversations });
+      return { ok: true, save: clone2(this.doc) };
+    }
+    /** A copy of the runtime save as it is now. */
+    current() {
+      return clone2(this.doc);
+    }
+    /** Whether the runtime save is the fresh document (compared as canonical JSON: key order does not count). */
+    isFresh() {
+      return canonicalJSONStringify(this.doc) === canonicalJSONStringify(this.freshDoc);
+    }
+  };
+
+  // @insimul/core/src/game-engine/logic/NotificationStore.ts
+  var NOTIFICATION_HISTORY_MAX = 200;
+  var NotificationLog = class {
+    constructor(options = {}) {
+      __publicField(this, "notifications", []);
+      __publicField(this, "idCounter", 0);
+      __publicField(this, "listeners", /* @__PURE__ */ new Set());
+      __publicField(this, "now");
+      __publicField(this, "maxItems");
+      this.now = options.now ?? (() => Date.now());
+      this.maxItems = options.maxItems ?? NOTIFICATION_HISTORY_MAX;
+    }
+    /** Push a new notification and notify listeners. */
+    push(opts) {
+      const n = {
+        ...opts,
+        id: this.idCounter++,
+        timestamp: this.now()
+      };
+      this.notifications.push(n);
+      if (this.notifications.length > this.maxItems) {
+        this.notifications.splice(0, this.notifications.length - this.maxItems);
+      }
+      this.emit();
+      return n;
+    }
+    /** Return the most recent `count` notifications (newest-first). */
+    recent(count) {
+      const start = Math.max(0, this.notifications.length - count);
+      return this.notifications.slice(start).reverse();
+    }
+    /** Return all notifications (newest-first). */
+    all() {
+      return [...this.notifications].reverse();
+    }
+    /** Number of stored notifications. */
+    get length() {
+      return this.notifications.length;
+    }
+    /** Clear all notifications. */
+    clear() {
+      this.notifications = [];
+      this.emit();
+    }
+    /** Subscribe to changes. Returns an unsubscribe function. */
+    subscribe(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    }
+    emit() {
+      this.listeners.forEach((fn) => fn());
+    }
+  };
+  var NotificationStore = new NotificationLog();
+
+  // @insimul/core/src/ui/notifications.ts
+  var KIND_COLOR = {
+    info: "accent",
+    success: "success",
+    warning: "warning",
+    danger: "danger"
+  };
+  var DEFAULT_NOTIFICATION_LIFETIME = 4;
+  var NOTIFICATION_TUNING = Object.freeze({
+    lifetimeSec: DEFAULT_NOTIFICATION_LIFETIME,
+    historyMax: NOTIFICATION_HISTORY_MAX
+  });
+  var Notifications = class {
+    constructor() {
+      __publicField(this, "items", []);
+      __publicField(this, "nextId", 1);
+    }
+    /** Enqueue a notification. Returns its id (so a caller can `dismiss` it early). */
+    push(text4, kind = "info", lifetime2 = DEFAULT_NOTIFICATION_LIFETIME) {
+      const id4 = this.nextId++;
+      this.items.push({ id: id4, text: text4, kind, remaining: lifetime2, color: KIND_COLOR[kind] });
+      return id4;
+    }
+    /**
+     * Age every notification by `delta` seconds, dropping expired ones. Returns
+     * true if the visible set changed (so a view knows to repaint).
+     */
+    tick(delta) {
+      if (this.items.length === 0) return false;
+      const before = this.items.length;
+      this.items = this.items.filter((item2) => {
+        item2.remaining -= delta;
+        return item2.remaining > 0;
+      });
+      return this.items.length !== before;
+    }
+    /** Dismiss a notification by id early. Returns true if one was removed. */
+    dismiss(id4) {
+      const before = this.items.length;
+      this.items = this.items.filter((item2) => item2.id !== id4);
+      return this.items.length !== before;
+    }
+    /** Currently visible notifications (oldest first). */
+    visible() {
+      return this.items;
+    }
+    count() {
+      return this.items.length;
+    }
+    clear() {
+      this.items = [];
+    }
+  };
+
+  // @insimul/core/src/ui/compass-model.ts
+  var COMPASS_POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  var DEFAULT_COMPASS_SPAN_DEG = 150;
+  var COMPASS_TUNING = Object.freeze({ spanDeg: DEFAULT_COMPASS_SPAN_DEG });
+  var COMPASS_MIN_DISTANCE_M = 1e-9;
+  var RAD_TO_DEG = 180 / Math.PI;
+  function wrapDegrees(degrees) {
+    let r = degrees % 360;
+    if (r < 0) r += 360;
+    if (r >= 360 || r === 0) r = 0;
+    return r;
+  }
+  function wrapSignedDegrees(degrees) {
+    const r = wrapDegrees(degrees);
+    return r > 180 ? r - 360 : r;
+  }
+  function yawOfDirection(dx, dz) {
+    return Math.atan2(dx, dz);
+  }
+  function compassHeading(yaw, northYaw) {
+    return wrapDegrees((yaw - northYaw) * RAD_TO_DEG);
+  }
+  function stripRelative(bearing, heading, mirrored = false) {
+    return wrapSignedDegrees(mirrored ? heading - bearing : bearing - heading);
+  }
+  function compassCardinal(degrees) {
+    return COMPASS_POINTS[Math.round(wrapDegrees(degrees) / 45) % 8];
+  }
+  function refuse3(code, field, message) {
+    return { ok: false, refusal: { code, field, message } };
+  }
+  function compassView(input) {
+    const span = input.span ?? DEFAULT_COMPASS_SPAN_DEG;
+    for (const [field, v] of [["yaw", input.yaw], ["northYaw", input.northYaw], ["span", span]]) {
+      if (!Number.isFinite(v)) return refuse3("not_finite", field, `${field} must be a finite number, got ${v}`);
+    }
+    if (!(span > 0 && span <= 360)) return refuse3("span_out_of_range", "span", `span must be in (0, 360], got ${span}`);
+    const mirroredIn = input.mirrored;
+    if (mirroredIn !== void 0 && typeof mirroredIn !== "boolean") {
+      return refuse3("not_boolean", "mirrored", `mirrored must be true or false, got ${String(mirroredIn)}`);
+    }
+    const mirrored = mirroredIn === true;
+    for (const axis of ["x", "z"]) {
+      if (!Number.isFinite(input.position[axis])) {
+        return refuse3("not_finite", `position.${axis}`, `position.${axis} must be a finite number`);
+      }
+    }
+    for (let i = 0; i < input.markers.length; i++) {
+      for (const axis of ["x", "z"]) {
+        if (!Number.isFinite(input.markers[i].position[axis])) {
+          return refuse3("not_finite", `markers[${i}].position.${axis}`, `markers[${i}].position.${axis} must be a finite number`);
+        }
+      }
+    }
+    const heading = compassHeading(input.yaw, input.northYaw);
+    const half = span / 2;
+    const markers = input.markers.map((m) => {
+      const dx = m.position.x - input.position.x;
+      const dz = m.position.z - input.position.z;
+      const distance2 = Math.hypot(dx, dz);
+      const base = { id: m.id, distance: distance2, bearing: null, relative: null, visible: false, offset: null };
+      if (m.kind !== void 0) base.kind = m.kind;
+      if (m.label !== void 0) base.label = m.label;
+      if (distance2 < COMPASS_MIN_DISTANCE_M) return base;
+      const bearing = compassHeading(yawOfDirection(dx, dz), input.northYaw);
+      const relative = stripRelative(bearing, heading, mirrored);
+      const visible = Math.abs(relative) <= half;
+      return { ...base, bearing, relative, visible, offset: visible ? relative / half : null };
+    });
+    const value = { heading, cardinal: compassCardinal(heading), span, markers };
+    if (mirrored) value.mirrored = true;
+    return { ok: true, value };
+  }
+  var DEFAULT_NORTH_YAW = 0;
+  function worldNorth(facts) {
+    const geo = facts?.georeference;
+    if (geo === void 0 || geo === null) {
+      return { ok: true, value: { northYaw: DEFAULT_NORTH_YAW, source: "default" } };
+    }
+    const r = geo.rotationRad;
+    if (r === void 0) return { ok: true, value: { northYaw: 0, source: "georeference" } };
+    if (typeof r !== "number" || !Number.isFinite(r)) {
+      return {
+        ok: false,
+        refusal: { code: "not_finite", field: "georeference.rotationRad", message: `georeference.rotationRad must be a finite number, got ${r}` }
+      };
+    }
+    return { ok: true, value: { northYaw: r === 0 ? 0 : r, source: "georeference" } };
+  }
+  function worldCompassView(input) {
+    const north = worldNorth(input.geography);
+    if (!north.ok) return north;
+    const hasYaw = input.yaw !== void 0;
+    const facing = input.facing;
+    const hasFacing = facing !== void 0 && facing !== null;
+    const refuse22 = (code, field, message) => ({
+      ok: false,
+      refusal: { code, field, message }
+    });
+    if (hasYaw && hasFacing) return refuse22("facing_twice", "facing", "give yaw or facing, not both");
+    if (!hasYaw && !hasFacing) return refuse22("facing_unstated", "facing", "give yaw or facing");
+    let yaw = input.yaw;
+    if (hasFacing) {
+      for (const axis of ["x", "z"]) {
+        if (!Number.isFinite(facing[axis])) {
+          return refuse22("not_finite", `facing.${axis}`, `facing.${axis} must be a finite number`);
+        }
+      }
+      if (Math.hypot(facing.x, facing.z) < COMPASS_MIN_DISTANCE_M) {
+        return refuse22("facing_zero", "facing", "facing must be a direction, not a point");
+      }
+      yaw = yawOfDirection(facing.x, facing.z);
+    }
+    const view2 = { yaw, northYaw: north.value.northYaw, position: input.position, markers: input.markers };
+    if (input.span !== void 0) view2.span = input.span;
+    if (input.mirrored !== void 0) view2.mirrored = input.mirrored;
+    const r = compassView(view2);
+    if (!r.ok) return r;
+    return { ok: true, north: north.value, value: r.value };
+  }
+
+  // @insimul/core/src/ui/minimap-model.ts
+  var MINIMAP_MARKER_TYPES = [
+    "player",
+    "settlement",
+    "npc",
+    "quest",
+    "quest_objective",
+    "building",
+    "exclamation",
+    "question",
+    "discovery"
+  ];
+  var MINIMAP_FEED_OWNED = /^(player|settlement_|npc_|quest_|objective_|item_|board_)/;
+  var MARKER_SIZE_PX = {
+    player: 6,
+    settlement: 8,
+    quest: 7,
+    quest_objective: 5,
+    discovery: 6,
+    building: 3,
+    exclamation: 14,
+    question: 11
+  };
+  var DEFAULT_MARKER_SIZE_PX = 4;
+  var MinimapModel = class {
+    constructor(worldSize = 1024) {
+      __publicField(this, "store", /* @__PURE__ */ new Map());
+      __publicField(this, "world", 1024);
+      __publicField(this, "visible", false);
+      this.setWorldSize(worldSize);
+    }
+    // ── The world this map covers ───────────────────────────────────────────
+    setWorldSize(size) {
+      this.world = size > 0 ? size : 1024;
+    }
+    worldSize() {
+      return this.world;
+    }
+    // ── Markers ─────────────────────────────────────────────────────────────
+    /** Add or replace a marker. */
+    addMarker(marker) {
+      this.store.set(marker.id, marker);
+    }
+    removeMarker(id4) {
+      return this.store.delete(id4);
+    }
+    clearMarkers() {
+      this.store.clear();
+    }
+    getMarker(id4) {
+      return this.store.get(id4) ?? null;
+    }
+    markerCount() {
+      return this.store.size;
+    }
+    /** Every marker, in insertion order (the order both views draw them). */
+    markers() {
+      return [...this.store.values()];
+    }
+    markerIds() {
+      return [...this.store.keys()];
+    }
+    /** The player marker, which is also what drives the top-down re-capture. */
+    player() {
+      return this.store.get("player") ?? null;
+    }
+    // ── Visibility ──────────────────────────────────────────────────────────
+    setVisible(visible) {
+      this.visible = visible;
+    }
+    isVisible() {
+      return this.visible;
+    }
+    // ── The live feed ───────────────────────────────────────────────────────
+    /**
+     * Fold a live snapshot into the marker table. This is what makes the
+     * world-space slate show the map the player actually sees: the HUD minimap is
+     * driven by this stream, not by `addMarker`, so a VR view fed only by
+     * `addMarker` would show quest hotspots over an empty world.
+     *
+     * `buildings` is deliberately NOT ingested — the 2D panel paints thousands of
+     * footprints straight from the snapshot, and a per-tick marker per building
+     * would cost more than the slate is worth. Markers whose kind is absent from a
+     * snapshot are dropped, so a departed NPC leaves the map.
+     */
+    ingest(feed) {
+      if (Number.isFinite(feed.worldSize) && feed.worldSize > 0) {
+        this.setWorldSize(feed.worldSize);
+      }
+      const keep = /* @__PURE__ */ new Set();
+      const put = (id4, type, pos, extra = {}) => {
+        keep.add(id4);
+        this.store.set(id4, { id: id4, type, position: { x: pos.x, y: 0, z: pos.z }, ...extra });
+      };
+      if (feed.playerPosition) put("player", "player", feed.playerPosition);
+      for (const s of feed.settlements ?? []) put(`settlement_${s.id}`, "settlement", s.position, { label: s.name });
+      for (const n of feed.npcPositions ?? []) put(`npc_${n.id}`, "npc", n.position, { label: n.name });
+      for (const q of feed.questMarkers ?? []) put(`quest_${q.id}`, "quest", q.position, { label: q.title });
+      for (const o of feed.questObjectiveMarkers ?? []) {
+        put(`objective_${o.id}`, "quest_objective", o.position, {
+          label: o.questTitle,
+          color: o.color,
+          shape: o.shape
+        });
+      }
+      for (const i of feed.questItemMarkers ?? []) put(`item_${i.id}`, "quest_objective", i.position, { label: i.itemName });
+      for (const b of feed.noticeBoards ?? []) {
+        put(`board_${b.id}`, b.questCount > 0 ? "exclamation" : "question", b.position);
+      }
+      for (const id4 of [...this.store.keys()]) {
+        if (keep.has(id4)) continue;
+        if (MINIMAP_FEED_OWNED.test(id4)) this.store.delete(id4);
+      }
+    }
+    // ── Projection ──────────────────────────────────────────────────────────
+    /**
+     * Project a world position onto a square map `sizePx` across, as an offset
+     * from its centre. Unit-agnostic, exactly like `RadialMenuModel.slots`: the 2D
+     * overlay passes pixels, the VR slate passes its own panel pixels, so the two
+     * maps cannot drift.
+     *
+     * **Orientation (P2.core-north).** Given the world's `northYaw` (`worldNorth` in
+     * `./compass-model`), the map is drawn **north up, east right**, and so agrees with
+     * the compass: the offset right is the position's distance along east (the yaw a
+     * quarter turn clockwise of north) and the offset down is its distance along south.
+     * With the default north (core +Z) that is `x = p.x · k`, `y = -p.z · k`, where
+     * `k = sizePx / worldSize`. This is the form every engine binds.
+     *
+     * **A mirrored level** (`mirrored`, as the compass's `CompassInput.mirrored`): a level
+     * that lays the IR's plan out mirrored (Unreal's village, X = x and Y = z) shows the
+     * world with east on the LEFT of north, seen from above. The map then agrees with the
+     * level, not with a map of the IR: north up, east LEFT (`x` negated), so a marker on the
+     * player's right in the level is on the map's right too. It needs a `northYaw`: Babylon's
+     * rule has no stated orientation to mirror, so `mirrored` without one throws.
+     *
+     * Without a `northYaw`, Babylon's rule is kept unchanged (`y` follows +z down the
+     * page), which under the default north is north DOWN with east still right: the
+     * world seen mirrored. It is a legacy projection, not a second default north (the one
+     * default is the compass's `DEFAULT_NORTH_YAW`), kept only so Babylon's switch-over is
+     * an import swap; that switch-over retires it.
+     */
+    project(position, sizePx, northYaw, mirrored = false) {
+      if (northYaw !== void 0) {
+        const k = sizePx / this.world;
+        const east = { x: Math.cos(northYaw), z: -Math.sin(northYaw) };
+        const north = { x: Math.sin(northYaw), z: Math.cos(northYaw) };
+        const x = (mirrored ? -1 : 1) * (position.x * east.x + position.z * east.z) * k;
+        const y = -(position.x * north.x + position.z * north.z) * k;
+        return { x: x === 0 ? 0 : x, y: y === 0 ? 0 : y };
+      }
+      if (mirrored) throw new RangeError("minimap: mirrored needs a northYaw to mirror");
+      const half = this.world / 2;
+      const mapHalf = sizePx / 2;
+      return {
+        x: (position.x + half) / this.world * sizePx - mapHalf,
+        y: (position.z + half) / this.world * sizePx - mapHalf
+      };
+    }
+    /** The token role a marker type paints with. */
+    toneFor(type) {
+      switch (type) {
+        case "player":
+          return "accent";
+        case "settlement":
+          return "warning";
+        case "npc":
+          return "success";
+        case "quest":
+        case "quest_objective":
+        case "exclamation":
+        case "question":
+          return "quest";
+        case "building":
+          return "text_disabled";
+        case "discovery":
+          return "success";
+        default:
+          return "text_primary";
+      }
+    }
+    /** Marker diameter at the 2D overlay's scale. */
+    sizeFor(type) {
+      return MARKER_SIZE_PX[type] ?? DEFAULT_MARKER_SIZE_PX;
+    }
+    /**
+     * Every marker placed for a map `sizePx` across. `scale` multiplies the marker
+     * diameters (a world-space slate is drawn bigger than the corner overlay).
+     * `theme` resolves a marker's tone when it has no colour of its own; without
+     * one, such a marker's `color` is `null`. `northYaw` (and `mirrored`) orient the map as
+     * {@link MinimapModel.project} says (north up); without it, Babylon's rule.
+     */
+    placed(sizePx, scale2 = 1, theme, northYaw, mirrored = false) {
+      if (mirrored && northYaw === void 0) throw new RangeError("minimap: mirrored needs a northYaw to mirror");
+      return this.markers().map((marker) => {
+        const { x, y } = this.project(marker.position, sizePx, northYaw, mirrored);
+        const tone = this.toneFor(marker.type);
+        return {
+          marker,
+          offsetX: x,
+          offsetY: y,
+          size: this.sizeFor(marker.type) * scale2,
+          color: marker.color ?? (theme ? theme.color(tone) : null),
+          tone
+        };
+      });
+    }
+  };
 
   // @insimul/core/src/progression/feature-modules.ts
   var KNOWLEDGE_ACQUISITION_MODULE = Object.freeze({
@@ -12417,9 +20267,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
     }
     for (const season of climate.seasons) {
-      for (const row of season.chances) {
+      for (const row2 of season.chances) {
         facts.push(
-          `weather_chance(${prologAtom(season.id)}, ${prologAtom(row.condition)}, ${Math.trunc(row.weight)}).`
+          `weather_chance(${prologAtom(season.id)}, ${prologAtom(row2.condition)}, ${Math.trunc(row2.weight)}).`
         );
       }
     }
@@ -12504,9 +20354,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   function resolveSeason(authored, tuning, fallbackIndex) {
     const chances = /* @__PURE__ */ new Map();
-    for (const row of authored.weather ?? []) {
-      if (!row?.condition) continue;
-      chances.set(row.condition, clampScale(intOr(row.weight, 0)));
+    for (const row2 of authored.weather ?? []) {
+      if (!row2?.condition) continue;
+      chances.set(row2.condition, clampScale(intOr(row2.weight, 0)));
     }
     return {
       id: authored.id,
@@ -12574,7 +20424,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const season = climate.seasons.find((s) => s.id === seasonId);
     if (season === void 0) return [];
     const known = new Set(climate.conditions.map((c) => c.id));
-    return season.chances.filter((row) => row.weight > 0 && known.has(row.condition));
+    return season.chances.filter((row2) => row2.weight > 0 && known.has(row2.condition));
   }
   var PERSISTENCE_SUBJECT = "hold";
   var PICK_SUBJECT = "pick";
@@ -12584,12 +20434,12 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   function rollCondition(climate, seasonId, seed, day) {
     const rows = possibleConditions(climate, seasonId);
-    const total = rows.reduce((sum, row) => sum + row.weight, 0);
+    const total = rows.reduce((sum, row2) => sum + row2.weight, 0);
     if (total <= 0) return null;
     let roll2 = weatherRoll(seed, day, PICK_SUBJECT, total);
-    for (const row of rows) {
-      roll2 -= row.weight;
-      if (roll2 < 0) return row.condition;
+    for (const row2 of rows) {
+      roll2 -= row2.weight;
+      if (roll2 < 0) return row2.condition;
     }
     return rows[rows.length - 1].condition;
   }
@@ -12600,7 +20450,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const target = Math.trunc(day);
     const season = seasonForDay(climate, target);
     const seasonId = season?.id ?? null;
-    const held = state.condition !== null && possibleConditions(climate, seasonId).some((row) => row.condition === state.condition) && weatherRoll(seed, target, PERSISTENCE_SUBJECT, 100) < climate.tuning.persistence;
+    const held = state.condition !== null && possibleConditions(climate, seasonId).some((row2) => row2.condition === state.condition) && weatherRoll(seed, target, PERSISTENCE_SUBJECT, 100) < climate.tuning.persistence;
     return {
       day: target,
       season: seasonId,
@@ -12638,10 +20488,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     for (const season of climate.seasons) {
       if (seen.has(season.id)) issues.push(`season "${season.id}" is declared twice`);
       seen.add(season.id);
-      for (const row of season.chances) {
-        if (!known.has(row.condition)) {
+      for (const row2 of season.chances) {
+        if (!known.has(row2.condition)) {
           issues.push(
-            `season "${season.id}" gives weight to "${row.condition}", which is not a weather condition this world declares`
+            `season "${season.id}" gives weight to "${row2.condition}", which is not a weather condition this world declares`
           );
         }
       }
@@ -12664,7 +20514,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       if (conditions.has(condition.id)) issues.push(`condition "${condition.id}" is declared twice`);
       conditions.add(condition.id);
       const reachable = climate.seasons.some(
-        (s) => s.chances.some((row) => row.condition === condition.id && row.weight > 0)
+        (s) => s.chances.some((row2) => row2.condition === condition.id && row2.weight > 0)
       );
       if (!reachable) {
         issues.push(
@@ -12753,6 +20603,15 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
      * returns an empty advance, which is the correct answer for a clock that has
      * not moved: this module is not on a per-tick write path.
      *
+     * **One call, at most one announcement.** The KB is written per day (below),
+     * but the host is told about the CALL: when the sky after the last day — its
+     * season or its condition — differs from the sky before the call, it raises
+     * exactly one `weather_changed` (from the sky before the call to the sky after
+     * it) and makes exactly one {@link IWeatherSink} call; when they match it does
+     * neither, even if the sky changed and changed back in between. Each day's own
+     * change is still in `steps` (`conditionChanged`, `seasonTurned`), and one call
+     * per day announces every day the sky moved.
+     *
      * **A world with no sky yet rolls the target day alone**, rather than
      * simulating every day from the epoch to it. There is no prior condition for
      * persistence to hold, so a history would be a thousand rolls whose only
@@ -12786,7 +20645,17 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       }
       this.current = previous;
       this.started = true;
-      if (steps.length > 0) this.announce(steps[steps.length - 1], from);
+      if (steps.length > 0) {
+        this.announce(
+          {
+            day: previous.day,
+            state: previous,
+            conditionChanged: from.condition !== previous.condition,
+            seasonTurned: from.season !== previous.season
+          },
+          from
+        );
+      }
       return { day: this.current.day, steps, state: this.state(), changed };
     }
     /**
@@ -13587,16 +21456,16 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   });
   var MOVEMENT_SOLID_KINDS = Object.freeze(["building", "prop"]);
   var BUILDING_STOREY_M = 4;
-  var isNum = (v) => typeof v === "number" && Number.isFinite(v);
+  var isNum2 = (v) => typeof v === "number" && Number.isFinite(v);
   var isObj12 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-  var isVec = (v) => isObj12(v) && isNum(v.x) && isNum(v.y) && isNum(v.z);
+  var isVec = (v) => isObj12(v) && isNum2(v.x) && isNum2(v.y) && isNum2(v.z);
   function buildingSolidOf(b) {
-    if (!isObj12(b) || typeof b.id !== "string" || !isVec(b.position) || !isNum(b.rotation)) return null;
+    if (!isObj12(b) || typeof b.id !== "string" || !isVec(b.position) || !isNum2(b.rotation)) return null;
     const w = b.spec?.width;
     const d = b.spec?.depth;
-    if (!isNum(w) || !isNum(d) || w <= 0 || d <= 0) return null;
+    if (!isNum2(w) || !isNum2(d) || w <= 0 || d <= 0) return null;
     const f = b.spec?.floors;
-    const floors = isNum(f) ? Math.max(1, Math.floor(f)) : 1;
+    const floors = isNum2(f) ? Math.max(1, Math.floor(f)) : 1;
     return Object.freeze({
       id: b.id,
       at: Object.freeze({ x: b.position.x, y: b.position.y, z: b.position.z }),
@@ -13607,7 +21476,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     });
   }
   function isMovementSolid(s) {
-    return isObj12(s) && typeof s.id === "string" && isVec(s.at) && isNum(s.rotation) && isNum(s.halfWidthM) && s.halfWidthM > 0 && isNum(s.halfDepthM) && s.halfDepthM > 0 && isNum(s.heightM) && s.heightM > 0 && (s.kind === void 0 || MOVEMENT_SOLID_KINDS.includes(s.kind));
+    return isObj12(s) && typeof s.id === "string" && isVec(s.at) && isNum2(s.rotation) && isNum2(s.halfWidthM) && s.halfWidthM > 0 && isNum2(s.halfDepthM) && s.halfDepthM > 0 && isNum2(s.heightM) && s.heightM > 0 && (s.kind === void 0 || MOVEMENT_SOLID_KINDS.includes(s.kind));
   }
   function lensHides(s) {
     return s.kind !== "prop";
@@ -13653,8 +21522,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const p = CAMERA_MODE_PARAMETERS[mode];
     const yawDeg = viewYawOf(mode, view2.yawDeg);
     if (yawDeg === null) return { error: "missing-view-yaw" };
-    const pitchDeg = isNum(view2.pitchDeg) ? view2.pitchDeg : p.pitchDeg.rest;
-    const distanceM = isNum(view2.distanceM) ? view2.distanceM : p.distanceM;
+    const pitchDeg = isNum2(view2.pitchDeg) ? view2.pitchDeg : p.pitchDeg.rest;
+    const distanceM = isNum2(view2.distanceM) ? view2.distanceM : p.distanceM;
     const pivot = { x: feet.x, y: feet.y + p.pivotHeightM, z: feet.z };
     const look = viewDirection(yawDeg, pitchDeg);
     const right = viewRight(yawDeg);
@@ -13707,7 +21576,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   function sideViewBlockers(input) {
     if (CAMERA_MODE_PARAMETERS[input.mode].movement.plane !== "xy") return { error: "not-a-side-view" };
-    if (!isNum(input.radiusM) || input.radiusM < 0) return { error: "invalid-radius" };
+    if (!isNum2(input.radiusM) || input.radiusM < 0) return { error: "invalid-radius" };
     const z = input.feet.z;
     const blockers = [];
     let unreadable = 0;
@@ -13739,7 +21608,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function viewYawOf(mode, given) {
     const p = CAMERA_MODE_PARAMETERS[mode];
     if (p.yaw === "fixed" && p.fixedViewYawDeg !== null) return p.fixedViewYawDeg;
-    if (isNum(given)) return given;
+    if (isNum2(given)) return given;
     const open = CAMERA_OPENING_VIEW_YAW[mode];
     return typeof open === "number" ? open : null;
   }
@@ -13750,8 +21619,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function playerMove(input) {
     const p = CAMERA_MODE_PARAMETERS[input.mode];
     const m = input.move;
-    if (!isObj12(m) || !isNum(m.forward) || !isNum(m.right)) return { error: "invalid-move" };
-    if (!isNum(input.walkMps) || input.walkMps <= 0) return { error: "invalid-walk" };
+    if (!isObj12(m) || !isNum2(m.forward) || !isNum2(m.right)) return { error: "invalid-move" };
+    if (!isNum2(input.walkMps) || input.walkMps <= 0) return { error: "invalid-walk" };
     const yaw = viewYawOf(input.mode, input.viewYawDeg);
     if (p.movement.frame === "view" && yaw === null) return { error: "missing-view-yaw" };
     const len = Math.hypot(m.forward, m.right);
@@ -13780,17 +21649,17 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     source: `${BABYLON2}/BabylonGame.ts:10769-10770 (setStepOffset(0.75), setSlopeLimit(15, 75)); CharacterController.ts:1463-1521 _doIdle (:1491-1497 and :1512-1518: slope <= the lower limit (_sl1) grounded, else ungrounded and slideBack, with no test of the upper limit), :1138-1153 _doMove (>= the upper limit (_sl2) going up: moved back to where it started; above the lower: slowed), the step offset (a rise > stepOffset is refused)`
   });
   function slopeResponse(slopeDeg) {
-    if (!isNum(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
+    if (!isNum2(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
     if (slopeDeg <= PLAYER_GROUND.standMaxDeg) return "walk";
     if (slopeDeg < PLAYER_GROUND.climbMaxDeg) return "slide";
     return "blocked";
   }
   function slopeAtRest(slopeDeg) {
-    if (!isNum(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
+    if (!isNum2(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
     return slopeDeg <= PLAYER_GROUND.standMaxDeg ? "stand" : "slideBack";
   }
   function stepResponse(riseM) {
-    if (!isNum(riseM)) return null;
+    if (!isNum2(riseM)) return null;
     if (riseM <= 0) return "none";
     return riseM <= PLAYER_GROUND.stepUpM ? "step" : "blocked";
   }
@@ -13992,14 +21861,70 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   var AMBIENCE_VOICES = Object.freeze(["birds", "wind", "murmur"]);
   var FOOTSTEP_KEY_PREFIX = "terrain.footstep";
   var FOOTSTEP_SURFACES = Object.freeze(["stone", "grass", "wood", "snow", "carpet"]);
-  function ambienceKey(voice) {
-    return `${AMBIENCE_KEY_PREFIX}.${voice}`;
-  }
+  var MUSIC_KEY_PREFIX = "terrain.music";
+  var MUSIC_TRACKS = Object.freeze(["explore", "explore_night", "settlement", "settlement_night", "interior", "tension", "combat"]);
+  var MUSIC_STINGER_KEY_PREFIX = "terrain.music.stinger";
+  var MUSIC_STINGER_IDS = Object.freeze(["level_up", "quest_complete", "quest_failed"]);
+  var WEATHER_KEY_PREFIX = "terrain.weather";
+  var WEATHER_SOUNDS = Object.freeze(["rain", "thunder"]);
+  var DOOR_KEY_PREFIX = "terrain.door";
+  var DOOR_SOUNDS = Object.freeze(["open", "close", "locked"]);
+  var INTERACT_KEY_PREFIX = "terrain.interact";
+  var INTERACT_SOUNDS = Object.freeze(["pickup", "drop", "use", "coins", "book"]);
+  var COMBAT_KEY_PREFIX = "terrain.combat";
+  var COMBAT_SOUNDS = Object.freeze(["draw", "swing", "hit", "hit_heavy", "block"]);
+  var UI_KEY_PREFIX = "terrain.ui";
+  var UI_SOUNDS = Object.freeze(["click", "select", "open", "close", "confirm", "back", "error"]);
+  var AUDIO_FAMILIES = Object.freeze(["ambience", "footstep", "music", "weather", "door", "interact", "combat", "ui"]);
   function footstepKey(surface) {
     return `${FOOTSTEP_KEY_PREFIX}.${surface}`;
   }
-  var AUDIO_KEYS = Object.freeze(
-    [...AMBIENCE_VOICES.map(ambienceKey), ...FOOTSTEP_SURFACES.map(footstepKey)].sort()
+  var row = (key, family, label, loops) => Object.freeze({ key, family, label, loops });
+  var AUDIO_KEY_CATALOGUE = Object.freeze([
+    row(`${AMBIENCE_KEY_PREFIX}.birds`, "ambience", "Birdsong", true),
+    row(`${AMBIENCE_KEY_PREFIX}.wind`, "ambience", "Wind", true),
+    row(`${AMBIENCE_KEY_PREFIX}.murmur`, "ambience", "Distant voices", true),
+    row(`${FOOTSTEP_KEY_PREFIX}.stone`, "footstep", "Footstep on stone", false),
+    row(`${FOOTSTEP_KEY_PREFIX}.grass`, "footstep", "Footstep on grass", false),
+    row(`${FOOTSTEP_KEY_PREFIX}.wood`, "footstep", "Footstep on wood", false),
+    row(`${FOOTSTEP_KEY_PREFIX}.snow`, "footstep", "Footstep on snow", false),
+    row(`${FOOTSTEP_KEY_PREFIX}.carpet`, "footstep", "Footstep on carpet", false),
+    row(`${MUSIC_KEY_PREFIX}.explore`, "music", "Music: the open country by day", true),
+    row(`${MUSIC_KEY_PREFIX}.explore_night`, "music", "Music: the open country by night", true),
+    row(`${MUSIC_KEY_PREFIX}.settlement`, "music", "Music: a settlement by day", true),
+    row(`${MUSIC_KEY_PREFIX}.settlement_night`, "music", "Music: a settlement by night", true),
+    row(`${MUSIC_KEY_PREFIX}.interior`, "music", "Music: indoors", true),
+    row(`${MUSIC_KEY_PREFIX}.tension`, "music", "Music: tension", true),
+    row(`${MUSIC_KEY_PREFIX}.combat`, "music", "Music: combat", true),
+    row(`${MUSIC_STINGER_KEY_PREFIX}.level_up`, "music", "Stinger: level up", false),
+    row(`${MUSIC_STINGER_KEY_PREFIX}.quest_complete`, "music", "Stinger: quest complete", false),
+    row(`${MUSIC_STINGER_KEY_PREFIX}.quest_failed`, "music", "Stinger: quest failed", false),
+    row(`${WEATHER_KEY_PREFIX}.rain`, "weather", "Rain", true),
+    row(`${WEATHER_KEY_PREFIX}.thunder`, "weather", "Thunder", false),
+    row(`${DOOR_KEY_PREFIX}.open`, "door", "Door opens", false),
+    row(`${DOOR_KEY_PREFIX}.close`, "door", "Door closes", false),
+    row(`${DOOR_KEY_PREFIX}.locked`, "door", "Door is locked", false),
+    row(`${INTERACT_KEY_PREFIX}.pickup`, "interact", "Pick up", false),
+    row(`${INTERACT_KEY_PREFIX}.drop`, "interact", "Put down", false),
+    row(`${INTERACT_KEY_PREFIX}.use`, "interact", "Use", false),
+    row(`${INTERACT_KEY_PREFIX}.coins`, "interact", "Coins", false),
+    row(`${INTERACT_KEY_PREFIX}.book`, "interact", "Turn a page", false),
+    row(`${COMBAT_KEY_PREFIX}.draw`, "combat", "Draw a weapon", false),
+    row(`${COMBAT_KEY_PREFIX}.swing`, "combat", "Swing", false),
+    row(`${COMBAT_KEY_PREFIX}.hit`, "combat", "Hit", false),
+    row(`${COMBAT_KEY_PREFIX}.hit_heavy`, "combat", "Heavy hit", false),
+    row(`${COMBAT_KEY_PREFIX}.block`, "combat", "Block", false),
+    row(`${UI_KEY_PREFIX}.click`, "ui", "Menu: click", false),
+    row(`${UI_KEY_PREFIX}.select`, "ui", "Menu: highlight", false),
+    row(`${UI_KEY_PREFIX}.open`, "ui", "Menu: open", false),
+    row(`${UI_KEY_PREFIX}.close`, "ui", "Menu: close", false),
+    row(`${UI_KEY_PREFIX}.confirm`, "ui", "Menu: confirm", false),
+    row(`${UI_KEY_PREFIX}.back`, "ui", "Menu: back", false),
+    row(`${UI_KEY_PREFIX}.error`, "ui", "Menu: refused", false)
+  ]);
+  var AUDIO_KEYS = Object.freeze(AUDIO_KEY_CATALOGUE.map((r) => r.key).sort());
+  var AUDIO_LABELS = Object.freeze(
+    Object.fromEntries(AUDIO_KEY_CATALOGUE.map((r) => [r.key, r.label]))
   );
 
   // @insimul/core/src/audio/footsteps.ts
@@ -14013,6 +21938,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     "terrain.texture.road": "stone",
     "terrain.texture.sidewalk": "stone",
     "terrain.texture.gravel": "stone",
+    // atelier's own ground keys (its `GROUND_FOOTSTEPS`, `src/kit/media.ts`, bb931883): the square's
+    // paving and the host library's cobbles, both hard, dry paving.
+    "terrain.texture.square": "stone",
+    "terrain.texture.cobble": "stone",
     "terrain.texture.path": "grass",
     "terrain.texture.dirt": "grass",
     "terrain.texture.grass": "grass",
@@ -14078,7 +22007,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     const v = isObj13(o) ? o[key] : void 0;
     return Array.isArray(v) ? v : [];
   };
-  function pointOf(at) {
+  function pointOf2(at) {
     if (!isObj13(at) || !finite2(at.x) || !finite2(at.z)) return null;
     return { x: at.x, z: at.z };
   }
@@ -14086,7 +22015,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     if (!Array.isArray(v)) return null;
     const out = [];
     for (const p of v) {
-      const q = pointOf(p);
+      const q = pointOf2(p);
       if (q === null) return null;
       out.push(q);
     }
@@ -14128,7 +22057,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   var nearer = (a, b) => a.d < b.d || a.d === b.d && a.id < b.id;
   function groundSurfaceAt(world2, at) {
-    const p = pointOf(at);
+    const p = pointOf2(at);
     if (p === null) return null;
     const shapes = shapesOf(world2);
     for (const tier of GROUND_TIERS) {
@@ -14151,13 +22080,13 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     return Object.freeze({ surface: OPEN_GROUND_SURFACE, tier: "ground", shapeId: null });
   }
   function placeAt(world2, at) {
-    const p = pointOf(at);
+    const p = pointOf2(at);
     if (p === null) return null;
     const geography = isObj13(world2) ? world2.geography : void 0;
     let best = null;
     for (const s of list(geography, "settlements")) {
       if (!isObj13(s)) continue;
-      const c = pointOf(s.position);
+      const c = pointOf2(s.position);
       if (c === null || !finite2(s.radius) || !(s.radius > 0)) continue;
       const d = Math.hypot(p.x - c.x, p.z - c.z);
       if (!(d <= s.radius)) continue;
@@ -14655,187 +22584,6 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   }
   function term(fact) {
     return serializedFactToProlog(fact).replace(/\.$/, "");
-  }
-
-  // @insimul/core/src/traversal/traversal.ts
-  var TRAVERSAL_MODES = Object.freeze([
-    "walk",
-    "climb",
-    "swim",
-    "jump",
-    "ride",
-    "boat"
-  ]);
-  function traversalLinkId(link) {
-    return link.id ?? `${link.from}>${link.to}:${link.mode}`;
-  }
-  function edgeRequirements(links, from, to) {
-    const goals = /* @__PURE__ */ new Set();
-    for (const link of links) {
-      if (link.from !== from || link.to !== to) continue;
-      for (const goal of link.requires ?? []) goals.add(goal);
-    }
-    return [...goals].sort(compareIds);
-  }
-  var DEFAULT_TRAVERSAL_TUNING = Object.freeze({
-    defaultCost: 5,
-    modeCost: Object.freeze({ walk: 1, climb: 3, swim: 2.5, jump: 2, ride: 0.2, boat: 0.2 }),
-    modeAction: Object.freeze({
-      walk: "walk",
-      climb: "climb",
-      swim: "swim",
-      jump: "jump",
-      ride: "ride",
-      boat: "row"
-    }),
-    defaultAction: "traverse"
-  });
-  function traversalTuningFromIR(ir) {
-    const d = DEFAULT_TRAVERSAL_TUNING;
-    if (!ir) return { ...d };
-    const num7 = (value, fallback) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
-    return {
-      defaultCost: num7(ir.defaultCost, d.defaultCost),
-      modeCost: { ...d.modeCost, ...ir.modeCost ?? {} },
-      modeAction: { ...d.modeAction, ...ir.modeAction ?? {} },
-      defaultAction: ir.defaultAction ?? d.defaultAction
-    };
-  }
-  function traversalLinksFromIR(ir) {
-    return (ir?.links ?? []).map((link) => linkFromIR(link));
-  }
-  function linkFromIR(link) {
-    return {
-      id: link.id,
-      from: link.from,
-      to: link.to,
-      mode: link.mode,
-      cost: link.cost,
-      requires: link.requires,
-      action: link.action,
-      geometric: link.geometric
-    };
-  }
-  function traversalCost(link, tuning) {
-    const base = link.cost ?? tuning.defaultCost;
-    const multiplier = tuning.modeCost[link.mode] ?? 1;
-    const cost = Math.floor(base * multiplier);
-    return Number.isFinite(cost) && cost > 0 ? cost : 0;
-  }
-  function traversalAction(link, tuning) {
-    return link.action ?? tuning.modeAction[link.mode] ?? tuning.defaultAction;
-  }
-  var TRAVERSAL_REFUSALS = Object.freeze([
-    /** No authored link goes that way at all. Not a refusal so much as an absence. */
-    "unreachable",
-    /** `traversal_blocked(From, To)` — the landslide closed the pass. */
-    "blocked",
-    /** `movement_mode(Actor, Mode)` does not hold — you cannot swim. */
-    "mode",
-    /** The host's geometry said no: the gap is too wide from here, the door is barred. */
-    "impassable",
-    /** `can_afford_stamina/2` — nothing left in the meter. */
-    "stamina",
-    /** A `traversal_requires/3` goal the rules layer did not satisfy. */
-    "requires",
-    /** `permissible/3` refused it — a norm, a law, a locked region, 123's skill gates. */
-    "forbidden"
-  ]);
-  function resolveAffordances(input) {
-    const tuning = input.tuning ?? DEFAULT_TRAVERSAL_TUNING;
-    const modes = new Set(input.modes);
-    const blocked = new Set((input.blocked ?? []).map((edge) => edgeKey(edge.from, edge.to)));
-    const affordances = input.links.filter((link) => link.from === input.from).map((link) => {
-      const id4 = traversalLinkId(link);
-      const cost = traversalCost(link, tuning);
-      const requires = edgeRequirements(input.links, link.from, link.to);
-      const refusal3 = refuse2(link, id4, cost, { modes, blocked, input });
-      return {
-        id: id4,
-        from: link.from,
-        to: link.to,
-        mode: link.mode,
-        action: traversalAction(link, tuning),
-        cost,
-        available: refusal3 === void 0,
-        refusal: refusal3,
-        requires,
-        conditional: requires.length > 0
-      };
-    });
-    affordances.sort(
-      (a, b) => compareIds(a.to, b.to) || compareIds(a.mode, b.mode) || compareIds(a.id, b.id)
-    );
-    return affordances;
-  }
-  function refuse2(link, id4, cost, ctx) {
-    if (ctx.blocked.has(edgeKey(link.from, link.to))) return "blocked";
-    if (!ctx.modes.has(link.mode)) return "mode";
-    if (link.geometric && ctx.input.geometry?.[id4] === false) return "impassable";
-    const stamina = ctx.input.stamina;
-    if (stamina !== void 0 && stamina.current < cost) return "stamina";
-    return void 0;
-  }
-  function bestAffordance(affordances, to) {
-    let best;
-    for (const affordance of affordances) {
-      if (affordance.to !== to || !affordance.available) continue;
-      if (best === void 0 || affordance.cost < best.cost) best = affordance;
-    }
-    return best;
-  }
-  var DEFAULT_MAX_ROUTE_STEPS = 32;
-  function findRoute(input) {
-    const maxSteps = input.maxSteps ?? DEFAULT_MAX_ROUTE_STEPS;
-    if (input.to === input.from) {
-      return { from: input.from, to: input.to, steps: [], cost: 0, conditional: false };
-    }
-    const settled = /* @__PURE__ */ new Set();
-    let frontier = [
-      { at: input.from, steps: [], cost: 0 }
-    ];
-    while (frontier.length > 0) {
-      frontier.sort(
-        (a, b) => a.cost - b.cost || a.steps.length - b.steps.length || compareIds(a.at, b.at) || compareIds(lastStepId(a.steps), lastStepId(b.steps))
-      );
-      const here = frontier.shift();
-      if (here.at === input.to) {
-        return {
-          from: input.from,
-          to: input.to,
-          steps: here.steps,
-          cost: here.cost,
-          conditional: here.steps.some((step) => step.requires.length > 0)
-        };
-      }
-      if (settled.has(here.at) || here.steps.length >= maxSteps) continue;
-      settled.add(here.at);
-      const next = resolveAffordances({ ...input, from: here.at });
-      frontier = frontier.concat(
-        next.filter((affordance) => affordance.available && !settled.has(affordance.to)).map((affordance) => ({
-          at: affordance.to,
-          cost: here.cost + affordance.cost,
-          steps: [
-            ...here.steps,
-            {
-              id: affordance.id,
-              from: affordance.from,
-              to: affordance.to,
-              mode: affordance.mode,
-              cost: affordance.cost,
-              requires: affordance.requires
-            }
-          ]
-        }))
-      );
-    }
-    return void 0;
-  }
-  function lastStepId(steps) {
-    return steps.length === 0 ? "" : steps[steps.length - 1].id;
-  }
-  function edgeKey(from, to) {
-    return `${from.length}:${from}${to.length}:${to}`;
   }
 
   // @insimul/core/src/traversal/traversal-facts.ts
@@ -17314,8 +25062,8 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       rows.set(streamKey([faction, String(delta)]), { faction, delta });
     }
     const byFaction = /* @__PURE__ */ new Map();
-    for (const row of rows.values()) {
-      byFaction.set(row.faction, (byFaction.get(row.faction) ?? 0) + row.delta);
+    for (const row2 of rows.values()) {
+      byFaction.set(row2.faction, (byFaction.get(row2.faction) ?? 0) + row2.delta);
     }
     return Array.from(byFaction.entries()).map(([faction, delta]) => ({ faction, delta })).sort((a, b) => compareIds(a.faction, b.faction));
   }
@@ -22786,6 +30534,9 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     /** A variant of that pack this one needs. */
     variant: nonEmpty.optional()
   }).strict();
+  var packRequirementSchema = packRefSchema.extend({
+    when: external_exports.object({ parameter: nonEmpty }).strict().optional()
+  }).strict();
   var parameterType = external_exports.enum(["number", "integer", "boolean", "enum", "string"]);
   var parameterSource = external_exports.enum(["core-default", "world", "game"]);
   var packParameterSchema = external_exports.object({
@@ -22886,7 +30637,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     phase: external_exports.string().regex(/^P\d+[a-z]?$/, "a parity phase (P6, P9b)").optional(),
     catalog: external_exports.array(nonEmpty),
     core: packCoreSchema,
-    requires: external_exports.array(packRefSchema).optional(),
+    requires: external_exports.array(packRequirementSchema).optional(),
     enhances: external_exports.array(packRefSchema).optional(),
     conflicts: external_exports.array(packId).optional(),
     variants: packVariantsSchema.optional(),
@@ -23413,7 +31164,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
   function planBuild(request, context = {}) {
     const refusals = [];
     const notes = [];
-    const refuse5 = (code, field, detail) => refusals.push({ code, field, detail });
+    const refuse6 = (code, field, detail) => refusals.push({ code, field, detail });
     const note = (code, field, detail) => notes.push({ code, field, detail });
     const done = (plan2) => {
       refusals.sort(order(BUILD_REFUSAL_CODES));
@@ -23421,7 +31172,7 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
       return refusals.length > 0 ? { ok: false, refusals, notes, plan: null } : { ok: true, refusals, notes, plan: plan2 };
     };
     for (const field of findSecrets(request)) {
-      refuse5("secret-in-request", field, "The build request carries a password, token or database address. Remove it: a build never needs one.");
+      refuse6("secret-in-request", field, "The build request carries a password, token or database address. Remove it: a build never needs one.");
     }
     const parsed = buildRequestSchema.safeParse(request);
     if (!parsed.success) {
@@ -23431,10 +31182,10 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
         const key = field ?? "\0";
         if (seen.has(key)) continue;
         seen.add(key);
-        refuse5("invalid-request", field, `The build request is not one Insimul can read: ${shapeMessage(issue.message)}.`);
+        refuse6("invalid-request", field, `The build request is not one Insimul can read: ${shapeMessage(issue.message)}.`);
       }
       if (recipePairBroken(request) && !seen.has("recipe.sha256")) {
-        refuse5("invalid-request", "recipe.sha256", "The build request is not one Insimul can read: a recipe file comes with its sha256, and a sha256 only with a file.");
+        refuse6("invalid-request", "recipe.sha256", "The build request is not one Insimul can read: a recipe file comes with its sha256, and a sha256 only with a file.");
       }
       return done(null);
     }
@@ -23450,23 +31201,23 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     for (const [field, p] of paths) {
       if (projectPathProblem(p) !== null) {
         pathsOk = false;
-        refuse5("path-outside-project", field, "Every file a build reads or writes must be inside the project.");
+        refuse6("path-outside-project", field, "Every file a build reads or writes must be inside the project.");
       }
     }
     if (pathsOk) {
       for (const [field, p] of paths) {
         if (field !== "target.outDir" && isInsideDirFolded(p, r.target.outDir)) {
-          refuse5("out-dir-holds-inputs", field, "The build folder holds a file the build reads. Choose a build folder of its own.");
+          refuse6("out-dir-holds-inputs", field, "The build folder holds a file the build reads. Choose a build folder of its own.");
         }
       }
       if (BUILD_ENGINE_RESERVED_DIRS[r.engine].some((d) => isInsideDirFolded(r.target.outDir, d))) {
-        refuse5("out-dir-reserved", "target.outDir", `The build folder is one ${ENGINE_NAMES[r.engine]} keeps the project in. Choose a build folder of its own.`);
+        refuse6("out-dir-reserved", "target.outDir", `The build folder is one ${ENGINE_NAMES[r.engine]} keeps the project in. Choose a build folder of its own.`);
       }
     }
     if (!BUILD_ENGINE_PLATFORMS[r.engine].includes(platform)) {
-      refuse5("target-unsupported", "target.platform", unsupportedSentence(r.engine, platform));
+      refuse6("target-unsupported", "target.platform", unsupportedSentence(r.engine, platform));
     } else if (platform !== "web" && platform !== r.host.os && !BUILD_CROSS_DESKTOP_ENGINES.includes(r.engine)) {
-      refuse5(
+      refuse6(
         "target-not-on-host",
         "target.platform",
         `${ENGINE_NAMES[r.engine]} builds a desktop game only for the computer it runs on (${BUILD_PLATFORM_LABELS[r.host.os]}).`
@@ -23474,11 +31225,11 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     }
     const recipe = r.recipe === null ? null : { id: r.recipe.id, bound: r.recipe.file === void 0 };
     if (r.recipe !== null && r.recipe.file === void 0 && !RECIPE_IDS.includes(r.recipe.id)) {
-      refuse5("unknown-recipe", "recipe.id", "That recipe is not one Insimul knows. Choose a recipe, or give its recipe file.");
+      refuse6("unknown-recipe", "recipe.id", "That recipe is not one Insimul knows. Choose a recipe, or give its recipe file.");
     }
     const seenPacks = /* @__PURE__ */ new Set();
     r.packs.enabled.forEach((id4, i) => {
-      if (seenPacks.has(id4)) refuse5("duplicate-pack", `packs.enabled.${i}`, "A system is listed twice. List each system once.");
+      if (seenPacks.has(id4)) refuse6("duplicate-pack", `packs.enabled.${i}`, "A system is listed twice. List each system once.");
       seenPacks.add(id4);
     });
     if (context.lock === void 0) {
@@ -23486,14 +31237,14 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     } else {
       const lock = systemPacksLockSchema.safeParse(context.lock);
       if (!lock.success) {
-        refuse5("lock-invalid", "packs.lock.file", "The project's systems file is damaged. Update the systems to rewrite it.");
+        refuse6("lock-invalid", "packs.lock.file", "The project's systems file is damaged. Update the systems to rewrite it.");
       } else {
         if (lock.data.plugin.engine !== r.engine) {
-          refuse5("lock-engine-mismatch", "packs.lock.file", `The project's systems file was written for another engine, not ${ENGINE_NAMES[r.engine]}.`);
+          refuse6("lock-engine-mismatch", "packs.lock.file", `The project's systems file was written for another engine, not ${ENGINE_NAMES[r.engine]}.`);
         }
         r.packs.enabled.forEach((id4, i) => {
           if (!Object.prototype.hasOwnProperty.call(lock.data.packs, id4)) {
-            refuse5("pack-not-locked", `packs.enabled.${i}`, "A system the build runs is not installed in this project. Install it, or leave it out.");
+            refuse6("pack-not-locked", `packs.enabled.${i}`, "A system the build runs is not installed in this project. Install it, or leave it out.");
           }
         });
         for (const id4 of [...new Set(r.packs.enabled)].sort()) {
@@ -23519,12 +31270,12 @@ radiant_exclusion(rt_visit, radiant_generated(_, rt_visit, _)).
     } else {
       for (const input of inputs) {
         const got = Object.prototype.hasOwnProperty.call(context.files, input.path) ? context.files[input.path] : void 0;
-        if (got === void 0) refuse5("input-missing", fieldOf[input.role], `The ${input.role === "lock" ? "systems" : input.role} file the build reads is missing.`);
-        else if (got !== input.sha256) refuse5("input-changed", fieldOf[input.role], `The ${input.role === "lock" ? "systems" : input.role} file changed after the build was asked for. Ask again.`);
+        if (got === void 0) refuse6("input-missing", fieldOf[input.role], `The ${input.role === "lock" ? "systems" : input.role} file the build reads is missing.`);
+        else if (got !== input.sha256) refuse6("input-changed", fieldOf[input.role], `The ${input.role === "lock" ? "systems" : input.role} file changed after the build was asked for. Ask again.`);
       }
     }
     if (r.world.predicateSchemaHash !== void 0 && context.predicateSchemaHash !== void 0 && r.world.predicateSchemaHash !== context.predicateSchemaHash) {
-      refuse5("predicate-schema-mismatch", "world.predicateSchemaHash", "The world was exported for another version of Insimul's rules. Export the world again, or update the plugin.");
+      refuse6("predicate-schema-mismatch", "world.predicateSchemaHash", "The world was exported for another version of Insimul's rules. Export the world again, or update the plugin.");
     }
     return done({
       requestId: r.requestId,
@@ -25400,1362 +33151,6 @@ player_meets_cefr(Player, RequiredLevel) :-
   function getNPCDynamicPredicates() {
     return [...DYNAMIC_DECLARATIONS3];
   }
-
-  // @insimul/core/src/prolog/mechanics/combat-predicates.ts
-  var COMBAT_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Combat \u2014 reach, legality and effectiveness
-% docs/mechanic-predicates.md \xA74
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% faction(EntityId, FactionId).
-% faction_stance(FactionA, FactionB, hostile|neutral|allied).
-% resists_damage(EntityId, DamageType) / vulnerable_to(EntityId, DamageType) \u2014
-%   DamageType is an atom the WORLD declares (slashing, fire, silver, \u2026); core
-%   fixes no list, because the set is content.
-:- dynamic(faction/2).
-:- dynamic(faction_stance/3).
-:- dynamic(resists_damage/2).
-:- dynamic(vulnerable_to/2).
-
-% \u2500\u2500 Runtime facts (per playthrough \u2014 save.currentState.prologFacts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% in_combat/1, combat_target/2, threat/3 and incapacitated/1 differ between two
-% playthroughs of the same world, so authoring any of them on a world template
-% is a design error, not a schema entry (\xA73).
-:- dynamic(in_combat/1).
-:- dynamic(combat_target/2).
-:- dynamic(threat/3).
-:- dynamic(incapacitated/1).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% alive/1 is the character block's (see the module header); near/3 and
-% has_equipped/3 are runtime gameplay state (\xA710.1); item_range/2 and
-% item_damage_type/2 are authored weapon stats on the item block.
-% Declared here so this pack answers "no" instead of raising in a KB that
-% carries none of them.
-:- dynamic(alive/1).
-:- dynamic(near/3).
-:- dynamic(has_equipped/3).
-:- dynamic(item_range/2).
-:- dynamic(item_damage_type/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Hostility is a property of the factions, not of the pair: two members of
-% mutually hostile factions are hostile without anyone authoring the pair.
-hostile_to(A, B) :-
-  faction(A, FA),
-  faction(B, FB),
-  faction_stance(FA, FB, hostile).
-
-% A legal target: still standing, not already down, and an enemy. incapacitated/1
-% is deliberately distinct from dead/1 \u2014 "down but not dead" is its own decision
-% state (lootable, untalkable, and NOT a legal attack target).
-can_attack(A, T) :-
-  alive(T),
-  \\+ incapacitated(T),
-  hostile_to(A, T).
-
-% "You may only swing at something you can actually reach with what you're
-% holding." W is the weapon that reaches, so a caller can name it.
-in_reach(A, T, W) :-
-  has_equipped(A, weapon, W),
-  item_range(W, R),
-  near(A, T, R).
-
-% The weapon's damage type means something against this target. The world
-% authors what resists what; core owns no damage formula.
-effective_against(W, T) :-
-  item_damage_type(W, DT),
-  \\+ resists_damage(T, DT).
-`;
-  var COMBAT_RUNTIME_PREDICATES = [
-    "in_combat/1",
-    "combat_target/2",
-    "threat/3",
-    "incapacitated/1"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/perception-predicates.ts
-  var PERCEPTION_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Stealth and perception \u2014 detection and trespass
-% docs/mechanic-predicates.md \xA75
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% senses(EntityId, sight|hearing|smell, Range) \u2014 what this creature can use.
-% restricted_area(LocationId) / access_permitted(Actor, LocationId): "the
-%   innkeeper's family may enter the back room" is a fact about the WORLD, not
-%   about a playthrough, so both are authored. A key picked up mid-game asserts
-%   nothing here \u2014 a trespass rule reads has/2 separately.
-:- dynamic(senses/3).
-:- dynamic(restricted_area/1).
-:- dynamic(access_permitted/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% line_of_sight/2 is HOST-SUPPLIED: the engine raycasts and asserts it.
-% light_level/2 is runtime and not authored on purpose (\xA73's test case): a cave's
-%   darkness looks like template data, but the value that decides the query is
-%   the one at query time \u2014 night, a doused torch, a spell.
-% Level is 0\u2013100 for both noise_level/2 and light_level/2.
-:- dynamic(line_of_sight/2).
-:- dynamic(concealed/1).
-:- dynamic(noise_level/2).
-:- dynamic(light_level/2).
-:- dynamic(alerted/2).
-
-% \u2500\u2500 The graded detection state (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% awareness(Observer, Target, Level) \u2014 0\u2013100, accumulated over ticks by
-%   game-engine/logic/DetectionTracker.ts out of what the host's senses reported.
-% detection_state(Observer, Target, unaware|suspicious|searching|alerted).
-:- dynamic(awareness/3).
-:- dynamic(detection_state/3).
-
-% \u2500\u2500 Authored bands (world content \u2014 published at load, never in a save) \u2500\u2500\u2500\u2500
-% detection_threshold(suspicious|searching|alerted, Level) \u2014 the world's
-%   thresholds, out of WorldIR.perception, the way stamina_threshold/2 is (\xA79).
-:- dynamic(detection_threshold/2).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(near/3).
-:- dynamic(at_location/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Detection, and the sense that produced it. detects_via/3 is the one that
-% carries the reason; detects/2 is the question every authored rule asks.
-detects(O, T) :- detects_via(O, T, _).
-
-detects_via(O, T, sight) :-
-  senses(O, sight, R),
-  near(O, T, R),
-  line_of_sight(O, T),
-  \\+ concealed(T),
-  at_location(T, L),
-  light_level(L, Lx),
-  Lx >= 20.
-
-detects_via(O, T, hearing) :-
-  senses(O, hearing, R),
-  near(O, T, R),
-  noise_level(T, N),
-  N >= 30.
-
-% Nobody detects T. Written over detects/2 so a new sense clause tightens it
-% automatically.
-unseen(T) :- \\+ detects(_, T).
-
-% Somewhere you are not allowed to be. Being SEEN there is a separate question \u2014
-% the guard's rule conjoins trespassing/2 with detects/2 (\xA75).
-trespassing(A, L) :-
-  at_location(A, L),
-  restricted_area(L),
-  \\+ access_permitted(A, L).
-
-% \u2500\u2500 The rungs of the ladder \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% Named, so an authored rule says "the guard is searching for the thief" rather
-% than comparing a number to a band it would have to know the value of.
-suspicious_of(O, T) :- detection_state(O, T, suspicious).
-
-searching_for(O, T) :- detection_state(O, T, searching).
-
-% alerted/2 stays dynamic \u2014 a scripted alarm or a quest script asserts it \u2014 AND
-% is derived from the ladder, so a graded state and the boolean every existing
-% rule already asks can never contradict each other.
-alerted(O, T) :- detection_state(O, T, alerted).
-
-% Noticed at all: any rung above unaware. Written over detection_state/3 so a
-% world that adds a rung gets it here for free.
-noticed(O, T) :-
-  detection_state(O, T, S),
-  S \\== unaware.
-
-% Nobody has noticed T. unseen/1 asks that of THIS instant's sensing;
-% undetected/1 asks it of the accumulated state, which is the one a stealth
-% mechanic actually pays out on.
-undetected(T) :- \\+ noticed(_, T).
-`;
-  var PERCEPTION_RUNTIME_PREDICATES = [
-    "line_of_sight/2",
-    "concealed/1",
-    "noise_level/2",
-    "light_level/2",
-    "alerted/2",
-    "awareness/3",
-    "detection_state/3"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/skill-predicates.ts
-  var SKILL_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Skills \u2014 what exists, what it costs, what it requires
-% docs/mechanic-predicates.md \xA76
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% skill_defined(SkillId, Category).
-% skill_max_level(SkillId, Max).
-% skill_requires(SkillId, PrereqSkillId, MinLevel).
-% skill_level_xp(SkillId, Level, XpNeeded) \u2014 the progression CURVE, kept in
-%   content. Without it the curve is a constant in four engines and the same
-%   save levels up in three of them.
-:- dynamic(skill_defined/2).
-:- dynamic(skill_max_level/2).
-:- dynamic(skill_requires/3).
-:- dynamic(skill_level_xp/3).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(skill_xp/3).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(has_skill/3).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% At the world's cap for this skill.
-skill_capped(A, S) :-
-  has_skill(A, S, L),
-  skill_max_level(S, L).
-
-% A skill the world declares, that this actor does not have yet, and whose every
-% prerequisite is met. The double negation is "no prerequisite is unmet", so a
-% skill with no skill_requires/3 facts qualifies.
-can_learn_skill(A, S) :-
-  skill_defined(S, _),
-  \\+ has_skill(A, S, _),
-  \\+ (skill_requires(S, P, Min), \\+ (has_skill(A, P, L), L >= Min)).
-
-% Enough XP banked for the next level, and not already capped.
-can_advance(A, S) :-
-  has_skill(A, S, L),
-  \\+ skill_capped(A, S),
-  Next is L + 1,
-  skill_level_xp(S, Next, Need),
-  skill_xp(A, S, X),
-  X >= Need.
-
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Skill trees \u2014 nodes, what they ask, what they cost, what they do
-% US-1 of 123-skill-trees-and-progression
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% skill_tree(TreeId, SkillId) \u2014 the skill whose levels FUND this tree. It is
-%   the whole coupling between the two halves of progression: advancing
-%   smithing grants points to the trees rooted on smithing, and nothing else
-%   does. A guild or faction tree is authored the same way over a standing.
-% skill_node(NodeId, TreeId).
-% skill_node_cost(NodeId, Points).
-% skill_node_requires(NodeId, Goal) \u2014 Goal is a Prolog goal evaluated with the
-%   actor bound, the convention traversal_requires/3 uses. An authored parent
-%   edge arrives here as skill_node_requires(N, skill_unlocked(Actor, Parent)),
-%   so tree structure and an arbitrary condition are ONE gate.
-% skill_node_effect(NodeId, Effect) \u2014 what taking it does, as a term:
-%   unlocks(Action), modifies(Param, Amount), permits(Thing). The set is
-%   authored; a world that wants a fourth writes it and a rule reads it.
-:- dynamic(skill_tree/2).
-:- dynamic(skill_node/2).
-:- dynamic(skill_node_cost/2).
-:- dynamic(skill_node_requires/2).
-:- dynamic(skill_node_effect/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% What is unspent, per tree, and what has been taken. Both are per-playthrough:
-% two saves of one world differ by exactly this (\xA73).
-:- dynamic(skill_points/3).
-:- dynamic(skill_unlocked/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% An authored requirement is written with the ACTOR as its first argument \u2014
-% skill_node_requires(guild_forge, reputation(Actor, smiths_guild, 50)). That
-% variable is a FRESH one every time the fact is read, so it is not the caller's
-% actor and call/1 on the term as stored would be satisfied by anybody at all
-% with the standing \u2014 one guild member's reputation unlocking the whole roster's
-% node. The goal is therefore rebuilt with A in the first argument position
-% before it is called. A requirement authored as a plain atom (bridge_repaired)
-% says nothing about the actor and is called as written.
-skill_goal_met(_, Goal) :-
-  atom(Goal),
-  !,
-  call(Goal).
-skill_goal_met(A, Goal) :-
-  Goal =.. [F, _ | Rest],
-  Bound =.. [F, A | Rest],
-  call(Bound).
-
-% What a node costs. A loaded world publishes a cost for every node (the
-% world's default applied), so the second clause is what keeps the pack
-% answerable about a tree asserted by hand.
-skill_node_price(N, C) :- skill_node_cost(N, C), !.
-skill_node_price(N, 0) :- skill_node(N, _).
-
-% What is unspent in a tree the actor has never earned a point in.
-skill_points_held(A, T, P) :- skill_points(A, T, P), !.
-skill_points_held(_, T, 0) :- skill_tree(T, _).
-
-% A node this actor has not taken, can pay for, and whose every requirement
-% holds. The double negation is "no requirement is unmet", so a node with no
-% skill_node_requires/2 fact qualifies. Whether it is PERMITTED is forbids/4's,
-% exactly as a climb's is: a guild's own rules refuse an unlock without this
-% rule knowing that guilds exist.
-can_unlock(A, N) :-
-  skill_node(N, T),
-  \\+ skill_unlocked(A, N),
-  skill_node_price(N, C),
-  skill_points_held(A, T, P),
-  P >= C,
-  \\+ (skill_node_requires(N, G), \\+ skill_goal_met(A, G)).
-
-% What an actor's skills DO \u2014 the one thing another module asks. A module reads
-% effects; it never reads nodes, which is what keeps a skill tree data over
-% combat, traversal and crafting rather than a system inside them.
-skill_effect(A, E) :- skill_unlocked(A, N), skill_node_effect(N, E).
-`;
-  var SKILL_RUNTIME_PREDICATES = [
-    "skill_xp/3",
-    "skill_points/3",
-    "skill_unlocked/2"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/traversal-predicates.ts
-  var TRAVERSAL_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Traversal \u2014 links, blockage, and reachability
-% docs/mechanic-predicates.md \xA77
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% traversal_link(FromLoc, ToLoc, walk|climb|swim|ride|boat) \u2014 DIRECTED. Mode is
-%   authored, and it is where mounts and boats land: the decision layer's whole
-%   interest in a boat is "this link needs boat and you have it", so there is no
-%   vehicle vocabulary (\xA712).
-% traversal_cost(FromLoc, ToLoc, Cost) \u2014 read by authored rules (travel time,
-%   stamina spend); the pack imposes no cost model of its own.
-% traversal_requires(FromLoc, ToLoc, Goal) \u2014 Goal is a Prolog goal evaluated
-%   with Actor bound, the same convention radiant_precondition/3 uses.
-:- dynamic(traversal_link/3).
-:- dynamic(traversal_cost/3).
-:- dynamic(traversal_requires/3).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% "The landslide closed the pass" is a playthrough event, never world content.
-:- dynamic(traversal_blocked/2).
-:- dynamic(movement_mode/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Pack-local, library-free membership (see the module header).
-traversal_member(X, [X|_]).
-traversal_member(X, [_|T]) :- traversal_member(X, T).
-
-% An authored requirement is written with the ACTOR as its first argument \u2014
-% traversal_requires(camp, ford, has_item(Actor, rope, 1)). That variable is a
-% FRESH one every time the fact is read, so it is not the caller's actor and
-% call/1 on the term as stored would be satisfied by anyone at all holding a
-% rope. The goal is therefore rebuilt with A in the first argument position
-% before it is called. A requirement authored as a plain atom (bridge_repaired)
-% says nothing about the actor and is called as written.
-traversal_goal_met(_, Goal) :-
-  atom(Goal),
-  !,
-  call(Goal).
-traversal_goal_met(A, Goal) :-
-  Goal =.. [F, _ | Rest],
-  Bound =.. [F, A | Rest],
-  call(Bound).
-
-% One link, open, in a mode this actor is using, whose requirement (if any)
-% holds. The \\+ (Requirement, \\+ Met) shape means a link with no
-% traversal_requires/3 fact passes; calling an authored goal is the trust
-% boundary radiant_precondition/3 already accepts.
-can_traverse(A, From, To) :-
-  traversal_link(From, To, Mode),
-  \\+ traversal_blocked(From, To),
-  movement_mode(A, Mode),
-  \\+ (traversal_requires(From, To, Goal), \\+ traversal_goal_met(A, Goal)).
-
-% Reachability over one or more links. Cycle-safe by carrying the visited set,
-% so a loop of links terminates instead of spinning.
-reachable(A, From, To) :- reachable_via(A, From, To, [From]).
-
-reachable_via(A, From, To, _) :- can_traverse(A, From, To).
-reachable_via(A, From, To, Seen) :-
-  can_traverse(A, From, Mid),
-  \\+ traversal_member(Mid, Seen),
-  reachable_via(A, Mid, To, [Mid | Seen]).
-
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Vehicles \u2014 ridden entities, in the same vocabulary
-% US-2 of 122-traversal-and-travel
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% vehicle_mode(VehicleId, ride|boat|...) \u2014 what the thing IS, said as the
-%   traversal mode it lends whoever is driving it. \xA712 cut vehicle/1 and that cut
-%   stands: a kind predicate would say strictly less than this one does.
-:- dynamic(vehicle_mode/2).
-
-% \u2500\u2500 Runtime (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% Ownership is runtime because a horse is bought, inherited, confiscated and
-% stolen; the world's authored owner is where the playthrough STARTS (\xA73).
-% at_location/2 is the world-state predicate, not a vehicle-private one: a
-% vehicle is an entity, and a rule asking what is at the dock must see the boat.
-:- dynamic(vehicle_owner/2).
-:- dynamic(vehicle_occupant/2).
-:- dynamic(vehicle_driver/2).
-:- dynamic(at_location/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The mode a vehicle lends its driver \u2014 the ONLY thing a vehicle changes about
-% traversal, and the reason there is no vehicle mechanic beside this one. A
-% passenger is carried; the driver is the one movement_mode/2 becomes true of.
-riding_mode(A, Mode) :- vehicle_driver(V, A), vehicle_mode(V, Mode).
-
-% Boarding: same place, not already aboard. Colocation is asked of the location
-% ATOMS \u2014 "three metres from the horse" is the host's question, not this one's.
-% Capacity is deliberately absent: \xA712 cut vehicle_capacity/2, so a world that
-% wants to know whether the cart is full counts vehicle_occupant/2 itself.
-can_board(A, V) :-
-  vehicle_mode(V, _),
-  at_location(V, L),
-  at_location(A, L),
-  \\+ vehicle_occupant(V, A).
-
-% Taking the reins: aboard, and nobody else at the helm. Permission is NOT here
-% \u2014 whether taking somebody else's cart is a crime is forbids/4's answer, which
-% is what lets one world police the roads and another leave them common.
-can_drive(A, V) :-
-  vehicle_occupant(V, A),
-  \\+ (vehicle_driver(V, Other), Other \\== A).
-
-% Nobody has the reins \u2014 what an NPC's candidate_action/3 keys on to notice that
-% the cart at the mill is there for the taking.
-vehicle_unattended(V) :- vehicle_mode(V, _), \\+ vehicle_driver(V, _).
-
-% "It is not theirs" \u2014 the FACT a theft norm is authored over
-% (rule_applies(cart_theft, Actor, V) :- vehicle_not_owned_by(Actor, V)). A
-% vehicle nobody owns is nobody's to steal, so an absent owner FAILS rather than
-% succeeds: core states ownership and never invents a prohibition.
-vehicle_not_owned_by(A, V) :- vehicle_owner(V, Owner), Owner \\== A.
-
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Fast travel \u2014 you may go where you have BEEN and can still GET to
-% US-3 of 122-traversal-and-travel
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% location_discovered/1 is gameplay-predicates.ts's, already asserted whenever a
-% player reaches somewhere. It is DECLARED here rather than re-minted as a
-% traversal-private "known destination" fact, for \xA710.1's reason: two vocabularies
-% for one fact is how a place discovered through a rumour, a map or a quest stops
-% counting as discovered for travel.
-:- dynamic(location_discovered/1).
-
-% \xA77's own worked example, promoted from an authored can_perform/2 clause to a
-% pack rule because the decision layer asks it: fast travel is gated by DISCOVERY
-% and by REACHABILITY, and reachability is what makes it a world operation rather
-% than a teleport \u2014 you cannot fast travel past a landslide you could not have
-% walked past, and a route that needs a rope needs the rope either way.
-%
-% Whether it is PERMITTED is forbids/4's, exactly as a climb's is, and is not here:
-% a closed border, a quarantine and 123's skill gates refuse a journey without this
-% rule knowing they exist. What is also not here is time \u2014 how long the journey
-% takes is arithmetic over traversal_cost/3 and belongs in src/traversal/, never in
-% a predicate a save could carry a stale copy of.
-can_fast_travel(A, Dest) :-
-  location_discovered(Dest),
-  at_location(A, Here),
-  Here \\== Dest,
-  reachable(A, Here, Dest).
-`;
-  var TRAVERSAL_RUNTIME_PREDICATES = [
-    "traversal_blocked/2",
-    "movement_mode/2",
-    "vehicle_owner/2",
-    "vehicle_occupant/2",
-    "vehicle_driver/2"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/equipment-predicates.ts
-  var EQUIPMENT_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Equipment \u2014 slots, requirements, weight and armour
-% docs/mechanic-predicates.md \xA78
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% equip_slot(ItemId, Slot) / equip_slot_capacity(Slot, N) \u2014 "two rings, not five".
-% item_requires(ItemId, SkillId, MinLevel) \u2014 "heavy plate isn't something you
-%   just put on".
-:- dynamic(equip_slot/2).
-:- dynamic(equip_slot_capacity/2).
-:- dynamic(item_requires/3).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(carry_capacity/2).
-:- dynamic(item_condition/2).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% has_equipped/3 and has_item/3 are runtime gameplay state; item_weight/2 and
-% item_armor/2 are authored stats on the item block.
-:- dynamic(has_equipped/3).
-:- dynamic(has_item/3).
-:- dynamic(has_skill/3).
-:- dynamic(item_weight/2).
-:- dynamic(item_armor/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The compat bridge for helper-predicates.ts's objective_complete/3 clauses \u2014
-% note the argument order differs from has_equipped/3, which is why this rule
-% exists at all (\xA710.3).
-equipped(Actor, Item, Slot) :- has_equipped(Actor, Slot, Item).
-
-% Pack-local total. findall/3 and length/2 are ISO builtins the shared engine
-% has; aggregate_all/3 is NOT (it lives in library(aggregate), which a pack may
-% not depend on \u2014 see the module header), and the name is prefixed so this pack
-% cannot shadow a builtin the way sum_list/2 once did.
-equipment_sum([], 0).
-equipment_sum([X | T], S) :-
-  equipment_sum(T, S0),
-  S is S0 + X.
-
-% Room left in a slot the world gave a capacity to.
-slot_free(A, Slot) :-
-  equip_slot_capacity(Slot, N),
-  findall(I, has_equipped(A, Slot, I), Equipped),
-  length(Equipped, Used),
-  Used < N.
-
-% Held, has a slot, the slot has room, and every skill requirement is met. The
-% comparison is inline rather than helper-predicates.ts's skill_gte/3 so this
-% pack consults standalone (see the module header).
-can_equip(A, I) :-
-  has_item(A, I, _),
-  equip_slot(I, Slot),
-  slot_free(A, Slot),
-  \\+ (item_requires(I, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
-
-% Everything carried, by weight. A rule and not a fact: a stored total goes
-% stale against has_item/3 the moment anything is picked up (\xA712). An actor
-% carrying nothing weighs 0 rather than failing, so a caller never has to
-% distinguish "empty" from "unknown".
-carried_weight(A, W) :-
-  findall(Wi, (has_item(A, I, Q), item_weight(I, U), Wi is U * Q), Weights),
-  equipment_sum(Weights, W).
-
-encumbered(A) :-
-  carried_weight(A, W),
-  carry_capacity(A, Max),
-  W > Max.
-
-% Armour from everything worn, whatever slot it is in.
-armor_value(A, V) :-
-  findall(Av, (has_equipped(A, _, I), item_armor(I, Av)), Values),
-  equipment_sum(Values, V).
-
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Trade \u2014 who sells what, whether the shelf is bare, and who is paid
-% docs/mechanic-predicates.md \xA78, US-2 of 124-items-equipment-economy
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% vendor(VendorId, BusinessId) \u2014 who trades, and on whose behalf. A vendor
-%   trading for themselves is said with their own atom in both places, so
-%   vendor(V, B), business_owner(B, O) is one query rather than two shapes.
-% vendor_markup(BusinessId, Percent) \u2014 the SHOP's margin: the business sets the
-%   price and the clerk does not.
-% item_stock_normal(ItemId, Qty) \u2014 what a well-supplied shelf carries. Scarcity
-%   is meaningless without it: three left is a glut of warhorses and a famine of
-%   arrows.
-% item_loot_weight(ItemId, Weight) \u2014 how likely the thing is to turn up at all.
-:- dynamic(vendor/2).
-:- dynamic(vendor_markup/2).
-:- dynamic(item_stock_normal/2).
-:- dynamic(item_loot_weight/2).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% gold/2 belongs to the gameplay-state block and predates this pack; it is
-% declared here so this pack stands alone, exactly as has_item/3 above is, and
-% gameplay-state-predicates.ts is what OWNS the signature (\xA710.1).
-:- dynamic(gold/2).
-% A merchant's shelf is a CONTAINER: container_contains/3 already says "this
-% many of that, in that place", and a shelf is a place \u2014 so trade mints no
-% stock predicate of its own. business_owner/2 is the business block's.
-:- dynamic(container_contains/3).
-:- dynamic(business_owner/2).
-:- dynamic(item_tradeable/1).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% What is on the shelf, with "none" as an answer rather than a failure \u2014 the
-% same stance carried_weight/2 takes, so a caller never has to distinguish
-% "empty" from "unknown".
-stock_level(V, I, Q) :-
-  container_contains(V, I, Q),
-  !.
-stock_level(_, _, 0).
-
-in_stock(V, I, Q) :-
-  vendor(V, _),
-  stock_level(V, I, Q),
-  Q > 0.
-
-% Availability: they have one AND it is merchandise. A quest letter in a
-% merchant's pack is not for sale.
-sells(V, I) :-
-  in_stock(V, I, _),
-  item_tradeable(I).
-
-% Fewer on the shelf than the world calls a normal stock. HOW MUCH that costs is
-% arithmetic and stays out of the vocabulary (\xA711) \u2014 src/items/economy.ts \u2014 for
-% the reason \xA712 gives: a stored price goes stale the moment a shelf moves.
-scarce(V, I) :-
-  vendor(V, _),
-  item_stock_normal(I, N),
-  stock_level(V, I, Q),
-  Q < N.
-
-% Who the money belongs to. A vendor with no separate owner is their own.
-proceeds_to(V, Owner) :-
-  vendor(V, B),
-  business_owner(B, Owner),
-  !.
-proceeds_to(V, V) :-
-  vendor(V, _).
-
-% Whether a purse covers an amount. Named can_pay/2 rather than can_afford/2
-% because the latter belongs to the ToTT economics vocabulary and a pack may not
-% quietly redefine another's rule.
-can_pay(A, Amount) :-
-  gold(A, G),
-  G >= Amount.
-
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Placement \u2014 things in the world before anybody owns them
-% docs/mechanic-predicates.md \xA78, US-3 of 124-items-equipment-economy
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% item_at(ItemId, LocationId, Qty) \u2014 lying in the world, owned by nobody. The
-%   fourth place an item can be and the ONLY one that had no predicate: carried
-%   is has_item/3, in a chest is container_contains/3, worn is has_equipped/3.
-%   It carries a quantity because those two do and because the ledger holds one:
-%   forty arrows on a barrow floor said as item_at(arrow, barrow) would be a KB
-%   that means "some arrows" about a stack core knows the size of.
-%   Runtime, not authored: where the world STARTS its things is the template's,
-%   where they are on the fortieth day is the playthrough's (\xA73).
-:- dynamic(item_at/3).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% Containers already had a vocabulary \u2014 helper-predicates.ts declares five
-% container predicates and reasons over them with container_accessible/2 \u2014 so
-% placement mints none of its own and declares them the way it declares
-% has_item/3 above. at_location/2 is the world-state predicate, not a
-% placement-private one: a chest is an entity, and a rule asking what is in the
-% crypt must see it (traversal-predicates.ts makes the same call for a boat).
-:- dynamic(container/1).
-:- dynamic(container_locked/1).
-:- dynamic(at_location/2).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Something lying where this actor is standing \u2014 what a "take" is offered over.
-% Whether they MAY take it is permissible/3's answer, asked by whoever takes it.
-item_here(A, I) :-
-  at_location(A, L),
-  item_at(I, L, _).
-
-% A container within reach. Whether it opens is container_accessible/2, which
-% belongs to helper-predicates.ts and is not called here: a pack that calls
-% another pack's rule is unusable without it (the AC4 coupling \xA78 refuses).
-container_here(A, C) :-
-  at_location(A, L),
-  container(C),
-  at_location(C, L).
-`;
-  var EQUIPMENT_RUNTIME_PREDICATES = [
-    "carry_capacity/2",
-    "item_condition/2",
-    // US-3's one minted predicate — the fourth place, and the one US-1 and US-2
-    // each deferred to placement so its shape would be decided by the story that
-    // needed it. Everything else placement writes belongs to somebody else:
-    // containers are `helper-predicates.ts`'s, `at_location/2` is the world's.
-    "item_at/3"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/stamina-predicates.ts
-  var STAMINA_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Stamina \u2014 thresholds, affordability and regeneration
-% docs/mechanic-predicates.md \xA79
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% stamina_regen_base(EntityId, RatePerTick) \u2014 the rate the HOST applies per tick.
-% stamina_threshold(winded|exhausted, Pct) \u2014 the world's balance numbers.
-:- dynamic(stamina_regen_base/2).
-:- dynamic(stamina_threshold/2).
-
-% \u2500\u2500 Facts owned elsewhere that these rules read \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% energy/3 is runtime gameplay state, in_combat/1 is \xA74's runtime fact, and
-% action/4 is the authored action catalogue whose 4th argument IS the energy
-% cost \u2014 which is why no stamina_cost/2 exists (\xA712).
-:- dynamic(energy/3).
-:- dynamic(in_combat/1).
-:- dynamic(action/4).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Integer arithmetic on both sides (C * 100 =< M * P), so no float rounding can
-% make two engines disagree about who is winded. M > 0 keeps a zero-max actor
-% out of the comparison instead of dividing by it.
-winded(A) :-
-  energy(A, C, M),
-  M > 0,
-  stamina_threshold(winded, P),
-  C * 100 =< M * P.
-
-exhausted(A) :-
-  energy(A, C, M),
-  M > 0,
-  stamina_threshold(exhausted, P),
-  C * 100 =< M * P.
-
-% Enough in the tank for what action/4 says this action costs.
-can_afford_stamina(A, ActionId) :-
-  action(ActionId, _, _, Cost),
-  energy(A, C, _),
-  C >= Cost.
-
-% The rate the host applies per tick; core decides only the modifier. You don't
-% catch your breath mid-fight \u2014 hence the cut on the first clause.
-stamina_regen(A, 0) :- in_combat(A), !.
-stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
-`;
-  var STAMINA_RUNTIME_PREDICATES = [];
-
-  // @insimul/core/src/prolog/mechanics/gameplay-state-predicates.ts
-  var GAMEPLAY_STATE_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Runtime gameplay state \u2014 declarations only, no rules
-% docs/mechanic-predicates.md \xA710.1
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-%
-% Declared so a KB that carries none of them FAILS a query rather than raising
-% existence_error, and so a fact restored from a save validates instead of being
-% dropped. Per-playthrough state: these belong in save.currentState.prologFacts
-% and never on a world template (\xA73).
-
-:- dynamic(health/3).            % health(Actor, Current, Max).
-:- dynamic(energy/3).            % energy(Actor, Current, Max).
-:- dynamic(has_equipped/3).      % has_equipped(Actor, Slot, ItemId).
-:- dynamic(has_status/3).        % has_status(Actor, Status, Duration).
-:- dynamic(has_ability/2).       % has_ability(Actor, Ability).
-:- dynamic(near/3).              % near(Actor, Target, Distance).
-:- dynamic(at_location_type/2).  % at_location_type(Actor, LocationType).
-:- dynamic(level/2).             % level(Actor, Level).
-:- dynamic(xp/3).                % xp(Actor, Current, Max).
-:- dynamic(gold/2).              % gold(Actor, Amount).
-`;
-  var GAMEPLAY_STATE_RUNTIME_PREDICATES = [
-    "health/3",
-    "energy/3",
-    "has_equipped/3",
-    "has_status/3",
-    "has_ability/2",
-    "near/3",
-    "at_location_type/2",
-    "level/2",
-    "xp/3",
-    "gold/2"
-  ];
-
-  // @insimul/core/src/prolog/mechanics/index.ts
-  var MECHANIC_PREDICATE_PACKS = [
-    { area: "combat", prolog: COMBAT_PREDICATES_PROLOG, runtimePredicates: COMBAT_RUNTIME_PREDICATES },
-    {
-      area: "perception",
-      prolog: PERCEPTION_PREDICATES_PROLOG,
-      runtimePredicates: PERCEPTION_RUNTIME_PREDICATES
-    },
-    { area: "skill", prolog: SKILL_PREDICATES_PROLOG, runtimePredicates: SKILL_RUNTIME_PREDICATES },
-    {
-      area: "traversal",
-      prolog: TRAVERSAL_PREDICATES_PROLOG,
-      runtimePredicates: TRAVERSAL_RUNTIME_PREDICATES
-    },
-    {
-      area: "equipment",
-      prolog: EQUIPMENT_PREDICATES_PROLOG,
-      runtimePredicates: EQUIPMENT_RUNTIME_PREDICATES
-    },
-    {
-      area: "stamina",
-      prolog: STAMINA_PREDICATES_PROLOG,
-      runtimePredicates: STAMINA_RUNTIME_PREDICATES
-    },
-    {
-      area: "gameplayState",
-      prolog: GAMEPLAY_STATE_PREDICATES_PROLOG,
-      runtimePredicates: GAMEPLAY_STATE_RUNTIME_PREDICATES
-    }
-  ];
-  var MECHANIC_RUNTIME_PREDICATES = Array.from(
-    new Set(MECHANIC_PREDICATE_PACKS.flatMap((pack) => pack.runtimePredicates))
-  );
-
-  // @insimul/core/src/ai/perception-predicates.ts
-  var AI_PERCEPTION_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Game-AI substrate \u2014 perception provenance
-% packages/core/docs/game-ai-substrate.md \xA72
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% agent_belief_world(Agent, World) \u2014 the world an agent's beliefs are claimed
-%   at. Emitted by beliefWorldFacts/2; one per agent that can believe anything.
-% percept(PerceptId, Subject, Predicate, Object) \u2014 an observable published this
-%   tick: the SPO triple an observer would learn from perceiving it.
-% percept_channel(PerceptId, sight|hearing|smell|touch) \u2014 the sense it presents
-%   on. percept_actor(PerceptId, Actor) \u2014 who is responsible, when the percept
-%   is an act; that is the hook a witnessing rule hangs on.
-% perceived(Agent, PerceptId, Channel, clear|partial) \u2014 core's decision that
-%   this agent perceived it, and how well. Written by perceive/1, never by hand.
-:- dynamic(agent_belief_world/2).
-:- dynamic(percept/4).
-:- dynamic(percept_channel/2).
-:- dynamic(percept_actor/2).
-:- dynamic(perceived/4).
-
-% \u2500\u2500 Rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% "Did this agent perceive it at all?" \u2014 the question most rules ask, written
-% over perceived/4 so a new fidelity band tightens nothing.
-perceived(A, E) :- perceived(A, E, _, _).
-
-perceived_clearly(A, E) :- perceived(A, E, _, clear).
-
-% Through which sense. Distinct from the fidelity so "the guard HEARD something"
-% and "the guard saw it clearly" are different answers.
-perceived_via(A, E, Channel) :- perceived(A, E, Channel, _).
-
-% A witness is someone OTHER than the actor who perceived the act. The actor
-% perceiving their own act is not a witness to it \u2014 otherwise every crime is
-% self-reported and nothing is ever secret.
-witness(A, E) :-
-  perceived(A, E, _, _),
-  percept_actor(E, Actor),
-  A \\== Actor.
-
-% Nobody saw it. This is the predicate that makes stealth mean something: an
-% enforcement rule that conjoins a violation with witness/2 has no consequence
-% to produce when this holds.
-unwitnessed(E) :- percept_actor(E, _), \\+ witness(_, E).
-
-% The triple an agent would have learned, restricted to what it actually
-% perceived. The BELIEF it produces is claimed at the agent's belief world \u2014
-% see the bridge pack \u2014 this is only the perceived content.
-perceived_content(A, S, P, O) :-
-  perceived(A, E, _, _),
-  percept(E, S, P, O).
-`;
-  var AI_PERCEPTION_RUNTIME_PREDICATES = [
-    "agent_belief_world/2",
-    "percept/4",
-    "percept_channel/2",
-    "percept_actor/2",
-    "perceived/4"
-  ];
-  var AI_BELIEF_BRIDGE_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Game-AI substrate \u2014 belief as a world (composition pack)
-% packages/core/docs/game-ai-substrate.md \xA71
-% Requires: identity/world-predicates.ts (holds/4) + ai/perception-predicates.ts
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% What the agent holds true, reasoning in its own world. A belief world is a
-% ROOT world, so this returns what the agent has been told or has perceived \u2014
-% never the world's truths by default.
-believes(A, S, P, O) :-
-  agent_belief_world(A, W),
-  holds(S, P, O, '@world'(W)).
-
-% The agent has no belief about (S, P) at all. Ignorance, as distinct from
-% believing something false. A must be bound.
-unaware_of(A, S, P) :-
-  agent_belief_world(A, _),
-  \\+ believes(A, S, P, _).
-
-% The agent believes something the world does not: the predicate stealth,
-% deception and every "he thinks the ledger is still in the drawer" plot depend
-% on. Truth is read at the world the caller names, so "mistaken about canon" and
-% "mistaken about this playthrough" are different questions.
-mistaken(A, TruthWorld, S, P, Believed, Actual) :-
-  believes(A, S, P, Believed),
-  holds(S, P, Actual, '@world'(TruthWorld)),
-  Believed \\== Actual.
-
-% True in the world, and this agent does not know it.
-ignorant_of(A, TruthWorld, S, P, O) :-
-  holds(S, P, O, '@world'(TruthWorld)),
-  agent_belief_world(A, _),
-  \\+ believes(A, S, P, O).
-`;
-
-  // @insimul/core/src/ai/action-predicates.ts
-  var AI_ACTION_SELECTION_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Game-AI substrate \u2014 candidate actions and the legality gate
-% packages/core/docs/game-ai-substrate.md \xA74
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 The action block (AUTHORED \u2014 prolog/action-converter.ts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% action(ActionId, Name, Type, EnergyCost) \u2014 the action itself.
-% action_requires_target(ActionId) \u2014 it must be aimed at something.
-% action_target_type(ActionId, Kind) \u2014 at something of this kind.
-% action_prerequisite(ActionId, Goal) \u2014 the feasibility goals the converter
-%   folds into can_perform/2 (targetless) or can_perform/3 (targeted). This pack
-%   never re-evaluates a stored Goal term: its variables are fresh on retrieval
-%   and there is no portable way to bind Actor/Target by name, which is exactly
-%   why the converter generates a RULE whose head does the binding.
-% action_appeal(ActionId, Motive, 0..100) \u2014 how strongly the action serves a
-%   motive. Authored: "brawling serves anger, not hunger" is world design.
-% forbids(RuleId, Agent, ActionId, Target) \u2014 the legality gate's ONLY input.
-%   Content defines facts or rules for it; US-3's IRuleEnforcer composes social
-%   mores, faction law and taboo into it. A creator changes what an NPC may do
-%   by changing content, never by changing core.
-:- dynamic(action/4).
-:- dynamic(action_requires_target/1).
-:- dynamic(action_target_type/2).
-:- dynamic(action_prerequisite/2).
-:- dynamic(can_perform/2).
-:- dynamic(can_perform/3).
-:- dynamic(action_appeal/3).
-:- dynamic(forbids/4).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% target_kind(Target, Kind) \u2014 what exists to aim at right now, and what it is.
-%   Runtime, not authored: a spawned NPC and a dropped sword are a playthrough's,
-%   not a template's.
-% agent_motive(Agent, Motive, 0..100) \u2014 how strongly the agent wants that thing
-%   at this tick. Drives move; that is the point of them.
-% target_appeal(Agent, Target, -100..100) \u2014 how much more, or less, this agent
-%   wants THAT target: a grudge, a debt, a bond, a mark it has been watching.
-%   Without it every target of an action scores alike and the layer cannot tell
-%   "hit the guard" from "hit the priest", which is most of what a decision is.
-% action_bias(Agent, ActionId, -100..100) \u2014 a nudge from outside the KB: the
-%   blackboard's commitment to last tick's plan, or a local SLM's proposal. An
-%   ADVISOR's slot \u2014 it moves a score and can never make a forbidden action
-%   permissible, because it is not read by the gate below at all.
-:- dynamic(target_kind/2).
-:- dynamic(agent_motive/3).
-:- dynamic(target_appeal/3).
-:- dynamic(action_bias/3).
-
-% \u2500\u2500 Candidate enumeration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% What this agent could do: every action, aimed at every target it admits, that
-% the agent is capable of right now. The roster is the CALLER's \u2014 core hands the
-% agent in \u2014 so A is required to be bound; enumerating agents from the KB here
-% would make the answer depend on what the KB happens to hold.
-candidate_action(A, Act, T) :-
-  nonvar(A),
-  action(Act, _, _, _),
-  action_target_choice(Act, T),
-  feasible(A, Act, T).
-
-% A targetless action's target is the atom \`none\`, not an unbound variable: a
-% caller enumerating solutions must never receive a free variable, and \`none\`
-% is a value four engines spell the same way.
-action_target_choice(Act, T) :-
-  action_requires_target(Act),
-  action_target_type(Act, Kind),
-  target_kind(T, Kind).
-action_target_choice(Act, none) :-
-  \\+ action_requires_target(Act).
-
-% CAPABILITY, which is not permission. An action that declares no prerequisite
-% is unconstrained; one that does is exactly as feasible as the action block's
-% own can_perform rule says.
-feasible(_, Act, _) :-
-  \\+ action_prerequisite(Act, _).
-feasible(A, Act, T) :-
-  action_prerequisite(Act, _),
-  prerequisites_hold(A, Act, T).
-
-% The three clauses are mutually exclusive, so a candidate is never enumerated
-% twice: targetless goes to can_perform/2, targeted to can_perform/3, and a
-% targeted action whose content only wrote the targetless rule falls back to it.
-prerequisites_hold(A, Act, none) :-
-  can_perform(A, Act).
-prerequisites_hold(A, Act, T) :-
-  T \\== none,
-  can_perform(A, Act, T).
-prerequisites_hold(A, Act, T) :-
-  T \\== none,
-  \\+ can_perform(A, Act, T),
-  can_perform(A, Act).
-
-% \u2500\u2500 The legality gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% May the agent do it? A forbidden action is not a penalised one \u2014 it is not a
-% choice. The utility layer scores it and then cannot pick it.
-permissible(A, Act, T) :-
-  candidate_action(A, Act, T),
-  \\+ forbidden(A, Act, T).
-
-forbidden(A, Act, T) :-
-  forbids(_, A, Act, T).
-
-% Which rule forbade it \u2014 the reason the decision carries, so a refusal is
-% legible ("faction law", "hearth taboo") rather than a silent absence.
-forbidden_by(A, Act, T, Rule) :-
-  forbids(Rule, A, Act, T).
-
-% \u2500\u2500 Scoring inputs, projected as scalars \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% A query binding collapses a compound term to its functor (see
-% prolog/wasm-engine.ts), so every value the selection layer reads is projected
-% through a rule that yields an atom or a number. Never bind to action/4 itself.
-
-action_cost(Act, Cost) :-
-  action(Act, _, _, Cost).
-
-% One row of the utility sum: this agent's drive for a motive, and how far this
-% action serves it. Joined here rather than in TypeScript so the join is the
-% KB's answer, and so a native engine reads one predicate instead of two.
-motive_appeal(A, Act, Motive, Drive, Appeal) :-
-  agent_motive(A, Motive, Drive),
-  action_appeal(Act, Motive, Appeal).
-`;
-  var AI_ACTION_RUNTIME_PREDICATES = [
-    "target_kind/2",
-    "agent_motive/3",
-    "target_appeal/3",
-    "action_bias/3"
-  ];
-
-  // @insimul/core/src/ai/enforcement-predicates.ts
-  var AI_ENFORCEMENT_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Game-AI substrate \u2014 rule enforcement (COMPOSITION pack)
-% packages/core/docs/game-ai-substrate.md \xA76
-% Requires, in this order: identity/identity-predicates.ts (id_local/2),
-%   ai/perception-predicates.ts (witness/2), ai/action-predicates.ts (the
-%   :- dynamic(forbids/4) declaration this pack writes clauses for).
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 The rule block (AUTHORED \u2014 prolog/rule-converter.ts) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% rule_active(RuleId) \u2014 the rule is in force. A disabled more is not a deleted
-%   one: content keeps it and stops declaring it active.
-% rule_category(RuleId, Category) \u2014 social, faction, legal, taboo, \u2026 The atom
-%   is the WORLD's; core enumerates no list of moral categories, for the same
-%   reason it enumerates no list of damage types.
-% rule_applies(RuleId, Actor, Target) \u2014 the rule block's own conditions, as the
-%   converter generates them. An unconditional more is authored as the fact
-%   rule_applies(RuleId, _, _), which is how "murder is always wrong" is spelled.
-:- dynamic(rule_active/1).
-:- dynamic(rule_category/2).
-:- dynamic(rule_applies/3).
-
-% \u2500\u2500 The norm vocabulary this pack adds (AUTHORED) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% rule_forbids_action(RuleId, ActionId) \u2014 the link the rule block has no place
-%   for: which action of the action block this rule prohibits. This is the ONE
-%   predicate that turns an editor rule into a legality gate, and it is content.
-% faction_law(RuleId, FactionId) \u2014 the rule is that faction's law and binds its
-%   members only. Absent = a norm binding on everyone (a social more, a taboo).
-% faction_law_protects(RuleId, hostile|neutral|allied) \u2014 a law that protects a
-%   CLASS of target rather than naming conditions: "do not raise a hand against
-%   an ally" is a stance, not a when-clause, and authoring it as one would mean
-%   re-authoring the law every time the diplomatic map moves.
-% norm_truth(RuleId, Predicate, Object) \u2014 what a WITNESSED violation makes true
-%   of its actor. The consequence is a claim the rest of the simulation reads
-%   like any other truth, which is what "legible to the simulation" means.
-% norm_reputation(RuleId, FactionId, Delta) \u2014 the reputation with FactionId that
-%   a witnessed violation costs. A negative Delta is the usual authoring; a
-%   positive one is a world where the thieves' guild approves.
-:- dynamic(rule_forbids_action/2).
-:- dynamic(faction_law/2).
-:- dynamic(faction_law_protects/2).
-:- dynamic(norm_truth/3).
-:- dynamic(norm_reputation/3).
-
-% \u2500\u2500 The combat block's faction facts (AUTHORED, adopted not re-minted) \u2500\u2500\u2500\u2500
-% faction(EntityId, FactionId) and faction_stance(A, B, hostile|neutral|allied)
-% are docs/mechanic-predicates.md \xA74's, unchanged. Declared here so this pack
-% loads standalone-ish; never redefined.
-:- dynamic(faction/2).
-:- dynamic(faction_stance/3).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% act(EventId, Actor, ActionId, Target) \u2014 an act that HAPPENED this tick. The
-%   EventId is the PERCEPT id of the same event (ai/perception.ts), not a second
-%   identifier: witnessing is then perception's answer rather than a parallel
-%   ledger, and an act nobody published as a percept is an act nobody could have
-%   seen. Target is the atom \`none\` for a targetless action, matching
-%   action_target_choice/2 in the decision pack.
-% violation_record(EventId, RuleId, Actor, Witness) \u2014 the durable memory of a
-%   witnessed violation, written by enforceActs/2. A percept lasts a tick; the
-%   fact that the guard saw Renaud take the ledger has to outlive it, or a
-%   consequence could only ever be immediate.
-:- dynamic(act/4).
-:- dynamic(violation_record/4).
-
-% \u2500\u2500 Norms: the rule block, read as prohibitions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A NORM is an active rule that prohibits an action. Its KIND is the rule's own
-% category, so "which body of rule refused this" is answerable without core
-% holding an opinion about what bodies of rule exist.
-norm(Rule, Kind) :-
-  rule_active(Rule),
-  rule_forbids_action(Rule, _),
-  norm_kind(Rule, Kind).
-
-norm_kind(Rule, Kind) :- rule_category(Rule, Kind).
-norm_kind(Rule, unclassified) :- rule_active(Rule), \\+ rule_category(Rule, _).
-
-% A norm is binding on EVERYONE unless something scoped it. faction_law/2 is one
-% scope; geo/region-predicates.ts adds a second (jurisdiction_law/2 \u2014 a law of
-% the ground you stand on rather than of the house you belong to). So the
-% exclusion is a predicate instead of a lengthening list of \\+ goals in the
-% universal clause below, and it is declared :- dynamic so a pack consulted LATER
-% can add a clause for it \u2014 the same extension seam this pack itself reaches
-% forbids/4 through. A scope that forgot to register here would make its norm
-% bind the whole world, which is why this is one predicate and not a convention.
-:- dynamic(scoped_norm/1).
-scoped_norm(Rule) :- faction_law(Rule, _).
-
-% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% forbids/4 is the ONLY thing US-2's permissible/3 reads. Everything above this
-% line exists to define these three clauses, and everything below reads them.
-
-% A norm binding on everyone, whose own conditions hold for this actor and
-% target. Most social mores and every taboo are this clause.
-forbids(Rule, A, Act, T) :-
-  norm(Rule, _),
-  \\+ scoped_norm(Rule),
-  rule_forbids_action(Rule, Act),
-  rule_applies(Rule, A, T).
-
-% Faction law, with its own conditions: binding on the faction's members, and
-% only on them. An outsider is not bound by a law they are not under \u2014 that is
-% the difference between a law and a more, and collapsing the two would make
-% every faction's code universal.
-forbids(Rule, A, Act, T) :-
-  norm(Rule, _),
-  faction_law(Rule, F),
-  faction(A, F),
-  rule_forbids_action(Rule, Act),
-  rule_applies(Rule, A, T).
-
-% Faction law by stance: forbidden because of who the TARGET is to the actor's
-% faction. Reads the diplomatic map at query time, so an alliance signed this
-% session changes what is permitted without re-authoring the law.
-forbids(Rule, A, Act, T) :-
-  norm(Rule, _),
-  faction_law(Rule, F),
-  faction(A, F),
-  rule_forbids_action(Rule, Act),
-  faction_law_protects(Rule, Stance),
-  faction(T, G),
-  faction_stance(F, G, Stance).
-
-% \u2500\u2500 Violations: a norm broken by an act that actually happened \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The gate refuses an action BEFORE it is taken; a violation is what a broken
-% norm looks like AFTER one was. Both read the same forbids/4, so an NPC that
-% was gated and a player who was not are judged by one body of rule.
-violation(E, Rule, Actor, Act, T) :-
-  act(E, Actor, Act, T),
-  forbids(Rule, Actor, Act, T).
-
-% The same question with every column projected to an atom \u2014 the form a caller
-% binds, since a query binding collapses a compound to its functor. The actor is
-% the only column that can be one; Act and T are already atoms of the action
-% block.
-violation_of(E, Rule, Actor, Act, T) :-
-  violation(E, Rule, Subject, Act, T),
-  agent_atom(Subject, Actor).
-
-% \u2500\u2500 Witnessing: the gate on social consequence \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Who saw a violation. witness/2 already excludes the actor from witnessing
-% their own act, so a crime is never self-reported.
-witnessed_violation(E, Rule, W) :-
-  violation(E, Rule, _, _, _),
-  witness(Agent, E),
-  agent_atom(Agent, W).
-
-% Nobody saw it. A violation with no witness has NO social consequence, which is
-% what makes stealth worth anything \u2014 and note it is still a VIOLATION, so a
-% world that wants a private guilt or a divine observer has a predicate to hang
-% it on rather than needing core to relax the gate.
-secret_violation(E, Rule) :-
-  violation(E, Rule, _, _, _),
-  \\+ witness(_, E).
-
-% \u2500\u2500 Consequences: structured, never a boolean \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% What a witnessed violation makes TRUE of its actor. The enforcement layer's
-% output is a fact the rest of the simulation reads like any other, not a
-% refusal: a reaction can be authored against claim/4 with no knowledge that an
-% enforcer produced it.
-enforced_truth(E, Rule, Actor, P, O) :-
-  violation(E, Rule, Subject, _, _),
-  witness(_, E),
-  norm_truth(Rule, P, O),
-  agent_atom(Subject, Actor).
-
-% What it costs. reputation_change/3 (prolog/helper-predicates.ts) is the
-% existing standing mechanism and reputation/3 already sums it; enforcement
-% contributes a row rather than minting a second scale.
-enforced_reputation(E, Rule, Actor, Faction, Delta) :-
-  violation(E, Rule, Subject, _, _),
-  witness(_, E),
-  norm_reputation(Rule, Faction, Delta),
-  agent_atom(Subject, Actor).
-
-% \u2500\u2500 Scalar projection \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% A query binding collapses a compound term to its functor (prolog/wasm-engine.ts),
-% so every column this pack yields to a caller must be an atom. Content spells an
-% agent either way \u2014 a legacy id atom, or the KINP id/3 term ai/perception.ts
-% emits \u2014 and both are projected here, in the pack, so a native engine reads one
-% rule instead of re-deriving the mapping.
-%
-% An id/3 term projects to its CURIE, because the CURIE is what the rest of the
-% substrate keys an agent by: agentRefKey() in ai/action-selection.ts, the
-% blackboard's slot key, and a perception's agent column are all the same string.
-% curie/2 is a ground fact identity-facts.ts emits per identifier, so this is a
-% lookup and not string surgery. A KB carrying no identity bridge falls back to
-% the local id \u2014 a degraded answer rather than no answer, since a witness core
-% cannot name is a witness the world cannot react to.
-agent_atom(A, A) :- atom(A).
-agent_atom(Id, Curie) :- nonvar(Id), \\+ atom(Id), curie(Id, Curie).
-agent_atom(Id, Local) :- nonvar(Id), \\+ atom(Id), \\+ curie(Id, _), id_local(Id, Local).
-`;
-  var AI_ENFORCEMENT_RUNTIME_PREDICATES = [
-    "act/4",
-    "violation_record/4"
-  ];
-
-  // @insimul/core/src/ai/planning-predicates.ts
-  var AI_PLANNING_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Game-AI substrate \u2014 goals, plan steps and the planning frontier
-% packages/core/docs/game-ai-substrate.md \xA77
-%
-% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack reads
-% permissible/3, forbidden/3 and action_target_choice/2, which that pack owns.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Goals (AUTHORED \u2014 world content) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% goal(GoalId, Name) \u2014 a goal this world knows about. Authored, because what an
-%   NPC may want is world design: "keep the shop stocked", "get home by dark".
-% goal_requires(GoalId, Condition) \u2014 the conditions that must hold for the goal
-%   to be met. A goal with no requirement is met the moment it is adopted, which
-%   is a legitimate way to author a goal that is only a label.
-% action_achieves(ActionId, Condition) \u2014 what taking the action makes true. The
-%   link from the action block to the condition vocabulary, and the reason a plan
-%   can be built at all.
-% action_needs(ActionId, Condition) \u2014 what must be true BEFORE the action can be
-%   taken, in the same vocabulary. Deliberately NOT action_prerequisite/2: a
-%   prerequisite is arbitrary world state a plan cannot bring about, while a
-%   condition is exactly the thing another step can achieve.
-:- dynamic(goal/2).
-:- dynamic(goal_requires/2).
-:- dynamic(action_achieves/2).
-:- dynamic(action_needs/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% agent_goal(Agent, GoalId, Priority 0..100) \u2014 what this agent is pursuing now.
-%   Runtime: an NPC adopts and drops goals as the world moves, and which goal it
-%   holds at a tick belongs in the save file, never on a world template.
-% condition_met(Agent, Condition) \u2014 what is already true for it. Agent-relative
-%   because most conditions are ("has the key", "is at the forge"); a world with
-%   a global condition authors the rule condition_met(_, door_open) :- ... over
-%   its own state, which is the intended escape hatch and the reason nothing here
-%   assumes this predicate is a plain fact.
-:- dynamic(agent_goal/3).
-:- dynamic(condition_met/2).
-
-% \u2500\u2500 Goals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The goals this agent holds. The roster is the CALLER's, exactly as in the
-% decision pack: an unbound agent enumerates nothing, so "who is planning" never
-% depends on which facts happened to load.
-pursuing(A, G, P) :-
-  nonvar(A),
-  agent_goal(A, G, P),
-  goal(G, _).
-
-% What the goal still wants \u2014 the planning frontier, one condition per solution.
-goal_unmet(A, G, C) :-
-  goal_requires(G, C),
-  \\+ condition_met(A, C).
-
-% A goal with nothing unmet. Checked against the goal block so a typo'd goal id
-% is unsatisfied rather than vacuously satisfied.
-goal_satisfied(A, G) :-
-  goal(G, _),
-  \\+ goal_unmet(A, G, _).
-
-% \u2500\u2500 Steps \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A step the agent can take THIS TICK: it achieves the condition, the decision
-% layer's gate both enumerates it and permits it, and nothing the PLAN can see
-% blocks it. The only kind of step a plan may start with, because a plan whose
-% first step cannot be taken is a plan that never moves.
-%
-% step_ready/2 is not redundant with the gate. permissible/3 goes through
-% can_perform/2,3 \u2014 the action block's own feasibility \u2014 which knows nothing
-% about the condition vocabulary: an action with no action_prerequisite/2 is
-% feasible by default and would otherwise be reported takeable while the plan
-% still owed it a bucket.
-plan_step(A, C, Act, T) :-
-  action_achieves(Act, C),
-  permissible(A, Act, T),
-  step_ready(A, Act).
-
-% A step the plan may REACH: it achieves the condition and is not forbidden, but
-% its feasibility is left to the tick it actually runs on. Without this, chaining
-% is impossible \u2014 "open the door" is not feasible until "take the key" has run,
-% so a planner that only saw plan_step/4 could never plan past length one.
-%
-% The gate is applied here too, and that is the point: a forbidden action is not
-% a candidate at any depth of any plan.
-projected_step(A, C, Act, T) :-
-  action_achieves(Act, C),
-  action_target_choice(Act, T),
-  \\+ forbidden(A, Act, T).
-
-% What a step still needs before it can be taken. The planner's chaining edge:
-% every solution here is a sub-goal an earlier step has to achieve.
-step_blocked(A, Act, C) :-
-  action_needs(Act, C),
-  \\+ condition_met(A, C).
-
-% A step nothing blocks. Act is required to be bound: an unbound action would ask
-% "is there an action nothing blocks", which is a different question and one whose
-% answer depends on what the KB happens to hold.
-step_ready(A, Act) :-
-  nonvar(Act),
-  \\+ step_blocked(A, Act, _).
-
-% One row of the frontier, joined: an unmet condition of the goal and a step that
-% would achieve it. The planner reads this to seed its search and then bounds the
-% search itself \u2014 see ./planner, and \xA77 for why the SEARCH is TypeScript's while
-% the truth and the permission stay the KB's.
-goal_step(A, G, Act, T, C) :-
-  goal_unmet(A, G, C),
-  plan_step(A, C, Act, T).
-`;
-  var AI_PLANNING_RUNTIME_PREDICATES = [
-    "agent_goal/3",
-    "condition_met/2"
-  ];
 
   // @insimul/core/src/prolog/prolog-fact-validator.ts
   function parseFactSignature(fact) {
@@ -28667,4050 +35062,6 @@ words_used_at_least(A, N) :- findall(W, vocab_used(A, W, _), Ws), length(Ws, C),
     }
   };
 
-  // @insimul/core/src/ai/substrate-pack.ts
-  var AI_SUBSTRATE_AREA = "agentAi";
-  var AI_SUBSTRATE_PACK_TEXTS = [
-    AI_PERCEPTION_PREDICATES_PROLOG,
-    AI_BELIEF_BRIDGE_PROLOG,
-    AI_ACTION_SELECTION_PROLOG,
-    AI_ENFORCEMENT_PROLOG,
-    AI_PLANNING_PROLOG
-  ];
-  var AI_SUBSTRATE_PROLOG = AI_SUBSTRATE_PACK_TEXTS.join("\n");
-  var AI_SUBSTRATE_RUNTIME_PREDICATES = Array.from(
-    /* @__PURE__ */ new Set([
-      ...AI_PERCEPTION_RUNTIME_PREDICATES,
-      ...AI_ACTION_RUNTIME_PREDICATES,
-      ...AI_ENFORCEMENT_RUNTIME_PREDICATES,
-      ...AI_PLANNING_RUNTIME_PREDICATES
-    ])
-  );
-  var AI_SUBSTRATE_PACK = Object.freeze({
-    area: AI_SUBSTRATE_AREA,
-    prolog: AI_SUBSTRATE_PROLOG,
-    runtimePredicates: AI_SUBSTRATE_RUNTIME_PREDICATES
-  });
-  var AI_PREDICATE_PACKS = Object.freeze([
-    AI_SUBSTRATE_PACK
-  ]);
-
-  // @insimul/core/src/business/business-predicates.ts
-  var BUSINESS_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Business lifecycle \u2014 what a trade costs to open, what a day of it costs to
-% run, what it brings in, and the day the doors do not open again
-% packages/core/docs/business-lifecycle.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER prolog/mechanics/equipment-predicates.ts:
-% this pack reads business_owner/2 and vendor/2 and defines clauses for
-% neither. It declares them dynamic so it loads alone, exactly as the volition
-% pack declares the substrate's facts.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% trade_kind(Type) \u2014 a kind of business this world knows how to open. The atom
-%   business_type/2 already names; declaring it is what turns a generated
-%   business into one with a price on its door.
-% trade_capital(Type, Coin) \u2014 what founding one takes out of the founder's
-%   purse, and what the till therefore opens holding.
-% trade_upkeep(Type, Coin) \u2014 what a day of being open costs before a single
-%   wage: rent, fuel, spoilage. A trade that authored none costs nothing to
-%   keep, which is the correct answer for a stall.
-% trade_post(Type, Role) \u2014 a post this kind of business hires for. More than
-%   one holder of a role is allowed: two bakers is two employed_at/3 facts,
-%   never a seat count, because a seat count is a number no rule could read
-%   off the world.
-% post_wage(Role, Coin) \u2014 the day's wage of a post.
-% post_yield(Role, Coin) \u2014 what a day of that post brings the till. It is the
-%   POST that earns, not the business, which is what makes an empty shop earn
-%   nothing without a rule saying so.
-% ruin_grace(Days) \u2014 how many consecutive days a business may fail to cover
-%   its own day before the doors stay shut. The world's patience, authored:
-%   a guild town carries its own and a frontier one does not.
-:- dynamic(trade_kind/1).
-:- dynamic(trade_capital/2).
-:- dynamic(trade_upkeep/2).
-:- dynamic(trade_post/2).
-:- dynamic(post_wage/2).
-:- dynamic(post_yield/2).
-:- dynamic(ruin_grace/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% business_capital(B, Coin) \u2014 what is in the till. THE ledger, and the fact the
-%   whole module turns on: v1 had no such number, so a business could not be
-%   robbed, subsidised, inherited or run into the ground.
-% business_arrears(B, Days) \u2014 consecutive days it could not cover its own
-%   outgoings. Reset by any day it could, so a bad week is survivable and a bad
-%   season is not.
-:- dynamic(business_capital/2).
-:- dynamic(business_arrears/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% The business block of prolog/predicate-schema.ts owns the first seven,
-% prolog/tott-predicates.ts owns employed_at/3, the gameplay-state block owns
-% gold/2, gameplay-predicates.ts owns day_number/1, and the trade half of
-% prolog/mechanics/equipment-predicates.ts owns vendor/2.
-:- dynamic(business/1).
-:- dynamic(business_type/2).
-:- dynamic(business_owner/2).
-:- dynamic(business_of_settlement/2).
-:- dynamic(business_founded/2).
-:- dynamic(business_closed/2).
-:- dynamic(business_out_of_business/1).
-:- dynamic(employed_at/3).
-:- dynamic(gold/2).
-:- dynamic(day_number/1).
-:- dynamic(vendor/2).
-
-% \u2500\u2500 Adding up \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The pack's own sum, for equipment_sum/2's reason: the shared engine has no
-% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
-% a library) and sum_list/2 is a static builtin it will not let a program
-% define. See docs/tau-wasm-parity.md D-1.
-business_sum([], 0).
-business_sum([X | T], S) :-
-  business_sum(T, S0),
-  S is S0 + X.
-
-% \u2500\u2500 Open, or not \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A business that has not shut. business_out_of_business/1 is the generator's
-% own flag, so a world that arrives already carrying failed shops is read the
-% same way as one that fails them during play.
-business_trading(B) :-
-  business(B),
-  \\+ business_out_of_business(B).
-
-% \u2500\u2500 Employment \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-business_staff(B, Who, Role) :-
-  employed_at(Who, B, Role).
-
-business_employs(B, Who) :-
-  employed_at(Who, B, _).
-
-% A post the trade authorises and nobody holds. What "hiring" means, said as a
-% fact about the world rather than as an event somebody has to catch.
-business_post_open(B, Role) :-
-  business_trading(B),
-  business_type(B, T),
-  trade_post(T, Role),
-  \\+ employed_at(_, B, Role).
-
-% \u2500\u2500 The day's books \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% What the doors cost to keep open, before a wage. A trade the world priced
-% nothing for costs nothing, and that is an answer rather than a failure \u2014
-% the same stance stock_level/3 takes about a bare shelf.
-business_upkeep(B, Cost) :-
-  nonvar(B),
-  business_type(B, T),
-  trade_upkeep(T, Cost),
-  !.
-business_upkeep(B, 0) :-
-  nonvar(B),
-  business(B).
-
-% Every wage this business owes for one day.
-business_wage_bill(B, Total) :-
-  business(B),
-  findall(W, (employed_at(_, B, Role), post_wage(Role, W)), Ws),
-  business_sum(Ws, Total).
-
-% What a day of work brings the till. It is the sum over the POSTS that are
-% filled, so a shop whose staff have all left earns nothing without a rule
-% anywhere saying that an empty shop earns nothing.
-business_yield(B, Total) :-
-  business(B),
-  findall(Y, (employed_at(_, B, Role), post_yield(Role, Y)), Ys),
-  business_sum(Ys, Total).
-
-% Upkeep plus wages: the number the till has to cover to open tomorrow.
-business_outgoings(B, Total) :-
-  business_upkeep(B, Upkeep),
-  business_wage_bill(B, Wages),
-  Total is Upkeep + Wages.
-
-% What the day made. Negative is an ordinary answer and the interesting one.
-business_profit(B, Profit) :-
-  business_yield(B, In),
-  business_outgoings(B, Out),
-  Profit is In - Out.
-
-% Can it pay for the day it is about to have? Solvency is about the TILL
-% against the outgoings, not about the profit: a shop can be losing money for a
-% month and still be solvent, which is exactly how a business dies slowly.
-business_solvent(B) :-
-  business_capital(B, C),
-  business_outgoings(B, Out),
-  C >= Out.
-
-% What the owner draws when the day made something. A day that lost money pays
-% its proprietor nothing rather than paying them a negative wage.
-business_draw(B, Owner, Profit) :-
-  business_owner(B, Owner),
-  business_profit(B, Profit),
-  Profit > 0.
-
-% \u2500\u2500 Founding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% May this person open one of those? The founder must be BOUND, exactly as
-% candidate_action/3 and volition_proposal/4 require: an unbound founder would
-% enumerate whoever the KB happened to hold.
-%
-% It asks about money and about nothing else. Whether founding is ALLOWED \u2014 a
-% guild that admits no outsiders, a jurisdiction that licenses trades \u2014 is one
-% more clause of forbids/4, so permissible/3 refuses an unlicensed opening with
-% no line added here (docs/business-lifecycle.md \xA72).
-can_found_business(Founder, Type) :-
-  nonvar(Founder),
-  trade_kind(Type),
-  trade_capital(Type, Cap),
-  gold(Founder, G),
-  G >= Cap.
-
-% \u2500\u2500 Hiring \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A post it authorises and a till that covers a day of it. A business that
-% cannot pay tomorrow's wage does not take somebody on today.
-can_hire(B, Role) :-
-  business_trading(B),
-  business_type(B, T),
-  trade_post(T, Role),
-  post_wage(Role, W),
-  business_capital(B, C),
-  C >= W.
-
-% \u2500\u2500 Failing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Trading, and unable to cover the day it is having. One bad day, not a verdict.
-business_failing(B) :-
-  business_trading(B),
-  \\+ business_solvent(B).
-
-% The verdict: as many consecutive days in arrears as the world allows. A world
-% that authored no ruin_grace/1 never ruins anybody, which is the correct answer
-% for a world whose shops are scenery.
-business_ruined(B) :-
-  business_trading(B),
-  ruin_grace(G),
-  business_arrears(B, D),
-  D >= G.
-
-% \u2500\u2500 The join to trade \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The shop a business sells through \u2014 vendor/2 read in the direction a business
-% asks it. This is the ONE clause connecting this pack to the economy, and it is
-% a lookup rather than a rule, because what is on the shelf, what it costs and
-% whether the sale happens are all answered already
-% (prolog/mechanics/equipment-predicates.ts, src/items/economy.ts).
-business_shop(B, V) :-
-  vendor(V, B).
-`;
-  var BUSINESS_AREA = "business";
-  var BUSINESS_AUTHORED_PREDICATES = Object.freeze([
-    "trade_kind/1",
-    "trade_capital/2",
-    "trade_upkeep/2",
-    "trade_post/2",
-    "post_wage/2",
-    "post_yield/2",
-    "ruin_grace/1"
-  ]);
-  var BUSINESS_RUNTIME_PREDICATES = Object.freeze([
-    "business_capital/2",
-    "business_arrears/2"
-  ]);
-  var BUSINESS_PACK = Object.freeze({
-    area: BUSINESS_AREA,
-    prolog: BUSINESS_PREDICATES_PROLOG,
-    runtimePredicates: BUSINESS_RUNTIME_PREDICATES
-  });
-  var BUSINESS_PREDICATE_PACKS = Object.freeze([
-    BUSINESS_PACK
-  ]);
-
-  // @insimul/core/src/narrative/dialogue-predicates.ts
-  var DIALOGUE_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Dialogue goals \u2014 what was asked of a conversation, what counts as having
-% done it, and which quest step it discharges
-% packages/core/docs/dialogue-goals.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER prolog/helper-predicates.ts: this pack reads
-% quest_active/2, quest_objective/3 and conversational_action/4 and defines
-% clauses for none of them \u2014 it declares them dynamic so it loads alone,
-% exactly as the volition pack declares the substrate's facts. It adds NO
-% clause to objective_complete/3: the helper library already reads
-% conversational_action/4, and a second completion rule here would be a second
-% answer to a settled question.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% dialogue_goal(GoalId) \u2014 a thing this world asks of a conversation. The atom
-%   everything below is keyed by.
-% dialogue_goal_quest(GoalId, QuestId, ObjIndex) \u2014 the quest step it
-%   discharges, spelled as quest_objective/3's own key. A goal that names no
-%   quest step is authoring debris, never a quest of its own: dialogueIssues
-%   reports it, because a goal nothing asks for is a goal nothing can finish.
-% dialogue_goal_act(GoalId, Act) \u2014 the conversational_action/4 atom asserted
-%   when it is met. ADOPTED from the quest-objective vocabulary
-%   (introduce_self, ask_for_directions, order_food, haggle_price, \u2026), which
-%   is what makes a met goal legible to objective_complete/3 with no clause
-%   added anywhere.
-% dialogue_goal_npc(GoalId, NpcId) \u2014 the NPC it must be said to. NO fact at
-%   all means anybody will do, which is the right answer for "ask three
-%   people the way" \u2014 an absence rather than a wildcard atom, for
-%   desire_target_kind/2's reason.
-% dialogue_cue(GoalId, CueId, Weight) \u2014 one piece of evidence this goal
-%   accepts and what it is worth, as an integer. A cue is what a host
-%   OBSERVED \u2014 a keyword matched, a model's extraction, a dialogue-tree
-%   branch, a menu pick \u2014 never a verdict it reached.
-% dialogue_goal_threshold(GoalId, Need) \u2014 the integer total of cue weights the
-%   goal needs. Emitted for every goal by the layer that publishes the table,
-%   carrying the RESOLVED number rather than the raw authored one, for the
-%   reason post_wage/2 does: a rule that reads the bar and the layer that
-%   clears it have to agree.
-:- dynamic(dialogue_goal/1).
-:- dynamic(dialogue_goal_quest/3).
-:- dynamic(dialogue_goal_act/2).
-:- dynamic(dialogue_goal_npc/2).
-:- dynamic(dialogue_cue/3).
-:- dynamic(dialogue_goal_threshold/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% dialogue_cue_shown(Actor, GoalId, CueId) \u2014 this actor has produced that
-%   evidence for that goal. THE fact the module mints, and the only one: what
-%   was said toward a goal is exactly what a world template cannot carry and
-%   what v1 kept in a transcript array no rule could read.
-:- dynamic(dialogue_cue_shown/3).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% prolog/helper-predicates.ts owns quest_objective/3, conversational_action/4
-% and talked_to/3; prolog/gameplay-predicates.ts owns quest_active/2.
-:- dynamic(quest_active/2).
-:- dynamic(quest_objective/3).
-:- dynamic(conversational_action/4).
-:- dynamic(talked_to/3).
-
-% \u2500\u2500 Adding up \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The pack's own sum, for business_sum/2's reason: the shared engine has no
-% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
-% a library) and sum_list/2 is a static builtin it will not let a program
-% define. See docs/tau-wasm-parity.md D-1.
-dialogue_sum([], 0).
-dialogue_sum([X | T], S) :-
-  dialogue_sum(T, S0),
-  S is S0 + X.
-
-% \u2500\u2500 Who may be told \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The NPCs a goal may be satisfied by talking to. A goal that authored a
-% dialogue_goal_npc/2 is that NPC's; one that authored none is anybody's, and
-% the second clause says so by leaving the argument unbound rather than by
-% inventing an 'any' atom no world would author.
-dialogue_goal_addressee(G, Npc) :-
-  dialogue_goal_npc(G, Npc).
-dialogue_goal_addressee(G, _) :-
-  dialogue_goal(G),
-  \\+ dialogue_goal_npc(G, _).
-
-% \u2500\u2500 What has been said toward it \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The weight of the evidence on the record, for one BOUND actor. Unbound would
-% enumerate whoever the KB happened to hold, exactly as candidate_action/3 and
-% can_found_business/2 refuse to.
-%
-% The join is over dialogue_cue/3, so a cue shown for a goal that does not
-% accept it is worth nothing without a rule anywhere saying so \u2014 which is what
-% makes a host's evidence safe to take at face value.
-dialogue_goal_score(A, G, S) :-
-  nonvar(A),
-  dialogue_goal(G),
-  findall(W, (dialogue_cue_shown(A, G, C), dialogue_cue(G, C, W)), Ws),
-  dialogue_sum(Ws, S).
-
-% Met: enough of it. Threshold and score are integers, so two engines reading
-% the same transcript reach the same verdict rather than the same number to two
-% decimal places.
-dialogue_goal_met(A, G) :-
-  dialogue_goal_threshold(G, Need),
-  dialogue_goal_score(A, G, S),
-  S >= Need.
-
-% How much more is wanted. The "why not" a host shows, and an ordinary answer
-% rather than a failure \u2014 a goal already met simply has no solution here.
-dialogue_goal_short(A, G, Short) :-
-  dialogue_goal_threshold(G, Need),
-  dialogue_goal_score(A, G, S),
-  S < Need,
-  Short is Need - S.
-
-% \u2500\u2500 The quest step \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Already written down: the conversational_action/4 for this goal is on the
-% record against its own quest. This is the only place the module asks whether
-% something has HAPPENED, and it asks the quest vocabulary rather than a memory
-% of its own.
-dialogue_goal_discharged(A, G) :-
-  dialogue_goal_act(G, Act),
-  dialogue_goal_quest(G, Q, _),
-  conversational_action(A, _, Act, Q).
-
-% Live: the quest is running, the step it discharges exists, and it has not
-% been discharged already. A goal whose quest was never started is not open,
-% which is what stops one conversation from finishing a dozen quests at once \u2014
-% v1 sliced its candidate list to five to control an LLM bill instead.
-dialogue_goal_live(A, G) :-
-  dialogue_goal_quest(G, Q, Idx),
-  quest_active(A, Q),
-  quest_objective(Q, Idx, _),
-  \\+ dialogue_goal_discharged(A, G).
-
-% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% May what this actor says to that NPC count toward this goal? Actor bound,
-% for dialogue_goal_score/3's reason.
-%
-% It asks about the world and about nothing else. Whether the actor may SPEAK
-% to them at all \u2014 a curfew, an outlawry, a language they do not share \u2014 is one
-% more clause of forbids/4, so permissible/3 refuses a forbidden conversation
-% with no line added here (docs/dialogue-goals.md \xA72).
-can_advance_dialogue(A, G, Npc) :-
-  nonvar(A),
-  dialogue_goal(G),
-  dialogue_goal_addressee(G, Npc),
-  dialogue_goal_live(A, G).
-
-% Met, live, and not yet written down \u2014 the one thing the decision layer acts
-% on, and a rule rather than a stored flag for business_profit/2's reason: a
-% persisted dialogue_goal_pending(a, g) is a fact that contradicts the evidence
-% beside it after a reload.
-dialogue_goal_pending(A, G) :-
-  dialogue_goal_met(A, G),
-  dialogue_goal_live(A, G).
-`;
-  var DIALOGUE_AREA = "dialogue";
-  var DIALOGUE_AUTHORED_PREDICATES = Object.freeze([
-    "dialogue_goal/1",
-    "dialogue_goal_quest/3",
-    "dialogue_goal_act/2",
-    "dialogue_goal_npc/2",
-    "dialogue_cue/3",
-    "dialogue_goal_threshold/2"
-  ]);
-  var DIALOGUE_RUNTIME_PREDICATES = Object.freeze([
-    "dialogue_cue_shown/3"
-  ]);
-  var DIALOGUE_PACK = Object.freeze({
-    area: DIALOGUE_AREA,
-    prolog: DIALOGUE_PREDICATES_PROLOG,
-    runtimePredicates: DIALOGUE_RUNTIME_PREDICATES
-  });
-  var DIALOGUE_PREDICATE_PACKS = Object.freeze([
-    DIALOGUE_PACK
-  ]);
-
-  // @insimul/core/src/geo/region-predicates.ts
-  var GEO_REGION_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Regions and jurisdiction \u2014 where am I, and whose is it
-% packages/core/docs/geopolitical-layer.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts (which declares
-% :- dynamic(forbids/4)) and ai/enforcement-predicates.ts (whose norm/2 the
-% jurisdiction clause below calls).
-%
-% Every coordinate is an INTEGER on the geo grid (\xA74): world units multiplied
-% by GEO_GRID_SCALE and rounded once, at mint time, by geoUnit() in
-% geo/regions.ts. Nothing here rounds, and nothing here compares floats.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Extents (AUTHORED \u2014 projected from the World IR by geo/regions.ts) \u2500\u2500\u2500\u2500
-% region(Id) \u2014 this world knows where Id is. Id is the DOCUMENT's atom: a
-%   country, a state, a settlement, a terrain feature, a water body. There is no
-%   region id space, which is why a region needs no name, no world and no
-%   identifier of its own.
-% region_kind(Id, country|state|settlement|terrain|water) \u2014 which axis the
-%   extent belongs to. political_kind/1 and geographic_kind/1 below classify
-%   them; core enumerates these five because they are the five the World IR
-%   exports geometry for, not because a world may not have districts.
-% region_bounds(Id, MinX, MinZ, MaxX, MaxZ) \u2014 an axis-aligned extent, inclusive
-%   on all four edges. The World IR's BoundsIR.
-% region_disc(Id, CenterX, CenterZ, Radius) \u2014 a settlement's footprint, which is
-%   what SettlementIR actually carries (a position and a radius).
-% region_biome(Id, Biome) \u2014 the biome of the land this extent covers.
-% region_watershed(Id, WaterId) \u2014 the water body this extent drains to. A
-%   watershed is a RELATION to a water region, not a third geometry: the water
-%   body already has an extent of its own.
-% region_feature(Id, FeatureType) \u2014 a terrain feature's own type (mountain,
-%   ridge, canyon). Read by region_terrain/2 beside the terrain the state and
-%   settlement blocks already carry.
-:- dynamic(region/1).
-:- dynamic(region_kind/2).
-:- dynamic(region_bounds/5).
-:- dynamic(region_disc/4).
-:- dynamic(region_biome/2).
-:- dynamic(region_watershed/2).
-:- dynamic(region_feature/2).
-
-% place_position(Place, X, Z) \u2014 where a location atom is on the map. The bridge
-%   between at_location/2 (which carries a place, not a coordinate) and every
-%   rule below (which takes a point). AUTHORED: a lot, a landmark and a camp all
-%   have positions in the World IR.
-:- dynamic(place_position/3).
-
-% jurisdiction_law(RuleId, JurisdictionId) \u2014 AUTHORED. The rule is that
-%   jurisdiction's law and binds an act committed inside it. The territorial
-%   twin of faction_law/2: one binds by WHO you are, this one by WHERE you
-%   stand, and a world needs both to say that smuggling is legal across the
-%   border and heresy is not, whoever you are.
-:- dynamic(jurisdiction_law/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% The political blocks are prolog/predicate-schema.ts's country/state/settlement
-% entries, unchanged and never re-minted. at_location/2 is the world-state
-% predicate traversal writes. entity_id/2 and entity_curie/2 are the KINP bridge
-% identity-facts.ts emits. The three rule-block predicates belong to
-% prolog/rule-converter.ts and ai/enforcement-predicates.ts.
-:- dynamic(country/1).
-:- dynamic(state/1).
-:- dynamic(settlement/1).
-:- dynamic(state_of_country/2).
-:- dynamic(settlement_of_state/2).
-:- dynamic(settlement_of_country/2).
-:- dynamic(state_terrain/2).
-:- dynamic(settlement_terrain/2).
-:- dynamic(lot_of_settlement/2).
-:- dynamic(residence_of_settlement/2).
-:- dynamic(business_of_settlement/2).
-:- dynamic(at_location/2).
-:- dynamic(entity_id/2).
-:- dynamic(entity_curie/2).
-:- dynamic(rule_forbids_action/2).
-:- dynamic(rule_applies/3).
-:- dynamic(scoped_norm/1).
-
-% \u2500\u2500 The two axes \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% Which extents answer "whose is it" and which answer "what is it". A terrain
-% feature is never a jurisdiction and a country is never a biome, and keeping
-% the two lists here is what lets one containment test serve both questions.
-
-political_kind(country).
-political_kind(state).
-political_kind(settlement).
-
-geographic_kind(terrain).
-geographic_kind(water).
-
-% \u2500\u2500 Containment \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% Integer comparison, on the grid the facts were minted on. A point on a border
-% is INSIDE \u2014 inclusive on all four edges \u2014 so a coastline shared by two states
-% resolves to both and jurisdiction_conflict/3 can say so, rather than to
-% neither.
-
-% A region's extent as ONE term, so the containment arithmetic can be stated
-% once and asked twice. geo/history-predicates.ts resolves an extent through the
-% world chain instead of reading these facts, and then calls the very same
-% region_extent_contains/3 and region_extent_area/2 \u2014 a border that moved and a
-% border that never did are compared by identical arithmetic, which is the whole
-% reason this indirection exists.
-region_extent(R, rect(MinX, MinZ, MaxX, MaxZ)) :- region_bounds(R, MinX, MinZ, MaxX, MaxZ).
-region_extent(R, disc(Cx, Cz, Rad)) :- region_disc(R, Cx, Cz, Rad).
-
-region_extent_contains(rect(MinX, MinZ, MaxX, MaxZ), X, Z) :-
-  X >= MinX,
-  X =< MaxX,
-  Z >= MinZ,
-  Z =< MaxZ.
-
-region_extent_contains(disc(Cx, Cz, Rad), X, Z) :-
-  DX is X - Cx,
-  DZ is Z - Cz,
-  DX * DX + DZ * DZ =< Rad * Rad.
-
-% The area of an extent's AXIS-ALIGNED BOUND, so a rectangle and a disc are
-% ordered in one commensurate unit. A disc's bound is its enclosing square,
-% which is why a settlement inside a state always ranks smaller even when its
-% radius is generous.
-region_extent_area(rect(MinX, MinZ, MaxX, MaxZ), S) :- S is (MaxX - MinX) * (MaxZ - MinZ).
-region_extent_area(disc(_, _, Rad), S) :- S is 4 * Rad * Rad.
-
-in_region(X, Z, R) :-
-  region_extent(R, E),
-  region_extent_contains(E, X, Z).
-
-region_size(R, S) :-
-  region_extent(R, E),
-  region_extent_area(E, S).
-
-% A TOTAL order over extents: area first, atom order to break ties. This is the
-% whole of AC4 \u2014 "the innermost region" is never "the first solution the engine
-% enumerated", so two KBs holding the same facts in different orders answer the
-% same thing. A region is never smaller than itself under either clause.
-smaller_region(A, B) :-
-  region_size(A, SA),
-  region_size(B, SB),
-  SA < SB.
-
-smaller_region(A, B) :-
-  region_size(A, SA),
-  region_size(B, SB),
-  SA =:= SB,
-  A @< B.
-
-% The innermost region of a KIND containing a point: the one no containing
-% region of that kind is smaller than.
-region_at(X, Z, Kind, R) :-
-  in_region(X, Z, R),
-  region_kind(R, Kind),
-  \\+ ( in_region(X, Z, Other),
-        region_kind(Other, Kind),
-        smaller_region(Other, R) ).
-
-% \u2500\u2500 What the land is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A region's terrain is the terrain the DOCUMENT already carries. The state and
-% settlement blocks have had state_terrain/2 and settlement_terrain/2 since the
-% first world was exported; a region_terrain/2 fact beside them would be the
-% second vocabulary for one fact that docs/mechanic-predicates.md \xA710.1 exists
-% to prevent. Only a terrain FEATURE \u2014 a thing with no document field for it \u2014
-% contributes a fact of its own.
-region_terrain(R, T) :- settlement_terrain(R, T).
-region_terrain(R, T) :- state_terrain(R, T).
-region_terrain(R, T) :- region_feature(R, T).
-
-% The three descriptors, each read off the INNERMOST containing region that
-% carries one. A position inside a settlement inside a state answers with the
-% settlement's terrain, and falls through to the state's when the settlement
-% names none \u2014 which is what makes a sparse world answer at all.
-position_terrain(X, Z, T) :-
-  in_region(X, Z, R),
-  region_terrain(R, T),
-  \\+ ( in_region(X, Z, Other),
-        region_terrain(Other, _),
-        smaller_region(Other, R) ).
-
-position_biome(X, Z, B) :-
-  in_region(X, Z, R),
-  region_biome(R, B),
-  \\+ ( in_region(X, Z, Other),
-        region_biome(Other, _),
-        smaller_region(Other, R) ).
-
-position_watershed(X, Z, W) :-
-  in_region(X, Z, R),
-  region_watershed(R, W),
-  \\+ ( in_region(X, Z, Other),
-        region_watershed(Other, _),
-        smaller_region(Other, R) ).
-
-% \u2500\u2500 Whose it is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-jurisdiction_level(J, settlement) :- settlement(J).
-jurisdiction_level(J, state) :- state(J).
-jurisdiction_level(J, country) :- country(J).
-
-% ONE step up the document chain: the superior the world's own blocks name. A
-% settlement names its state and, when content authored both links, its country
-% directly as well \u2014 normal authoring, and neither link is preferred.
-jurisdiction_parent(S, St) :- settlement_of_state(S, St).
-jurisdiction_parent(S, C) :- settlement_of_country(S, C).
-jurisdiction_parent(St, C) :- state_of_country(St, C).
-
-% The document chain above a jurisdiction: one step, or two. NO recursion \u2014 so it
-% is acyclic by construction rather than by a depth guard, and a malformed world
-% cannot make it loop. A settlement reaches its country both directly and through
-% its state when content authored both; the duplicate solution is folded by the
-% caller, which is cheaper than teaching the KB to prefer one path.
-%
-% geo/history-predicates.ts re-states these two clauses over a WORLD-resolved
-% parent instead of jurisdiction_parent/2, which is the only part of the chain a
-% regime can move \u2014 the shape of the chain is the same at every time.
-jurisdiction_above(J, Above) :- jurisdiction_parent(J, Above).
-jurisdiction_above(S, C) :- jurisdiction_parent(S, St), jurisdiction_parent(St, C).
-
-% THE ONE POLITICAL QUESTION GEOMETRY IS ASKED: the smallest political extent
-% containing this point, across all three levels at once. Inside a settlement
-% that is the settlement; out in the province it is the state; in the marches it
-% is the country.
-innermost_jurisdiction(X, Z, J) :-
-  political_kind(Kind),
-  region_at(X, Z, Kind, J),
-  \\+ ( political_kind(OtherKind),
-        region_at(X, Z, OtherKind, Other),
-        smaller_region(Other, J) ).
-
-% ...and everything above it is the DOCUMENTS' answer, never a second reading of
-% the map. This is the predicate the rest of the ecosystem asks: the rule
-% enforcer, fast travel's discovery, a quest that wants a border crossed.
-position_jurisdiction(X, Z, Level, J) :-
-  innermost_jurisdiction(X, Z, J),
-  jurisdiction_level(J, Level).
-
-position_jurisdiction(X, Z, Level, J) :-
-  innermost_jurisdiction(X, Z, Inner),
-  jurisdiction_above(Inner, J),
-  jurisdiction_level(J, Level).
-
-% Geometry and the documents disagree about this point: a political region
-% contains it that the innermost jurisdiction's own chain never reaches. A
-% content defect \u2014 a settlement placed across a border, a state whose bounds
-% outgrew its country \u2014 NAMED rather than silently resolved, because a silent
-% resolution is how a world ships with two capitals.
-jurisdiction_conflict(X, Z, J) :-
-  political_kind(Kind),
-  region_at(X, Z, Kind, J),
-  \\+ position_jurisdiction(X, Z, _, J).
-
-% \u2500\u2500 Places, and the actors standing in them \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% at_location/2 carries a PLACE, not a coordinate, so a place reaches the map
-% three ways: it has a position, it IS a jurisdiction, or the lot/residence/
-% business blocks already say which settlement it belongs to. The third is the
-% one that costs nothing \u2014 those facts have been exported since the beginning.
-
-place_jurisdiction(P, Level, J) :-
-  place_position(P, X, Z),
-  position_jurisdiction(X, Z, Level, J).
-
-place_jurisdiction(P, Level, J) :-
-  jurisdiction_of(P, Level, J).
-
-place_jurisdiction(P, Level, J) :-
-  place_of_settlement(P, S),
-  jurisdiction_of(S, Level, J).
-
-% A jurisdiction, and everything the documents put above it. The third clause of
-% place_jurisdiction/3 calls THIS rather than calling itself, so nothing in this
-% pack is recursive: a world that authored lot_of_settlement/2 in a cycle gets a
-% wrong answer, which is a content defect, instead of an engine that never
-% returns, which is a crash in whatever frame asked.
-jurisdiction_of(J, Level, J) :-
-  jurisdiction_level(J, Level).
-
-jurisdiction_of(J, Level, Above) :-
-  jurisdiction_level(J, _),
-  jurisdiction_above(J, Above),
-  jurisdiction_level(Above, Level).
-
-place_of_settlement(P, S) :- lot_of_settlement(P, S).
-place_of_settlement(P, S) :- residence_of_settlement(P, S).
-place_of_settlement(P, S) :- business_of_settlement(P, S).
-
-% Every jurisdiction an actor is currently under. The agent must be BOUND, for
-% the same reason candidate_action/3 requires it: an unbound one would enumerate
-% every at_location/2 fact in the world.
-agent_jurisdiction(A, Level, J) :-
-  nonvar(A),
-  at_location(A, P),
-  place_jurisdiction(P, Level, J).
-
-in_jurisdiction(A, J) :-
-  agent_jurisdiction(A, _, J).
-
-% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% One more clause for forbids/4, and no change to anything that reads it.
-% permissible/3, forbidden_by/4, checkAction() and enforceActs() are untouched:
-% permissibility differs by territory because content authored a jurisdiction's
-% law, not because the gate learned about borders.
-%
-% A territorial law is SCOPED, so the enforcement pack's universal clause must
-% not also match it \u2014 a law of Aldermark that bound every actor everywhere would
-% be a more, and the whole point is that it is not. scoped_norm/1 is that pack's
-% extension seam and this is the clause that registers the second scope; without
-% it, every jurisdiction_law/2 in the world would silently become universal.
-scoped_norm(Rule) :- jurisdiction_law(Rule, _).
-
-% The law binds by where the ACTOR stands. Not the target's jurisdiction and not
-% the act's: a smuggler in free waters is beyond a customs law even when the
-% cargo's owner is not, and "where the act happened" is where its actor was.
-forbids(Rule, A, Act, T) :-
-  norm(Rule, _),
-  jurisdiction_law(Rule, J),
-  in_jurisdiction(A, J),
-  rule_forbids_action(Rule, Act),
-  rule_applies(Rule, A, T).
-
-% \u2500\u2500 Identity \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% A region is referable across worlds because the atom it is named by is an
-% ENTITY, and entity_id/2 / entity_curie/2 already name every entity with its
-% KINP identifier. These two rules exist so a caller asking "what is this region
-% called elsewhere" has a predicate to ask rather than a convention to follow \u2014
-% and so nothing downstream is tempted to mint a region id space.
-region_id(R, Id) :- region(R), entity_id(R, Id).
-region_curie(R, Curie) :- region(R), entity_curie(R, Curie).
-`;
-  var GEO_AUTHORED_PREDICATES = Object.freeze([
-    "region/1",
-    "region_kind/2",
-    "region_bounds/5",
-    "region_disc/4",
-    "region_biome/2",
-    "region_watershed/2",
-    "region_feature/2",
-    "place_position/3",
-    "jurisdiction_law/2"
-  ]);
-  var GEO_ADOPTED_PREDICATES = Object.freeze([
-    "country/1",
-    "state/1",
-    "settlement/1",
-    "state_of_country/2",
-    "settlement_of_state/2",
-    "settlement_of_country/2",
-    "state_terrain/2",
-    "settlement_terrain/2",
-    "lot_of_settlement/2",
-    "residence_of_settlement/2",
-    "business_of_settlement/2",
-    "at_location/2",
-    "entity_id/2",
-    "entity_curie/2",
-    "rule_forbids_action/2",
-    "rule_applies/3",
-    "scoped_norm/1"
-  ]);
-  var GEO_RUNTIME_PREDICATES = Object.freeze([]);
-  var MAP_PREDICATE_PACK = Object.freeze({
-    area: "map",
-    prolog: GEO_REGION_PREDICATES_PROLOG,
-    runtimePredicates: GEO_RUNTIME_PREDICATES
-  });
-  var MAP_PREDICATE_PACKS = Object.freeze([
-    MAP_PREDICATE_PACK
-  ]);
-
-  // @insimul/core/src/placement/placement-predicates.ts
-  var PLACEMENT_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Placement painting \u2014 what a stroke put where, which variation of it, and
-% whether the stroke was allowed to land at all
-% packages/core/docs/placement-painting.md \xA73
-%
-% COMPOSITION PACK. It defines clauses for nothing anybody else declares: it
-% reads the entity vocabulary (item/1, person/1, entity_id/2) and the place
-% vocabulary (place_position/3, region/1, lot/1, settlement/1), declaring all
-% of them dynamic so it loads into an empty engine and FAILS rather than
-% raising. Metric coordinates are deliberately not here \u2014 where a painted node
-% stands in metres is the scene manifest's (editor/scene/placement.ts), and a
-% second copy of a transform is a transform free to disagree with the first.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% placement_prop(PropId) \u2014 a thing this world may paint. The palette, and the
-%   reason a stroke can be refused for naming something that does not exist:
-%   an oak is paintable because the world says an oak is a thing, not because
-%   an editor had a button for it.
-% placement_prop_variation(PropId, Variation) \u2014 a variation that prop
-%   declares. NO fact at all means the prop has exactly one form, which is the
-%   right answer for a signpost \u2014 an absence rather than a 'default' atom no
-%   world would author, for dialogue_goal_npc/2's reason.
-% placement_painted(InstanceId, PropId, PlaceId) \u2014 WHAT and WHERE. One fact
-%   per painted instance, keyed by an id the scene manifest carries as its
-%   entityId, which is what makes a hand-moved tree survive a regeneration.
-% placement_variation(InstanceId, Variation) \u2014 WHICH. The half of variation
-%   that is world truth rather than an asset binding: a quest may be about the
-%   split oak, and no rule can say "the split one" if the split-ness lives in
-%   a mesh name.
-% placement_stroke(InstanceId, StrokeId) \u2014 the stroke that laid it. Provenance,
-%   and the unit of erasure: a creator undoes a gesture, not four hundred
-%   individual trees.
-:- dynamic(placement_prop/1).
-:- dynamic(placement_prop_variation/2).
-:- dynamic(placement_painted/3).
-:- dynamic(placement_variation/2).
-:- dynamic(placement_stroke/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% placement_removed(InstanceId) \u2014 this painted instance is gone in THIS
-%   playthrough: felled, mined out, burned down. The one runtime fact the area
-%   has, and it is runtime for \xA73's reason \u2014 where a world STARTS its trees is
-%   the template's, and which of them are stumps on the fortieth day is the
-%   save's. Retracting the authored fact instead would edit the world template
-%   from inside a playthrough.
-:- dynamic(placement_removed/1).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% The entity vocabulary is PREDICATE_SCHEMA's item and character blocks plus
-% the KINP bridge (identity/identity-facts.ts); the place vocabulary is
-% geo/region-predicates.ts's and the settlement/lot blocks'.
-:- dynamic(item/1).
-:- dynamic(person/1).
-:- dynamic(entity_id/2).
-:- dynamic(place_position/3).
-:- dynamic(region/1).
-:- dynamic(lot/1).
-:- dynamic(settlement/1).
-
-% \u2500\u2500 Counting \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The pack's own fold, for dialogue_sum/2's reason: the shared engine has no
-% aggregate_all/3 (it lives in library(aggregate), and a pack may not depend on
-% a library) and a pack may not redefine a static builtin. See
-% docs/tau-wasm-parity.md D-1.
-placement_length([], 0).
-placement_length([_ | T], N) :-
-  placement_length(T, N0),
-  N is N0 + 1.
-
-% \u2500\u2500 What the world knows \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A subject a stroke may name. Four clauses, and they are four DIFFERENT
-% answers to "the world has heard of this": the paint palette itself, the item
-% catalogue, the people, and anything KINP gave an identifier to. A world
-% extends the set by asserting facts, never by editing this rule.
-placement_subject(S) :- placement_prop(S).
-placement_subject(S) :- item(S).
-placement_subject(S) :- person(S).
-placement_subject(S) :- entity_id(S, _).
-
-% A place a stroke may target. Same shape: a location atom that is on the map,
-% a region, a lot, a settlement. There is no clause for "anywhere", which is
-% the whole of why a stroke over a place nobody generated is refused.
-placement_place(P) :- place_position(P, _, _).
-placement_place(P) :- region(P).
-placement_place(P) :- lot(P).
-placement_place(P) :- settlement(P).
-
-% THE GATE. May a stroke put that there? Asked of the KB by
-% game-engine/logic/PlacementPainter.ts before a single fact is written, and
-% asked with both arguments BOUND \u2014 unbound, it would enumerate the cross
-% product of everything the world knows with everywhere it could go, which is
-% not a question anybody is asking.
-placement_paintable(S, P) :-
-  nonvar(S),
-  nonvar(P),
-  placement_subject(S),
-  placement_place(P).
-
-% \u2500\u2500 What is actually there \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Painted, and not removed since. The predicate every other reader should use:
-% placement_painted/3 alone is what the TEMPLATE says, and a felled tree is
-% still in the template.
-placement_present(I) :-
-  placement_painted(I, _, _),
-  \\+ placement_removed(I).
-
-% Which props stand in which places, live. The join a quest, a norm or an
-% ambient-life rule asks: is there an oak in the grove at all.
-placement_at(Prop, Place) :-
-  placement_painted(I, Prop, Place),
-  placement_present(I).
-
-% How many of them. Integer, over live instances only.
-placement_density(Prop, Place, N) :-
-  nonvar(Prop),
-  nonvar(Place),
-  findall(I, (placement_painted(I, Prop, Place), placement_present(I)), Is),
-  placement_length(Is, N).
-
-% The instances one gesture laid \u2014 the unit of erasure.
-placement_of_stroke(Stroke, I) :-
-  placement_stroke(I, Stroke).
-
-% \u2500\u2500 What is wrong with it \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% An instance carrying a variation its prop never declared. It cannot happen
-% through PlacementPainter \u2014 the gate refuses the whole delta first \u2014 so a
-% solution here means facts arrived some other way: a hand-edited world file,
-% an importer, a prop whose variation list was narrowed after the painting.
-% The corpus pins it as a NEGATIVE, which is what stops an engine from
-% answering yes to every variation it is shown.
-placement_misvaried(I) :-
-  placement_variation(I, V),
-  placement_painted(I, Prop, _),
-  \\+ placement_prop_variation(Prop, V).
-
-% An instance whose prop the world no longer declares, and which no other part
-% of the vocabulary knows either \u2014 content deleted out from under a stroke.
-placement_orphan(I) :-
-  placement_painted(I, Prop, _),
-  \\+ placement_subject(Prop).
-`;
-  var PLACEMENT_AREA = "placement";
-  var PLACEMENT_AUTHORED_PREDICATES = Object.freeze([
-    "placement_prop/1",
-    "placement_prop_variation/2",
-    "placement_painted/3",
-    "placement_variation/2",
-    "placement_stroke/2"
-  ]);
-  var PLACEMENT_RUNTIME_PREDICATES = Object.freeze([
-    "placement_removed/1"
-  ]);
-  var PLACEMENT_RULE_PREDICATES = Object.freeze([
-    "placement_length/2",
-    "placement_subject/1",
-    "placement_place/1",
-    "placement_paintable/2",
-    "placement_present/1",
-    "placement_at/2",
-    "placement_density/3",
-    "placement_of_stroke/2",
-    "placement_misvaried/1",
-    "placement_orphan/1"
-  ]);
-  var PLACEMENT_PACK = Object.freeze({
-    area: PLACEMENT_AREA,
-    prolog: PLACEMENT_PREDICATES_PROLOG,
-    runtimePredicates: PLACEMENT_RUNTIME_PREDICATES
-  });
-  var PLACEMENT_PREDICATE_PACKS = Object.freeze([
-    PLACEMENT_PACK
-  ]);
-
-  // @insimul/core/src/platformer/platformer-predicates.ts
-  var PLATFORMER_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Platformer \u2014 levels over the world's places, goals at homes and workplaces
-% packages/core/docs/genre-mechanics.md \xA74
-%
-% COMPOSITION PACK. Consult WITH prolog/mechanics/traversal-predicates.ts:
-% platformer_goal_reachable/2 calls reachable/3. at_location/2 is the
-% traversal pack's world-state fact; it is declared dynamic here so the pack
-% loads alone.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% platformer_level(L, Order) \u2014 a level, and where it comes in the course (1..).
-% platformer_level_start(L, Place) / platformer_level_goal(L, Place) \u2014 place
-%   atoms of the traversal graph.
-% platformer_level_goal_kind(L, home|work|place) and
-%   platformer_level_subject(L, Character) \u2014 whose home or workplace it is.
-% platformer_level_checkpoint(L, Place, N) \u2014 the N-th place to touch on the way.
-% platformer_level_par(L, Cost) \u2014 the cost a three-star run stays within.
-:- dynamic(platformer_level/2).
-:- dynamic(platformer_level_start/2).
-:- dynamic(platformer_level_goal/2).
-:- dynamic(platformer_level_goal_kind/2).
-:- dynamic(platformer_level_subject/2).
-:- dynamic(platformer_level_checkpoint/3).
-:- dynamic(platformer_level_par/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% platformer_running(Runner, L) \u2014 the level this runner is on.
-% platformer_checkpoint_reached(Runner, L, N) \u2014 checkpoint N touched this run.
-% platformer_run_cost(Runner, L, Cost) \u2014 what this run has cost so far.
-% platformer_cleared(Runner, L, Stars) \u2014 the best clear of L.
-:- dynamic(platformer_running/2).
-:- dynamic(platformer_checkpoint_reached/3).
-:- dynamic(platformer_run_cost/3).
-:- dynamic(platformer_cleared/3).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned by traversal) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(at_location/2).
-
-% \u2500\u2500 Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-platformer_max([X], X).
-platformer_max([X | T], M) :-
-  T \\== [],
-  platformer_max(T, M0),
-  ( X >= M0 -> M = X ; M = M0 ).
-
-% \u2500\u2500 Order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The first level is open to everybody; every other one opens when the level
-% before it has been cleared.
-platformer_unlocked(R, L) :-
-  nonvar(R),
-  platformer_level(L, 1).
-platformer_unlocked(R, L) :-
-  nonvar(R),
-  platformer_level(L, N),
-  N > 1,
-  P is N - 1,
-  platformer_level(Prev, P),
-  platformer_cleared(R, Prev, _).
-
-% \u2500\u2500 Reachability (traversal's question, asked of a level) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A test, once per level: reachable/3 finds every route, and how many there
-% are is not the question.
-platformer_goal_reachable(R, L) :-
-  nonvar(R),
-  platformer_level_start(L, S),
-  platformer_level_goal(L, G),
-  \\+ \\+ reachable(R, S, G).
-
-% \u2500\u2500 The run \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-platformer_checkpoint_missed(R, L, N) :-
-  platformer_level_checkpoint(L, _, N),
-  \\+ platformer_checkpoint_reached(R, L, N).
-
-% A level is complete when the runner is on it, stands at its goal, and has
-% touched every checkpoint.
-platformer_level_complete(R, L) :-
-  nonvar(R),
-  platformer_running(R, L),
-  platformer_level_goal(L, G),
-  at_location(R, G),
-  \\+ platformer_checkpoint_missed(R, L, _).
-
-% Where a runner who falls goes back to: the furthest checkpoint touched this
-% run, or the level's start.
-platformer_respawn(R, L, Place) :-
-  nonvar(R),
-  platformer_running(R, L),
-  findall(N, platformer_checkpoint_reached(R, L, N), Ns),
-  Ns \\== [],
-  !,
-  platformer_max(Ns, Max),
-  platformer_level_checkpoint(L, Place, Max).
-platformer_respawn(R, L, Place) :-
-  nonvar(R),
-  platformer_running(R, L),
-  platformer_level_start(L, Place).
-
-% Stars for a run of this cost: within par is three, within half as much
-% again is two, anything else that finishes is one. Integer arithmetic only.
-platformer_stars_for(L, Cost, 3) :-
-  platformer_level_par(L, Par),
-  Cost =< Par,
-  !.
-platformer_stars_for(L, Cost, 2) :-
-  platformer_level_par(L, Par),
-  2 * Cost =< 3 * Par,
-  !.
-platformer_stars_for(L, _, 1) :-
-  platformer_level(L, _).
-
-platformer_run_stars(R, L, Stars) :-
-  platformer_level_complete(R, L),
-  platformer_run_cost(R, L, Cost),
-  platformer_stars_for(L, Cost, Stars).
-
-% The course is finished when every level has been cleared.
-platformer_course_complete(R) :-
-  nonvar(R),
-  \\+ \\+ platformer_level(_, _),
-  \\+ (platformer_level(L, _), \\+ platformer_cleared(R, L, _)).
-`;
-  var PLATFORMER_AREA = "platformer";
-  var PLATFORMER_AUTHORED_PREDICATES = Object.freeze([
-    "platformer_level/2",
-    "platformer_level_start/2",
-    "platformer_level_goal/2",
-    "platformer_level_goal_kind/2",
-    "platformer_level_subject/2",
-    "platformer_level_checkpoint/3",
-    "platformer_level_par/2"
-  ]);
-  var PLATFORMER_RUNTIME_PREDICATES = Object.freeze([
-    "platformer_running/2",
-    "platformer_checkpoint_reached/3",
-    "platformer_run_cost/3",
-    "platformer_cleared/3"
-  ]);
-  var PLATFORMER_PACK = Object.freeze({
-    area: PLATFORMER_AREA,
-    prolog: PLATFORMER_PREDICATES_PROLOG,
-    runtimePredicates: PLATFORMER_RUNTIME_PREDICATES
-  });
-  var PLATFORMER_PREDICATE_PACKS = Object.freeze([PLATFORMER_PACK]);
-
-  // @insimul/core/src/puzzle/puzzle-predicates.ts
-  var PUZZLE_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Puzzle \u2014 riddles answered by the world, locks opened by what was found
-% packages/core/docs/genre-mechanics.md \xA73
-%
-% COMPOSITION PACK. Reads the world generator's facts (business_owner/2,
-% lives_at/2, married_to/2, parent_of/2, occupation/2, truth_about/2,
-% text_author/2, business_type/2) and the equipment vocabulary's has_item/3, and
-% defines clauses for none of them. They are declared dynamic so the pack loads
-% alone.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% puzzle_riddle(R, Relation, Subject) \u2014 a question about Subject, answered by
-%   the world's own facts through puzzle_relation_answer/3.
-% puzzle_riddle_prompt(R, Text) \u2014 what the player is asked. Display only.
-% puzzle_riddle_clue(R, TextId) \u2014 a text that must have been found before the
-%   riddle is put to anybody.
-% puzzle_lock(L, Target) \u2014 a lock on Target (a container or building atom).
-% puzzle_lock_needs(L, Need) \u2014 riddle(R), item(I), clue(T) or lock(L2).
-% puzzle_lock_holds(L, Item) \u2014 what opening L makes available to take.
-% puzzle_final(L) \u2014 the lock whose opening completes the puzzle.
-% puzzle_max_attempts(N) \u2014 wrong answers a riddle tolerates before it is spent.
-%   A world that authored none never spends a riddle.
-:- dynamic(puzzle_riddle/3).
-:- dynamic(puzzle_riddle_prompt/2).
-:- dynamic(puzzle_riddle_clue/2).
-:- dynamic(puzzle_lock/2).
-:- dynamic(puzzle_lock_needs/2).
-:- dynamic(puzzle_lock_holds/2).
-:- dynamic(puzzle_final/1).
-:- dynamic(puzzle_max_attempts/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% puzzle_clue_found(Actor, TextId) \u2014 the actor has found and read that text.
-% puzzle_solved(Actor, R) \u2014 the actor answered R correctly.
-% puzzle_attempts(Actor, R, N) \u2014 wrong answers so far. Absent means none.
-% puzzle_opened(Actor, L) \u2014 the actor opened L.
-:- dynamic(puzzle_clue_found/2).
-:- dynamic(puzzle_solved/2).
-:- dynamic(puzzle_attempts/3).
-:- dynamic(puzzle_opened/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(business_owner/2).
-:- dynamic(business_type/2).
-:- dynamic(lives_at/2).
-:- dynamic(married_to/2).
-:- dynamic(parent_of/2).
-:- dynamic(occupation/2).
-:- dynamic(truth_about/2).
-:- dynamic(text_author/2).
-:- dynamic(has_item/3).
-
-% \u2500\u2500 What the world says \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% One clause per relation, each a lookup in the world's own vocabulary. A
-% relation with several true answers (two residents of one house, two
-% parents) accepts any of them.
-puzzle_relation_answer(owner_of, B, X) :- business_owner(B, X).
-puzzle_relation_answer(trade_of, B, X) :- business_type(B, X).
-puzzle_relation_answer(resident_of, P, X) :- lives_at(X, P).
-puzzle_relation_answer(home_of, Who, X) :- lives_at(Who, X).
-puzzle_relation_answer(spouse_of, Who, X) :- married_to(Who, X).
-puzzle_relation_answer(parent_of, Who, X) :- parent_of(X, Who).
-puzzle_relation_answer(child_of, Who, X) :- parent_of(Who, X).
-puzzle_relation_answer(occupation_of, Who, X) :- occupation(Who, X).
-puzzle_relation_answer(subject_of, T, X) :- truth_about(T, X).
-puzzle_relation_answer(author_of, T, X) :- text_author(T, X).
-
-puzzle_answer(R, X) :-
-  puzzle_riddle(R, Rel, S),
-  puzzle_relation_answer(Rel, S, X).
-
-% A riddle the world can answer at all. \\+ \\+ keeps it a test: it binds
-% nothing and enumerates each riddle once.
-puzzle_answerable(R) :-
-  puzzle_riddle(R, _, _),
-  \\+ \\+ puzzle_answer(R, _).
-
-% Is this answer right? The answer must be GIVEN: an unbound one would unify
-% with the truth and every guess would be correct.
-puzzle_correct(R, Given) :-
-  nonvar(Given),
-  puzzle_riddle(R, _, _),
-  \\+ \\+ puzzle_answer(R, Given).
-
-% \u2500\u2500 Asking \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-puzzle_spent(A, R) :-
-  puzzle_max_attempts(M),
-  puzzle_attempts(A, R, N),
-  N >= M.
-
-% A riddle may be put to this actor: not yet solved, not spent, and every clue
-% it waits on found. The actor must be bound, as every actor-keyed gate in the
-% build requires.
-puzzle_riddle_open(A, R) :-
-  nonvar(A),
-  puzzle_riddle(R, _, _),
-  \\+ puzzle_solved(A, R),
-  \\+ puzzle_spent(A, R),
-  \\+ (puzzle_riddle_clue(R, T), \\+ puzzle_clue_found(A, T)).
-
-puzzle_can_answer(A, R) :-
-  puzzle_riddle_open(A, R),
-  puzzle_answerable(R).
-
-% \u2500\u2500 Opening \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-puzzle_need_met(A, riddle(R)) :- puzzle_solved(A, R).
-puzzle_need_met(A, item(I)) :- has_item(A, I, N), N > 0.
-puzzle_need_met(A, clue(T)) :- puzzle_clue_found(A, T).
-puzzle_need_met(A, lock(L)) :- puzzle_opened(A, L).
-
-% What still stands between this actor and this lock.
-puzzle_unmet(A, L, Need) :-
-  nonvar(A),
-  puzzle_lock_needs(L, Need),
-  \\+ puzzle_need_met(A, Need).
-
-% The same, with the need taken apart \u2014 riddle(r1) as riddle and r1 \u2014 for a
-% caller that compares atoms rather than terms.
-puzzle_unmet_need(A, L, Kind, Ref) :-
-  puzzle_unmet(A, L, Need),
-  Need =.. [Kind, Ref].
-
-puzzle_can_unlock(A, L) :-
-  nonvar(A),
-  puzzle_lock(L, _),
-  \\+ puzzle_opened(A, L),
-  \\+ puzzle_unmet(A, L, _).
-
-% What an opened lock now lets this actor take, once.
-puzzle_can_take(A, I) :-
-  nonvar(A),
-  puzzle_lock_holds(L, I),
-  puzzle_opened(A, L),
-  \\+ has_item(A, I, _).
-
-puzzle_complete(A) :-
-  nonvar(A),
-  puzzle_final(L),
-  puzzle_opened(A, L).
-`;
-  var PUZZLE_AREA = "puzzle";
-  var PUZZLE_AUTHORED_PREDICATES = Object.freeze([
-    "puzzle_riddle/3",
-    "puzzle_riddle_prompt/2",
-    "puzzle_riddle_clue/2",
-    "puzzle_lock/2",
-    "puzzle_lock_needs/2",
-    "puzzle_lock_holds/2",
-    "puzzle_final/1",
-    "puzzle_max_attempts/1"
-  ]);
-  var PUZZLE_RUNTIME_PREDICATES = Object.freeze([
-    "puzzle_clue_found/2",
-    "puzzle_solved/2",
-    "puzzle_attempts/3",
-    "puzzle_opened/2"
-  ]);
-  var PUZZLE_RELATIONS = Object.freeze([
-    "owner_of",
-    "trade_of",
-    "resident_of",
-    "home_of",
-    "spouse_of",
-    "parent_of",
-    "child_of",
-    "occupation_of",
-    "subject_of",
-    "author_of"
-  ]);
-  var PUZZLE_PACK = Object.freeze({
-    area: PUZZLE_AREA,
-    prolog: PUZZLE_PREDICATES_PROLOG,
-    runtimePredicates: PUZZLE_RUNTIME_PREDICATES
-  });
-  var PUZZLE_PREDICATE_PACKS = Object.freeze([PUZZLE_PACK]);
-
-  // @insimul/core/src/strategy/strategy-predicates.ts
-  var STRATEGY_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Strategy \u2014 holdings, resources and the settlements they add up to
-% packages/core/docs/genre-mechanics.md \xA75
-%
-% COMPOSITION PACK over the world generator's business, settlement and
-% residence blocks: reads them, defines clauses for none of them.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% strategy_resource(Res) \u2014 a resource the campaign counts.
-% strategy_trade_output(Trade, Res, Amount) \u2014 what one hand at a holding of
-%   that trade yields per turn. The holding itself counts as one hand.
-% strategy_claim_cost(Trade, Res, Amount) \u2014 what taking a holding of that trade
-%   costs. strategy_default_claim_cost(Res, Amount) prices a trade with none.
-% strategy_worker_upkeep(Res, Amount) \u2014 what one assigned worker eats per turn.
-% strategy_workers_per_holding(N) \u2014 hands one holding takes.
-% strategy_adjacent(S1, S2) \u2014 settlements a faction may expand between.
-% strategy_faction(F) \u2014 a faction in the campaign.
-:- dynamic(strategy_resource/1).
-:- dynamic(strategy_trade_output/3).
-:- dynamic(strategy_claim_cost/3).
-:- dynamic(strategy_default_claim_cost/2).
-:- dynamic(strategy_worker_upkeep/2).
-:- dynamic(strategy_workers_per_holding/1).
-:- dynamic(strategy_adjacent/2).
-:- dynamic(strategy_faction/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% strategy_holds(F, B) \u2014 faction F runs business B.
-% strategy_stock(F, Res, Amount) \u2014 F's stockpile. Absent means none.
-% strategy_worker(B, W) \u2014 W works at holding B.
-% strategy_turn(N) \u2014 the campaign's turn counter.
-:- dynamic(strategy_holds/2).
-:- dynamic(strategy_stock/3).
-:- dynamic(strategy_worker/2).
-:- dynamic(strategy_turn/1).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(business/1).
-:- dynamic(business_type/2).
-:- dynamic(business_of_settlement/2).
-:- dynamic(business_out_of_business/1).
-:- dynamic(settlement/1).
-:- dynamic(lives_at/2).
-:- dynamic(residence_of_settlement/2).
-
-% \u2500\u2500 Helpers (library-free, as every pack is) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-strategy_sum([], 0).
-strategy_sum([X | T], S) :- strategy_sum(T, S0), S is S0 + X.
-strategy_length([], 0).
-strategy_length([_ | T], N) :- strategy_length(T, N0), N is N0 + 1.
-
-% \u2500\u2500 Holdings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-strategy_trading(B) :-
-  business(B),
-  \\+ business_out_of_business(B).
-
-strategy_holding_in(F, B, S) :-
-  strategy_holds(F, B),
-  business_of_settlement(B, S).
-
-% What F holds of Res, zero when it holds none. F must be bound.
-strategy_stock_of(F, Res, Amount) :-
-  nonvar(F),
-  strategy_resource(Res),
-  ( strategy_stock(F, Res, A0) -> Amount = A0 ; Amount = 0 ).
-
-strategy_hands(B, Hands) :-
-  findall(W, strategy_worker(B, W), Ws),
-  strategy_length(Ws, N),
-  Hands is N + 1.
-
-% \u2500\u2500 A turn's books \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-strategy_output(B, Res, Amount) :-
-  strategy_trading(B),
-  business_type(B, T),
-  strategy_trade_output(T, Res, Per),
-  strategy_hands(B, Hands),
-  Amount is Per * Hands.
-
-strategy_income(F, Res, Total) :-
-  strategy_faction(F),
-  strategy_resource(Res),
-  findall(A, (strategy_holds(F, B), strategy_output(B, Res, A)), As),
-  strategy_sum(As, Total).
-
-strategy_upkeep(F, Res, Total) :-
-  strategy_faction(F),
-  strategy_resource(Res),
-  findall(W, (strategy_holds(F, B), strategy_worker(B, W)), Ws),
-  strategy_length(Ws, N),
-  ( strategy_worker_upkeep(Res, Per) -> true ; Per = 0 ),
-  Total is N * Per.
-
-strategy_net(F, Res, Net) :-
-  strategy_income(F, Res, In),
-  strategy_upkeep(F, Res, Out),
-  Net is In - Out.
-
-% A resource this faction is short of next turn: what it has plus what the
-% turn brings is below zero.
-strategy_shortfall(F, Res, Short) :-
-  strategy_net(F, Res, Net),
-  strategy_stock_of(F, Res, Have),
-  Short is 0 - (Have + Net),
-  Short > 0.
-
-% \u2500\u2500 Taking a holding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-strategy_claim_price(B, Res, Amount) :-
-  business_type(B, T),
-  strategy_claim_cost(T, _, _),
-  !,
-  strategy_claim_cost(T, Res, Amount).
-strategy_claim_price(B, Res, Amount) :-
-  business(B),
-  strategy_default_claim_cost(Res, Amount).
-
-strategy_cannot_afford(F, B) :-
-  strategy_claim_price(B, Res, Cost),
-  strategy_stock_of(F, Res, Have),
-  Have < Cost.
-
-% Where a faction may reach: a settlement it already holds in, one adjacent to
-% a settlement it controls, or anywhere at all while it holds nothing.
-strategy_frontier(F, S) :-
-  strategy_holding_in(F, _, S).
-strategy_frontier(F, S) :-
-  strategy_controls(F, S0),
-  ( strategy_adjacent(S0, S) ; strategy_adjacent(S, S0) ).
-strategy_frontier(F, S) :-
-  nonvar(F),
-  \\+ strategy_holds(F, _),
-  settlement(S).
-
-strategy_can_claim(F, B) :-
-  nonvar(F),
-  strategy_faction(F),
-  strategy_trading(B),
-  \\+ strategy_holds(F, B),
-  business_of_settlement(B, S),
-  \\+ \\+ strategy_frontier(F, S),
-  \\+ strategy_cannot_afford(F, B).
-
-% \u2500\u2500 Hands \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-strategy_resident_of(W, S) :-
-  lives_at(W, R),
-  residence_of_settlement(R, S).
-
-strategy_can_assign(F, W, B) :-
-  nonvar(F),
-  nonvar(W),
-  strategy_holds(F, B),
-  strategy_trading(B),
-  business_of_settlement(B, S),
-  strategy_resident_of(W, S),
-  \\+ strategy_worker(_, W),
-  findall(X, strategy_worker(B, X), Xs),
-  strategy_length(Xs, N),
-  strategy_workers_per_holding(Max),
-  N < Max.
-
-% \u2500\u2500 Control \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-strategy_trading_in(S, N) :-
-  settlement(S),
-  findall(B, (business_of_settlement(B, S), strategy_trading(B)), Bs),
-  strategy_length(Bs, N).
-
-strategy_held_in(F, S, N) :-
-  findall(B, (strategy_holding_in(F, B, S), strategy_trading(B)), Bs),
-  strategy_length(Bs, N).
-
-% A strict majority of the settlement's trading businesses.
-strategy_controls(F, S) :-
-  strategy_faction(F),
-  strategy_trading_in(S, Total),
-  Total > 0,
-  strategy_held_in(F, S, Held),
-  2 * Held > Total.
-
-strategy_victory(F) :-
-  nonvar(F),
-  strategy_faction(F),
-  \\+ (strategy_trading_in(S, Total), Total > 0, \\+ strategy_controls(F, S)),
-  \\+ \\+ strategy_controls(F, _).
-`;
-  var STRATEGY_AREA = "strategy";
-  var STRATEGY_AUTHORED_PREDICATES = Object.freeze([
-    "strategy_resource/1",
-    "strategy_trade_output/3",
-    "strategy_claim_cost/3",
-    "strategy_default_claim_cost/2",
-    "strategy_worker_upkeep/2",
-    "strategy_workers_per_holding/1",
-    "strategy_adjacent/2",
-    "strategy_faction/1"
-  ]);
-  var STRATEGY_RUNTIME_PREDICATES = Object.freeze([
-    "strategy_holds/2",
-    "strategy_stock/3",
-    "strategy_worker/2",
-    "strategy_turn/1"
-  ]);
-  var STRATEGY_PACK = Object.freeze({
-    area: STRATEGY_AREA,
-    prolog: STRATEGY_PREDICATES_PROLOG,
-    runtimePredicates: STRATEGY_RUNTIME_PREDICATES
-  });
-  var STRATEGY_PREDICATE_PACKS = Object.freeze([STRATEGY_PACK]);
-
-  // @insimul/core/src/production/production-predicates.ts
-  var CRAFTING_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Crafting \u2014 what this world knows how to make, out of what, where, with what
-% packages/core/docs/native-production.md \xA73.1
-%
-% COMPOSITION PACK. Consult AFTER prolog/mechanics/equipment-predicates.ts and
-% prolog/mechanics/skill-predicates.ts: it reads has_item/3, item_type/2 and
-% has_skill/3 and defines clauses for none of them. It declares them dynamic so
-% it loads alone, exactly as the business pack declares the trade layer's.
-%
-% It mints NO runtime predicate. What crafting does is move items, and the
-% vocabulary already had one name for that.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% recipe(R) \u2014 something this world knows how to make.
-% recipe_station(R, Type) \u2014 the at_location_type/2 atom it must be made at. A
-%   recipe with none may be made anywhere, which is the right answer for
-%   lashing two sticks together.
-% recipe_tool(R, Type) \u2014 an item_type/2 atom, never an item id, so any hammer
-%   serves. There is no tool predicate of this module's own: the taxonomy is
-%   the equipment module's and is read rather than restated.
-% recipe_input(R, ItemId, Qty) \u2014 consumed. ItemId is an authored item atom.
-% recipe_output(R, ItemId, Qty) \u2014 produced. Also an authored item atom, which
-%   is what makes a crafted sword the same thing as a bought one.
-% recipe_skill(R, SkillId, MinLevel) \u2014 what making it asks of an actor.
-% recipe_time(R, Ticks) \u2014 whole ticks.
-:- dynamic(recipe/1).
-:- dynamic(recipe_station/2).
-:- dynamic(recipe_tool/2).
-:- dynamic(recipe_input/3).
-:- dynamic(recipe_output/3).
-:- dynamic(recipe_skill/3).
-:- dynamic(recipe_time/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(has_item/3).
-:- dynamic(item_type/2).
-:- dynamic(has_skill/3).
-:- dynamic(at_location/2).
-:- dynamic(at_location_type/2).
-
-% \u2500\u2500 What a recipe is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-recipe_yields(R, ItemId) :-
-  recipe_output(R, ItemId, _).
-
-% Every input present in sufficient quantity. Stated as "nothing it asks for
-% is unmet" rather than as a fold, because a fold would need the pack's own
-% sum and because "which one am I short of" is the question a player asks.
-has_inputs(A, R) :-
-  nonvar(A),
-  recipe(R),
-  \\+ (recipe_input(R, ItemId, Qty), \\+ (has_item(A, ItemId, Held), Held >= Qty)).
-
-% The one they are short of. More than one is more than one solution.
-missing_input(A, R, ItemId) :-
-  nonvar(A),
-  recipe_input(R, ItemId, Qty),
-  \\+ (has_item(A, ItemId, Held), Held >= Qty).
-
-% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% May this actor make that? The actor must be BOUND, exactly as
-% can_found_business/2 and candidate_action/3 require: an unbound actor would
-% enumerate whoever the KB happened to hold.
-%
-% It asks about place, tool, skill and inputs, and about nothing else. Whether
-% making it is ALLOWED \u2014 a guild recipe, a proscribed poison \u2014 is one more
-% clause of forbids/4, so permissible/3 refuses it with no line added here.
-can_craft(A, R) :-
-  nonvar(A),
-  recipe(R),
-  \\+ (recipe_station(R, Type), \\+ at_location_type(A, Type)),
-  \\+ (recipe_tool(R, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
-  \\+ (recipe_skill(R, S, Min), \\+ (has_skill(A, S, L), L >= Min)),
-  has_inputs(A, R).
-
-% \u2500\u2500 The choice (PL.core-craft-chooser, U110(4) Q2) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% With NO recipe stated, the one a crafting action makes: the first, in the
-% standard order of atoms (core's id order), that this actor may make here and
-% now. No solution is "nothing to make" \u2014 there is no fallback to a recipe the
-% gate would refuse. A stated recipe is asked of can_craft/2 itself. Like
-% can_craft/2 this is the arithmetic half only: whether the world FORBIDS a
-% recipe is forbids/4's, and a host composes the two by taking the first
-% solution of can_craft(A, R), \\+ forbidden_by(A, Act, R, _) \u2014 which is what
-% ProductionDirector.craft does, candidate by candidate.
-craft_choice(A, R) :-
-  nonvar(A),
-  can_craft(A, R),
-  \\+ (can_craft(A, Other), Other @< R).
-`;
-  var FARMING_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Farming \u2014 a seed in a plot, a wait, a harvest
-% packages/core/docs/native-production.md \xA73.2
-%
-% COMPOSITION PACK. Consult AFTER the mechanic packs: it reads has_item/3,
-% item_type/2, has_skill/3, at_location/2 and day_number/1 and defines clauses
-% for none of them.
-%
-% There is NO ROLL here, and its absence is the finding. v1's
-% FarmingSystem.rollCropType() picked the crop AT HARVEST out of a hardcoded
-% table weighted by rarity, so a plot sown with wheat came up tomatoes.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% crop(C) \u2014 a kind this world grows.
-% crop_seed(C, ItemId) \u2014 the item atom planting consumes, one per planting.
-% crop_yield(C, ItemId, Qty) \u2014 what a ripe plot gives up. More than one row is
-%   more than one thing off the same field.
-% crop_growth(C, Days) \u2014 whole days from sowing.
-% crop_water_bonus(C, Days) \u2014 what one watering takes off the wait.
-% crop_skill(C, SkillId, MinLevel), crop_tool(C, Type) \u2014 the same two gates
-%   every one of these four mechanics has.
-% plot(P) \u2014 a field the world placed. Also the at_location/2 atom a farmer has
-%   to be standing on, which is why a plot is a place and not a record.
-% plot_of_settlement(P, S) \u2014 whose fields these are.
-:- dynamic(crop/1).
-:- dynamic(crop_seed/2).
-:- dynamic(crop_yield/3).
-:- dynamic(crop_growth/2).
-:- dynamic(crop_water_bonus/2).
-:- dynamic(crop_skill/3).
-:- dynamic(crop_tool/2).
-:- dynamic(plot/1).
-:- dynamic(plot_of_settlement/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% plot_crop(P, C) \u2014 what is in the ground. Absent = the plot is empty, which
-%   is why there is no plot_empty/2 flag: absence IS the empty plot.
-% plot_planted(P, Day) \u2014 the absolute day it went in.
-% plot_watered(P, N) \u2014 how many times it has been tended. Absent = none, for
-%   business_arrears/2's reason: a zero written as a fact is a zero every rule
-%   has to remember to read.
-:- dynamic(plot_crop/2).
-:- dynamic(plot_planted/2).
-:- dynamic(plot_watered/2).
-
-% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(has_item/3).
-:- dynamic(item_type/2).
-:- dynamic(has_skill/3).
-:- dynamic(at_location/2).
-:- dynamic(day_number/1).
-
-% \u2500\u2500 The state of a field \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-plot_empty(P) :-
-  plot(P),
-  \\+ plot_crop(P, _).
-
-plot_tended(P, N) :-
-  nonvar(P),
-  plot_watered(P, N),
-  !.
-plot_tended(P, 0) :-
-  nonvar(P),
-  plot(P).
-
-% How many days THIS planting needs: the crop's growth less one bonus per
-% watering, floored at a day. The floor is the mechanic rather than a guard \u2014
-% a crop that is ready the instant it is sown is not a crop, and without it a
-% generous crop_water_bonus/2 would let a farmer plant and reap one morning.
-plot_wait(P, Days) :-
-  nonvar(P),
-  plot_crop(P, C),
-  crop_growth(C, Growth),
-  plot_tended(P, N),
-  crop_water_bonus(C, Bonus),
-  Raw is Growth - N * Bonus,
-  Raw >= 1,
-  !,
-  Days = Raw.
-plot_wait(P, 1) :-
-  nonvar(P),
-  plot_crop(P, _).
-
-% How long it has been in the ground, against the world's own clock.
-plot_age(P, Age) :-
-  plot_planted(P, Sown),
-  day_number(Today),
-  Age is Today - Sown.
-
-% Binding the plot FIRST is deliberate: plot_wait/2 cuts, so a caller that let
-% it enumerate would get one plot's answer for every plot in the world.
-plot_ready(P) :-
-  plot_crop(P, _),
-  plot_wait(P, Days),
-  plot_age(P, Age),
-  Age >= Days.
-
-plot_yields(P, ItemId, Qty) :-
-  plot_crop(P, C),
-  crop_yield(C, ItemId, Qty).
-
-% \u2500\u2500 The gates \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-can_plant(A, P, C) :-
-  nonvar(A),
-  plot(P),
-  crop(C),
-  \\+ plot_crop(P, _),
-  at_location(A, P),
-  crop_seed(C, Seed),
-  has_item(A, Seed, Held),
-  Held >= 1,
-  \\+ (crop_tool(C, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
-  \\+ (crop_skill(C, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
-
-can_harvest(A, P) :-
-  nonvar(A),
-  plot_crop(P, C),
-  at_location(A, P),
-  plot_ready(P),
-  \\+ (crop_tool(C, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
-  \\+ (crop_skill(C, S, Min), \\+ (has_skill(A, S, L), L >= Min)).
-
-% \u2500\u2500 The choice (PL.core-craft-chooser, U110(4) Q2) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% With NO crop stated, the one a planting sows in plot P: the first, in the
-% standard order of atoms (core's id order), that this actor may plant there
-% now. Both the actor and the plot must be BOUND. No solution is "nothing to
-% sow" \u2014 there is no fallback to a crop whose seed nobody holds. A stated crop
-% is asked of can_plant/3 itself.
-plant_choice(A, P, C) :-
-  nonvar(A),
-  nonvar(P),
-  can_plant(A, P, C),
-  \\+ (can_plant(A, P, Other), Other @< C).
-`;
-  var FISHING_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Fishing \u2014 a cast at a pool that runs down
-% packages/core/docs/native-production.md \xA73.3
-%
-% COMPOSITION PACK. Consult AFTER the mechanic packs.
-%
-% What this pack answers is what the water HOLDS. What came up on THIS cast is
-% a seeded draw, it is not expressible as a rule, and core owns it \u2014
-% divergence P-1 of docs/native-production.md \xA76.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% fishery(Kind) \u2014 a kind of water: river, lake, coast.
-% fishery_catch(Kind, ItemId, Weight) \u2014 what it holds, in WHOLE relative
-%   weights rather than probabilities. There is no percentage anywhere in
-%   these four packs, for the business pack's reason: a float that differs in
-%   its last bits gives one engine a trout and another a boot.
-% fishery_tool(Kind, Type), fishery_skill(Kind, SkillId, MinLevel) \u2014 the two
-%   gates, in the item and skill vocabularies rather than in one of ours.
-% fishery_stock(Kind, Casts) \u2014 how many casts a FRESH spot of it holds. v1 had
-%   no such number, so a river was a vending machine.
-% fishing_spot(S, Kind) \u2014 a pool the world placed. Also the at_location/2 atom.
-% spot_of_settlement(S, Settlement).
-:- dynamic(fishery/1).
-:- dynamic(fishery_catch/3).
-:- dynamic(fishery_tool/2).
-:- dynamic(fishery_skill/3).
-:- dynamic(fishery_stock/2).
-:- dynamic(fishing_spot/2).
-:- dynamic(spot_of_settlement/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% spot_stock(S, Casts) \u2014 what is LEFT. Absent = untouched, so a template
-%   describes where the water is and a save file describes how hard it has
-%   been fished.
-:- dynamic(spot_stock/2).
-
-% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(has_item/3).
-:- dynamic(item_type/2).
-:- dynamic(has_skill/3).
-:- dynamic(at_location/2).
-
-% \u2500\u2500 What a pool has left \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-spot_left(S, N) :-
-  nonvar(S),
-  spot_stock(S, N),
-  !.
-spot_left(S, N) :-
-  nonvar(S),
-  fishing_spot(S, Kind),
-  fishery_stock(Kind, N).
-
-spot_fished_out(S) :-
-  fishing_spot(S, _),
-  spot_left(S, 0).
-
-% What this water holds at all. A weight-0 row is authored and never drawn,
-% which is how a world says "there are no salmon in this river any more"
-% without deleting the row a quest still reads.
-spot_holds(S, ItemId) :-
-  fishing_spot(S, Kind),
-  fishery_catch(Kind, ItemId, Weight),
-  Weight > 0.
-
-% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-can_fish(A, S) :-
-  nonvar(A),
-  fishing_spot(S, Kind),
-  at_location(A, S),
-  spot_left(S, Left),
-  Left > 0,
-  \\+ (fishery_tool(Kind, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
-  \\+ (fishery_skill(Kind, Sk, Min), \\+ (has_skill(A, Sk, L), L >= Min)).
-`;
-  var MINING_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Mining \u2014 a swing at a vein that runs out
-% packages/core/docs/native-production.md \xA73.4
-%
-% COMPOSITION PACK. Consult AFTER the mechanic packs.
-%
-% Structurally the twin of the fishing pack, and deliberately so: a pool and a
-% seam differ in what they are called, what tool they take and what they hold,
-% and in nothing else. What is NOT shared is the vocabulary, because "is this
-% seam dug out" is a different question from "is this river fished out" and a
-% rule that had to ask both through one name would be asking neither.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% seam(Kind) \u2014 a kind of seam: iron, copper, salt.
-% seam_ore(Kind, ItemId, Weight) \u2014 what it holds, in whole relative weights.
-%   The v1 action block asserted has_item(Actor, ore, 1) for every swing at
-%   every rock in the world (prolog/action-effects.ts); this is the row that
-%   replaces it.
-% seam_tool(Kind, Type), seam_skill(Kind, SkillId, MinLevel) \u2014 the two gates.
-% seam_deposit(Kind, Swings) \u2014 how much a FRESH vein of it holds.
-% vein(V, Kind) \u2014 a digging the world placed. Also the at_location/2 atom.
-% vein_of_settlement(V, Settlement) \u2014 the fact a settlement whose reason to
-%   exist has run out is legible from.
-:- dynamic(seam/1).
-:- dynamic(seam_ore/3).
-:- dynamic(seam_tool/2).
-:- dynamic(seam_skill/3).
-:- dynamic(seam_deposit/2).
-:- dynamic(vein/2).
-:- dynamic(vein_of_settlement/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% vein_remaining(V, Swings) \u2014 what is LEFT.
-:- dynamic(vein_remaining/2).
-
-% \u2500\u2500 Adopted \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-:- dynamic(has_item/3).
-:- dynamic(item_type/2).
-:- dynamic(has_skill/3).
-:- dynamic(at_location/2).
-
-% \u2500\u2500 What a vein has left \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-vein_left(V, N) :-
-  nonvar(V),
-  vein_remaining(V, N),
-  !.
-vein_left(V, N) :-
-  nonvar(V),
-  vein(V, Kind),
-  seam_deposit(Kind, N).
-
-vein_exhausted(V) :-
-  vein(V, _),
-  vein_left(V, 0).
-
-vein_holds(V, ItemId) :-
-  vein(V, Kind),
-  seam_ore(Kind, ItemId, Weight),
-  Weight > 0.
-
-% \u2500\u2500 The gate \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-can_mine(A, V) :-
-  nonvar(A),
-  vein(V, Kind),
-  at_location(A, V),
-  vein_left(V, Left),
-  Left > 0,
-  \\+ (seam_tool(Kind, Tool), \\+ (has_item(A, I, Q), Q > 0, item_type(I, Tool))),
-  \\+ (seam_skill(Kind, Sk, Min), \\+ (has_skill(A, Sk, L), L >= Min)).
-`;
-  var CRAFTING_AREA = "crafting";
-  var FARMING_AREA = "farming";
-  var FISHING_AREA = "fishing";
-  var MINING_AREA = "mining";
-  var PRODUCTION_AUTHORED_PREDICATES = Object.freeze([
-    "recipe/1",
-    "recipe_station/2",
-    "recipe_tool/2",
-    "recipe_input/3",
-    "recipe_output/3",
-    "recipe_skill/3",
-    "recipe_time/2",
-    "crop/1",
-    "crop_seed/2",
-    "crop_yield/3",
-    "crop_growth/2",
-    "crop_water_bonus/2",
-    "crop_skill/3",
-    "crop_tool/2",
-    "plot/1",
-    "plot_of_settlement/2",
-    "fishery/1",
-    "fishery_catch/3",
-    "fishery_tool/2",
-    "fishery_skill/3",
-    "fishery_stock/2",
-    "fishing_spot/2",
-    "spot_of_settlement/2",
-    "seam/1",
-    "seam_ore/3",
-    "seam_tool/2",
-    "seam_skill/3",
-    "seam_deposit/2",
-    "vein/2",
-    "vein_of_settlement/2"
-  ]);
-  var CRAFTING_RUNTIME_PREDICATES = Object.freeze([]);
-  var FARMING_RUNTIME_PREDICATES = Object.freeze([
-    "plot_crop/2",
-    "plot_planted/2",
-    "plot_watered/2"
-  ]);
-  var FISHING_RUNTIME_PREDICATES = Object.freeze(["spot_stock/2"]);
-  var MINING_RUNTIME_PREDICATES = Object.freeze(["vein_remaining/2"]);
-  var CRAFTING_PACK = Object.freeze({
-    area: CRAFTING_AREA,
-    prolog: CRAFTING_PREDICATES_PROLOG,
-    runtimePredicates: CRAFTING_RUNTIME_PREDICATES
-  });
-  var FARMING_PACK = Object.freeze({
-    area: FARMING_AREA,
-    prolog: FARMING_PREDICATES_PROLOG,
-    runtimePredicates: FARMING_RUNTIME_PREDICATES
-  });
-  var FISHING_PACK = Object.freeze({
-    area: FISHING_AREA,
-    prolog: FISHING_PREDICATES_PROLOG,
-    runtimePredicates: FISHING_RUNTIME_PREDICATES
-  });
-  var MINING_PACK = Object.freeze({
-    area: MINING_AREA,
-    prolog: MINING_PREDICATES_PROLOG,
-    runtimePredicates: MINING_RUNTIME_PREDICATES
-  });
-  var PRODUCTION_PREDICATE_PACKS = Object.freeze([
-    CRAFTING_PACK,
-    FARMING_PACK,
-    FISHING_PACK,
-    MINING_PACK
-  ]);
-  var PRODUCTION_PACK_TEXT = Object.freeze({
-    crafting: CRAFTING_PREDICATES_PROLOG,
-    farming: FARMING_PREDICATES_PROLOG,
-    fishing: FISHING_PREDICATES_PROLOG,
-    mining: MINING_PREDICATES_PROLOG
-  });
-
-  // @insimul/core/src/narrative/script-predicates.ts
-  var SCRIPT_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Imported scripts \u2014 the nodes, lines and choices an authoring format was
-% compiled into, and where a playthrough stands inside them
-% packages/core/docs/ink-mapping.md \xA73
-%
-% STANDALONE PACK. It defines clauses for nothing anybody else declares and
-% calls no rule of another pack, so it loads into an empty engine and FAILS
-% rather than raising. What it does NOT own is the point: whether a
-% conversation satisfied a quest step is dialogue_goal_pending/2's answer over
-% the dialogue module's own facts, and a script reaches it through an authored
-% dialogue_cue/3 naming a node.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% script_source(ScriptId, Format) \u2014 an imported script and the front end that
-%   produced it (ink | yarn). The atom everything below is keyed by, and the
-%   provenance a re-import needs: a world may carry scripts from both formats
-%   at once, because the mapping target is one and the front ends are two.
-% script_node(ScriptId, NodeId) \u2014 a place the flow can stand. An ink knot, an
-%   ink stitch, a gather, or a Yarn node \u2014 the front end decides what deserves
-%   one, the KB knows only that it is a node.
-% script_entry(ScriptId, NodeId) \u2014 where the flow starts.
-% script_line(ScriptId, NodeId, Seq, Text) \u2014 one line of content, Seq
-%   ordering it within the node. Text is the authored string and stays a
-%   string: it is the one thing in a script that is genuinely for a human to
-%   read, and a rule has no business branching on it.
-% script_line_speaker(ScriptId, NodeId, Seq, SpeakerId) \u2014 who says it. NO
-%   fact at all means the line is narration, which is an absence rather than a
-%   'narrator' atom nobody authored (dialogue_goal_npc/2's reason).
-% script_line_condition(ScriptId, NodeId, Seq, Cond) \u2014 a condition gating the
-%   line. Several facts for one line are a CONJUNCTION; none means always.
-% script_choice(ScriptId, NodeId, ChoiceId, Label, TargetNodeId) \u2014 a branch:
-%   what the player is offered, and where taking it lands them.
-% script_choice_line(ScriptId, NodeId, ChoiceId, Text) \u2014 what is printed
-%   AFTER it is taken. ink's [bracket] syntax separates the two, and losing
-%   the distinction would silently rewrite half the lines in a real script.
-% script_choice_condition(ScriptId, NodeId, ChoiceId, Cond) \u2014 as
-%   script_line_condition/4, conjunctive in the same way.
-% script_choice_sticky(ScriptId, NodeId, ChoiceId) \u2014 the choice may be taken
-%   again (ink's '+'). NO fact means once-only (ink's '*'), which is the
-%   commoner case and therefore the absence.
-% script_divert(ScriptId, NodeId, TargetNodeId) \u2014 where the flow goes when
-%   the node's content runs out and it offers no choice.
-% script_end(ScriptId, NodeId) \u2014 a terminal node. The flow stops here.
-% script_var(ScriptId, VarId, Initial) \u2014 a declared variable and the value the
-%   AUTHOR gave it. The initial only: what it is worth in a playthrough is
-%   script_var_value/4, one directory over in the save file.
-% script_effect(ScriptId, NodeId, VarId, Op, Value) \u2014 what standing on a node
-%   does to a variable. Op is set | add | sub, and Value is an INTEGER: no
-%   float, no string, no expression, for docs/mechanic-predicates.md \xA711's
-%   reason \u2014 an expression evaluated by an importer is an expression three
-%   native engines cannot reproduce.
-% script_tag(ScriptId, NodeId, Tag) \u2014 an authored tag on the node. ink tags
-%   are how a writer says something to the game, so they are carried whole
-%   rather than interpreted here.
-:- dynamic(script_source/2).
-:- dynamic(script_node/2).
-:- dynamic(script_entry/2).
-:- dynamic(script_line/4).
-:- dynamic(script_line_speaker/4).
-:- dynamic(script_line_condition/4).
-:- dynamic(script_choice/5).
-:- dynamic(script_choice_line/4).
-:- dynamic(script_choice_condition/4).
-:- dynamic(script_choice_sticky/3).
-:- dynamic(script_divert/3).
-:- dynamic(script_end/2).
-:- dynamic(script_var/3).
-:- dynamic(script_effect/5).
-:- dynamic(script_tag/3).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% script_at(Actor, ScriptId, NodeId) \u2014 where this actor stands. THE fact that
-%   makes the KB the story's memory instead of an importer object's.
-% script_visits(Actor, ScriptId, NodeId, Count) \u2014 how often they have been
-%   here. ink conditions read visit counts, so a world that dropped them would
-%   silently re-offer content the writer wrote once.
-% script_var_value(Actor, ScriptId, VarId, Value) \u2014 THE variable store. It is
-%   in the KB, it is in the save, and it is per-actor because two players of
-%   one world are two playthroughs of its script.
-% script_taken(Actor, ScriptId, NodeId, ChoiceId) \u2014 a choice already used,
-%   which is what makes a once-only choice once-only.
-:- dynamic(script_at/3).
-:- dynamic(script_visits/4).
-:- dynamic(script_var_value/4).
-:- dynamic(script_taken/4).
-
-% \u2500\u2500 What a variable is worth \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The playthrough's value if there is one, the author's otherwise. The second
-% clause's negation is what stops a variable never written from being answered
-% twice, and it is why nothing has to seed the store at import time.
-script_value(A, S, Var, V) :-
-  script_var_value(A, S, Var, V).
-script_value(A, S, Var, V) :-
-  script_var(S, Var, V),
-  \\+ script_var_value(A, S, Var, _).
-
-% \u2500\u2500 What has been seen \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% How often, INCLUDING never: a node with no script_visits/4 fact has been
-% visited zero times, and a rule that simply failed there could not answer
-% "not yet" \u2014 which is the condition ink writers reach for most.
-script_visit_count(A, S, Node, C) :-
-  script_visits(A, S, Node, C).
-script_visit_count(A, S, Node, 0) :-
-  script_node(S, Node),
-  \\+ script_visits(A, S, Node, _).
-
-script_visited(A, S, Node) :-
-  script_visit_count(A, S, Node, C),
-  C > 0.
-
-% \u2500\u2500 Conditions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The four condition shapes the mapping admits, and no others: a comparison
-% against a variable, a comparison against a visit count, and the two visit
-% tests that are its common cases spelled readably. An importer that meets an
-% expression it cannot reduce to one of these REPORTS it (INK_CONSTRUCTS marks
-% it unsupported) rather than emitting a term no rule can evaluate.
-script_holds(A, S, var_cmp(Var, Op, N)) :-
-  script_value(A, S, Var, V),
-  script_compare(Op, V, N).
-script_holds(A, S, visited(Node)) :-
-  script_visited(A, S, Node).
-script_holds(A, S, not_visited(Node)) :-
-  script_node(S, Node),
-  \\+ script_visited(A, S, Node).
-script_holds(A, S, visit_cmp(Node, Op, N)) :-
-  script_visit_count(A, S, Node, C),
-  script_compare(Op, C, N).
-
-% Each clause type-checks its arguments first. Arithmetic comparison on an
-% unbound variable RAISES rather than fails, and a pack that raises on an empty
-% KB is a pack that takes the whole KB down when a world consults it before its
-% content \u2014 the property mechanic-packs.test.ts holds every pack in the build
-% to.
-script_compare(eq, V, N) :- number(V), number(N), V =:= N.
-script_compare(ne, V, N) :- number(V), number(N), V =\\= N.
-script_compare(lt, V, N) :- number(V), number(N), V < N.
-script_compare(le, V, N) :- number(V), number(N), V =< N.
-script_compare(gt, V, N) :- number(V), number(N), V > N.
-script_compare(ge, V, N) :- number(V), number(N), V >= N.
-
-% \u2500\u2500 What is on screen \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A line whose every condition holds. The double negation is a FORALL, which
-% is what makes several conditions on one line a conjunction with no list, no
-% aggregate and no library (docs/tau-wasm-parity.md D-1).
-script_line_live(A, S, Node, Seq, Text) :-
-  script_line(S, Node, Seq, Text),
-  \\+ ( script_line_condition(S, Node, Seq, C), \\+ script_holds(A, S, C) ).
-
-% A choice already used up: taken, and not sticky. ink's '*' and '+' in one
-% clause.
-script_choice_spent(A, S, Node, Choice) :-
-  script_taken(A, S, Node, Choice),
-  \\+ script_choice_sticky(S, Node, Choice).
-
-script_choice_live(A, S, Node, Choice, Label) :-
-  script_choice(S, Node, Choice, Label, _),
-  \\+ ( script_choice_condition(S, Node, Choice, C), \\+ script_holds(A, S, C) ),
-  \\+ script_choice_spent(A, S, Node, Choice).
-
-% \u2500\u2500 Where this actor actually is \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Actor BOUND, for dialogue_goal_score/3's reason: unbound would enumerate
-% whoever the KB happened to hold and offer one player another's choices.
-script_available(A, S, Choice, Label) :-
-  nonvar(A),
-  script_at(A, S, Node),
-  script_choice_live(A, S, Node, Choice, Label).
-
-script_next(A, S, Choice, Target) :-
-  nonvar(A),
-  script_at(A, S, Node),
-  script_choice(S, Node, Choice, _, Target).
-
-% The flow has nowhere left to go by design.
-script_finished(A, S) :-
-  script_at(A, S, Node),
-  script_end(S, Node).
-
-% ...and the failure that looks like it: a node that is not terminal, diverts
-% nowhere, and offers this actor nothing. A writer's dead end, and an ordinary
-% query rather than a crash \u2014 which is the only way a host can report one.
-script_stuck(A, S) :-
-  nonvar(A),
-  script_at(A, S, Node),
-  \\+ script_end(S, Node),
-  \\+ script_divert(S, Node, _),
-  \\+ script_choice_live(A, S, Node, _, _).
-
-% \u2500\u2500 Authoring debris \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-script_reaches(S, Node) :- script_choice(S, _, _, _, Node).
-script_reaches(S, Node) :- script_divert(S, _, Node).
-
-% A node nothing reaches and nothing starts at. Content the writer can no
-% longer see, and the check an importer cannot make for itself \u2014 a knot may be
-% reached from another script's divert only once both are in the KB.
-script_orphan(S, Node) :-
-  script_node(S, Node),
-  \\+ script_entry(S, Node),
-  \\+ script_reaches(S, Node).
-
-% A choice pointing at a node this script does not have. The importer refuses
-% one (scriptIssues), and this is the same question asked of a KB that several
-% imports have landed in.
-script_dangling(S, Node, Choice) :-
-  script_choice(S, Node, Choice, _, Target),
-  \\+ script_node(S, Target).
-`;
-  var SCRIPT_AREA = "script";
-  var SCRIPT_AUTHORED_PREDICATES = Object.freeze([
-    "script_source/2",
-    "script_node/2",
-    "script_entry/2",
-    "script_line/4",
-    "script_line_speaker/4",
-    "script_line_condition/4",
-    "script_choice/5",
-    "script_choice_line/4",
-    "script_choice_condition/4",
-    "script_choice_sticky/3",
-    "script_divert/3",
-    "script_end/2",
-    "script_var/3",
-    "script_effect/5",
-    "script_tag/3"
-  ]);
-  var SCRIPT_RUNTIME_PREDICATES = Object.freeze([
-    "script_at/3",
-    "script_visits/4",
-    "script_var_value/4",
-    "script_taken/4"
-  ]);
-  var SCRIPT_RULE_PREDICATES = Object.freeze([
-    "script_value/4",
-    "script_visit_count/4",
-    "script_visited/3",
-    "script_holds/3",
-    "script_compare/3",
-    "script_line_live/5",
-    "script_choice_spent/4",
-    "script_choice_live/5",
-    "script_available/4",
-    "script_next/4",
-    "script_finished/2",
-    "script_stuck/2",
-    "script_reaches/2",
-    "script_orphan/2",
-    "script_dangling/3"
-  ]);
-  var SCRIPT_PACK = Object.freeze({
-    area: SCRIPT_AREA,
-    prolog: SCRIPT_PREDICATES_PROLOG,
-    runtimePredicates: SCRIPT_RUNTIME_PREDICATES
-  });
-  var SCRIPT_PREDICATE_PACKS = Object.freeze([
-    SCRIPT_PACK
-  ]);
-
-  // @insimul/core/src/routines/routine-predicates.ts
-  var ROUTINE_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% NPC routines \u2014 a standing goal, and the clock that decides when it is held
-% packages/core/docs/npc-routines.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER ai/planning-predicates.ts: this pack adds
-% clauses for goal_requires/2 and condition_met/2, which that pack declares
-% :- dynamic, and a dynamic directive arriving after clauses for the same
-% predicate is a permission_error on a strict ISO engine.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% routine(RoutineId, Name) \u2014 a routine this world knows about.
-% routine_block(RoutineId, BlockId) \u2014 the blocks it is made of.
-% routine_block_window(BlockId, StartHour, EndHour) \u2014 whole hours. Start is
-%   inclusive, End exclusive, and End =< Start WRAPS midnight, so the night
-%   watch is one block rather than two.
-% routine_block_day(BlockId, Weekday) \u2014 the days it runs, counted
-%   day_number mod routine_week_length. NO fact at all means every day.
-% routine_block_goal(BlockId, GoalId) \u2014 the goal/2 it puts the NPC in pursuit
-%   of. The whole of what a routine decides.
-% routine_block_place(BlockId, Location) \u2014 where that goal is pursued.
-% routine_block_priority(BlockId, 0..100) \u2014 what it is worth against a quest,
-%   an errand or a threat, on agent_goal/3's own scale.
-% routine_week_length(N) \u2014 how many days the week has.
-:- dynamic(routine/2).
-:- dynamic(routine_block/2).
-:- dynamic(routine_block_window/3).
-:- dynamic(routine_block_day/2).
-:- dynamic(routine_block_goal/2).
-:- dynamic(routine_block_place/2).
-:- dynamic(routine_block_priority/2).
-:- dynamic(routine_week_length/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% follows_routine(Agent, RoutineId) \u2014 whose routine this is. Runtime, because
-%   an NPC takes a job, loses one and retires, and which routine they keep at a
-%   tick belongs in the save file.
-% routine_suspended(Agent, Reason) \u2014 the routine is preempted: a threat, a
-%   conversation, a rule violation. While it holds, the routine adopts nothing
-%   and whatever displaced it is the only goal in play.
-:- dynamic(follows_routine/2).
-:- dynamic(routine_suspended/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% The clock is gameplay-predicates.ts's, at_location/2 is what traversal
-% writes, and the two planning predicates are ai/planning-predicates.ts's.
-:- dynamic(time_of_day/1).
-:- dynamic(day_number/1).
-:- dynamic(at_location/2).
-:- dynamic(goal_requires/2).
-:- dynamic(condition_met/2).
-
-% \u2500\u2500 The clock \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Which day of the week it is. The week's length is AUTHORED rather than seven:
-% a world with a ten-day week should not need three engines recompiled.
-routine_weekday(W) :-
-  day_number(D),
-  routine_week_length(N),
-  N > 0,
-  W is D mod N.
-
-% Is this hour inside that window? Semidet either way \u2014 a window that matched
-% twice would make a due block a duplicate solution and a routine's priority
-% depend on how many ways it happened to match.
-%
-% Start < End is the ordinary window. Otherwise it WRAPS, and a window whose
-% ends coincide (22 to 22) is the whole day, which is how a routine with one
-% block is authored.
-routine_hour_in(H, Start, End) :- Start < End, !, H >= Start, H < End.
-routine_hour_in(H, Start, End) :- ( H >= Start ; H < End ), !.
-
-routine_window_open(B) :-
-  routine_block_window(B, Start, End),
-  time_of_day(H),
-  routine_hour_in(H, Start, End).
-
-% A block with no routine_block_day/2 fact runs every day. Semidet, for the
-% same reason routine_hour_in/3 is.
-routine_day_matches(B) :- \\+ routine_block_day(B, _), !.
-routine_day_matches(B) :- routine_weekday(W), routine_block_day(B, W), !.
-
-% \u2500\u2500 What is due \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A block of this agent's routine whose time condition holds right now.
-%
-% The agent must be BOUND, exactly as pursuing/3 and candidate_action/3 require:
-% an unbound agent would enumerate every follows_routine/2 fact, which is the
-% roster being decided by which facts happened to load.
-routine_due(A, B) :-
-  nonvar(A),
-  follows_routine(A, R),
-  routine_block(R, B),
-  routine_window_open(B),
-  routine_day_matches(B).
-
-% The goal a routine wants held, and what it is worth. THIS IS THE WHOLE OF
-% WHAT A ROUTINE DECIDES: a goal id and a number, which RoutineDirector writes
-% as one agent_goal/3 fact. Everything after that \u2014 which goal wins, which
-% actions serve it, whether they are permitted \u2014 is the substrate's, unchanged.
-routine_goal(A, G, P) :-
-  routine_due(A, B),
-  \\+ routine_suspended(A, _),
-  routine_block_goal(B, G),
-  routine_block_priority(B, P).
-
-% \u2500\u2500 Place \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A block's place is a REQUIREMENT of its goal, stated in the planner's own
-% condition vocabulary \u2014 so "get to the forge" is planned by the planner, out of
-% the actions the world already authored, rather than by a routine that walks
-% people around.
-%
-% The condition atom IS the location atom: an action the world authored
-% action_achieves(walk_to_forge, forge) for is what the planner commits to.
-% Because the requirement hangs on the GOAL, two blocks pursuing one goal in two
-% places are an authoring error (routineIssues says so) \u2014 that is two goals.
-goal_requires(G, Place) :-
-  routine_block_goal(B, G),
-  routine_block_place(B, Place).
-
-% ...and it is met exactly when the actor is there. at_location/2 is the
-% predicate traversal already writes; nothing here moves anybody.
-condition_met(A, Place) :-
-  routine_block_place(_, Place),
-  at_location(A, Place).
-
-% Where the routine wants this agent to be, and whether they are there. US-2
-% turns the gap between the two into movement intent; this pack states it and
-% executes nothing.
-routine_destination(A, Place) :-
-  routine_due(A, B),
-  routine_block_place(B, Place).
-
-routine_in_place(A) :-
-  routine_destination(A, Place),
-  at_location(A, Place).
-`;
-  var ROUTINE_AREA = "routine";
-  var ROUTINE_AUTHORED_PREDICATES = Object.freeze([
-    "routine/2",
-    "routine_block/2",
-    "routine_block_window/3",
-    "routine_block_day/2",
-    "routine_block_goal/2",
-    "routine_block_place/2",
-    "routine_block_priority/2",
-    "routine_week_length/1"
-  ]);
-  var ROUTINE_RUNTIME_PREDICATES = Object.freeze([
-    "follows_routine/2",
-    "routine_suspended/2"
-  ]);
-  var ROUTINE_PACK = Object.freeze({
-    area: ROUTINE_AREA,
-    prolog: ROUTINE_PREDICATES_PROLOG,
-    runtimePredicates: ROUTINE_RUNTIME_PREDICATES
-  });
-  var ROUTINE_PREDICATE_PACKS = Object.freeze([
-    ROUTINE_PACK
-  ]);
-
-  // @insimul/core/src/volition/volition-predicates.ts
-  var VOLITION_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% NPC volition \u2014 what an NPC wants of its own accord, and who it wants it with
-% packages/core/docs/npc-volition.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack reads
-% target_kind/2 and agent_goal/3 and its decision layer writes agent_motive/3
-% and target_appeal/3. It defines clauses for none of them \u2014 it declares them
-% dynamic so it loads alone, exactly as the routine pack declares the clock.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% desire(DesireId, Motive) \u2014 a want this world knows about, and the motive it
-%   feeds. The motive is agent_motive/3's own, so a desire reaches behaviour
-%   through the utility function that already exists.
-% desire_class(DesireId, romantic|social|ambient) \u2014 which of the three kinds of
-%   life this is. Only 'ambient' is read by a rule (it yields, below); the other
-%   two are for a reader, a debug overlay and a corpus.
-% desire_base(DesireId, 0..100) \u2014 what the want is worth before disposition.
-% desire_trait(DesireId, Trait, Above, Bonus) \u2014 the ONE personality trait this
-%   desire hangs on, the fraction above which it pulls, and what it adds. At
-%   most one fact per desire (volitionIssues reports a second): a sum over
-%   traits needs findall/3, and a pack that reaches for a library is a pack
-%   three native engines cannot consult verbatim.
-% desire_action(DesireId, ActionId) \u2014 the AUTHORED action that serves it. The
-%   action block's own id, so the candidate a desire is behind is a candidate
-%   the substrate already enumerates and never a second one.
-% desire_target_kind(DesireId, Kind) \u2014 the target_kind/2 it is aimed at. No
-%   fact at all means the desire is targetless.
-% desire_stage(DesireId, Stage) \u2014 the courtship rung a pair must already stand
-%   at for this desire to open. No fact means ungated.
-% courtship_stage(Stage, Rank) \u2014 the ladder, ranked. A world authors its own
-%   rungs; nothing here knows the name of one. Rank 0 is the floor a pair the
-%   world has recorded nothing about stands at.
-% stage_threshold(Stage, 0..100) \u2014 the spark BOTH of them need for the pair to
-%   take that rung.
-% ambient_yield(0..100) \u2014 the agent_goal/3 priority ambient life stands down
-%   to. What an NPC does when nobody asked it to is what it does when nothing
-%   was asked of it.
-:- dynamic(desire/2).
-:- dynamic(desire_class/2).
-:- dynamic(desire_base/2).
-:- dynamic(desire_trait/4).
-:- dynamic(desire_action/2).
-:- dynamic(desire_target_kind/2).
-:- dynamic(desire_stage/2).
-:- dynamic(courtship_stage/2).
-:- dynamic(stage_threshold/2).
-:- dynamic(ambient_yield/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% spark(A, B, 0..100) \u2014 how drawn A is to B right now. ADOPTED from the social
-%   vocabulary (prolog/tott-predicates.ts); this is the scalar RomanceSystem
-%   kept as a hydrated field, and it is mutation state, so it is a fact.
-% romantic_status(A, B, Stage) \u2014 the rung the pair stand at. ADOPTED likewise.
-% desire_spent(A, DesireId) \u2014 this urge has just been served, so it offers
-%   nothing until the layer that remembers clears it. Runtime, because "what
-%   this NPC has just done" is a fact about one playthrough at one tick.
-:- dynamic(spark/3).
-:- dynamic(romantic_status/3).
-:- dynamic(desire_spent/2).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% personality/3 is the character stack's, target_kind/2, agent_motive/3 and
-% target_appeal/3 are ai/action-predicates.ts's, and agent_goal/3 is
-% ai/planning-predicates.ts's \u2014 the fact a routine writes, which is what
-% ambient life yields to.
-:- dynamic(personality/3).
-:- dynamic(target_kind/2).
-:- dynamic(agent_motive/3).
-:- dynamic(target_appeal/3).
-:- dynamic(agent_goal/3).
-
-% \u2500\u2500 The ladder \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Which rung a pair stand at. A pair the world has recorded nothing about
-% stands at 0 \u2014 the floor \u2014 rather than at a stage this pack named, because
-% the names of the rungs are the world's.
-volition_rank(A, B, R) :- romantic_status(A, B, S), courtship_stage(S, R).
-volition_rank(A, B, 0) :- \\+ romantic_status(A, B, _).
-
-% May this pair take that rung? The next one up, the authored spark, and BOTH
-% of them over it. Mutual by construction: a courtship one side wants is not a
-% courtship, and an engine that could advance it unilaterally is an engine that
-% married somebody to their stalker.
-volition_may_advance(A, B, S) :-
-  nonvar(A), nonvar(B),
-  courtship_stage(S, R),
-  volition_rank(A, B, Cur),
-  R =:= Cur + 1,
-  stage_threshold(S, Need),
-  spark(A, B, X), X >= Need,
-  spark(B, A, Y), Y >= Need.
-
-% \u2500\u2500 Drive \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% What disposition adds. A COMPARISON against an authored fraction, never a
-% multiplication: personality/3 carries floats and a drive four engines must
-% agree on may not turn on one. Semidet \u2014 at most one desire_trait/4 per
-% desire, which volitionIssues enforces on the authoring side.
-volition_pull(A, D, Bonus) :-
-  desire_trait(D, Trait, Above, Bonus),
-  personality(A, Trait, V),
-  V > Above,
-  !.
-volition_pull(_, _, 0).
-
-volition_clamp(R, 0) :- R < 0, !.
-volition_clamp(R, 100) :- R > 100, !.
-volition_clamp(R, R).
-
-% What this desire is worth to this agent: its standing strength plus whatever
-% its disposition adds, on agent_motive/3's own 0..100 scale. Integer
-% arithmetic throughout.
-volition_drive(A, D, Drive) :-
-  nonvar(A),
-  desire_base(D, Base),
-  volition_pull(A, D, Pull),
-  Raw is Base + Pull,
-  volition_clamp(Raw, Drive).
-
-% \u2500\u2500 Ambient life yields \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Is something already asked of this agent? agent_goal/3 is the fact the
-% ROUTINE module writes (docs/npc-routines.md \xA73) \u2014 ambient life reads it and
-% stands down, which is what makes this module an extension of that one rather
-% than a second day running beside it.
-volition_yielding(A) :-
-  ambient_yield(P),
-  agent_goal(A, _, Q),
-  Q >= P.
-
-% A desire is active unless it is ambient life during a day that has something
-% in it.
-volition_active(A, D) :- desire_class(D, ambient), !, \\+ volition_yielding(A).
-volition_active(_, D) :- \\+ desire_class(D, ambient).
-
-% \u2500\u2500 What the agent proposes \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Who a desire could be aimed at. A targetless desire's target is the atom
-% 'none', exactly as action_target_choice/2 spells it, and an agent is never
-% its own target.
-volition_target(A, D, T) :-
-  desire_target_kind(D, Kind),
-  target_kind(T, Kind),
-  T \\== A.
-volition_target(_, D, none) :- \\+ desire_target_kind(D, _).
-
-% The stage gate on a romantic desire: the pair must ALREADY stand at or above
-% the rung the desire names. A desire naming no stage is ungated, and a
-% targetless one has no pair to stand anywhere.
-volition_stage_met(_, _, D) :- \\+ desire_stage(D, _).
-volition_stage_met(A, T, D) :-
-  desire_stage(D, S),
-  courtship_stage(S, Need),
-  volition_rank(A, T, R),
-  R >= Need.
-
-% A PROPOSAL: this desire, aimed at that target, worth this much.
-%
-% It is not a decision and not an action. The whole of what a proposal does is
-% become a number on agent_motive/3 and target_appeal/3 \u2014 after which the
-% substrate enumerates candidates from the action block, the utility layer
-% scores them and permissible/3 decides which of them the agent may have. A
-% desire that never clears the gate never happens, however hard it is wanted,
-% and that is the sentence this module exists to make true.
-%
-% The agent must be BOUND, exactly as candidate_action/3 and routine_due/2
-% require: an unbound agent would enumerate whatever the KB happened to hold.
-volition_proposal(A, D, T, Drive) :-
-  nonvar(A),
-  desire(D, _),
-  volition_active(A, D),
-  \\+ desire_spent(A, D),
-  volition_target(A, D, T),
-  volition_stage_met(A, T, D),
-  volition_drive(A, D, Drive).
-
-% The motive a proposal feeds, and how hard. This is what the decision layer
-% writes as agent_motive/3 \u2014 the substrate's own fact \u2014 so a want reaches
-% behaviour through the utility function that already exists. Two desires on
-% one motive are two solutions; the strongest is the one the layer writes.
-volition_motive(A, M, Drive) :-
-  volition_proposal(A, D, _, Drive),
-  desire(D, M).
-
-% How much more this agent wants THAT one \u2014 target_appeal/3's grudge-or-bond
-% term, said in the romance vocabulary. Keyed by TARGET and not by (desire,
-% target), for the reason ai/action-selection.ts reads it that way: how an agent
-% feels about somebody does not change with what it is about to do to them. One
-% solution per direction, because spark/3 is one fact per direction, so the
-% layer that writes target_appeal/3 is never folding a rule's duplicates.
-volition_appeal(A, T, V) :-
-  nonvar(A),
-  spark(A, T, V).
-
-% The candidate a desire would be behind: the AUTHORED action that serves it,
-% aimed where the desire is aimed. It is not a candidate_action/3 clause and
-% must never become one \u2014 enumeration, capability and the gate are the
-% substrate's, and this only says which of its answers this want was hoping for.
-volition_candidate(A, Act, T) :-
-  volition_proposal(A, D, T, _),
-  desire_action(D, Act).
-`;
-  var VOLITION_AREA = "volition";
-  var VOLITION_AUTHORED_PREDICATES = Object.freeze([
-    "desire/2",
-    "desire_class/2",
-    "desire_base/2",
-    "desire_trait/4",
-    "desire_action/2",
-    "desire_target_kind/2",
-    "desire_stage/2",
-    "courtship_stage/2",
-    "stage_threshold/2",
-    "ambient_yield/1"
-  ]);
-  var VOLITION_RUNTIME_PREDICATES = Object.freeze([
-    "spark/3",
-    "romantic_status/3",
-    "desire_spent/2"
-  ]);
-  var VOLITION_PACK = Object.freeze({
-    area: VOLITION_AREA,
-    prolog: VOLITION_PREDICATES_PROLOG,
-    runtimePredicates: VOLITION_RUNTIME_PREDICATES
-  });
-  var VOLITION_PREDICATE_PACKS = Object.freeze([
-    VOLITION_PACK
-  ]);
-
-  // @insimul/core/src/weather/weather-predicates.ts
-  var WEATHER_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Weather and seasons \u2014 what the sky is doing, and what it closes
-% packages/core/docs/weather-seasons.md \xA73
-%
-% COMPOSITION PACK. Consult AFTER ai/action-predicates.ts: this pack writes
-% CLAUSES for forbids/4, which that pack declares dynamic, so it must not
-% declare it here. Everything else it touches it declares, so it loads alone.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (world content \u2014 never in a save) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% season_order(SeasonId, Index) \u2014 the wheel of the year, ranked from 0. A world
-%   authors its own seasons; nothing here knows the name of one, and a world
-%   with two seasons or with six is the same amount of code.
-% season_length(SeasonId, Days) \u2014 how many days that season lasts.
-% season_start(SeasonId, Day) \u2014 the day of the year that season opens on, which
-%   is the running sum of the lengths before it. RESOLVED and emitted rather
-%   than derived in a rule, for the reason desire_base/2 is: summing a list
-%   needs findall/3, and a pack that reaches for a library is a pack three
-%   native engines cannot consult verbatim.
-% year_length(Days) \u2014 the sum of every season's length. Resolved likewise.
-% weather_kind(CondId) \u2014 a condition this world knows about. A condition with
-%   no chance in any season is still a condition: a quest may impose one.
-% weather_chance(SeasonId, CondId, Weight) \u2014 the relative weight of that
-%   condition in that season, 0..100. Weight 0 means the season never brings it,
-%   which is what makes 'a drought in winter' expressible as content.
-% weather_severity(CondId, 0..100) \u2014 how hard the world is to live in under it.
-% weather_bars(CondId, ActionId) \u2014 an action this condition CLOSES. The action
-%   block's own id, so what a blizzard stops is an action the substrate already
-%   enumerates and never a second one.
-% weather_harsh_above(0..100) \u2014 the severity above which the weather is harsh.
-:- dynamic(season_order/2).
-:- dynamic(season_length/2).
-:- dynamic(season_start/2).
-:- dynamic(year_length/1).
-:- dynamic(weather_kind/1).
-:- dynamic(weather_chance/3).
-:- dynamic(weather_severity/2).
-:- dynamic(weather_bars/2).
-:- dynamic(weather_harsh_above/1).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% weather(CondId) \u2014 what the sky is doing RIGHT NOW. ADOPTED from the world
-%   state vocabulary (prolog/gameplay-predicates.ts), which the twelve
-%   environment-awareness rules in prolog/npc-reasoning.ts have always read and
-%   which nothing in core had ever written.
-% season(SeasonId) \u2014 which season the world is in. ADOPTED likewise
-%   (prolog/npc-reasoning.ts).
-% weather_day(Day) \u2014 the absolute day the sky was last rolled for. Runtime,
-%   because 'how far this playthrough's weather has been advanced' is a fact
-%   about one playthrough \u2014 and it is what makes the progression resumable
-%   rather than re-rolled from the clock on every load.
-:- dynamic(weather/1).
-:- dynamic(season/1).
-:- dynamic(weather_day/1).
-
-% \u2500\u2500 Adopted (declared so the pack loads alone; owned elsewhere) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% day_number/1 is the CLOCK, and it is the host's through GameTruthSync \u2014 this
-% module reads it and never writes it, exactly as the routine pack does.
-:- dynamic(day_number/1).
-
-% \u2500\u2500 The wheel of the year \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Which season an absolute day falls in. The whole calendar is this one rule:
-% fold the day into the year, then find the span that contains it. Integer
-% arithmetic only, and mod is floor-based, so day 0 and a day before the epoch
-% both land inside the year rather than outside it.
-%
-% The day must be BOUND, exactly as candidate_action/3 requires its agent: an
-% unbound day would ask the engine to enumerate the integers.
-season_of_day(Day, S) :-
-  nonvar(Day),
-  year_length(L),
-  L > 0,
-  D is Day mod L,
-  season_start(S, Start),
-  season_length(S, Len),
-  D >= Start,
-  End is Start + Len,
-  D < End.
-
-% How far into its season that day is, counting from 0.
-season_day_of(Day, N) :-
-  season_of_day(Day, S),
-  year_length(L),
-  D is Day mod L,
-  season_start(S, Start),
-  N is D - Start.
-
-% The season after this one, wrapping at the turn of the year. By the resolved
-% start and length rather than by season_order/2, so a world that numbers its
-% seasons 0, 10, 20 means the same thing as one that numbers them 0, 1, 2.
-season_next(S, T) :-
-  season_start(S, Start),
-  season_length(S, Len),
-  year_length(L),
-  L > 0,
-  Next is (Start + Len) mod L,
-  season_start(T, Next).
-
-% \u2500\u2500 What a season can bring \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A condition this season brings at all. Weight 0 is a real answer and the
-% reason this is a rule rather than a lookup: a world that authors snow at 0 in
-% summer has SAID something, and an engine that treated every authored row as
-% possible would give a July blizzard.
-weather_possible(S, C) :-
-  weather_kind(C),
-  weather_chance(S, C, W),
-  W > 0.
-
-% \u2500\u2500 What the sky is doing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Harsh weather: above the authored threshold, never at it. A world that
-% authors no threshold has no harsh weather, which is the right direction \u2014
-% inventing one would make every unconfigured world's winter dangerous.
-weather_harsh(C) :-
-  weather_severity(C, V),
-  weather_harsh_above(T),
-  V > T.
-
-% The severity of what the sky is doing right now, for a rule that wants the
-% number rather than the name.
-weather_severity_now(V) :-
-  weather(C),
-  weather_severity(C, V).
-
-% An action the current sky closes. This is the whole of what weather DOES to
-% behaviour, said as a query; the clause below is the same thing said to the
-% gate.
-weather_bars_now(Act) :-
-  weather(C),
-  weather_bars(C, Act).
-
-% \u2500\u2500 The gate's input \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% One more clause for forbids/4, and no change to anything that reads it.
-% permissible/3, forbidden_by/4 and the utility layer are untouched: an actor
-% cannot set out across the pass in a blizzard because content authored what a
-% blizzard closes, not because the gate learned about the sky.
-%
-% The RULE ID is the condition itself, so forbidden_by/4 reports 'blizzard'
-% rather than a synthetic rule atom \u2014 the reason a refusal is legible at all.
-% It binds nobody in particular, because weather binds everybody: there is no
-% actor argument on the right-hand side and that is the claim, not an omission.
-forbids(C, _A, Act, _T) :-
-  weather(C),
-  weather_bars(C, Act).
-`;
-  var WEATHER_AREA = "weather";
-  var WEATHER_AUTHORED_PREDICATES = Object.freeze([
-    "season_order/2",
-    "season_length/2",
-    "season_start/2",
-    "year_length/1",
-    "weather_kind/1",
-    "weather_chance/3",
-    "weather_severity/2",
-    "weather_bars/2",
-    "weather_harsh_above/1"
-  ]);
-  var WEATHER_RUNTIME_PREDICATES = Object.freeze([
-    "weather/1",
-    "season/1",
-    "weather_day/1"
-  ]);
-  var WEATHER_PACK = Object.freeze({
-    area: WEATHER_AREA,
-    prolog: WEATHER_PREDICATES_PROLOG,
-    runtimePredicates: WEATHER_RUNTIME_PREDICATES
-  });
-  var WEATHER_PREDICATE_PACKS = Object.freeze([
-    WEATHER_PACK
-  ]);
-
-  // @insimul/core/src/scaffold/scaffold-predicates.ts
-  var SCAFFOLD_PREDICATES_PROLOG = `
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-% Whole-game scaffolding \u2014 the pacing and the endings, evaluated
-% packages/core/docs/whole-game-scaffolding.md \xA77
-%
-% The authored facts are src/scaffold/scaffold-document.ts's sixteen; the rules
-% here are the only thing in the build that READS a gate. Nothing below names a
-% mechanic, a threshold or an ending: a scaffold that needed a rule of its own
-% per genre would be a game designer, which \xA75 of the design refuses.
-% \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-
-% \u2500\u2500 Authored facts (the scaffold document \u2014 world content, never in a save) \u2500
-% scaffold(ScaffoldId) \u2014 the scaffold itself.
-% scaffold_genre/2, scaffold_world/2, scaffold_seed/2 \u2014 provenance.
-% scaffold_module(S, ModuleId) \u2014 the mechanics this game HAS.
-% scaffold_start_place/2, scaffold_start_role/2, scaffold_start_time/2 \u2014 where
-%   the player begins, as what, and when.
-% scaffold_start_because(S, Goal) \u2014 a goal that was true of the world when the
-%   start was chosen. Evidence a creator can re-read and a rule can re-check.
-% scaffold_objective(S, Key, Source, Ref, Order) \u2014 one initial objective, by
-%   reference to the machinery that owns it (quest / radiant / arc).
-% scaffold_stage(S, Stage, Order), scaffold_stage_gate(S, Stage, Goal),
-%   scaffold_stage_unlocks(S, Stage, ObjectiveKey) \u2014 the pacing.
-% scaffold_ending(S, Key, Outcome), scaffold_ending_when(S, Key, Goal) \u2014 what
-%   finishes this game, and on what.
-% scaffold_edited(S, Section) \u2014 the section a creator has taken over.
-:- dynamic(scaffold/1).
-:- dynamic(scaffold_genre/2).
-:- dynamic(scaffold_world/2).
-:- dynamic(scaffold_seed/2).
-:- dynamic(scaffold_module/2).
-:- dynamic(scaffold_start_place/2).
-:- dynamic(scaffold_start_role/2).
-:- dynamic(scaffold_start_time/2).
-:- dynamic(scaffold_start_because/2).
-:- dynamic(scaffold_objective/5).
-:- dynamic(scaffold_stage/3).
-:- dynamic(scaffold_stage_gate/3).
-:- dynamic(scaffold_stage_unlocks/3).
-:- dynamic(scaffold_ending/3).
-:- dynamic(scaffold_ending_when/3).
-:- dynamic(scaffold_edited/2).
-
-% \u2500\u2500 Runtime facts (per playthrough) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-% scaffold_active(ScaffoldId) \u2014 which scaffold this playthrough is running.
-% The ONLY thing this layer remembers. Which stage is open, which objectives
-% are available and whether the game has ended are questions about the world,
-% and the world already answers them; a second copy could disagree.
-:- dynamic(scaffold_active/1).
-
-% \u2500\u2500 The meta-call \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% Does this authored goal hold right now?
-%
-% Every gate, ending and justification below is reached through here, and the
-% catch is load-bearing: a goal naming a predicate no active pack defines
-% RAISES under ISO rather than failing, so a mechanic the creator switched off
-% would end a playthrough with an existence error instead of a closed gate.
-scaffold_holds(G) :- catch(call(G), _, fail).
-
-% \u2500\u2500 Which scaffold is in play \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% The running scaffold: the one a host declared, or \u2014 in a KB carrying exactly
-% the scaffold it was built from \u2014 that one. Semidet either way, so a host that
-% never declares one still gets an answer rather than an enumeration.
-scaffold_in_play(S) :- scaffold_active(S), !, scaffold(S).
-scaffold_in_play(S) :- \\+ scaffold_active(_), scaffold(S), !.
-
-% Where the player begins, as one question.
-scaffold_start(S, Place, Role, Time) :-
-  scaffold_start_place(S, Place),
-  scaffold_start_role(S, Role),
-  scaffold_start_time(S, Time).
-
-% A reason the start was chosen for that is no longer true of the world.
-%
-% Not an error \u2014 worlds move, and a mayor dying does not invalidate a start.
-% It is the question a creator regenerating a scaffold wants answered, and it
-% is only askable because US-1 stored the reasoning rather than the result.
-scaffold_start_unjustified(S, Goal) :-
-  scaffold_start_because(S, Goal),
-  \\+ scaffold_holds(Goal).
-
-% \u2500\u2500 Pacing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% A stage whose gate holds. The gate is a GOAL, so faction standing, genealogy
-% and the world clock reach this slot exactly as a quest count does, and
-% nothing here knows the difference.
-scaffold_stage_open(S, Stage) :-
-  scaffold_stage(S, Stage, _),
-  scaffold_stage_gate(S, Stage, Gate),
-  scaffold_holds(Gate).
-
-scaffold_stage_blocked(S, Stage) :-
-  scaffold_stage(S, Stage, _),
-  \\+ scaffold_stage_open(S, Stage).
-
-% The furthest-along open stage \u2014 what a host shows as "where you are".
-% Defined by the authored ORDER and not by arrival, because a gate that closes
-% again (a faction made peace) must be able to take the game back a step.
-scaffold_current_stage(S, Stage) :-
-  scaffold_stage_open(S, Stage),
-  scaffold_stage(S, Stage, N),
-  \\+ ( scaffold_stage_open(S, Other),
-        scaffold_stage(S, Other, M),
-        M > N ).
-
-% \u2500\u2500 Objectives \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-scaffold_objective_gated(S, Key) :- scaffold_stage_unlocks(S, _, Key).
-
-% Semidet on purpose: two open stages unlocking one objective is an authoring
-% choice, not two objectives, and a duplicate solution here would double it in
-% every list a host draws.
-scaffold_objective_unlocked(S, Key) :- \\+ scaffold_objective_gated(S, Key), !.
-scaffold_objective_unlocked(S, Key) :-
-  scaffold_stage_unlocks(S, Stage, Key),
-  scaffold_stage_open(S, Stage),
-  !.
-
-scaffold_objective_available(S, Key) :-
-  scaffold_objective(S, Key, _, _, _),
-  scaffold_objective_unlocked(S, Key).
-
-scaffold_objective_locked(S, Key) :-
-  scaffold_objective(S, Key, _, _, _),
-  \\+ scaffold_objective_unlocked(S, Key).
-
-% How much of the game is open. Total is what the scaffold seeded, so a
-% progress readout can never promise more than exists.
-scaffold_progress(S, Available, Total) :-
-  scaffold(S),
-  findall(A, scaffold_objective_available(S, A), Open),
-  length(Open, Available),
-  findall(T, scaffold_objective(S, T, _, _, _), All),
-  length(All, Total).
-
-% \u2500\u2500 Endings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
-% An end condition that has been met, and what reaching it means.
-scaffold_ending_reached(S, Key, Outcome) :-
-  scaffold_ending(S, Key, Outcome),
-  scaffold_ending_when(S, Key, When),
-  scaffold_holds(When).
-
-% Is this game finished? Semidet \u2014 a world may satisfy two endings at once and
-% that is still one finished game.
-scaffold_over(S) :- scaffold_ending_reached(S, _, _), !.
-
-% What the finished game was. Enumerates when more than one ending holds: which
-% of them the host announces is a presentation decision, and the authored order
-% is the answer core hands it rather than one it invents here.
-scaffold_outcome(S, Outcome) :- scaffold_ending_reached(S, _, Outcome).
-`;
-  var SCAFFOLD_AREA = "scaffold";
-  var SCAFFOLD_AUTHORED_PREDICATES = Object.freeze([
-    "scaffold/1",
-    "scaffold_genre/2",
-    "scaffold_world/2",
-    "scaffold_seed/2",
-    "scaffold_module/2",
-    "scaffold_start_place/2",
-    "scaffold_start_role/2",
-    "scaffold_start_time/2",
-    "scaffold_start_because/2",
-    "scaffold_objective/5",
-    "scaffold_stage/3",
-    "scaffold_stage_gate/3",
-    "scaffold_stage_unlocks/3",
-    "scaffold_ending/3",
-    "scaffold_ending_when/3",
-    "scaffold_edited/2"
-  ]);
-  var SCAFFOLD_RUNTIME_PREDICATES = Object.freeze([
-    "scaffold_active/1"
-  ]);
-  var SCAFFOLD_RULE_PREDICATES = Object.freeze([
-    "scaffold_holds/1",
-    "scaffold_in_play/1",
-    "scaffold_start/4",
-    "scaffold_start_unjustified/2",
-    "scaffold_stage_open/2",
-    "scaffold_stage_blocked/2",
-    "scaffold_current_stage/2",
-    "scaffold_objective_gated/2",
-    "scaffold_objective_unlocked/2",
-    "scaffold_objective_available/2",
-    "scaffold_objective_locked/2",
-    "scaffold_progress/3",
-    "scaffold_ending_reached/3",
-    "scaffold_over/1",
-    "scaffold_outcome/2"
-  ]);
-  var SCAFFOLD_PACK = Object.freeze({
-    area: SCAFFOLD_AREA,
-    prolog: SCAFFOLD_PREDICATES_PROLOG,
-    runtimePredicates: SCAFFOLD_RUNTIME_PREDICATES
-  });
-  var SCAFFOLD_PREDICATE_PACKS = Object.freeze([
-    SCAFFOLD_PACK
-  ]);
-
-  // @insimul/core/src/prolog/predicate-packs.ts
-  var PREDICATE_PACKS = Object.freeze([
-    ...MECHANIC_PREDICATE_PACKS,
-    ...AI_PREDICATE_PACKS,
-    ...ROUTINE_PREDICATE_PACKS,
-    ...VOLITION_PREDICATE_PACKS,
-    ...WEATHER_PREDICATE_PACKS,
-    ...BUSINESS_PREDICATE_PACKS,
-    ...PRODUCTION_PREDICATE_PACKS,
-    ...DIALOGUE_PREDICATE_PACKS,
-    ...PUZZLE_PREDICATE_PACKS,
-    ...PLATFORMER_PREDICATE_PACKS,
-    ...STRATEGY_PREDICATE_PACKS,
-    ...SCRIPT_PREDICATE_PACKS,
-    ...PLACEMENT_PREDICATE_PACKS,
-    ...MAP_PREDICATE_PACKS,
-    ...SCAFFOLD_PREDICATE_PACKS
-  ]);
-  var PREDICATE_PACK_AREAS = Object.freeze(
-    PREDICATE_PACKS.map((pack) => pack.area)
-  );
-  var PREDICATE_PACK_RUNTIME_PREDICATES = Object.freeze(
-    Array.from(new Set(PREDICATE_PACKS.flatMap((pack) => pack.runtimePredicates)))
-  );
-
-  // @insimul/core/src/modules/module-contract.ts
-  var INSIMUL_MODULES = [
-    {
-      id: "combat",
-      name: "Combat",
-      summary: "May this actor attack that one, with what, from how far, and does the attack mean anything against that target.",
-      parts: {
-        predicatePack: "combat",
-        irSection: "combat",
-        // US-1 of `120-combat-and-stamina`. The pure resolution is
-        // `src/combat/resolution.ts` — a function of (attacker, defender, action,
-        // tuning, separation, seed, tick) that four engines reproduce — and this
-        // is the half that remembers: the roster, the accumulated `threat/3`, the
-        // `can_attack/2` gate it asks before anything resolves, and the fact delta
-        // it writes back so a hit is legible to every rule in the world.
-        decisionLayer: ["CombatResolver"],
-        // Two, and they run in opposite directions. `ICombatSystem` is TOLD damage
-        // core already decided; `ITrajectoryProbe` (US-3) is ASKED the one question
-        // core cannot answer — is the line to that target clear — because hit
-        // detection is geometry per frame (`docs/mechanic-predicates.md` §11). A
-        // ranged attack needs the answer; nothing else about it leaves core.
-        hostInterface: ["ICombatSystem", "ITrajectoryProbe"],
-        conformanceCorpus: ["mechanic-combat"],
-        // The bundles whose GenreConfig turns combat on (`features.combat`,
-        // `combatStyle` other than `none`). An adventure or puzzle world does not
-        // consult the combat pack at all — see `module-activation.ts`. P9a.core
-        // added the five registry genres that are about fighting and had no bundle:
-        // action and fighting (melee), shooter (ranged, which is what
-        // `ITrajectoryProbe` is for), sandbox and roguelike (hybrid).
-        genreBundles: ["rpg", "survival", "action", "fighting", "shooter", "sandbox", "roguelike"]
-      }
-    },
-    {
-      id: "perception",
-      name: "Stealth and perception",
-      summary: "Who can see whom, who has noticed, and what a hidden actor may still do.",
-      parts: {
-        predicatePack: "perception",
-        // US-1 of `121-stealth-and-perception`. The bands, the rates and what a
-        // stance or a shadow is worth — the whole of stealth's balance, so a world
-        // where guards are jumpy and one where they are half-asleep differ by
-        // content. What is NOT authored here is every per-tick measurement
-        // (`IPerceptionProbe`): a scene does not exist at authoring time. US-2
-        // added `actions` to the same section — stealth's COLUMNS on the shared
-        // action rows, the way `CombatIR.actions` extends them, never a second
-        // action table.
-        irSection: "perception",
-        // The pure pass is `src/perception/detection.ts` — a function of (host
-        // readings, memory, tuning, seed, tick) four engines reproduce — and this
-        // is the half that remembers: how convinced each pair has become, which
-        // rung that puts them on, and what each observer BELIEVES about where its
-        // target is, which is not where the target is.
-        decisionLayer: ["DetectionTracker"],
-        // One, and it is a question rather than an executor. The host answers what
-        // an observer's senses can reach — a raycast, a light probe, an occlusion
-        // test, the animation state that says a body is prone — and core alone
-        // decides what follows from it (`docs/mechanic-predicates.md` §5, §11).
-        hostInterface: ["IPerceptionProbe"],
-        // The manifest names the QUERY corpus, because that is the shape the C,
-        // Rust and wasm harnesses run (`docs/module-contract.md` §2.5). It cannot
-        // pin a suspicion level — no rule computes one — so US-3 added the second
-        // artifact a native port actually diffs against: `conformance/stealth/`,
-        // one detection tick per case down to the rung, the belief and the fact
-        // delta, driven end to end with no engine by
-        // `src/conformance/__tests__/headless-stealth-host.ts`.
-        conformanceCorpus: ["mechanic-perception"],
-        // Stealth is a mechanic an RPG offers (`rpg`'s proficiency dimensions
-        // include it by name) and an exploration game is built on. It is not one a
-        // strategy, puzzle or simulation world asks for.
-        genreBundles: ["rpg", "adventure"]
-      }
-    },
-    {
-      id: "skill",
-      name: "Skills",
-      summary: "What an actor is good enough at to attempt, and what practising it does.",
-      parts: {
-        predicatePack: "skill",
-        // US-1 of `123-skill-trees-and-progression`. The pending block used to
-        // name `entities.characters.skills`, and that field is real and
-        // unchanged: it is the level each character STARTS at. What a
-        // `Record<string, number>` cannot carry is the thing that makes a tree a
-        // tree — which skills exist at all, the cap, the curve, which nodes hang
-        // off which, what each asks of an actor and what taking it does. Those
-        // are properties of the WORLD, so `WorldIR.skills` is where they live,
-        // exactly as `WorldIR.traversal` is the link graph the road geometry
-        // could not be read as. The two coexist.
-        irSection: "skills",
-        // The pure resolution is `src/skills/skills.ts` — what a level prices,
-        // what a node costs, which refusal applies and in what order — and this
-        // is the half that remembers: levels (`has_skill/3`, adopted rather than
-        // re-minted), banked XP, unspent points per tree and taken nodes. The
-        // same two-part shape `combat`, `stamina`, `perception` and `traversal`
-        // have.
-        decisionLayer: ["SkillProgression"],
-        // US-3, and the part US-1 recorded as an open QUESTION rather than a
-        // to-do. Both halves of the answer matter. The panel is NOT an interface:
-        // what a host draws a tree from is the value `buildSkillView` returns
-        // (`src/skills/skill-view.ts`), so layout stays in the engine and the
-        // tree's meaning stays in core — an `ISkillTreeUi` would have been a UI
-        // callback on the C ABI (§3). What is left over is one thing, and it is
-        // real: a `modifies(Param, Amount)` effect is applied by whoever owns the
-        // field it names, US-2 wired every parameter core owns
-        // (`withSkillModifiers`), and the rest name a quantity only the engine
-        // holds — how fast a body moves, how far it reaches. Those reached nobody
-        // in any engine until this. Told, never asked; absolute, never a delta;
-        // once per change to an actor's taken nodes, never on a frame.
-        hostInterface: ["ISkillModifierSink"],
-        conformanceCorpus: ["mechanic-skill"],
-        // Skill CHECKS, which is a different thing from the language-learning
-        // proficiency stack: `educational` and `language-learning` deliberately do
-        // not select this module even though both track proficiency. P9a.core:
-        // the four bundleless genres whose registry entry switches `features.skills`
-        // on and grows a fighter — action, shooter, sandbox, roguelike. Fighting
-        // switches skills off (a bout is the character it starts with).
-        genreBundles: ["rpg", "survival", "action", "shooter", "sandbox", "roguelike"]
-      }
-    },
-    {
-      id: "traversal",
-      name: "Traversal",
-      summary: "Whether an actor can get from here to there, by what mode, and what blocks it.",
-      parts: {
-        predicatePack: "traversal",
-        // US-1 of `122-traversal-and-travel`, and the part the pending block above
-        // named for longest: the World IR carried roads, street networks and water
-        // as GEOMETRY, which is what a renderer needs and what a decision layer
-        // cannot read — geometry does not say whether an actor may go that way, in
-        // what mode, or what it costs them. `WorldIR.traversal` is the authored
-        // link graph `traversal_link/3` always described and nothing exported. The
-        // two coexist: a host lays its navmesh over the geometry and asks core
-        // about the graph.
-        irSection: "traversal",
-        // The pure resolution is `src/traversal/traversal.ts` — affordances, cost
-        // and reachability as functions of the authored graph plus the runtime
-        // facts — and this is the half that remembers: who is where (a location
-        // atom, never a coordinate), which mode each actor is using, which links
-        // this playthrough closed, and the fact delta that makes all of it legible
-        // to every rule in the world. It charges 120's `energy/3` and grows no
-        // meter of its own.
-        // `VehicleRegistry` is the second half (US-2): a vehicle handed entirely to
-        // the engine is an opaque object, and an opaque object has no owner, so
-        // taking it is not theft; no NPC can choose it, because `candidate_action/3`
-        // cannot see it; and no law can forbid riding it. It holds identity,
-        // ownership, occupancy and the reins — and nothing else, because speed and
-        // handling are the host's and it exposes no surface for them.
-        // `FastTravelDirector` is the third (US-3), and the one a generic engine
-        // cannot supply: every engine can put a character somewhere else, and none
-        // of them can say what the WORLD did meanwhile. A journey advances the
-        // clock in bounded steps so the systems that hang off it run forward
-        // through it, and it is gated on discovery and permissibility rather than
-        // on a menu — `can_fast_travel/2` is the KB's own statement of that.
-        decisionLayer: ["TraversalPlanner", "VehicleRegistry", "FastTravelDirector"],
-        // Two, and they run in opposite directions — the same shape `combat` has.
-        // `ITraversalProbe` is ASKED the one question core cannot answer (could
-        // this actor actually get across that, from where they are standing);
-        // `ILocomotionHost` is TOLD to carry out a movement core has already
-        // afforded, permitted and charged for. Between them sits the whole of
-        // locomotion — the path, the speed, the animation, the character
-        // controller — and none of it crosses the boundary
-        // (`docs/mechanic-predicates.md` §11, `docs/module-contract.md` §3).
-        // Vehicles (US-2) add NO third interface, deliberately: riding somewhere is
-        // an ordinary traversal, so it goes out through `ILocomotionHost` with the
-        // vehicle named in the order. A vehicle-shaped host hook is where a speed
-        // and a handling model would arrive. Fast travel (US-3) adds none either,
-        // for the same reason in the other direction: a journey needs nothing from
-        // an engine that a movement does not, and a travel-shaped hook is where a
-        // transition animation and a loading screen would arrive in core.
-        hostInterface: ["ITraversalProbe", "ILocomotionHost"],
-        conformanceCorpus: ["mechanic-traversal"],
-        // The three bundles whose worlds are navigated rather than managed from
-        // above: `adventure` is exploration by definition, `survival` scores
-        // navigation, `rpg` gates regions on whether the player can reach them.
-        // `platformer` (Features Round track G) is a game about getting from here
-        // to there and nothing else: whether a level's households and businesses
-        // can be reached is this module's `can_traverse/3` over the authored link
-        // graph, and the run and the jump are the host's `ILocomotionHost`. It
-        // needs no other module's pack — its `energy/3` is the always-active
-        // `gameplayState` vocabulary — which is why it can be selected without
-        // `map` (whose jurisdiction clause needs `agentAi`'s `norm/2`). P9a.core:
-        // action, shooter, sandbox and roguelike move a body through a world whose
-        // regions it may or may not reach. Fighting is one arena with nothing to
-        // reach, and city-building moves no body at all. U87(6): `simulation`
-        // activates `routine`, whose LocomotionDirector walks an NPC to the
-        // destination its routine adopts over this module's planner; without it the
-        // director has no graph and nothing walks.
-        genreBundles: ["rpg", "survival", "adventure", "simulation", "platformer", "action", "shooter", "sandbox", "roguelike"]
-      }
-    },
-    {
-      id: "equipment",
-      name: "Equipment",
-      summary: "What may be equipped, into which slot, what it weighs, what it protects, and what wearing it does to the numbers.",
-      parts: {
-        predicatePack: "equipment",
-        // US-1 of `124-items-equipment-economy` moved this from `systems.items`,
-        // and both are real. `systems.items` is the item CATALOGUE — what a thing
-        // weighs, what it is worth, what it does — and it is unchanged; what an
-        // array of items cannot carry is the WORLD's own table, and that was the
-        // gap. `EquipmentManager` shipped with `EquipmentSlot` as a compiled union
-        // of three, so "two rings, not five" — the pack's own justifying example
-        // for `equip_slot_capacity/2` — was unrepresentable and a back slot for a
-        // cloak was a TypeScript change in four engines. `WorldIR.items` is the
-        // slot table those authored facts always described and nothing exported,
-        // exactly as `WorldIR.traversal` is the link graph the road geometry could
-        // not be read as. The two coexist.
-        irSection: "items",
-        // Two, and they divide by what they remember. `EquipmentManager` holds one
-        // actor's worn loadout and totals it into `CombatStats` for a host that
-        // supplied `ICombatStatSink` (US-1 of `112-core-inverted-module-seam`).
-        // `ItemLedger` (US-1 of `124-items-equipment-economy`) holds the thing that
-        // was missing under it: WHERE every item is. Three systems existed —
-        // `ContainerManager` for chests, `EquipmentManager` for slots, an
-        // `assert(has_item(...))` in the action block for a pickup — and none of
-        // them agreed on what an item is, so a sword in a chest, a sword in a pack
-        // and a sword in a hand were three records that shared a name. The ledger
-        // is one representation, four places, and NOT ONE new predicate: the
-        // vocabulary already had `has_item/3`, `container_contains/3` and
-        // `has_equipped/3`, every one keyed by the same authored item atom.
-        // `Market` is the third (US-2 of `124-items-equipment-economy`), and the
-        // one that had to exist for this module to be about ITEMS rather than
-        // about equipment: an item nobody can buy, sell or price is a thing the
-        // world hands out. It is also where the module stops resembling a generic
-        // inventory system — businesses, owners, occupations, factions and
-        // genealogy already exist as simulation here, so a price is resolved from
-        // them (`vendor_markup/2`, `business_owner/2`, `reputation/3`, a shelf's
-        // own `container_contains/3`) rather than read off a table, and a
-        // transaction is `permissible/3` under `buy_item` like any other action —
-        // which is what makes a theft a transaction that failed the gate rather
-        // than a mechanism of its own. It holds no item state: a shelf is a
-        // `container` place in `ItemLedger`.
-        // `ItemPlacer` is the fourth (US-3 of `124-items-equipment-economy`), and
-        // the one the brief lists FIRST: a world whose every sword starts in a
-        // merchant's pack has no exploration in it, and a generated world that
-        // cannot carry its own loot has nothing for the generation band to
-        // generate. It remembers what the world INTENDED to place and how much of
-        // that has happened; where the things themselves are is the ledger's
-        // `world` and `container` places, so this is the third module in a row
-        // that holds no item state. Its scene half is not here at all — the
-        // manifest is `editor/scene/placement.ts` and the re-import policy is
-        // `editor/reimport/diff.ts`, both used unchanged, because a placement id
-        // is the node's `entityId` and therefore the diff's match key: that is
-        // what makes a creator's hand-moved chest survive a regeneration.
-        decisionLayer: ["EquipmentManager", "ItemLedger", "Market", "ItemPlacer"],
-        // Still one, and deliberately: `ItemLedger` adds no host interface at all.
-        // Where an item physically is, the paper doll, the pickup animation and the
-        // dropped-sword mesh are the engine's and core never asks about them; the
-        // numbers a loadout totals go out the way they always did (`ICombatStatSink`)
-        // or through the parameter seam a module already takes as input
-        // (`items/item-effects.ts`, `withEquipmentModifiers`). An item-shaped host
-        // hook is where a mesh handle and a per-frame position would arrive in core.
-        // `Market` (US-2) adds none either, and the answer is the same one in a
-        // different key: money and stock are core state, a price is core's
-        // arithmetic over facts core already reads, and the shop panel — the
-        // layout, the haggling animation, the coin sound — is presentation. A
-        // trade-shaped host hook is where a UI callback would arrive on the C ABI
-        // (`docs/module-contract.md` §3). Adding none is a legitimate answer to
-        // part 4, and this is twice it has been the right one. `ItemPlacer` (US-3)
-        // makes it three, and it is the case that would most obviously have needed
-        // one: a placed sword has a mesh, a transform and a pickup radius. It gets
-        // no hook because the engine is already told where to draw it by the
-        // placement MANIFEST — an artifact, computed once, not a per-frame call
-        // across the ABI (UNIFICATION_ROADMAP decision 1) — and what a node IS
-        // comes back the other way, through `ItemPlacer.placementOf`.
-        //
-        // US-4 is where that answer stopped being an assertion: the headless
-        // reference host (`src/conformance/__tests__/headless-items-host.ts`) runs a
-        // whole playthrough — a placed wreck, a pickup, two equips, a purchase and a
-        // purchase the law refuses — and `asked` ends it holding one entry,
-        // `base_stats(nessa)`. An item-shaped probe would show up there as traffic
-        // and nowhere else. The Babylon host is tasklist 144.
-        hostInterface: ["ICombatStatSink"],
-        // Part 5 names the VOCABULARY corpus, as every module's does. The module's
-        // second artifact is `conformance/items/` (US-4): equipping, pricing,
-        // transaction resolution and placement identity, which no query corpus can
-        // pin because no rule computes a price, a refusal, a hoard or an identity —
-        // the same split `conformance/combat/` and `conformance/skills/` make.
-        // `npm run items-corpus` regenerates it.
-        conformanceCorpus: ["mechanic-equipment"],
-        // The bundles whose registry entry carries an inventory to equip from
-        // (`features.inventory`) and a fight to equip for. P9a.core added action,
-        // shooter, sandbox and roguelike; fighting has no inventory.
-        genreBundles: ["rpg", "survival", "action", "shooter", "sandbox", "roguelike"]
-      }
-    },
-    {
-      id: "stamina",
-      name: "Stamina",
-      summary: "Whether an actor has the energy for this, and what exhaustion stops them doing.",
-      parts: {
-        predicatePack: "stamina",
-        irSection: "survival.staminaConfig",
-        // US-2 of `120-combat-and-stamina`, ahead of the 125 it was assigned to,
-        // because combat spends this resource and a mechanic cannot spend a
-        // resource no module owns. The pure model is `src/stamina/stamina.ts` —
-        // cost, recovery and the two threshold bands as integer functions of
-        // authored tuning — and this is the half that remembers one meter per
-        // actor and writes `energy/3` back where every rule can read it.
-        decisionLayer: ["StaminaPool"],
-        hostInterface: ["ISurvivalSystem"],
-        conformanceCorpus: ["mechanic-stamina"],
-        // One bundle, on purpose. Stamina is authored in `SurvivalIR`, which
-        // `WorldIR` itself marks "if genre enables it" — a genre that exports no
-        // survival section has nothing for this module to read. An RPG world still
-        // fights: `CombatResolver` takes a pool when one exists and prices nothing
-        // when it does not, which is what "does nothing when not selected" means
-        // for a resource other mechanics spend.
-        genreBundles: ["survival"]
-      }
-    },
-    {
-      id: "agentAi",
-      name: "Agent AI",
-      summary: "What each NPC does next: what it believes, which of the actions it could take are permitted, which is best, and what it has committed to over the next several ticks.",
-      parts: {
-        // One area for five pack texts, in the only order they consult in — see
-        // `ai/substrate-pack.ts`. The substrate is not one of the six mechanic
-        // areas; it is the layer that decides over whichever of them a world
-        // selected, which is why it registers in `PREDICATE_PACKS` rather than in
-        // `MECHANIC_PREDICATE_PACKS`.
-        predicatePack: "agentAi",
-        // The action block. Every plan step and every candidate is an `ActionIR`
-        // the creator authored, which is the whole of "one action vocabulary, not
-        // two": there is no second authored section for AI-only actions, and there
-        // must never be. Goals and norms ride in `systems.rules` and the world's
-        // `knowledgeBase` as authored Prolog (US-3's AC3 — a creator changes a more
-        // by changing content), so the section that carries the module's OWN
-        // authored data is this one.
-        irSection: "systems.actions",
-        decisionLayer: ["AgentPlanner"],
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["agent-ai"],
-        // The four bundles whose worlds are populated by characters who act on
-        // their own: an RPG's NPCs have routines and factions, a survival world's
-        // wildlife and raiders decide, an adventure's inhabitants are most of the
-        // content, and a life simulation is nothing else. A puzzle or strategy
-        // world moves pieces the player commands, and a language-learning or
-        // educational world's NPCs are conversation partners driven by the
-        // dialogue stack rather than by utility over a world model. P9a.core:
-        // action, shooter and roguelike enemies decide for themselves, and a
-        // sandbox's wildlife and inhabitants do too. A fighting game's one opponent
-        // is a combat roster entry, and a city-building world is strategy's board.
-        genreBundles: ["rpg", "survival", "adventure", "simulation", "action", "shooter", "sandbox", "roguelike"]
-      }
-    },
-    {
-      id: "routine",
-      name: "NPC routines",
-      summary: "What this NPC is standing here to do at this hour of this day, where it wants to be doing it, and what displaced it.",
-      parts: {
-        // US-1 of `125-npc-routines-and-locomotion`. Not one of the six mechanic
-        // areas and not the substrate either: it is a CLOCK OVER GOALS, which is
-        // why it registers in `PREDICATE_PACKS` beside `agentAi` rather than in
-        // `MECHANIC_PREDICATE_PACKS`. It is also the build's first composition
-        // pack outside the substrate, and `prolog/predicate-packs.ts` registers it
-        // last for the reason its header gives.
-        predicatePack: "routine",
-        // The World IR carried `NPCDailyScheduleIR` — hours, an activity atom and
-        // a building id per NPC — which is what a behaviour tree needs and what a
-        // decision layer cannot read: an activity is a LABEL, and a label says
-        // nothing about what the NPC wants. `WorldIR.routines` is the same day
-        // authored as goals, and `routineFromDailySchedule` converts one into the
-        // other so the schedule stops being a parallel system.
-        irSection: "routines",
-        // The pure resolution is `src/routines/routines.ts` — which authored block
-        // is open at this hour on this day, as integer arithmetic four engines
-        // reproduce — and this is the half that remembers: whose routine is whose,
-        // what each has adopted, and what preempted it. Its entire output is one
-        // `agent_goal/3` fact per NPC; `AgentPlanner` does everything after that
-        // and has no idea routines exist, which is the whole of "no second
-        // scheduler" (`docs/npc-routines.md` §2).
-        // `LocomotionDirector` is the second half (US-2), and it is what closes the
-        // sentence US-1 opened: a block's place is a REQUIREMENT of its goal, so an
-        // NPC whose day says "be at the forge" holds a goal it cannot satisfy from
-        // where it stands. This turns that standing wish into movement INTENT — a
-        // destination, an urgency and a stance, all atoms — orders ONE adjacent leg
-        // at a time through 122's `TraversalPlanner`, and treats a host that could
-        // not get there as an outcome rather than an exception: it counts the
-        // failures and, after an authored number of them, invalidates the plan so
-        // the substrate re-plans. It computes no path and owns no notion of what is
-        // passable; both are `traversal`'s, asked through one structural interface.
-        decisionLayer: ["RoutineDirector", "LocomotionDirector"],
-        // One, and it is `traversal`'s own — the ONLY part of this manifest two
-        // modules name (US-2 of `125-npc-routines-and-locomotion`). That is the
-        // answer, not a shortcut: an NPC walking to the forge because its day says
-        // so is an ordinary movement, so it leaves through the interface a player's
-        // step leaves through, with the intent named in the order
-        // (`LocomotionOrder.urgency`, `.stance`). A routine-shaped host hook is
-        // precisely where a path, a speed and an animation would have arrived in
-        // core — the same reasoning that gave vehicles and fast travel no interface
-        // of their own, and the reason US-1's pending block refused to invent one
-        // before this story defined the contract. What US-2 DID add is two atoms on
-        // the order every engine already had to implement.
-        //
-        // US-3 added no interface either, and for the third time the absence IS the
-        // contract: an ANIMATION intent (`ActionOrder.animation`, one atom of
-        // `ANIMATION_INTENTS`) rides the order `agentAi`'s `IAgentActionHost`
-        // already carries, so a host learns what a body should be doing in the same
-        // call that tells it the body is doing anything at all. An `IAnimationHost`
-        // beside it would be a second call about one decision, and the cadence of
-        // that second call is a frame loop (`docs/animation-intent.md` §4).
-        hostInterface: ["ILocomotionHost"],
-        conformanceCorpus: ["mechanic-routine"],
-        // The same four bundles `agentAi` names, and necessarily a subset of them:
-        // a routine is a goal for the substrate's planner to serve, so a genre that
-        // selects routines without the substrate would author days nothing acts on.
-        // A puzzle or strategy world moves pieces the player commands and its
-        // inhabitants keep no hours.
-        genreBundles: ["rpg", "survival", "adventure", "simulation"]
-      }
-    },
-    {
-      id: "map",
-      name: "Map and geopolitics",
-      summary: "Which region a position is in, which authority claims it, what that authority claimed in 1850, what this playthrough has found, and what an engine draws from all of it.",
-      parts: {
-        // US-1 of `133-map-and-geopolitical-layer` wrote the pack and deliberately
-        // left it UNregistered (`docs/geopolitical-layer.md` §9): four of the six
-        // parts depended on what the map surface turned out to need, and a
-        // `pending` block written in ignorance of its own answer is worse than no
-        // entry at all. US-3 is that answer, so the area is registered — last in
-        // `PREDICATE_PACKS`, because the pack writes clauses for `forbids/4` and
-        // `scoped_norm/1` that the substrate's enforcement pack declares
-        // `:- dynamic`, and its territorial clause calls that pack's `norm/2`.
-        // The area carries the REGION half only. The temporal half
-        // (`geo/history-predicates.ts`) reads `world_resolve/4` out of the identity
-        // layer, which `GamePrologEngine` does not consult, so registering it would
-        // put a pack in every selected KB whose rules call something that KB has no
-        // definition for — `docs/political-history.md` §6 is the consult order a
-        // caller that wants borders over time follows instead.
-        predicatePack: "map",
-        // The geometry the World IR has exported since the first world:
-        // `CountryIR.bounds`, `StateIR.bounds`, `SettlementIR.position` + `radius`,
-        // `TerrainFeatureIR`, `WaterFeatureIR`. `regionsFromGeography` is the
-        // projection and it adds no field — a region is an extent for a document
-        // that already exists, so a country's name, its laws and its government
-        // stay in the country block where they always were.
-        irSection: "geography",
-        // The pure half is `src/geo/` — the facts, the readers and
-        // `buildMapSurface`, all functions of their inputs — and this is the half
-        // that remembers: what this playthrough has FOUND. That is the module's
-        // only runtime state, it is per-playthrough by definition, and it is
-        // written in `location_discovered/1`, the predicate travel and quests were
-        // already asserting. There is no `map_discovered/1`.
-        decisionLayer: ["MapDirector"],
-        // `traversal`'s own, and the second time in this manifest a module names
-        // another's (after `routine`). It is the answer rather than a shortcut:
-        // what a host DRAWS is the value `MapDirector.surface()` returns — an
-        // `IMapUi` would be a UI callback on the C ABI (§3), and a map is the most
-        // per-frame surface in a game, so it is exactly where one would arrive —
-        // and the only thing a map DOES is send somebody to a place they found,
-        // which is an ordinary fast travel and leaves through the interface every
-        // other movement leaves through. A map-shaped locomotion hook would be a
-        // second way to move a character; a map-shaped UI hook would be a frame
-        // loop across the ABI. Neither exists (`docs/map-surface.md` §5).
-        hostInterface: ["ILocomotionHost"],
-        // The query corpus. It cannot pin the surface — no rule computes one — so
-        // `conformance/map/` is the artifact a native port diffs against, with the
-        // resolution re-run against a REVERSED world in every case.
-        conformanceCorpus: ["geo-map"],
-        // The four bundles whose worlds are places rather than boards, and
-        // necessarily a subset of `agentAi`'s: the pack's jurisdiction clause calls
-        // the substrate's `norm/2`, so a genre that selected the map without the
-        // substrate would author a territorial law with no gate to evaluate it. A
-        // puzzle world has no territory; an educational or language-learning world
-        // has locations without jurisdiction over them.
-        genreBundles: ["rpg", "survival", "adventure", "simulation"]
-      }
-    },
-    {
-      id: "volition",
-      name: "NPC volition",
-      summary: "What this NPC wants that nobody asked it for, who it wants it with, and whether the world will let it have it.",
-      parts: {
-        // US-1 of `193-module-v2-characters-environments`. The tenth module and
-        // the third whose pack is not one of the six mechanic areas: it is a WANT
-        // OVER CANDIDATES, the mirror of what `routine` is to goals, which is why
-        // it registers in `PREDICATE_PACKS` beside `agentAi` and `routine` rather
-        // than in `MECHANIC_PREDICATE_PACKS`. It mints no scalar the build already
-        // had — `spark/3`, `romantic_status/3` and `personality/3` are the social
-        // vocabulary `prolog/tott-predicates.ts` and `prolog/npc-reasoning.ts`
-        // already carry, and what `RomanceSystem` kept as a hydrated field.
-        predicatePack: "volition",
-        // v1 had NO authored section: `VolitionSystem`'s action grammar and
-        // `RomanceSystem`'s stage ladder were `Record` constants in core's source,
-        // so a world where courtship goes differently — or where nobody courts —
-        // meant forking the runtime. `WorldIR.volition` is that content authored,
-        // in the substrate's own vocabulary: a desire names a motive and an
-        // authored `action/4`, never a verb of its own.
-        irSection: "volition",
-        // The pure resolution is `src/volition/volition.ts` — what a desire is
-        // worth to an agent and which rung of a courtship a spark reaches, as
-        // integer arithmetic four engines reproduce — and this is the half that
-        // remembers: every spark in each direction, what the pair are to each
-        // other, and which urge has just been served. Its entire output is
-        // `agent_motive/3` and `target_appeal/3`; `selectActions()` does
-        // everything after that and has no idea desires exist, which is the whole
-        // of "no fourth selection mechanism" (`docs/npc-volition.md` §2).
-        decisionLayer: ["VolitionDirector"],
-        // One, and it is `agentAi`'s own — the third time in this manifest a
-        // module names another's (after `routine` and `map`), and the first time
-        // the shared interface is the substrate's. That is the answer, not a
-        // shortcut: a desire's whole output is two numbers the utility layer
-        // already reads, so what finally crosses to a host is an ordinary
-        // `ActionOrder` from an ordinary selection. A volition-shaped host hook is
-        // precisely where a romance UI, a flirt animation and an ambient-life
-        // scheduler would have arrived in core — the same reasoning that gave
-        // vehicles, fast travel and the map surface no interface of their own.
-        // `src/conformance/__tests__/headless-volition-host.ts` is the seam proved
-        // the only way `packages/core` can prove it, and the engine adoption is
-        // the 144–147 wave.
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-volition"],
-        // Three of `agentAi`'s four, and necessarily a subset of them: a desire is
-        // a drive for the substrate's utility layer to weigh, so a genre that
-        // selected volition without the substrate would author wants nothing acts
-        // on. `survival` is the one left out — the pressure on a survival world's
-        // NPCs is the environment rather than each other, and its bundle already
-        // carries routines for the day and the substrate for the deciding.
-        genreBundles: ["rpg", "adventure", "simulation"]
-      }
-    },
-    {
-      id: "weather",
-      name: "Weather and seasons",
-      summary: "Which season this world is in, what its sky is doing today, and what that closes.",
-      parts: {
-        // US-2 of `193-module-v2-characters-environments`. The eleventh module and
-        // the fourth whose pack is not one of the six mechanic areas. It is the
-        // first raised from a mechanic that existed only as a HOLE: `weather/1`
-        // (`prolog/gameplay-predicates.ts`) and `season/1`
-        // (`prolog/npc-reasoning.ts`) have been in the vocabulary since the
-        // beginning, twelve authored rules read them by name, and nothing in core
-        // ever wrote either one — a host synced a string in and every rule quoted
-        // whichever engine was running. This pack mints no second name for them.
-        predicatePack: "weather",
-        // v1 had NO authored section, which is why the mechanic could not exist:
-        // a world where autumn is long, where snow closes the pass and where the
-        // wet season IS the game had nowhere to say so. `WorldIR.weather` is that
-        // content, in the vocabulary the rules already speak — a season names a
-        // span of the year and a condition names an `action/4` it closes, and
-        // neither names a colour, a particle count or a skybox.
-        irSection: "weather",
-        // The pure resolution is `src/weather/weather.ts` — the calendar and the
-        // seeded roll as integer arithmetic four engines reproduce, with no float
-        // anywhere in it — and this is the half that remembers: the day the sky
-        // was rolled for, the season, the condition, and the fact delta that makes
-        // all three legible. It gates nothing: what a blizzard CLOSES is one more
-        // clause of `forbids/4` in the pack, so `permissible/3` refuses a
-        // snowbound errand with no line added here (`docs/weather-seasons.md` §2).
-        decisionLayer: ["WeatherDirector"],
-        // One, and it is MINTED rather than borrowed — the decision worth reading,
-        // because `volition` went the other way in the same tasklist. The sky is
-        // not an actor: it performs no action, holds no goal and appears in no
-        // roster, so there is no `ActionOrder` for it to ride and no probe to
-        // answer. And a blizzard no engine ever hears about is a rule with no
-        // world attached. `IWeatherSink` is told the whole current sky, absolutely,
-        // once per change, and returns `void` — the property that stops a host
-        // telling core it is raining, which is how four engines ended up with four
-        // skies in v1 (`docs/weather-seasons.md` §4).
-        hostInterface: ["IWeatherSink"],
-        // Two, and the split is the one `routine` and `traversal` make. The query
-        // corpus pins the VOCABULARY — the calendar, the possibility of a
-        // condition, the gate's refusal. It cannot pin a seeded progression,
-        // because no rule rolls one, so `conformance/weather/progression.json` is
-        // the second artifact a native port diffs against: whole multi-day runs,
-        // day by day, from a seed.
-        conformanceCorpus: ["mechanic-weather"],
-        // All four of `agentAi`'s, and necessarily a subset of them: this pack
-        // writes clauses for the substrate's `forbids/4`, so a genre that selected
-        // weather without the substrate would author a storm ban with no gate to
-        // evaluate it. `survival` is the one bundle where it is not optional —
-        // the pressure on a survival world's NPCs is the environment, which is
-        // exactly the sentence `volition`'s registration used to explain leaving
-        // that bundle out.
-        genreBundles: ["rpg", "survival", "adventure", "simulation"]
-      }
-    },
-    {
-      id: "business",
-      name: "Business lifecycle",
-      summary: "Whether this trade can be opened here, what a day of it costs to run, who it pays, and whether it is still open tomorrow.",
-      parts: {
-        // US-1 of `194-module-v2-settlements-economy`. The twelfth module and the
-        // fifth whose pack is not one of the six mechanic areas. It mints exactly
-        // two names — `business_capital/2` and `business_arrears/2` — and both are
-        // the same finding: a world TEMPLATE describes an opening day, and neither
-        // what is in a till nor how long it has been empty survives one.
-        // Everything else it writes belongs to somebody: `business/1`,
-        // `business_owner/2` and five more are the world generator's
-        // (`prolog/predicate-schema.ts`), `employed_at/3` is the hiring
-        // vocabulary's, `gold/2` is the gameplay-state block's.
-        predicatePack: "business",
-        // v1 had `entities.businesses` — an id, a type, an owner, a founding year,
-        // an `isOutOfBusiness` flag and a `businessData: Record<string, any>` — and
-        // nowhere at all that said what a bakery COSTS. So a business could not
-        // fail for a reason; it failed on `should_close_business/1`'s
-        // `random_chance(0.02)`. `WorldIR.business` is the world's TABLE, keyed by
-        // the trade rather than the instance, exactly as `WorldIR.items` is the
-        // slot table `systems.items` could not be read as. The two coexist.
-        irSection: "business",
-        // The pure resolution is `src/business/business.ts` — the day's books and
-        // the two refusal ladders as integer arithmetic four engines reproduce,
-        // with no percentage anywhere in the module — and this is the half that
-        // remembers: every till, every arrears count, every post held. It is also
-        // the first decision layer in this manifest to validate its mutation
-        // against the predicate schema BEFORE any of it lands, whole delta at a
-        // time, because a business is the first mechanic whose state is written
-        // into predicates the world generator owns and a half-applied founding is
-        // a shop whose owner never paid for it (`docs/business-lifecycle.md` §5).
-        decisionLayer: ["BusinessDirector"],
-        // One, and it is `agentAi`'s own — the fourth time in this manifest a
-        // module names another's and the second time it is the substrate's, for
-        // exactly `volition`'s reason. Founding a shop, taking a post and turning
-        // up to work are things an ACTOR does: each is an authored `action/4` the
-        // substrate already enumerates, gates on `forbids/4` and dispatches, so
-        // what crosses to a host is an ordinary `ActionOrder` and an adopted engine
-        // contributes nothing extra for a smithy to go under. A business-shaped
-        // host hook is precisely where a shop-management panel, a hiring dialogue
-        // and a till animation would have arrived in core — the same reasoning that
-        // gave `Market`, `ItemLedger` and `ItemPlacer` no interface of their own,
-        // three times over in the module this one extends.
-        hostInterface: ["IAgentActionHost"],
-        // One, and for `volition`'s reason rather than `weather`'s: everything this
-        // module decides IS a query. `business_profit/2` is the arithmetic,
-        // `business_solvent/1` and `business_ruined/1` are the verdicts, and
-        // `can_found_business/2` and `can_hire/2` are the gates. What
-        // `BusinessDirector` adds is memory and a schema gate, and memory is pinned
-        // by a save round trip rather than by a case.
-        conformanceCorpus: ["mechanic-business"],
-        // `equipment`'s two, plus `simulation`. The first two are where money
-        // already changes hands, so a business that can go broke is a business
-        // whose shelf and purse the world already has. `simulation` is the one
-        // added rather than inherited: a world whose whole subject is the town
-        // running itself is the world in which a smithy failing is the CONTENT,
-        // and it is the bundle `routine`, `volition` and `map` all name for the
-        // same reason. `adventure` is left out deliberately — an exploration world
-        // has shops, and `equipment` gives it every one of them, but nothing in it
-        // turns on whether the innkeeper makes payroll.
-        genreBundles: ["rpg", "survival", "simulation"]
-      }
-    },
-    {
-      id: "crafting",
-      name: "Crafting",
-      summary: "Whether this actor may make that here, out of what, with what tool, and what it takes off them.",
-      parts: {
-        // US-2 of `194-module-v2-settlements-economy`. It mints NOT ONE runtime
-        // predicate, which is the entry worth reading twice: what crafting does is
-        // move items, `has_item/3` already said that, and a `crafted_by/2` beside
-        // it would be the second vocabulary for one fact. `ItemLedger`'s answer,
-        // arrived at again by a different route.
-        predicatePack: "crafting",
-        // v1 had `RECIPES` as a TypeScript constant inside `RecipeCraftingSystem`
-        // and a second one inside `CraftingSystem`, so a world that wanted a new
-        // recipe needed a change in four engines. `WorldIR.production.crafting` is
-        // the book, keyed by the recipe rather than by the maker.
-        irSection: "production.crafting",
-        // One class for four modules, deliberately: four directors over four
-        // kernels is precisely the v1 shape these four were raised out of.
-        decisionLayer: ["ProductionDirector"],
-        // `agentAi`'s own. `craft_item` is an authored `action/4` the substrate
-        // already enumerates, gates on `forbids/4` and dispatches, so a proscribed
-        // recipe is refused with no line added to any decision layer and an adopted
-        // engine contributes nothing extra to make a sword.
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-crafting"],
-        // Making things is what an RPG, a survival game and a town simulation all
-        // do. A puzzle or language-learning world's bread simply exists. P9a.core:
-        // sandbox, whose registry entry switches `features.crafting` on.
-        genreBundles: ["rpg", "survival", "simulation", "sandbox"]
-      }
-    },
-    {
-      id: "farming",
-      name: "Farming",
-      summary: "What is in this field, how long it still needs, and what comes off it when it is ready.",
-      parts: {
-        // US-2 of `194-module-v2-settlements-economy`. Three runtime predicates
-        // and they are exactly the three a world template cannot carry: what is in
-        // the ground, when it went in, and how often it has been tended. The plot
-        // itself is AUTHORED, because a world's fields are placed by its generator
-        // — the same split `business` makes between `trade_kind/1` and
-        // `business_capital/2`.
-        predicatePack: "farming",
-        // v1's `CROP_TYPES` held five crops, their growth times, their values and
-        // their French vocabulary, compiled in. Worse, `rollCropType()` chose the
-        // crop AT HARVEST, so a plot sown with wheat came up tomatoes.
-        irSection: "production.farming",
-        decisionLayer: ["ProductionDirector"],
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-farming"],
-        // Fields are a survival mechanic and a simulation's subject. An RPG has
-        // farms as scenery and nothing in it turns on whether the barley came up.
-        // P9a.core: sandbox, whose `features.resources` is survival's.
-        genreBundles: ["survival", "simulation", "sandbox"]
-      }
-    },
-    {
-      id: "fishing",
-      name: "Fishing",
-      summary: "Whether this water may be fished, what it holds, and how much of it is left.",
-      parts: {
-        // US-2 of `194-module-v2-settlements-economy`. `spot_stock/2` is the whole
-        // of what v1 was missing under the roll: `FishingSystem` drew a float
-        // ladder against three hardcoded `FISH_TYPES` at a pool that never ran
-        // down, so a river was a vending machine and there was never a reason to
-        // walk to the next one.
-        predicatePack: "fishing",
-        irSection: "production.fishing",
-        decisionLayer: ["ProductionDirector"],
-        hostInterface: ["IAgentActionHost"],
-        // One QUERY corpus, plus a share of `conformance/production/draws.json` —
-        // the manifest names the query corpus because that is the shape the C,
-        // Rust and wasm harnesses run (`docs/module-contract.md` §2.5), and the
-        // draw file is the second artifact a native port diffs against, because
-        // the seeded draw is not expressible as a rule at all
-        // (`docs/native-production.md` §6, divergence P-1).
-        conformanceCorpus: ["mechanic-fishing"],
-        // P9a.core: sandbox, with farming, for the same `features.resources`.
-        genreBundles: ["survival", "simulation", "sandbox"]
-      }
-    },
-    {
-      id: "mining",
-      name: "Mining",
-      summary: "Whether this vein may be worked, what the rock holds, and how much of it is left.",
-      parts: {
-        // US-2 of `194-module-v2-settlements-economy`. `fishing`'s structural twin
-        // and deliberately so — a pool and a seam differ in what they are called,
-        // what tool they take and what they hold, and in nothing else a rule could
-        // read. What is not shared is the vocabulary, because a rule that had to
-        // ask "is this site used up" through one name would be asking neither
-        // question (`docs/native-production.md` §3).
-        predicatePack: "mining",
-        irSection: "production.mining",
-        decisionLayer: ["ProductionDirector"],
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-mining"],
-        // A mine is an RPG's dungeon with a purpose, a survival game's iron and a
-        // simulation's reason for a town to be where it is — `vein_of_settlement/2`
-        // is the fact a settlement whose seam has run out is legible from.
-        // P9a.core: a sandbox's blocks come out of the ground.
-        genreBundles: ["rpg", "survival", "simulation", "sandbox"]
-      }
-    },
-    {
-      id: "dialogue",
-      name: "Dialogue goals",
-      summary: "Whether what was said in this conversation satisfies what was asked of it, and which quest step that discharges.",
-      parts: {
-        // US-1 of `195-module-v2-narrative-placement-skills`. It mints exactly ONE
-        // runtime predicate — `dialogue_cue_shown/3` — and the singleness is the
-        // finding: what has been SAID toward a goal is the one thing neither a
-        // world template nor the quest vocabulary had a place for, while "this
-        // conversational action was performed" (`conversational_action/4`) and
-        // "this pair has talked" (`talked_to/3`) have had one in
-        // `prolog/helper-predicates.ts` since quests existed. This module is
-        // simply the first thing in core that WRITES them as the output of a
-        // decision rather than as an event a bridge happened to catch.
-        predicatePack: "dialogue",
-        // v1 had no authored section at all. A quest objective carried a
-        // `conversationGoal` STRING and a `keywords` array, and
-        // `ConversationGoalEvaluator` decided satisfaction by counting how many of
-        // the keywords appeared as substrings of the transcript and dividing.
-        // `WorldIR.narrative` is the world's TABLE — the goals, the evidence each
-        // accepts, what that evidence is worth and which quest step it discharges
-        // — keyed by the goal rather than by the objective, exactly as
-        // `WorldIR.business` is keyed by the trade rather than by the shop.
-        irSection: "narrative",
-        // The pure resolution is `src/narrative/dialogue.ts` — integer arithmetic
-        // over the authored table and one refusal ladder, with no confidence, no
-        // ratio and no rounding anywhere in the module — and this is the half that
-        // remembers: every cue produced, every turn spent. It is the third
-        // decision layer in this manifest to validate its whole mutation against
-        // the predicate schema before any of it lands, and the reason is the
-        // shortest yet: it writes `conversational_action/4`, which
-        // `objective_complete/3` reads, which `quest_complete/2` reads, so a
-        // clause it gets wrong is a quest that finishes itself
-        // (`docs/dialogue-goals.md` §5).
-        decisionLayer: ["DialogueDirector"],
-        // One, and it is `agentAi`'s own — the sixth time in this manifest a
-        // module names another's, for exactly `business`'s and `production`'s
-        // reason and with the same sharper claim behind it: `talk_to_npc`,
-        // `introduce_self`, `haggle_price` and `order_food` are rows
-        // `game-engine/action-matrix.ts` ALREADY enumerates, so a curfew, an
-        // outlawry or a garrison that speaks to nobody refuses a conversation
-        // through `forbids/4` with no line added to any decision layer, and what
-        // crosses to a host is an ordinary `ActionOrder`. A dialogue-shaped host
-        // hook is precisely where a chat window, a subtitle track and a barks
-        // system would have arrived in core.
-        hostInterface: ["IAgentActionHost"],
-        // One, and for `business`'s reason: everything this module decides is a
-        // query. `dialogue_goal_score/3` is the arithmetic, `dialogue_goal_met/2`
-        // is the verdict, `dialogue_goal_live/2` and `can_advance_dialogue/3` are
-        // the gates. What `DialogueDirector` adds is memory and a schema gate, and
-        // memory is pinned by a save round trip rather than by a case.
-        conformanceCorpus: ["mechanic-dialogue"],
-        // The four bundles with quests AND conversations in them.
-        // `language-learning` and `educational` are where the mechanic was born —
-        // "order food in French" is a conversation goal and nothing else — and
-        // `rpg` and `adventure` are where it earns its keep, because asking the
-        // right person the right question is what an adventure IS. `survival`,
-        // `simulation`, `strategy` and `puzzle` are left out deliberately: they
-        // all have NPCs and some have quests, but nothing in them turns on what
-        // was said to get one.
-        genreBundles: ["rpg", "adventure", "language-learning", "educational"]
-      }
-    },
-    {
-      id: "puzzle",
-      name: "Puzzle",
-      summary: "Whether this riddle may be put to this player, whether their answer is what the world says, and whether what they have found out opens this lock.",
-      parts: {
-        // Features Round track G. A riddle is a RELATION over a SUBJECT
-        // (`puzzle_riddle/3`) and its answer is never authored: it is the world's
-        // own fact — `business_owner/2`, `married_to/2`, `truth_about/2` and the
-        // rest — asked through `puzzle_relation_answer/3`. A lock names what
-        // opening it needs: a riddle solved, an item held (`has_item/3`, adopted),
-        // a text found, another lock opened.
-        predicatePack: "puzzle",
-        // Optional and usually absent: a world with no authored riddles gets a
-        // puzzle GENERATED from what it already is (`src/puzzle/puzzle.ts`).
-        irSection: "puzzle",
-        // Remembers, per actor, clues found, riddles solved and the wrong answers
-        // each cost, locks opened and keys taken; every verdict is the KB's.
-        decisionLayer: ["PuzzleDirector"],
-        // `agentAi`'s own, for `business`'s reason: opening a lock is the action
-        // block's `open_container` row, so once core decides a lock opens it TELLS
-        // the host with an ordinary `ActionOrder`. What the host gives back is
-        // evidence — this text was read, this answer was chosen — and the verdict
-        // never leaves core, the boundary `dialogue` drew.
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-puzzle"],
-        // The puzzle bundle, and only it: an adventure has mysteries, but its
-        // mysteries are quests and conversations (`dialogue`), not locks.
-        genreBundles: ["puzzle"]
-      }
-    },
-    {
-      id: "platformer",
-      name: "Platformer",
-      summary: "Which level this runner may play, whether its goal can be reached, which checkpoints the run has touched, and how well it went.",
-      parts: {
-        // Level structure over the world's own places: a level's goal is where
-        // somebody lives or works (`platformer_level_goal/2`,
-        // `platformer_level_subject/2`), and whether it can be reached is
-        // `traversal`'s `reachable/3` — the pack asks it rather than owning a path.
-        predicatePack: "platformer",
-        // Optional: a world with no authored levels gets a course GENERATED over
-        // its streets, homes and workplaces (`src/platformer/course.ts`).
-        irSection: "platformer",
-        // Remembers, per runner, the level they are on, the checkpoints touched,
-        // the run's cost and the best clear of each level. Every step goes through
-        // `TraversalPlanner`, which is the module that moves anybody.
-        decisionLayer: ["PlatformerDirector"],
-        // `traversal`'s two, the fourth module to name them: a run is a sequence of
-        // ordinary movements, the jump onto a doorstep is a geometric link the
-        // host's probe is asked about, and the arc of the jump is the engine's. A
-        // jump-shaped hook is where a physics step would arrive in core.
-        hostInterface: ["ITraversalProbe", "ILocomotionHost"],
-        conformanceCorpus: ["mechanic-platformer"],
-        genreBundles: ["platformer"]
-      }
-    },
-    {
-      id: "strategy",
-      name: "Strategy",
-      summary: "Which of the world's businesses a faction holds, what they yield and cost it each turn, whether it may take another, and which settlements that adds up to.",
-      parts: {
-        // Holdings, stockpiles, workers and control over the world generator's
-        // business, residence and settlement blocks, read and never written.
-        predicatePack: "strategy",
-        // Optional; every field falls back on core's table (`src/strategy/strategy.ts`).
-        irSection: "strategy",
-        // Remembers who holds what, every stockpile, who works where and the turn.
-        // Only the player's faction acts (minimal: no opponent AI).
-        decisionLayer: ["StrategyDirector"],
-        // `agentAi`'s own: a worker turning up at a holding is the action block's
-        // `work` row, told once per worker per turn. The board and the turn button
-        // are the host's presentation of values the director returns.
-        hostInterface: ["IAgentActionHost"],
-        conformanceCorpus: ["mechanic-strategy"],
-        // P9a.core: city-building is the same board seen from above — stockpiles,
-        // holdings and workers (`features.building`, `features.resources`), no combat.
-        genreBundles: ["strategy", "city-building"]
-      }
-    }
-  ];
-  var PACKS_WITHOUT_A_MODULE = Object.freeze({
-    gameplayState: "Shared state vocabulary, not a mechanic \u2014 `health/3`, `energy/3`, `near/3` and the rest of the adopted gameplay predicates (docs/mechanic-predicates.md \xA710.1). Every module reads it; none owns it.",
-    script: "What a WRITER authored in somebody else's tool, not a mechanic the world runs (US-1 of 253-ink-yarn-authoring-inputs, docs/ink-mapping.md \xA76). ink and Yarn Spinner are adopted as AUTHORING INPUTS, so this pack is the shape a compiled `.ink` or `.yarn` file takes in the KB \u2014 the same classification `placement` has, said about narrative instead of props. It fails part 6 by construction and the failure is the right answer: a genre does not select an imported script, because a world in any genre may have had one written for it in Inky, so the pack is ALWAYS active. It fails part 4 too: the host interface a script needs is the one that already exists \u2014 a host shows lines and returns a choice id, exactly as it supplies a dialogue cue rather than a verdict \u2014 and adding an IScriptHost beside it would be the second vocabulary docs/mechanic-predicates.md \xA710.1 exists to prevent. What core owns is the COMPILER (src/narrative/ink-importer.ts), the emit path every front end shares (src/narrative/script-graph.ts) and the vocabulary a corpus can pin, which is why the other parts are real. Part 1 is also where the module contract BINDS a creator who brings a third format: src/narrative/script-importers.ts registers a front end by format, so ink and Yarn Spinner are two registrations rather than two branches, and a creator swaps or extends one without forking core \u2014 but every importer in that registry emits into THIS pack through the one emit path, and checkScriptFacts() refuses a clause outside it. A new syntax is a registration; a new vocabulary is not on offer (US-2 of 253, docs/yarn-mapping.md \xA76).",
-    placement: "What a creator PAINTED into the world, not a mechanic the world runs (US-2 of 195-module-v2-narrative-placement-skills, docs/placement-painting.md \xA76). It fails part 6 by construction and the failure is the right answer: a genre does not select painted placement, because a world in any genre may have had trees put on a hill by hand \u2014 so the pack is ALWAYS active, exactly as the scaffold is. It fails part 4 too, and for the sharper reason: the host interface a paint tool needs is an in-editor brush in Unreal, Unity, Godot and the Babylon editor, which is the per-engine leg this tasklist explicitly leaves to the 190-192 default-UI ports and the 144-147 adoption wave. What core owns is the DATA a stroke asserts and the gate it passes first, which is why the other four parts are real: the pack (src/placement/placement-predicates.ts), the IR section (WorldIR.placement), the decision layer (game-engine/logic/PlacementPainter.ts) and \u2014 through the pack's own rules \u2014 the vocabulary a corpus can pin.",
-    scaffold: "The shell AROUND the mechanics, not one of them (136-whole-game-scaffolding, docs/whole-game-scaffolding.md \xA77). It fails three of the six parts by construction and each failure is the right answer: no irSection, because a scaffold is authored Prolog a creator edits beside the world rather than a field of WorldIR; no hostInterface, because its decisions are a value core returns and a game that ended is something a host is told through the event bus it already has; and no genreBundles, because \xA72.6 is explicit that a mechanic which is always on is not a module \u2014 every game has a shell, whichever mechanics it selected, so this pack is ALWAYS active. src/scaffold/__tests__/module-position.test.ts holds the classification in both directions."
-  });
-
-  // @insimul/core/src/modules/module-activation.ts
-  var ALWAYS_ACTIVE_PACKS = Object.freeze(
-    Object.keys(PACKS_WITHOUT_A_MODULE)
-  );
-  var PACK_ORDER = PREDICATE_PACKS.map((pack) => pack.area);
-  function describe(module) {
-    return {
-      id: module.id,
-      name: module.name,
-      predicatePack: module.parts.predicatePack ?? null,
-      irSection: module.parts.irSection ?? null,
-      decisionLayer: [...module.parts.decisionLayer ?? []],
-      hostInterface: [...module.parts.hostInterface ?? []],
-      conforms: module.pending === void 0
-    };
-  }
-  function packsFor(modules) {
-    const owned = new Set(modules.map((m) => m.predicatePack).filter((a) => a !== null));
-    return PACK_ORDER.filter((area) => owned.has(area) || ALWAYS_ACTIVE_PACKS.includes(area));
-  }
-  function build(genre, known, modules) {
-    return Object.freeze({
-      genre,
-      known,
-      modules: Object.freeze(modules),
-      predicatePacks: Object.freeze(packsFor(modules)),
-      hostInterfaces: Object.freeze([
-        ...new Set(modules.flatMap((m) => [...m.hostInterface]))
-      ])
-    });
-  }
-  function resolveActiveModules(genreId) {
-    if (!(genreId in GENRE_BUNDLES)) return build(genreId, false, []);
-    return build(
-      genreId,
-      true,
-      INSIMUL_MODULES.filter((m) => m.parts.genreBundles?.includes(genreId)).map(describe)
-    );
-  }
-  function resolveModuleSet(genreId, moduleIds) {
-    const wanted = new Set(moduleIds);
-    return build(genreId, genreId in GENRE_BUNDLES, INSIMUL_MODULES.filter((m) => wanted.has(m.id)).map(describe));
-  }
-  var MECHANIC_IDS = new Set(INSIMUL_MODULES.map((m) => m.id));
-  var NO_MECHANIC_MODULES = "none";
-  function isMechanicModuleId(id4) {
-    return typeof id4 === "string" && MECHANIC_IDS.has(id4);
-  }
-  function resolveWorldActivation(genreId, enabledModules) {
-    const list3 = Array.isArray(enabledModules) ? enabledModules : [];
-    const unknownModules = [
-      ...new Set(list3.filter((id4) => !isMechanicModuleId(id4) && id4 !== NO_MECHANIC_MODULES).map((id4) => String(id4)))
-    ];
-    const selected = list3.filter(isMechanicModuleId);
-    if (selected.length > 0 || list3.includes(NO_MECHANIC_MODULES)) {
-      return Object.freeze({ ...resolveModuleSet(genreId, selected), source: "enabledModules", unknownModules: Object.freeze(unknownModules) });
-    }
-    return Object.freeze({ ...resolveActiveModules(genreId), source: "genre", unknownModules: Object.freeze(unknownModules) });
-  }
-  function activeModulesForWorld(ir) {
-    return resolveWorldActivation(ir.meta.genreConfig.id, ir.meta.enabledModules);
-  }
-  function packAreasForModules(moduleIds) {
-    const wanted = new Set(moduleIds);
-    return packsFor(INSIMUL_MODULES.filter((m) => wanted.has(m.id)).map(describe));
-  }
-  var MODULE_ACTIVATION_TABLE = Object.freeze(
-    Object.fromEntries(Object.keys(GENRE_BUNDLES).map((id4) => [id4, resolveActiveModules(id4)]))
-  );
-  function moduleActivationTable() {
-    return {
-      description: "Genre bundle \u2192 active Insimul modules. Emitted from INSIMUL_MODULES by npm run module-activation; see packages/core/docs/module-contract.md \xA77.",
-      alwaysActivePacks: ALWAYS_ACTIVE_PACKS,
-      genres: Object.fromEntries(
-        Object.entries(MODULE_ACTIVATION_TABLE).map(([id4, set]) => [id4, set])
-      )
-    };
-  }
-
   // @insimul/core/src/modules/enabled-modules.ts
   var ENABLED_MODULES_VOCABULARY = Object.freeze({
     mechanic: Object.freeze(INSIMUL_MODULES.map((m) => m.id)),
@@ -33965,11 +36316,11 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
 
   // @insimul/core/src/combat/action-table.ts
   var COMBAT_ACTION_CATEGORY = "combat";
-  function combatActionFrom(row, columns) {
-    const id4 = columns?.id ?? row?.id;
+  function combatActionFrom(row2, columns) {
+    const id4 = columns?.id ?? row2?.id;
     if (!id4) throw new Error("combatActionFrom: an action row must have an id");
-    const range = firstNumber(columns?.range, positive(row?.range));
-    const staminaCost = firstNumber(columns?.staminaCost, positive(row?.energyCost));
+    const range = firstNumber(columns?.range, positive(row2?.range));
+    const staminaCost = firstNumber(columns?.staminaCost, positive(row2?.energyCost));
     const action = { id: id4 };
     if (columns?.damage !== void 0) action.damage = columns.damage;
     if (columns?.damageType !== void 0) action.damageType = columns.damageType;
@@ -34001,12 +36352,12 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       return stored;
     }
     /** Add or replace one row from authored columns plus, optionally, its shared row. */
-    defineAuthored(columns, row) {
-      return this.define(combatActionFrom(row, columns));
+    defineAuthored(columns, row2) {
+      return this.define(combatActionFrom(row2, columns));
     }
     get(actionId) {
-      const row = this.rows.get(actionId);
-      return row === void 0 ? void 0 : { ...row };
+      const row2 = this.rows.get(actionId);
+      return row2 === void 0 ? void 0 : { ...row2 };
     }
     has(actionId) {
       return this.rows.has(actionId);
@@ -34017,7 +36368,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     }
     /** Every row, in the order they were defined. */
     all() {
-      return [...this.rows.values()].map((row) => ({ ...row }));
+      return [...this.rows.values()].map((row2) => ({ ...row2 }));
     }
     get size() {
       return this.rows.size;
@@ -34036,10 +36387,10 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       for (const columns of combat?.actions ?? []) columnsById.set(columns.id, columns);
       let loaded = 0;
       const rowsById = /* @__PURE__ */ new Map();
-      for (const row of actions) {
-        rowsById.set(row.id, row);
-        if (!columnsById.has(row.id) && !isCombatRow(row)) continue;
-        this.define(combatActionFrom(row, columnsById.get(row.id)));
+      for (const row2 of actions) {
+        rowsById.set(row2.id, row2);
+        if (!columnsById.has(row2.id) && !isCombatRow(row2)) continue;
+        this.define(combatActionFrom(row2, columnsById.get(row2.id)));
         loaded += 1;
       }
       for (const [id4, columns] of columnsById) {
@@ -34051,15 +36402,15 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     }
     /** Every row that crosses the space to reach its target — the ranged ones. */
     projectileActions() {
-      return this.all().filter((row) => row.delivery === "projectile");
+      return this.all().filter((row2) => row2.delivery === "projectile");
     }
     /** Every row that grants its own actor evasion — the dodges. */
     defensiveActions() {
-      return this.all().filter((row) => row.defense !== void 0);
+      return this.all().filter((row2) => row2.defense !== void 0);
     }
   };
-  function isCombatRow(row) {
-    return row.category === COMBAT_ACTION_CATEGORY || row.actionType === COMBAT_ACTION_CATEGORY;
+  function isCombatRow(row2) {
+    return row2.category === COMBAT_ACTION_CATEGORY || row2.actionType === COMBAT_ACTION_CATEGORY;
   }
   function combatActionFacts(action) {
     if (action.range === void 0 || !Number.isFinite(action.range)) return [];
@@ -34221,13 +36572,13 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
      * resolving it as an unarmed swing would hide it.
      */
     actionFor(action) {
-      const row = typeof action === "string" ? this.actions.get(action) : { ...action };
-      if (!row) {
+      const row2 = typeof action === "string" ? this.actions.get(action) : { ...action };
+      if (!row2) {
         throw new Error(
           `CombatResolver: "${action}" is not a row of the world's combat action table (have: ${this.actions.ids().join(", ") || "none"})`
         );
       }
-      return { ...row, staminaCost: row.staminaCost ?? this.stamina?.costOf(row.id) };
+      return { ...row2, staminaCost: row2.staminaCost ?? this.stamina?.costOf(row2.id) };
     }
     /**
      * Ask the host whether the shot's line is clear.
@@ -35080,19 +37431,19 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       presence: { channel: "sight", strength: 80 }
     })
   ]);
-  function stealthActionFrom(row, columns) {
-    const id4 = columns?.id ?? row?.id;
+  function stealthActionFrom(row2, columns) {
+    const id4 = columns?.id ?? row2?.id;
     if (!id4) throw new Error("stealthActionFrom: an action row must have an id");
     const action = { id: id4 };
-    const name = columns?.name ?? row?.name;
+    const name = columns?.name ?? row2?.name;
     if (name) action.name = name;
-    const requiresTarget = columns?.requiresTarget ?? row?.requiresTarget;
+    const requiresTarget = columns?.requiresTarget ?? row2?.requiresTarget;
     if (requiresTarget !== void 0 && requiresTarget !== null) {
       action.requiresTarget = requiresTarget;
     }
-    const targetType = columns?.targetType ?? row?.targetType;
+    const targetType = columns?.targetType ?? row2?.targetType;
     if (targetType) action.targetType = targetType;
-    const energyCost = firstNumber2(columns?.energyCost, positive2(row?.energyCost));
+    const energyCost = firstNumber2(columns?.energyCost, positive2(row2?.energyCost));
     if (energyCost !== void 0) action.energyCost = energyCost;
     if (columns?.presence !== void 0) action.presence = { ...columns.presence };
     if (columns?.noise !== void 0) action.noise = columns.noise;
@@ -35115,12 +37466,12 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       return stored;
     }
     /** Add or replace one row from authored columns plus, optionally, its shared row. */
-    defineAuthored(columns, row) {
-      return this.define(stealthActionFrom(row, columns));
+    defineAuthored(columns, row2) {
+      return this.define(stealthActionFrom(row2, columns));
     }
     get(actionId) {
-      const row = this.rows.get(actionId);
-      return row === void 0 ? void 0 : { ...row };
+      const row2 = this.rows.get(actionId);
+      return row2 === void 0 ? void 0 : { ...row2 };
     }
     has(actionId) {
       return this.rows.has(actionId);
@@ -35131,7 +37482,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     }
     /** Every row, in the order they were defined. */
     all() {
-      return [...this.rows.values()].map((row) => ({ ...row }));
+      return [...this.rows.values()].map((row2) => ({ ...row2 }));
     }
     get size() {
       return this.rows.size;
@@ -35150,10 +37501,10 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       for (const columns of columnRows) columnsById.set(columns.id, columns);
       let loaded = 0;
       const rowsById = /* @__PURE__ */ new Map();
-      for (const row of actions) {
-        rowsById.set(row.id, row);
-        if (!columnsById.has(row.id) && !isStealthRow(row)) continue;
-        this.define(stealthActionFrom(row, columnsById.get(row.id)));
+      for (const row2 of actions) {
+        rowsById.set(row2.id, row2);
+        if (!columnsById.has(row2.id) && !isStealthRow(row2)) continue;
+        this.define(stealthActionFrom(row2, columnsById.get(row2.id)));
         loaded += 1;
       }
       for (const [id4, columns] of columnsById) {
@@ -35204,8 +37555,8 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     }
     return facts;
   }
-  function isStealthRow(row) {
-    return row.category === STEALTH_ACTION_CATEGORY || row.actionType === STEALTH_ACTION_CATEGORY;
+  function isStealthRow(row2) {
+    return row2.category === STEALTH_ACTION_CATEGORY || row2.actionType === STEALTH_ACTION_CATEGORY;
   }
   function positive2(value) {
     return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : void 0;
@@ -35424,7 +37775,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
      */
     async act(request) {
       const check = await this.checkStealthAction(request.actor, request.action, request.target);
-      const row = this.actions.get(request.action);
+      const row2 = this.actions.get(request.action);
       if (!check.permitted && request.gated !== false) {
         return {
           event: request.event,
@@ -35435,14 +37786,14 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
           performed: false
         };
       }
-      const effects = row ? stealthActEffects(row) : void 0;
+      const effects = row2 ? stealthActEffects(row2) : void 0;
       if (effects) this.applyEffects(request, effects);
       const actor = this.kinpOf(
         request.actor,
         this.targets.get(request.actor)?.kinp ?? this.observers.get(request.actor)?.kinp
       );
       this.hostIds.set(formatCurie(actor), request.actor);
-      const presence = request.presence ?? row?.presence ?? { channel: "sight", strength: 0 };
+      const presence = request.presence ?? row2?.presence ?? { channel: "sight", strength: 0 };
       const act = stealthActFor(
         { id: request.action, presence },
         {
@@ -38700,14 +41051,14 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       const article = this.posted.find((a) => a.id === id4);
       if (!article) return { ok: false, refusal: { code: "unknown_notice", field: "id" } };
       if (!this.shownNotices().includes(article)) return { ok: false, refusal: { code: "not_shown", field: "id" } };
-      const row = this.row(article);
+      const row2 = this.row(article);
       switch (action.op) {
         case "select": {
           this.selected = article.id;
           if (this.read.has(article.id)) return { ok: true, events: [] };
           this.read.add(article.id);
           const events = [{ type: "notice_read", id: article.id }];
-          if (row.readingXp > 0) events.push({ type: "reading_xp", id: article.id, amount: row.readingXp });
+          if (row2.readingXp > 0) events.push({ type: "reading_xp", id: article.id, amount: row2.readingXp });
           return { ok: true, events };
         }
         case "answer": {
@@ -38722,10 +41073,10 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
           return { ok: true, events: [{ type: "question_answered", id: article.id, index, correct: index === q.correctIndex }] };
         }
         case "take_quest": {
-          if (!row.quest) return { ok: false, refusal: { code: "no_quest", field: "id" } };
-          if (row.quest.state !== "offer") return { ok: false, refusal: { code: "quest_not_offered", field: "id" } };
-          this.requested.add(row.quest.questId);
-          return { ok: true, events: [{ type: "quest_requested", id: article.id, quest: row.quest.questId, npc: row.author?.characterId ?? null }] };
+          if (!row2.quest) return { ok: false, refusal: { code: "no_quest", field: "id" } };
+          if (row2.quest.state !== "offer") return { ok: false, refusal: { code: "quest_not_offered", field: "id" } };
+          this.requested.add(row2.quest.questId);
+          return { ok: true, events: [{ type: "quest_requested", id: article.id, quest: row2.quest.questId, npc: row2.author?.characterId ?? null }] };
         }
       }
     }
@@ -39638,7 +41989,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     });
     return out;
   }
-  function groundOf(input) {
+  function groundOf2(input) {
     const groundY = input.groundY ?? 0;
     return finitePoint(input.spot) && finite3(groundY) ? groundY : null;
   }
@@ -39663,7 +42014,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     return { clearanceM: best, nearest };
   }
   function pickupClearance(input) {
-    const groundY = groundOf(input);
+    const groundY = groundOf2(input);
     if (groundY === null) return { ok: false, code: "bad-spot" };
     return { ok: true, ...clearanceAt({ x: input.spot.x, z: input.spot.z }, prepare(input, groundY), heldOf(input.settled)) };
   }
@@ -39694,7 +42045,7 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
     return settleOne(input, heldOf(input.settled), options);
   }
   function settleOne(input, settled, options) {
-    const groundY = groundOf(input);
+    const groundY = groundOf2(input);
     if (groundY === null) return { ok: false, code: "bad-spot" };
     const prep = prepare(input, groundY);
     const walkable = walkableTest(input, options);
@@ -40935,6 +43286,7 @@ Do NOT mention that you are increasing difficulty. Be natural.
   var VEHICLE_PARK_REACH_MARGIN_M = 0.5;
   var VEHICLE_PARK_REACH_M = Math.max(DOOR_PROMPT_RADIUS_M, ...Object.values(INTERACT_RANGES_M)) + VEHICLE_PARK_REACH_MARGIN_M;
   var VEHICLE_PARK_FALLBACK_M = 8;
+  var VEHICLE_PARK_VEHICLE_CLEAR_M = 2 * VEHICLE_PARK_STAND_M;
   var VEHICLE_PARKING_DEVIATIONS = Object.freeze([
     {
       id: "refuse-when-nothing-open",
@@ -40971,6 +43323,12 @@ Do NOT mention that you are increasing difficulty. Be natural.
       unreal: "AnyInteractableNear answers true everywhere while a props panel is open (VP:1132), so a load with a panel open finds no tier's spot",
       core: "an open panel is not read: only where things stand",
       why: "where a vehicle is parked does not depend on what the player has open"
+    },
+    {
+      id: "vehicles-kept-clear",
+      unreal: "PlaceWorldVehicles parks each vehicle on its own: no vehicle placed earlier in the pass is stated to the parking rule, so two at one place get one spot (unreal main d3f0bf93 InsimulVillageTraversal.cpp 1022\u20131145, the loop over TraversalSession->Vehicles() from 1068; a68b6d0 VT:324\u2013443 did the same; Unreal run 22: two Brightwater carts 15 cm apart at the farmstead and at home 5)",
+      core: "parkVehicles parks one pass in registry order; a spot nearer than 5.0 m to a vehicle already placed (its spot, or a refusal's `at`) is closed at every tier, and a refusal's `at` keeps the same clearance where any street point within 8 m does",
+      why: "vehicles parked in one pass must keep clear of each other (U163(4), U164(5)); the loop over the registry is already the order core states"
     }
   ]);
   var finite4 = (v) => typeof v === "number" && Number.isFinite(v);
@@ -41033,6 +43391,8 @@ Do NOT mention that you are increasing difficulty. Be natural.
     const things = (input.interactables ?? []).filter(finitePoint3);
     const quiet = (p) => !things.some((q) => dist(p, q) <= VEHICLE_PARK_REACH_M);
     const slots = (input.slots ?? []).filter(finitePoint3);
+    const standing = (input.parked ?? []).filter(finitePoint3);
+    const clearOfVehicles = (p) => standing.every((v) => dist(p, v) >= VEHICLE_PARK_VEHICLE_CLEAR_M);
     const streetNear = (p, radiusM) => vehicleStreetProbes(p, radiusM).find((q) => isStreet(q)) ?? null;
     const misses = { street: 0, closed: 0, interactable: 0, slot: 0 };
     for (let tier = 1; tier <= 3; tier = tier + 1) {
@@ -41043,7 +43403,7 @@ Do NOT mention that you are increasing difficulty. Be natural.
             misses.street += 1;
             continue;
           }
-          let open = dist(cand, place) >= VEHICLE_PARK_MIN_FROM_PLACE_M && !indoors(cand) && isOpen(cand);
+          let open = dist(cand, place) >= VEHICLE_PARK_MIN_FROM_PLACE_M && clearOfVehicles(cand) && !indoors(cand) && isOpen(cand);
           let calm = quiet(cand);
           for (let q = 0; q < VEHICLE_PARK_STANDS && open; q++) {
             const stand = toward(cand, 360 / VEHICLE_PARK_STANDS * q, VEHICLE_PARK_STAND_M);
@@ -41058,9 +43418,21 @@ Do NOT mention that you are increasing difficulty. Be natural.
         }
       }
     }
-    const fallback = streetNear(place, VEHICLE_PARK_FALLBACK_M);
+    const probes = vehicleStreetProbes(place, VEHICLE_PARK_FALLBACK_M);
+    const fallback = probes.find((q) => clearOfVehicles(q) && isStreet(q)) ?? probes.find((q) => isStreet(q)) ?? null;
     const at = fallback ?? place;
     return { ok: false, code: "no-open-spot", at, onStreet: fallback !== null, distanceM: dist(at, place), misses };
+  }
+  function parkVehicles(vehicles, options = {}) {
+    const placed2 = [];
+    const out = [];
+    for (const v of Array.isArray(vehicles) ? vehicles : []) {
+      const input = v?.input ?? {};
+      const parking = parkVehicle({ ...input, parked: [...input.parked ?? [], ...placed2] }, options);
+      out.push({ id: typeof v?.id === "string" ? v.id : "", parking });
+      if (parking.ok || parking.code === "no-open-spot") placed2.push({ x: parking.at.x, z: parking.at.z });
+    }
+    return out;
   }
 
   // @insimul/core/src/prolog/player-language-state.ts
@@ -41325,7 +43697,7 @@ Do NOT mention that you are increasing difficulty. Be natural.
     s.mastery[key] = { encountered: m.encountered + 1, correct: m.correct };
     return { type: "word_encounter", word: hint.word, translation: hint.translation, source: "passive_hover" };
   };
-  function lookup(state, word) {
+  function lookup2(state, word) {
     const key = hoverKey(word);
     const hit = state.cache.find(([k]) => k === key)?.[1];
     if (hit) {
@@ -47041,9 +49413,9 @@ Return JSON format:
       holdings.push({ business: b, trade, settlement, holder });
     }
     const authoredOutputs = {};
-    for (const row of ir?.outputs ?? []) {
-      const t2 = worldAtom(row.trade);
-      authoredOutputs[t2] = { ...authoredOutputs[t2] ?? {}, [row.resource]: Math.trunc(row.amount) };
+    for (const row2 of ir?.outputs ?? []) {
+      const t2 = worldAtom(row2.trade);
+      authoredOutputs[t2] = { ...authoredOutputs[t2] ?? {}, [row2.resource]: Math.trunc(row2.amount) };
     }
     const businessTrade = {};
     for (const b of factsOf(facts, "business/1").map((t2) => String(t2[0])).sort(canonical)) {
@@ -47059,10 +49431,10 @@ Return JSON format:
     let defaultClaimCost = { coin: Math.trunc(t.claimCoin) };
     const defaults = (ir?.claimCosts ?? []).filter((r) => !r.trade);
     if (defaults.length > 0) defaultClaimCost = amounts(defaults);
-    for (const row of ir?.claimCosts ?? []) {
-      if (!row.trade) continue;
-      const t2 = worldAtom(row.trade);
-      claimCosts[t2] = { ...claimCosts[t2] ?? {}, [row.resource]: Math.trunc(row.amount) };
+    for (const row2 of ir?.claimCosts ?? []) {
+      if (!row2.trade) continue;
+      const t2 = worldAtom(row2.trade);
+      claimCosts[t2] = { ...claimCosts[t2] ?? {}, [row2.resource]: Math.trunc(row2.amount) };
     }
     const resources = new Set(ir?.resources ?? DEFAULT_STRATEGY_RESOURCES);
     for (const table2 of [...Object.values(outputs), ...Object.values(claimCosts), defaultClaimCost]) {
@@ -47468,703 +49840,6 @@ Return JSON format:
       entities,
       ..."player" in v ? { player: v.player } : {}
     };
-  }
-
-  // @insimul/core/src/archetypes/taxonomy.ts
-  var ARCHETYPE_ROOTS = [
-    "building",
-    "npc",
-    "item",
-    "prop",
-    "terrain"
-  ];
-  var SEGMENT_RE = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/;
-  function parseArchetypeKey(key) {
-    if (typeof key !== "string" || key.length === 0) return null;
-    if (key.startsWith(".") || key.endsWith(".") || key.includes("..")) return null;
-    const parts = key.split(".");
-    let isWildcard = false;
-    if (parts.length > 1 && parts[parts.length - 1] === "*") {
-      isWildcard = true;
-      parts.pop();
-    }
-    if (parts.length === 0) return null;
-    for (const seg of parts) {
-      if (!SEGMENT_RE.test(seg)) return null;
-    }
-    return { raw: key, segments: parts, isWildcard, root: parts[0] };
-  }
-  function isValidArchetypeKey(key) {
-    const parsed = parseArchetypeKey(key);
-    return parsed !== null && !parsed.isWildcard && ARCHETYPE_ROOTS.includes(parsed.root);
-  }
-  function matchArchetypeKey(pattern, key) {
-    const p = parseArchetypeKey(pattern);
-    const k = parseArchetypeKey(key);
-    if (!p || !k || k.isWildcard) return false;
-    if (p.isWildcard) {
-      return isSameOrDescendant(p.segments, k.segments);
-    }
-    if (segmentsEqual(p.segments, k.segments)) return true;
-    return isStrictDescendant(p.segments, k.segments);
-  }
-  function archetypeSpecificity(pattern, key) {
-    if (!matchArchetypeKey(pattern, key)) return -1;
-    const p = parseArchetypeKey(pattern);
-    const k = parseArchetypeKey(key);
-    const exact = !p.isWildcard && segmentsEqual(p.segments, k.segments);
-    return exact ? p.segments.length * 2 : p.segments.length * 2 - 1;
-  }
-  function segmentsEqual(a, b) {
-    return a.length === b.length && a.every((s, i) => s === b[i]);
-  }
-  function isStrictDescendant(ancestor, key) {
-    if (key.length <= ancestor.length) return false;
-    return ancestor.every((s, i) => s === key[i]);
-  }
-  function isSameOrDescendant(base, key) {
-    if (key.length < base.length) return false;
-    return base.every((s, i) => s === key[i]);
-  }
-  var GENRE_PIECE_MODULES = ["platformer", "puzzle", "strategy"];
-  var pieceKind = (root, module, kind, variants, source) => Object.freeze({
-    module,
-    kind,
-    archetype: `${root}.${module}.${kind}`,
-    variants: Array.isArray(variants) ? Object.freeze([...variants]) : variants,
-    source
-  });
-  var GENRE_PIECE_KINDS = Object.freeze([
-    pieceKind("prop", "platformer", "platform", [], "Course.places of kind 'junction' (a street junction the runner stands on)"),
-    pieceKind("prop", "platformer", "ledge", [], "Course.places of kind 'lot' (the doorstep a jump lands on)"),
-    pieceKind("prop", "platformer", "hazard", ["gap"], "Course.links of mode 'jump' (variant gap: the gap the jump crosses)"),
-    pieceKind("item", "platformer", "collectible", [], null),
-    pieceKind("prop", "platformer", "checkpoint", [], "CourseLevel.checkpoints (one per level and junction)"),
-    pieceKind("prop", "platformer", "goal", ["home", "work", "place"], "CourseLevel.goal (variant: CourseLevel.goalKind)"),
-    pieceKind("prop", "puzzle", "lock", ["final"], "PuzzleDefinition.locks, on PuzzleLock.target (variant final: PuzzleDefinition.finalLock)"),
-    pieceKind("item", "puzzle", "key", [], "PuzzleLock.holds items some lock needs ({kind: 'item'}), and needed items no lock holds"),
-    pieceKind("item", "puzzle", "clue", [], "PuzzleDefinition.clueTexts (a text to find and read)"),
-    pieceKind("prop", "puzzle", "block", [], null),
-    pieceKind("prop", "puzzle", "switch", [], null),
-    pieceKind("building", "strategy", "holding", "segment", "Campaign.holdings (variant: CampaignHolding.trade when it is a legal segment)"),
-    pieceKind("building", "strategy", "settlement", [], "Campaign.settlements"),
-    pieceKind("npc", "strategy", "worker", [], "Campaign.residents (one per settlement and resident)")
-  ]);
-  function isGenrePieceModule(value) {
-    return typeof value === "string" && GENRE_PIECE_MODULES.includes(value);
-  }
-  function genrePieceKind(kind, module) {
-    if (typeof kind !== "string") return null;
-    return GENRE_PIECE_KINDS.find((k) => k.kind === kind && (module === void 0 || k.module === module)) ?? null;
-  }
-  function isGenrePieceVariant(spec, variant) {
-    if (variant === void 0 || variant === null || variant === "") return true;
-    if (typeof variant !== "string") return false;
-    return spec.variants === "segment" ? SEGMENT_RE.test(variant) : spec.variants.includes(variant);
-  }
-  function genrePieceArchetype(module, kind, variant) {
-    if (!isGenrePieceModule(module)) return "";
-    const spec = genrePieceKind(kind, module);
-    if (!spec || !isGenrePieceVariant(spec, variant)) return "";
-    return typeof variant === "string" && variant ? `${spec.archetype}.${variant}` : spec.archetype;
-  }
-  function genrePieceArtSlots(module) {
-    const roots = new Set(GENRE_PIECE_KINDS.filter((k) => k.module === module).map((k) => k.archetype.split(".")[0]));
-    return [...roots].map((root) => `${root}.${module}.*`).sort();
-  }
-
-  // @insimul/core/src/genre-systems/genre-pieces.ts
-  var GENRE_PIECE_DEFINITIONS = Object.freeze({
-    platformer: "course",
-    puzzle: "puzzle",
-    strategy: "campaign"
-  });
-  function genrePieceModulesFor(genre) {
-    if (typeof genre !== "string") return null;
-    const set = resolveActiveModules(genre);
-    if (!set.known) return null;
-    const active = new Set(set.modules.map((m) => m.id));
-    return GENRE_PIECE_MODULES.filter((m) => active.has(m));
-  }
-  function genrePieceKindsFor(genre) {
-    const modules = genrePieceModulesFor(genre);
-    if (!modules) return { refused: "unknown-genre" };
-    return {
-      genre,
-      modules,
-      kinds: GENRE_PIECE_KINDS.filter((k) => modules.includes(k.module)),
-      artSlots: modules.flatMap((m) => genrePieceArtSlots(m))
-    };
-  }
-  function genrePieceKeyFor(genre, kind, variant) {
-    const modules = genrePieceModulesFor(genre);
-    if (!modules) return { refused: "unknown-genre" };
-    const spec = genrePieceKind(kind);
-    if (!spec) return { refused: "unknown-kind" };
-    if (!modules.includes(spec.module)) return { refused: "kind-not-placed" };
-    if (!isGenrePieceVariant(spec, variant)) return { refused: "invalid-variant" };
-    return { module: spec.module, archetype: genrePieceArchetype(spec.module, spec.kind, variant) };
-  }
-  function genrePieceIdSegment(ref) {
-    return ref.replace(/%/g, "%25").replace(/\./g, "%2E");
-  }
-  function genrePieceId(module, kind, refs) {
-    return [module, kind, ...refs.map(genrePieceIdSegment)].join(".");
-  }
-  function piece(module, kind, refs, fields) {
-    const spec = genrePieceKind(kind, module);
-    const variant = fields.variant && isGenrePieceVariant(spec, fields.variant) ? fields.variant : void 0;
-    const out = { id: genrePieceId(module, kind, refs), module, kind, ref: fields.ref };
-    if (variant !== void 0) out.variant = variant;
-    if (fields.at !== void 0) out.at = fields.at;
-    if (fields.level !== void 0) out.level = fields.level;
-    out.archetype = genrePieceArchetype(module, kind, variant);
-    return out;
-  }
-  function ordered(module, pieces) {
-    const seen = /* @__PURE__ */ new Set();
-    const out = [];
-    for (const spec of GENRE_PIECE_KINDS) {
-      if (spec.module !== module) continue;
-      for (const p of pieces) {
-        if (p.kind !== spec.kind || seen.has(p.id)) continue;
-        seen.add(p.id);
-        out.push(p);
-      }
-    }
-    return out;
-  }
-  function coursePieces(course) {
-    const out = [];
-    for (const place of course.places ?? []) {
-      if (place.kind === "junction") out.push(piece("platformer", "platform", [place.id], { ref: place.id }));
-      else if (place.kind === "lot") out.push(piece("platformer", "ledge", [place.id], { ref: place.id }));
-    }
-    for (const link of course.links ?? []) {
-      if (link.mode !== "jump") continue;
-      const id4 = traversalLinkId(link);
-      out.push(piece("platformer", "hazard", [id4], { ref: id4, variant: "gap" }));
-    }
-    for (const level of course.levels ?? []) {
-      for (const junction of level.checkpoints ?? []) {
-        out.push(piece("platformer", "checkpoint", [level.id, junction], { ref: junction, level: level.id }));
-      }
-      out.push(piece("platformer", "goal", [level.id], { ref: level.goal, level: level.id, variant: level.goalKind }));
-    }
-    return ordered("platformer", out);
-  }
-  function puzzlePieces(definition) {
-    const out = [];
-    const locks = definition.locks ?? [];
-    const needed = /* @__PURE__ */ new Set();
-    for (const lock of locks) for (const need of lock.needs ?? []) if (need.kind === "item") needed.add(need.ref);
-    const held = /* @__PURE__ */ new Set();
-    for (const lock of locks) {
-      out.push(
-        piece("puzzle", "lock", [lock.id], {
-          ref: lock.id,
-          at: lock.target,
-          ...definition.finalLock === lock.id ? { variant: "final" } : {}
-        })
-      );
-      for (const item2 of lock.holds ?? []) {
-        held.add(item2);
-        if (needed.has(item2)) out.push(piece("puzzle", "key", [lock.id, item2], { ref: item2, at: lock.id }));
-      }
-    }
-    for (const lock of locks) {
-      for (const need of lock.needs ?? []) {
-        if (need.kind === "item" && !held.has(need.ref)) out.push(piece("puzzle", "key", [need.ref], { ref: need.ref }));
-      }
-    }
-    for (const text4 of definition.clueTexts ?? []) out.push(piece("puzzle", "clue", [text4.id], { ref: text4.id }));
-    return ordered("puzzle", out);
-  }
-  function campaignPieces(campaign) {
-    const out = [];
-    for (const h of campaign.holdings ?? []) {
-      out.push(piece("strategy", "holding", [h.business], { ref: h.business, at: h.settlement, variant: h.trade }));
-    }
-    for (const s of campaign.settlements ?? []) out.push(piece("strategy", "settlement", [s], { ref: s }));
-    const residents = campaign.residents ?? {};
-    for (const s of Object.keys(residents).sort()) {
-      for (const r of residents[s] ?? []) out.push(piece("strategy", "worker", [s, r], { ref: r, at: s }));
-    }
-    return ordered("strategy", out);
-  }
-  function genrePiecesFor(genre, definitions) {
-    const modules = genrePieceModulesFor(genre);
-    if (!modules) return { refused: "unknown-genre" };
-    for (const module of GENRE_PIECE_MODULES) {
-      const given = definitions[GENRE_PIECE_DEFINITIONS[module]] !== void 0;
-      if (given && !modules.includes(module)) return { refused: "definition-not-placed", module };
-      if (!given && modules.includes(module)) return { refused: "missing-definition", module };
-    }
-    const pieces = [];
-    for (const module of modules) {
-      if (module === "platformer") pieces.push(...coursePieces(definitions.course));
-      else if (module === "puzzle") pieces.push(...puzzlePieces(definitions.puzzle));
-      else pieces.push(...campaignPieces(definitions.campaign));
-    }
-    return { pieces };
-  }
-
-  // @insimul/core/src/genre-systems/build-plan.ts
-  var GENRE_BUILD_ANCHOR_TABLES = [
-    "places",
-    "links",
-    "containers",
-    "locks",
-    "clues",
-    "businesses",
-    "settlements",
-    "people"
-  ];
-  var isNum2 = (v) => typeof v === "number" && Number.isFinite(v);
-  function pointOf2(p) {
-    if (!p || typeof p !== "object") return null;
-    const { x, z } = p;
-    return isNum2(x) && isNum2(z) ? { x, z } : null;
-  }
-  var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  var Table = class {
-    constructor() {
-      __publicField(this, "values", /* @__PURE__ */ new Map());
-    }
-    put(atom4, value) {
-      if (!this.values.has(atom4)) this.values.set(atom4, value);
-      else if (!same(this.values.get(atom4), value)) this.values.set(atom4, null);
-    }
-    /** Keep the first value given (a rule, not an ambiguity: the clue's first lock). */
-    first(atom4, value) {
-      if (!this.values.has(atom4)) this.values.set(atom4, value);
-    }
-    done() {
-      const out = {};
-      for (const k of [...this.values.keys()].sort((a, b) => a === b ? 0 : a < b ? -1 : 1)) out[k] = this.values.get(k);
-      return out;
-    }
-  };
-  function genreBuildAnchors(world2, definitions = {}) {
-    const places = new Table();
-    const links = new Table();
-    const containers = new Table();
-    const locks = new Table();
-    const clues = new Table();
-    const businesses = new Table();
-    const settlements = new Table();
-    const people = new Table();
-    for (const place of definitions.course?.places ?? []) {
-      const p = pointOf2(place.position);
-      if (typeof place.id === "string" && p) places.put(place.id, p);
-    }
-    for (const link of definitions.course?.links ?? []) {
-      if (typeof link.from !== "string" || typeof link.to !== "string") continue;
-      links.put(traversalLinkId(link), { from: link.from, to: link.to });
-    }
-    for (const lock of definitions.puzzle?.locks ?? []) {
-      if (typeof lock.id !== "string" || typeof lock.target !== "string") continue;
-      locks.put(lock.id, lock.target);
-      for (const need of lock.needs ?? []) if (need.kind === "clue" && typeof need.ref === "string") clues.first(need.ref, lock.id);
-    }
-    const lotPoint = /* @__PURE__ */ new Map();
-    for (const s of world2?.geography?.settlements ?? []) {
-      const p = pointOf2(s.position);
-      if (typeof s.name === "string" && p) settlements.put(worldAtom(s.name), p);
-      for (const lot of s.lots ?? []) {
-        const lp = pointOf2(lot.position);
-        if (typeof lot.id === "string" && lp && !lotPoint.has(lot.id)) lotPoint.set(lot.id, lp);
-      }
-    }
-    const buildings = world2?.entities?.buildings ?? [];
-    const buildingPoint = /* @__PURE__ */ new Map();
-    for (const b of buildings) {
-      const p = b.lotId ? lotPoint.get(b.lotId) : void 0;
-      if (p && !buildingPoint.has(b.id)) buildingPoint.set(b.id, p);
-    }
-    for (const c of world2?.entities?.containers ?? []) {
-      if (typeof c.id !== "string") continue;
-      const p = pointOf2(c.position) ?? (c.buildingId ? buildingPoint.get(c.buildingId) : void 0);
-      if (p) containers.put(worldAtom(c.id), p);
-    }
-    for (const biz of world2?.entities?.businesses ?? []) {
-      if (typeof biz.name !== "string") continue;
-      let p = biz.lotId ? lotPoint.get(biz.lotId) : void 0;
-      if (!p) {
-        const b = buildings.find((x) => x.businessId === biz.id && buildingPoint.has(x.id));
-        p = b ? buildingPoint.get(b.id) : void 0;
-      }
-      if (p) businesses.put(worldAtom(biz.name), p);
-    }
-    const homeOf = /* @__PURE__ */ new Map();
-    for (const npc of world2?.entities?.npcs ?? []) {
-      const home = npc.schedule?.homeBuildingId;
-      if (typeof npc.characterId === "string" && home && !homeOf.has(npc.characterId)) homeOf.set(npc.characterId, home);
-    }
-    for (const c of world2?.entities?.characters ?? []) {
-      const name = [c.firstName, c.lastName].filter((p2) => !!p2).join(" ");
-      if (!name) continue;
-      let p = homeOf.has(c.id) ? buildingPoint.get(homeOf.get(c.id)) : void 0;
-      if (!p) {
-        const b = buildings.find((x) => (x.occupantIds ?? []).includes(c.id) && buildingPoint.has(x.id));
-        p = b ? buildingPoint.get(b.id) : void 0;
-      }
-      if (p) people.put(worldAtom(name), p);
-    }
-    return {
-      places: places.done(),
-      links: links.done(),
-      containers: containers.done(),
-      locks: locks.done(),
-      clues: clues.done(),
-      businesses: businesses.done(),
-      settlements: settlements.done(),
-      people: people.done()
-    };
-  }
-  var GENRE_PIECE_PLACEMENT = Object.freeze({
-    platform: [{ field: "ref", table: "places" }],
-    ledge: [{ field: "ref", table: "places" }],
-    hazard: [{ field: "ref", table: "links" }],
-    collectible: [{ field: "at", table: "places" }],
-    checkpoint: [{ field: "ref", table: "places" }],
-    goal: [{ field: "ref", table: "places" }],
-    lock: [{ field: "at", table: "containers" }],
-    key: [{ field: "at", table: "locks" }],
-    clue: [
-      { field: "at", table: "containers" },
-      { field: "ref", table: "clues" }
-    ],
-    block: [{ field: "at", table: "containers" }],
-    switch: [{ field: "at", table: "containers" }],
-    holding: [
-      { field: "ref", table: "businesses" },
-      { field: "at", table: "settlements" }
-    ],
-    settlement: [{ field: "ref", table: "settlements" }],
-    worker: [
-      { field: "ref", table: "people" },
-      { field: "at", table: "settlements" }
-    ]
-  });
-  var GENRE_BUILD_SETTLE_STEP_M = 1;
-  var GENRE_BUILD_SETTLE_DIRECTIONS = Object.freeze([
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-    [1, 1],
-    [-1, 1],
-    [-1, -1],
-    [1, -1]
-  ]);
-  function genreBuildSettleOffset(n) {
-    if (!Number.isInteger(n) || n < 1) return { x: 0, z: 0 };
-    const ring = Math.floor((n - 1) / GENRE_BUILD_SETTLE_DIRECTIONS.length) + 1;
-    const [dx, dz] = GENRE_BUILD_SETTLE_DIRECTIONS[(n - 1) % GENRE_BUILD_SETTLE_DIRECTIONS.length];
-    return { x: dx * ring * GENRE_BUILD_SETTLE_STEP_M, z: dz * ring * GENRE_BUILD_SETTLE_STEP_M };
-  }
-  function lookup2(anchors, table2, atom4) {
-    const t = anchors?.[table2] ?? {};
-    if (!Object.prototype.hasOwnProperty.call(t, atom4)) return { fail: "missing-anchor", table: table2, atom: atom4 };
-    const v = t[atom4];
-    if (v === null) return { fail: "ambiguous-anchor", table: table2, atom: atom4 };
-    return { value: v };
-  }
-  function resolveStep(anchors, table2, atom4) {
-    if (table2 === "links") {
-      const ends = lookup2(anchors, "links", atom4);
-      if (!("value" in ends)) return ends;
-      const from = lookup2(anchors, "places", ends.value.from);
-      if (!("value" in from)) return from;
-      const to = lookup2(anchors, "places", ends.value.to);
-      if (!("value" in to)) return to;
-      const a = pointOf2(from.value);
-      const b = pointOf2(to.value);
-      if (!a || !b) return { fail: "missing-anchor", table: "places", atom: !a ? ends.value.from : ends.value.to };
-      return { point: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, span: { from: a, to: b } };
-    }
-    if (table2 === "clues") {
-      const lock = lookup2(anchors, "clues", atom4);
-      if (!("value" in lock)) return lock;
-      return resolveStep(anchors, "locks", lock.value);
-    }
-    if (table2 === "locks") {
-      const target = lookup2(anchors, "locks", atom4);
-      if (!("value" in target)) return target;
-      return resolveStep(anchors, "containers", target.value);
-    }
-    const p = lookup2(anchors, table2, atom4);
-    if (!("value" in p)) return p;
-    const point4 = pointOf2(p.value);
-    return point4 ? { point: point4 } : { fail: "missing-anchor", table: table2, atom: atom4 };
-  }
-  function resolvePiece(piece2, anchors) {
-    let first = null;
-    for (const step of GENRE_PIECE_PLACEMENT[piece2.kind] ?? []) {
-      const atom4 = piece2[step.field];
-      if (typeof atom4 !== "string" || atom4 === "") continue;
-      const r = resolveStep(anchors, step.table, atom4);
-      if (!("fail" in r) || r.fail === "ambiguous-anchor") return r;
-      first ?? (first = r);
-    }
-    return first ?? { fail: "no-anchor" };
-  }
-  function placed(p, archetype, position, span) {
-    const out = { id: p.id, module: p.module, kind: p.kind, ref: p.ref };
-    if (typeof p.variant === "string" && p.variant !== "") out.variant = p.variant;
-    if (typeof p.at === "string") out.at = p.at;
-    if (typeof p.level === "string") out.level = p.level;
-    out.archetype = archetype;
-    out.position = { x: position.x, z: position.z };
-    if (span) out.span = { from: { ...span.from }, to: { ...span.to } };
-    return out;
-  }
-  function placeGenrePieces(genre, pieces, anchors) {
-    const r = placeTracked(genre, pieces, anchors);
-    return "refused" in r ? r : r.plan;
-  }
-  function placeTracked(genre, pieces, anchors) {
-    if (!genrePieceModulesFor(genre)) return { refused: "unknown-genre" };
-    const out = [];
-    const anchored = [];
-    const unplaced = [];
-    const settles = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (const raw of pieces ?? []) {
-      const p = raw && typeof raw === "object" ? raw : {};
-      const id4 = typeof p.id === "string" && p.id !== "" ? p.id : null;
-      if (!id4 || typeof p.module !== "string" || typeof p.kind !== "string" || typeof p.ref !== "string") {
-        unplaced.push({ id: id4, reason: "invalid-piece" });
-        continue;
-      }
-      if (seen.has(id4)) {
-        unplaced.push({ id: id4, reason: "duplicate-id" });
-        continue;
-      }
-      seen.add(id4);
-      const piece2 = p;
-      if (!genrePieceKind(piece2.kind, piece2.module)) {
-        unplaced.push({ id: id4, reason: "unknown-kind" });
-        continue;
-      }
-      const key = genrePieceKeyFor(genre, piece2.kind, piece2.variant);
-      if ("refused" in key) {
-        unplaced.push({ id: id4, reason: key.refused });
-        continue;
-      }
-      const archetype = typeof piece2.archetype === "string" && piece2.archetype !== "" ? piece2.archetype : key.archetype;
-      if (piece2.position !== void 0) {
-        const point4 = pointOf2(piece2.position);
-        if (!point4) {
-          unplaced.push({ id: id4, reason: "invalid-position" });
-          continue;
-        }
-        out.push(placed(piece2, archetype, point4));
-        settles.push(false);
-        anchored.push(false);
-        continue;
-      }
-      const r = resolvePiece(piece2, anchors);
-      if ("fail" in r) {
-        const u = { id: id4, reason: r.fail };
-        if (r.table) u.table = r.table;
-        if (r.atom !== void 0) u.atom = r.atom;
-        unplaced.push(u);
-        continue;
-      }
-      out.push(placed(piece2, archetype, r.point, r.span));
-      settles.push(!r.span);
-      anchored.push(true);
-    }
-    const onPoint = /* @__PURE__ */ new Map();
-    out.forEach((p, i) => {
-      if (!settles[i]) return;
-      const k = `${p.position.x}|${p.position.z}`;
-      const n = onPoint.get(k) ?? 0;
-      onPoint.set(k, n + 1);
-      if (n === 0) return;
-      const d = genreBuildSettleOffset(n);
-      p.position = { x: p.position.x + d.x, z: p.position.z + d.z };
-    });
-    return { plan: { genre, pieces: out, unplaced }, anchored };
-  }
-  function worldGenrePieces(world2) {
-    const list3 = world2?.entities?.genrePieces;
-    return Array.isArray(list3) ? list3 : [];
-  }
-  function authoredKind(p) {
-    const spec = genrePieceKind(p.kind, p.module);
-    return spec && spec.source === null ? spec : null;
-  }
-  function genreBuildPlan(genre, world2, definitions) {
-    const r = planTracked(genre, world2, definitions);
-    return "refused" in r ? r : r.plan;
-  }
-  function planTracked(genre, world2, definitions) {
-    const derived = genrePiecesFor(genre, definitions);
-    if ("refused" in derived) return derived;
-    const modules = genrePieceModulesFor(genre) ?? [];
-    const derivedIds = new Set(derived.pieces.map((p) => p.id));
-    const authored = [];
-    const stale = [];
-    for (const raw of worldGenrePieces(world2)) {
-      const p = raw && typeof raw === "object" ? raw : {};
-      const spec = genrePieceKind(p.kind, p.module);
-      const id4 = typeof p.id === "string" && p.id !== "" ? p.id : null;
-      if (id4 && spec && spec.source !== null && modules.includes(spec.module)) {
-        if (!derivedIds.has(id4)) stale.push({ id: id4, reason: "not-derived" });
-        continue;
-      }
-      if (typeof p.at === "string" && p.at !== "" && "position" in p) {
-        const { position: _written, ...rest } = p;
-        authored.push(rest);
-      } else authored.push(raw);
-    }
-    const placedAll = placeTracked(genre, [...derived.pieces, ...authored], genreBuildAnchors(world2, definitions));
-    placedAll.plan.unplaced.push(...stale);
-    return placedAll;
-  }
-  var GENRE_GROUND_MODULES = Object.freeze(["platformer", "puzzle"]);
-  var GENRE_BUILD_GROUND_MARGIN_M = 2;
-  function onGround(g, p) {
-    return p.x >= g.extent.min.x && p.x <= g.extent.max.x && p.z >= g.extent.min.z && p.z <= g.extent.max.z;
-  }
-  function groundOf2(module, plan2, anchored) {
-    let box = null;
-    const take = (p) => {
-      if (!box) box = { min: { x: p.x, z: p.z }, max: { x: p.x, z: p.z } };
-      else {
-        box.min = { x: Math.min(box.min.x, p.x), z: Math.min(box.min.z, p.z) };
-        box.max = { x: Math.max(box.max.x, p.x), z: Math.max(box.max.z, p.z) };
-      }
-    };
-    plan2.pieces.forEach((p, i) => {
-      if (anchored[i] && p.module === module) take(p.position);
-    });
-    if (!box) return null;
-    const m = GENRE_BUILD_GROUND_MARGIN_M;
-    const { min, max } = box;
-    const extent = { min: { x: min.x - m, z: min.z - m }, max: { x: max.x + m, z: max.z + m } };
-    const ref = GENRE_PIECE_DEFINITIONS[module];
-    return {
-      id: genrePieceId(module, "ground", [ref]),
-      module,
-      kind: "ground",
-      ref,
-      archetype: `prop.${module}.ground`,
-      position: { x: (extent.min.x + extent.max.x) / 2, z: (extent.min.z + extent.max.z) / 2 },
-      extent
-    };
-  }
-  function genreBuildGround(genre, world2, definitions) {
-    const r = planTracked(genre, world2, definitions);
-    if ("refused" in r) return r;
-    const { plan: plan2, anchored } = r;
-    const placedModules = genrePieceModulesFor(genre) ?? [];
-    const grounds = /* @__PURE__ */ new Map();
-    for (const m of GENRE_GROUND_MODULES) if (placedModules.includes(m)) grounds.set(m, groundOf2(m, plan2, anchored));
-    const pieces = [];
-    const off = [];
-    for (const p of plan2.pieces) {
-      if (!grounds.has(p.module)) pieces.push(p);
-      else {
-        const g = grounds.get(p.module);
-        if (g && onGround(g, p.position)) pieces.push(p);
-        else off.push({ id: p.id, reason: "off-ground" });
-      }
-    }
-    const ground = [...grounds.values()].filter((g) => g !== null);
-    return { genre: plan2.genre, ground, pieces, unplaced: [...plan2.unplaced, ...off] };
-  }
-  function spotOf(p) {
-    if (!p || typeof p !== "object") return null;
-    const { x, z } = p;
-    return Number.isInteger(x) && Number.isInteger(z) ? { x, z } : null;
-  }
-  function groundUnder(g, spot) {
-    const x = spot.x / 1e3;
-    const z = spot.z / 1e3;
-    return x >= g.extent.min.x && x <= g.extent.max.x && z >= g.extent.min.z && z <= g.extent.max.z;
-  }
-  function levelGrounds(genre, ground) {
-    const modules = genrePieceModulesFor(genre);
-    if (!modules) return null;
-    const grounded = GENRE_GROUND_MODULES.filter((m) => modules.includes(m));
-    const grounds = [];
-    for (const raw of ground ?? []) {
-      const g = raw && typeof raw === "object" ? raw : {};
-      if (g.kind !== "ground" || typeof g.id !== "string" || !grounded.includes(g.module)) continue;
-      const min = pointOf2(g.extent?.min);
-      const max = pointOf2(g.extent?.max);
-      if (!min || !max || min.x > max.x || min.z > max.z) continue;
-      grounds.push(g);
-    }
-    return { grounded: grounded.length > 0, grounds };
-  }
-  function genreLevelVillagers(genre, ground, villagers) {
-    const level = levelGrounds(genre, ground);
-    if (!level) return { refused: "unknown-genre" };
-    const kept = [];
-    const unplaced = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (const raw of villagers ?? []) {
-      const v = raw && typeof raw === "object" ? raw : {};
-      const id4 = typeof v.id === "string" && v.id !== "" ? v.id : null;
-      if (!id4) {
-        unplaced.push({ id: null, reason: "invalid-villager" });
-        continue;
-      }
-      if (seen.has(id4)) {
-        unplaced.push({ id: id4, reason: "duplicate-id" });
-        continue;
-      }
-      seen.add(id4);
-      const spot = spotOf(v.spot);
-      if (!spot) {
-        unplaced.push({ id: id4, reason: "invalid-position" });
-        continue;
-      }
-      if (level.grounded && !level.grounds.some((g) => groundUnder(g, spot))) {
-        unplaced.push({ id: id4, reason: "off-ground" });
-        continue;
-      }
-      kept.push({ id: id4, spot });
-    }
-    return { genre, grounded: level.grounded, ground: level.grounds.map((g) => g.id), villagers: kept, unplaced };
-  }
-  function genreLevelConfine(genre, ground, at, to) {
-    const level = levelGrounds(genre, ground);
-    if (!level) return { refused: "unknown-genre" };
-    const from = spotOf(at);
-    const next = spotOf(to);
-    if (!from || !next) return { refused: "invalid-position" };
-    if (!level.grounded) return { to: next, held: false };
-    const under = level.grounds.filter((g) => groundUnder(g, from));
-    if (under.length === 0) return { refused: "off-ground" };
-    if (under.some((g) => groundUnder(g, next))) return { to: next, held: false };
-    return { to: from, held: true, reason: "off-ground" };
-  }
-  function writeGenreBuildPlan(world2, plan2) {
-    const pieces = plan2.pieces.map((p) => structuredClone(p));
-    const written = new Set(pieces.map((p) => p.id));
-    for (const raw of worldGenrePieces(world2)) {
-      const p = raw && typeof raw === "object" ? raw : {};
-      if (typeof p.id !== "string" || p.id === "" || written.has(p.id) || typeof p.ref !== "string" || !authoredKind(p)) continue;
-      const opt = [p.variant, p.at, p.level, p.archetype];
-      if (opt.some((v) => v !== void 0 && typeof v !== "string")) continue;
-      const kept = { id: p.id, module: p.module, kind: p.kind, ref: p.ref };
-      if (p.variant !== void 0) kept.variant = p.variant;
-      if (p.at !== void 0) kept.at = p.at;
-      if (p.level !== void 0) kept.level = p.level;
-      if (p.archetype !== void 0) kept.archetype = p.archetype;
-      pieces.push(kept);
-      written.add(p.id);
-    }
-    const entities = { ...world2.entities ?? {}, genrePieces: pieces };
-    if ("ground" in plan2) entities.genreGround = plan2.ground.map((g) => structuredClone(g));
-    else delete entities.genreGround;
-    return { ...world2, entities };
   }
 
   // @insimul/core/src/identity/entity-ids.ts
@@ -49105,7 +50780,7 @@ Return JSON format:
     }
   };
   var isDockOperationId = (value) => typeof value === "string" && DOCK_OPERATION_IDS.includes(value);
-  var refuse3 = (code, message, received) => ({
+  var refuse4 = (code, message, received) => ({
     ok: false,
     error: { code, message, received }
   });
@@ -49126,7 +50801,7 @@ Return JSON format:
     }
     const rule2 = DOCK_OPERATION_RULES[operationId];
     if (typeof input.worldId !== "string" || input.worldId === "") {
-      return refuse3(
+      return refuse4(
         "missing-path-parameter",
         `${operationId} addresses one world: ${operation.path} needs a worldId`,
         input.worldId === "" ? "an empty worldId" : "no worldId"
@@ -49135,7 +50810,7 @@ Return JSON format:
     const asked = input.query ?? {};
     for (const name of Object.keys(asked)) {
       if (!rule2.query.some((q) => q.name === name)) {
-        return refuse3(
+        return refuse4(
           "unknown-query-parameter",
           `${operationId}'s published row names ${rule2.query.length > 0 ? rule2.query.map((q) => q.name).join(", ") : "no query parameter"}; the contract declares nothing else`,
           `the query parameter ${JSON.stringify(name)}`
@@ -49147,7 +50822,7 @@ Return JSON format:
       const value = asked[q.name];
       if (value === void 0 || value === "") {
         if (q.required) {
-          return refuse3(
+          return refuse4(
             "missing-query-parameter",
             `${operationId} requires the query parameter ${q.name}`,
             value === "" ? `an empty ${q.name}` : `no ${q.name}`
@@ -49156,7 +50831,7 @@ Return JSON format:
         continue;
       }
       if (q.enum !== null && !q.enum.includes(value)) {
-        return refuse3(
+        return refuse4(
           "query-value-not-allowed",
           `${operationId}'s ${q.name} is one of ${q.enum.join(", ")}; the server answers anything else with a 400`,
           `${q.name} ${JSON.stringify(value)}, which the contract does not name`
@@ -49169,26 +50844,26 @@ Return JSON format:
     const empty = given === void 0 || given === null || isPlainObject(given) && Object.keys(given).length === 0;
     if (!empty) {
       if (rule2.body === "none") {
-        return refuse3(
+        return refuse4(
           "unexpected-body",
           `${operationId} takes no request body: the contract declares none, and the dock sends no content through it`,
           describeValue(given)
         );
       }
       if (!isPlainObject(given)) {
-        return refuse3("body-not-object", `${operationId}'s body is a JSON object or nothing (the server answers 400)`, describeValue(given));
+        return refuse4("body-not-object", `${operationId}'s body is a JSON object or nothing (the server answers 400)`, describeValue(given));
       }
       for (const [name, value] of Object.entries(given)) {
         const type = rule2.bodyMembers[name];
         if (type === void 0) {
-          return refuse3(
+          return refuse4(
             "unknown-body-member",
             `${operationId}'s body carries ${Object.keys(rule2.bodyMembers).join(", ")} and nothing else`,
             `the body member ${JSON.stringify(name)}`
           );
         }
         if (type === "integer" && !(typeof value === "number" && Number.isInteger(value))) {
-          return refuse3("invalid-body-member", `${operationId}'s ${name} is an integer`, `${name} ${describeValue(value)}`);
+          return refuse4("invalid-body-member", `${operationId}'s ${name} is an integer`, `${name} ${describeValue(value)}`);
         }
       }
       body2 = { ...given };
@@ -49277,7 +50952,7 @@ Return JSON format:
         { id: "onboarding" },
         { id: "platformer" }
       ],
-      offered: ["progression", "traversal", "photo-mode"],
+      offered: ["progression", "traversal", "photo-mode", "inventory"],
       gate: {}
     }),
     strategy: preset({
@@ -49295,7 +50970,7 @@ Return JSON format:
         { id: "dialogue", variant: "server" },
         { id: "onboarding" }
       ],
-      offered: ["strategy", "business-sim", "progression"],
+      offered: ["strategy", "business-sim", "inventory", "progression"],
       gate: {}
     })
   });
@@ -49338,7 +51013,7 @@ Return JSON format:
     return value;
   }
   var sameJson2 = (a, b) => JSON.stringify(canonical3(a)) === JSON.stringify(canonical3(b));
-  function axesOf(row, manifest) {
+  function axesOf(row2, manifest) {
     if (manifest?.variants) {
       return variantSetsOf(manifest).map(({ set: v }) => ({
         axis: v.axis,
@@ -49351,7 +51026,7 @@ Return JSON format:
         }))
       }));
     }
-    return (row.variantSets ?? []).map((vs) => {
+    return (row2.variantSets ?? []).map((vs) => {
       const options = vs.options.map((o) => ({
         id: o.id,
         status: o.status ?? "ready",
@@ -49399,7 +51074,7 @@ Return JSON format:
     if (request === null || typeof request !== "object") throw new CompositionError("invalid-request", "a request is an object");
     const refusals = [];
     const notes = [];
-    const refuse5 = (code, pack, detail) => {
+    const refuse6 = (code, pack, detail) => {
       refusals.push({ code, pack, detail });
     };
     const rows = new Map(catalog.index.packs.map((p) => [p.id, p]));
@@ -49432,7 +51107,7 @@ Return JSON format:
     const presetIds = presetDoc.preset.map((c) => c.id);
     const choice = /* @__PURE__ */ new Map();
     const source = /* @__PURE__ */ new Map();
-    for (const row of catalog.index.packs) if (row.kind === "always-on") source.set(row.id, "always-on");
+    for (const row2 of catalog.index.packs) if (row2.kind === "always-on") source.set(row2.id, "always-on");
     for (const c of presetDoc.preset) {
       if (!source.has(c.id)) source.set(c.id, "preset");
       choice.set(c.id, {
@@ -49448,12 +51123,12 @@ Return JSON format:
     for (const id4 of Object.keys(game).sort((a, b) => (order2.get(a) ?? 1e9) - (order2.get(b) ?? 1e9) || a.localeCompare(b))) {
       const g = game[id4] ?? {};
       if (!known.has(id4)) {
-        refuse5("unknown-pack", id4, `the pack index has no pack '${id4}'`);
+        refuse6("unknown-pack", id4, `the pack index has no pack '${id4}'`);
         continue;
       }
       const presetHas = source.has(id4);
       if (g.enabled === false) {
-        if (source.get(id4) === "always-on") refuse5("always-on", id4, `'${id4}' is always on and cannot be switched off`);
+        if (source.get(id4) === "always-on") refuse6("always-on", id4, `'${id4}' is always on and cannot be switched off`);
         else if (presetHas) disabled.add(id4);
       } else if (g.enabled === true && !presetHas) {
         source.set(id4, "game");
@@ -49478,9 +51153,15 @@ Return JSON format:
       }
       choice.set(id4, c);
     }
+    const requirementHolds = (id4, r) => {
+      if (r.when === void 0) return true;
+      const stated2 = choice.get(id4)?.parameters[r.when.parameter];
+      if (typeof stated2 === "boolean") return stated2;
+      return manifests.get(id4)?.parameters?.find((p) => p.id === r.when?.parameter)?.default === true;
+    };
     const requiresOf = (id4) => {
       const m = manifests.get(id4);
-      return m ? (m.requires ?? []).map((r) => r.id) : [...rows.get(id4)?.dependsOn ?? []];
+      return m ? (m.requires ?? []).filter((r) => requirementHolds(id4, r)).map((r) => r.id) : [...rows.get(id4)?.dependsOn ?? []];
     };
     const installed = new Set([...source.keys()].filter((id4) => !disabled.has(id4)));
     const withRequired = (ids) => {
@@ -49497,14 +51178,14 @@ Return JSON format:
       const id4 = queue.shift();
       for (const dep of requiresOf(id4)) {
         if (!known.has(dep)) {
-          refuse5("unknown-pack", id4, `'${id4}' requires '${dep}', which the pack index does not list`);
+          refuse6("unknown-pack", id4, `'${id4}' requires '${dep}', which the pack index does not list`);
           continue;
         }
         if (!requiredBy.has(dep)) requiredBy.set(dep, /* @__PURE__ */ new Set());
         requiredBy.get(dep)?.add(id4);
         if (!installed.has(dep)) {
           if (disabled.has(dep)) {
-            refuse5("required-by", dep, `'${dep}' cannot be switched off: '${id4}' requires it`);
+            refuse6("required-by", dep, `'${dep}' cannot be switched off: '${id4}' requires it`);
             disabled.delete(dep);
           } else source.set(dep, source.get(dep) ?? "dependency");
           installed.add(dep);
@@ -49515,13 +51196,13 @@ Return JSON format:
     const inOrder = (ids) => [...ids].sort((a, b) => (order2.get(a) ?? 0) - (order2.get(b) ?? 0));
     for (const id4 of inOrder(ruleBrings)) {
       if (game[id4]?.enabled === false && source.get(id4) === "dependency") {
-        refuse5("required-by", id4, `'${id4}' cannot be switched off: '${inOrder(requiredBy.get(id4) ?? [])[0]}' requires it`);
+        refuse6("required-by", id4, `'${id4}' cannot be switched off: '${inOrder(requiredBy.get(id4) ?? [])[0]}' requires it`);
       }
     }
     let changes = 0;
     for (const id4 of [.../* @__PURE__ */ new Set([...switchedOn, ...disabled, ...retuned])].sort((a, b) => (order2.get(a) ?? 0) - (order2.get(b) ?? 0))) {
       if (switchedOn.has(id4) || disabled.has(id4) || installed.has(id4)) changes += 1;
-      else refuse5("not-installed", id4, `'${id4}' is not installed, so its variant, style and parameters do nothing; switch it on first`);
+      else refuse6("not-installed", id4, `'${id4}' is not installed, so its variant, style and parameters do nothing; switch it on first`);
     }
     const sorted = [];
     const placed2 = /* @__PURE__ */ new Set();
@@ -49567,9 +51248,9 @@ Return JSON format:
       const chosenOption = /* @__PURE__ */ new Map();
       const keptParameters = /* @__PURE__ */ new Map();
       for (const id4 of sorted) {
-        const row = rows.get(id4);
+        const row2 = rows.get(id4);
         const m = manifests.get(id4);
-        const axes2 = axesOf(row, m);
+        const axes2 = axesOf(row2, m);
         axesBy.set(id4, axes2);
         const c = choice.get(id4);
         const picked = /* @__PURE__ */ new Map();
@@ -49677,7 +51358,7 @@ Return JSON format:
       const features = config2.features ?? {};
       const packs2 = [];
       for (const id4 of sorted) {
-        const row = rows.get(id4);
+        const row2 = rows.get(id4);
         const m = manifests.get(id4);
         const c = choice.get(id4);
         const picked = chosenOption.get(id4);
@@ -49710,8 +51391,8 @@ Return JSON format:
         }
         packs2.push({
           id: id4,
-          kind: row.kind,
-          phase: row.phase,
+          kind: row2.kind,
+          phase: row2.phase,
           authored: m !== void 0,
           version: m?.version ?? null,
           source: source.get(id4),
@@ -51627,23 +53308,23 @@ Return JSON format:
     return !(density < 1 && lookHash01(entityId, 0) >= density);
   }
   var LOOK_PI = Math.fround(Math.PI);
-  function lookNeighbours(layerId, row, look, terrain, plan2, paving, obstacles2, radius) {
+  function lookNeighbours(layerId, row2, look, terrain, plan2, paving, obstacles2, radius) {
     const density = Math.max(0, look.density);
     const whole9 = Math.floor(density);
     const frac = density - whole9;
-    const key = layerInstanceKey(layerId, row.x, row.z);
+    const key = layerInstanceKey(layerId, row2.x, row2.z);
     const evenCopies = whole9 + (lookHash01(key, 0) < frac ? 1 : 0);
     let copies = evenCopies;
     if (look.clumping > 0 && density > 1) {
-      const d = density * clumpWeight(row.x, row.z, look.clumping, look.clumpCell);
+      const d = density * clumpWeight(row2.x, row2.z, look.clumping, look.clumpCell);
       const w = Math.floor(d);
       copies = Math.max(1, w + (lookHash01(key, 0) < d - w ? 1 : 0));
     }
     const plants = [];
     for (let c = 0; c < copies; c += 1) {
-      let x = row.x;
-      let z = row.z;
-      let yaw = row.yaw;
+      let x = row2.x;
+      let z = row2.z;
+      let yaw = row2.yaw;
       if (c === 0) {
         const inside = keepStatedRow(obstacles2, x, z);
         plants.push({ copy: 0, x, z, yaw, keep: inside.trim, what: inside.what });
@@ -55571,7 +57252,7 @@ Return JSON format:
     if (value === void 0 || value === null) return 0;
     if (!Array.isArray(value)) return utf8Length(JSON.stringify(value) ?? "");
     let n = 2 + Math.max(0, value.length - 1);
-    for (const row of value) n += utf8Length(JSON.stringify(row) ?? "null");
+    for (const row2 of value) n += utf8Length(JSON.stringify(row2) ?? "null");
     return n;
   }
   function inlineTerrainBytes(geography) {
@@ -55818,9 +57499,9 @@ Return JSON format:
     const resolution = rows.length;
     if (resolution < 2) return null;
     const normalised = [];
-    for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== resolution) return null;
-      for (const v of row) normalised.push(typeof v === "number" && Number.isFinite(v) ? v : 0);
+    for (const row2 of rows) {
+      if (!Array.isArray(row2) || row2.length !== resolution) return null;
+      for (const v of row2) normalised.push(typeof v === "number" && Number.isFinite(v) ? v : 0);
     }
     return { normalised, resolution };
   }
@@ -55903,20 +57584,20 @@ Return JSON format:
   }
   function projectGeography(worldIr, options) {
     const engine = options.engine;
-    const refuse5 = (refused2, message) => ({
+    const refuse6 = (refused2, message) => ({
       ok: false,
       engine,
       refused: refused2,
       message
     });
     if (!GEOGRAPHY_PROJECTION_ENGINES.includes(engine)) {
-      return refuse5("unknown-engine", `no legacy vertical scale is known for engine ${JSON.stringify(engine)}`);
+      return refuse6("unknown-engine", `no legacy vertical scale is known for engine ${JSON.stringify(engine)}`);
     }
     const g = isObj17(worldIr.geography) ? worldIr.geography : {};
     const elevationIn = g.elevation;
     const terrainSource = g.terrainSource;
     if (elevationIn === void 0 && isObj17(terrainSource) && terrainSource.kind === "raster") {
-      return refuse5(
+      return refuse6(
         "raster-terrain-source-without-elevation",
         "a raster terrainSource carries its relief as geography.elevation; without it the world has no vertical scale, and the legacy fallback is never used for a raster world"
       );
@@ -55925,7 +57606,7 @@ Return JSON format:
     if (elevationIn !== void 0) {
       const parsed = geographyElevationIrSchema.safeParse(elevationIn);
       if (!parsed.success) {
-        return refuse5(
+        return refuse6(
           "elevation-invalid",
           `geography.elevation is not a relief: ${parsed.error.issues.map((i) => i.message).join("; ")}`
         );
@@ -55937,7 +57618,7 @@ Return JSON format:
       verticalScale = { value: elevation.verticalScaleM, source: "geography.elevation", divergence: false };
     } else {
       const legacy = legacyScale(engine, worldIr);
-      if ("refused" in legacy) return refuse5(legacy.refused, legacy.message);
+      if ("refused" in legacy) return refuse6(legacy.refused, legacy.message);
       verticalScale = legacy;
     }
     const layers = [];
@@ -55949,7 +57630,7 @@ Return JSON format:
           continue;
         }
         if (elevation === void 0) {
-          return refuse5(
+          return refuse6(
             "map-water-without-elevation",
             `map water ${r.id} has a waterLevel only in the frame geography.elevation defines, and the world has none`
           );
@@ -56060,7 +57741,7 @@ Return JSON format:
     const engine = options.engine;
     const projection = projectGeography(worldIr, { engine });
     if (!projection.ok) return projection;
-    const refuse5 = (refused2, message) => ({
+    const refuse6 = (refused2, message) => ({
       ok: false,
       engine,
       refused: refused2,
@@ -56069,14 +57750,14 @@ Return JSON format:
     const g = isObj18(worldIr.geography) ? worldIr.geography : {};
     const size = numField2(g, "terrainSize", 0);
     if (!(size > 0)) {
-      return refuse5(
+      return refuse6(
         "terrain-size-not-positive",
         `geography.terrainSize is ${JSON.stringify(g.terrainSize)}: there is no terrain extent to place anything in`
       );
     }
     const grid2 = squareHeightmap(g);
     if (Array.isArray(g.heightmap) && grid2 === null) {
-      return refuse5("heightmap-not-square", "geography.heightmap is not a square grid of two or more rows");
+      return refuse6("heightmap-not-square", "geography.heightmap is not a square grid of two or more rows");
     }
     const half = size / 2;
     const scale2 = projection.verticalScale.value;
@@ -57044,25 +58725,25 @@ Return JSON format:
   }
 
   // corebridge/js/entry.js
-  function refuse4(method, message) {
+  function refuse5(method, message) {
     return new Error(`insimulcore: ${method}: ${message}`);
   }
   function needObject(method, value, name) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
-      throw refuse4(method, `\`${name}\` must be a JSON object`);
+      throw refuse5(method, `\`${name}\` must be a JSON object`);
     }
     return value;
   }
   function needArray(method, value, name) {
-    if (!Array.isArray(value)) throw refuse4(method, `\`${name}\` must be an array`);
+    if (!Array.isArray(value)) throw refuse5(method, `\`${name}\` must be an array`);
     return value;
   }
   function needString(method, value, name) {
-    if (typeof value !== "string") throw refuse4(method, `\`${name}\` must be a string`);
+    if (typeof value !== "string") throw refuse5(method, `\`${name}\` must be a string`);
     return value;
   }
   function needNumber(method, value, name) {
-    if (typeof value !== "number" || !Number.isFinite(value)) throw refuse4(method, `\`${name}\` must be a finite number`);
+    if (typeof value !== "number" || !Number.isFinite(value)) throw refuse5(method, `\`${name}\` must be a finite number`);
     return value;
   }
   function optNumber(method, value, name) {
@@ -57070,7 +58751,7 @@ Return JSON format:
   }
   function oneOf(method, value, allowed, name) {
     if (!allowed.includes(value)) {
-      throw refuse4(method, `\`${name}\` must be one of ${allowed.join(", ")} (got ${JSON.stringify(value)})`);
+      throw refuse5(method, `\`${name}\` must be one of ${allowed.join(", ")} (got ${JSON.stringify(value)})`);
     }
     return value;
   }
@@ -57168,7 +58849,7 @@ Return JSON format:
       disk_changed: ({ model }, op) => plain(model.diskChanged(op.slots === void 0 || op.slots === null ? null : slotListOf(m, op.slots))),
       finished: ({ model }, op) => {
         const { op: _name, ...result2 } = op;
-        if (typeof result2.ok !== "boolean") throw refuse4(m, "`ok` must be a boolean");
+        if (typeof result2.ok !== "boolean") throw refuse5(m, "`ok` must be a boolean");
         optStringField(m, result2, "savedAt");
         optStringField(m, result2, "outcome");
         if (result2.summary !== void 0 && result2.summary !== null) needObject(m, result2.summary, "summary");
@@ -57180,10 +58861,10 @@ Return JSON format:
   var SAVE_INDICATOR_FIELDS = ["state", "kind", "detail", "slot", "ageSec"];
   function saveKindOrNull(method, value, name) {
     if (value === null || SAVE_KINDS.includes(value)) return value;
-    throw refuse4(method, `\`${name}\` must be one of ${SAVE_KINDS.join(", ")} or null (got ${JSON.stringify(value ?? null)})`);
+    throw refuse5(method, `\`${name}\` must be one of ${SAVE_KINDS.join(", ")} or null (got ${JSON.stringify(value ?? null)})`);
   }
   function showIndicatorOf(method, fields) {
-    if (fields.state === void 0) throw refuse4(method, "`state` is required (one of core's SAVE_INDICATOR_STATES)");
+    if (fields.state === void 0) throw refuse5(method, "`state` is required (one of core's SAVE_INDICATOR_STATES)");
     const state = oneOf(method, fields.state, SAVE_INDICATOR_STATES, "state");
     const kind = saveKindOrNull(method, fields.kind === void 0 ? null : fields.kind, "kind");
     const detail = fields.detail === void 0 || fields.detail === null ? void 0 : needString(method, fields.detail, "detail");
@@ -57191,13 +58872,13 @@ Return JSON format:
     return showSaveIndicator(state, kind, detail, slot);
   }
   function saveIndicatorArg(method, value, name) {
-    if (value === void 0) throw refuse4(method, `\`${name}\` is required (core's SaveIndicator, as saves.indicator.show answered it)`);
+    if (value === void 0) throw refuse5(method, `\`${name}\` is required (core's SaveIndicator, as saves.indicator.show answered it)`);
     needObject(method, value, name);
     for (const k of Object.keys(value)) {
-      if (!SAVE_INDICATOR_FIELDS.includes(k)) throw refuse4(method, `\`${name}.${k}\` is not a field of core's SaveIndicator (${SAVE_INDICATOR_FIELDS.join(", ")})`);
+      if (!SAVE_INDICATOR_FIELDS.includes(k)) throw refuse5(method, `\`${name}.${k}\` is not a field of core's SaveIndicator (${SAVE_INDICATOR_FIELDS.join(", ")})`);
     }
     for (const k of SAVE_INDICATOR_FIELDS) {
-      if (!(k in value)) throw refuse4(method, `\`${name}.${k}\` is required (core's SaveIndicator has ${SAVE_INDICATOR_FIELDS.join(", ")})`);
+      if (!(k in value)) throw refuse5(method, `\`${name}.${k}\` is required (core's SaveIndicator has ${SAVE_INDICATOR_FIELDS.join(", ")})`);
     }
     oneOf(method, value.state, SAVE_INDICATOR_STATES, `${name}.state`);
     saveKindOrNull(method, value.kind, `${name}.kind`);
@@ -57207,7 +58888,7 @@ Return JSON format:
     return { state: value.state, kind: value.kind, detail: value.detail, slot: value.slot, ageSec: value.ageSec };
   }
   function indicatorSeconds(method, value) {
-    if (value === void 0) throw refuse4(method, "`dtSec` is required (seconds; null is a non-finite tick)");
+    if (value === void 0) throw refuse5(method, "`dtSec` is required (seconds; null is a non-finite tick)");
     return value === null ? Number.NaN : needNumber(method, value, "dtSec");
   }
   var DOCK_REQUEST_MEMBERS = ["operationId", "worldId", "query", "body"];
@@ -57215,10 +58896,10 @@ Return JSON format:
     needObject(method, args, "args");
     for (const k of Object.keys(args)) {
       if (!DOCK_REQUEST_MEMBERS.includes(k)) {
-        throw refuse4(method, `\`args.${k}\` is not a member (${DOCK_REQUEST_MEMBERS.join(", ")}: the operation and core's DockOperationInput)`);
+        throw refuse5(method, `\`args.${k}\` is not a member (${DOCK_REQUEST_MEMBERS.join(", ")}: the operation and core's DockOperationInput)`);
       }
     }
-    if (!hasOwn3(args, "operationId")) throw refuse4(method, "`args.operationId` is missing (one of core's DOCK_OPERATION_IDS)");
+    if (!hasOwn3(args, "operationId")) throw refuse5(method, "`args.operationId` is missing (one of core's DOCK_OPERATION_IDS)");
     const operationId = oneOf(method, args.operationId, DOCK_OPERATION_IDS, "args.operationId");
     const input = {};
     if (hasOwn3(args, "worldId")) input.worldId = needString(method, args.worldId, "args.worldId");
@@ -57266,7 +58947,7 @@ Return JSON format:
   function tutorialProgressArg(method, value, name) {
     const read = readTutorialBlock(value);
     if (!read.ok) {
-      throw refuse4(
+      throw refuse5(
         method,
         `\`${name}\` is not a readable tutorial save block` + (read.keys.length ? ` (unreadable: ${read.keys.join(", ")})` : " (it must be a JSON object)")
       );
@@ -57279,7 +58960,7 @@ Return JSON format:
     try {
       linked = session(method, { session: s.saves }, "saves.slots");
     } catch (err) {
-      throw refuse4(method, `the linked \`savesSession\` ${s.saves} is not an open saves.slots session (${err.message.replace(/^insimulcore: [^:]+: /, "")})`);
+      throw refuse5(method, `the linked \`savesSession\` ${s.saves} is not an open saves.slots session (${err.message.replace(/^insimulcore: [^:]+: /, "")})`);
     }
     return { ...s.menu, session: linked.model.view() };
   }
@@ -57287,7 +58968,7 @@ Return JSON format:
     const changes = ["unbind", "rebind", "bind"].filter((k) => src[k] !== void 0 && src[k] !== null);
     if (src.bindings !== void 0 && src.bindings !== null) {
       if (changes.length) {
-        throw refuse4(method, `\`${name}.bindings\` is the whole table: state it or the changes (${changes.join(", ")}), not both`);
+        throw refuse5(method, `\`${name}.bindings\` is the whole table: state it or the changes (${changes.join(", ")}), not both`);
       }
       return needArray(method, src.bindings, `${name}.bindings`).map((b, i) => needObject(method, b, `${name}.bindings[${i}]`));
     }
@@ -57313,14 +58994,14 @@ Return JSON format:
   function sessionClockOf(method, value) {
     if (value === void 0 || value === null) return { manual: false, at: 0 };
     const ms = typeof value === "number" ? value : typeof value === "string" ? Date.parse(value) : Number.NaN;
-    if (!Number.isFinite(ms)) throw refuse4(method, "`now` must be an ISO date-time string or finite epoch milliseconds");
+    if (!Number.isFinite(ms)) throw refuse5(method, "`now` must be an ISO date-time string or finite epoch milliseconds");
     return { manual: true, at: ms };
   }
   function clockReader(io) {
     return () => io.manual ? io.at : Date.now();
   }
   function tickClock(method, io, op) {
-    if (!io.manual) throw refuse4(method, "`tick` moves a host clock: open the session with `now`");
+    if (!io.manual) throw refuse5(method, "`tick` moves a host clock: open the session with `now`");
     io.at += needNumber(method, op.ms, "ms");
     return null;
   }
@@ -57340,7 +59021,7 @@ Return JSON format:
   }
   function optBoolean(method, value, name) {
     if (value !== void 0 && value !== null && typeof value !== "boolean") {
-      throw refuse4(method, `\`${name}\` must be a boolean`);
+      throw refuse5(method, `\`${name}\` must be a boolean`);
     }
     return value;
   }
@@ -57720,7 +59401,7 @@ Return JSON format:
       needArray(method, probe, `probes[${i}]`).forEach((hit, j) => {
         needObject(method, hit, `probes[${i}][${j}]`);
         needNumber(method, hit.heightMm, `probes[${i}][${j}].heightMm`);
-        if (typeof hit.paved !== "boolean") throw refuse4(method, `\`probes[${i}][${j}].paved\` must be a boolean`);
+        if (typeof hit.paved !== "boolean") throw refuse5(method, `\`probes[${i}][${j}].paved\` must be a boolean`);
       });
     });
     return value;
@@ -57777,7 +59458,7 @@ Return JSON format:
   function buildLogStateArg(method, value) {
     if (value === void 0 || value === null) return void 0;
     needObject(method, value, "state");
-    if (typeof value.inPrivateKey !== "boolean") throw refuse4(method, "`state.inPrivateKey` must be a boolean");
+    if (typeof value.inPrivateKey !== "boolean") throw refuse5(method, "`state.inPrivateKey` must be a boolean");
     return { inPrivateKey: value.inPrivateKey };
   }
   function lentArg(method, value, name) {
@@ -57821,7 +59502,7 @@ Return JSON format:
       });
       const vehicles = optionalArg(args.vehicles, (v) => {
         needObject(method, v, "vehicles");
-        objectList(method, v.vehicles, "vehicles.vehicles").forEach((row, i) => needArray(method, row.occupants, `vehicles.vehicles[${i}].occupants`));
+        objectList(method, v.vehicles, "vehicles.vehicles").forEach((row2, i) => needArray(method, row2.occupants, `vehicles.vehicles[${i}].occupants`));
         return v;
       });
       const fastTravel = optionalArg(args.fastTravel, (f) => {
@@ -57844,7 +59525,7 @@ Return JSON format:
   function probeTableArg(method, value, name) {
     needObject(method, value, name);
     for (const [link, passable] of Object.entries(value)) {
-      if (typeof passable !== "boolean") throw refuse4(method, `\`${name}.${link}\` must be a boolean`);
+      if (typeof passable !== "boolean") throw refuse5(method, `\`${name}.${link}\` must be a boolean`);
     }
     return value;
   }
@@ -57905,7 +59586,7 @@ Return JSON format:
   }
   function nowOf(method, value, name) {
     if (value !== void 0 && value !== null && typeof value !== "string" && typeof value !== "number") {
-      throw refuse4(method, `\`${name}\` must be an ISO date-time string or epoch milliseconds`);
+      throw refuse5(method, `\`${name}\` must be an ISO date-time string or epoch milliseconds`);
     }
     return value;
   }
@@ -57927,9 +59608,9 @@ Return JSON format:
       filter: model.currentFilter(),
       counts: model.counts(),
       gold: model.getGold(),
-      rows: model.rows().map((row) => {
-        if (row.kind !== "item") return row;
-        const { item: _item, ...rest } = row;
+      rows: model.rows().map((row2) => {
+        if (row2.kind !== "item") return row2;
+        const { item: _item, ...rest } = row2;
         return rest;
       }),
       equipment: Object.fromEntries(
@@ -57964,7 +59645,7 @@ Return JSON format:
       // STORED object; false when nothing is held under that id.
       equip_flag: ({ model }, op) => {
         const id4 = needString(m, op.item, "item");
-        if (typeof op.equipped !== "boolean") throw refuse4(m, "`equipped` must be a boolean");
+        if (typeof op.equipped !== "boolean") throw refuse5(m, "`equipped` must be a boolean");
         const item2 = model.getItem(id4);
         if (item2) item2.equipped = op.equipped;
         return !!item2;
@@ -58030,7 +59711,7 @@ Return JSON format:
     const catalog = needObject(method, value, "catalog");
     const index = needObject(method, catalog.index, "catalog.index");
     needArray(method, index.packs, "catalog.index.packs").forEach(
-      (row, i) => needObject(method, row, `catalog.index.packs[${i}]`)
+      (row2, i) => needObject(method, row2, `catalog.index.packs[${i}]`)
     );
     needArray(method, catalog.manifests, "catalog.manifests").forEach(
       (m, i) => needObject(method, m, `catalog.manifests[${i}]`)
@@ -58096,7 +59777,7 @@ Return JSON format:
     const read = readLanguageBlock({ book: value });
     if (!read.ok) {
       coded("invalid-input", () => {
-        throw refuse4(method, `\`${name}\` is not a book core's save reader reads: ${read.keys.map((k) => k.replace(/^book/, name)).join(", ")}`);
+        throw refuse5(method, `\`${name}\` is not a book core's save reader reads: ${read.keys.map((k) => k.replace(/^book/, name)).join(", ")}`);
       });
     }
     return read.value.book;
@@ -58154,7 +59835,7 @@ Return JSON format:
       needObject(method, value, name);
       for (const [k, d] of Object.entries(defaults)) {
         if (typeof value[k] !== typeof d || typeof d === "number" && !Number.isFinite(value[k])) {
-          throw refuse4(method, `\`${name}.${k}\` must be a ${typeof d} (core's tuning)`);
+          throw refuse5(method, `\`${name}.${k}\` must be a ${typeof d} (core's tuning)`);
         }
       }
       if ("kind" in defaults) oneOf(method, value.kind, ["vocabulary", "knowledge"], `${name}.kind`);
@@ -58459,7 +60140,7 @@ Return JSON format:
         }
         listeningQuestionsArg(method, q.questions, `${at}.questions`);
         for (const k of ["storyHeard", "evaluated"]) {
-          if (typeof q[k] !== "boolean") throw refuse4(method, `\`${at}.${k}\` must be a boolean`);
+          if (typeof q[k] !== "boolean") throw refuse5(method, `\`${at}.${k}\` must be a boolean`);
         }
         stringList(method, q.answers, `${at}.answers`);
         if (q.score !== null) needNumber(method, q.score, `${at}.score`);
@@ -58472,7 +60153,7 @@ Return JSON format:
     return value;
   }
   function needBoolean(method, value, name) {
-    if (typeof value !== "boolean") throw refuse4(method, `\`${name}\` must be a boolean`);
+    if (typeof value !== "boolean") throw refuse5(method, `\`${name}\` must be a boolean`);
     return value;
   }
   var QUEST_OBJECTIVE_STRINGS = ["id", "description", "target", "difficulty", "grammarFocus", "category"];
@@ -58535,7 +60216,7 @@ Return JSON format:
       const locks = value.objectiveLocks.length;
       const indexed = (x, at) => {
         needNumber(method, x.index, `${at}.index`);
-        if (!Number.isInteger(x.index) || x.index < 0 || x.index >= locks) throw refuse4(method, `\`${at}.index\` must name one of \`${name}.objectiveLocks\``);
+        if (!Number.isInteger(x.index) || x.index < 0 || x.index >= locks) throw refuse5(method, `\`${at}.index\` must name one of \`${name}.objectiveLocks\``);
         strs(x, at, ["type"]);
         nums(x, at, ["required", "current"]);
         bools(x, at, ["completed"]);
@@ -58638,12 +60319,12 @@ Return JSON format:
     for (const [key, check, how] of spec) {
       const where = `${name}.${key}`;
       if (!hasOwn3(value, key)) {
-        if (how === REQ || how === REQ_NULL) throw refuse4(method, `\`${where}\` is missing`);
+        if (how === REQ || how === REQ_NULL) throw refuse5(method, `\`${where}\` is missing`);
         continue;
       }
       if (value[key] === null) {
         if (how === REQ_NULL || how === OPT_NULL) continue;
-        throw refuse4(method, `\`${where}\` must not be null`);
+        throw refuse5(method, `\`${where}\` must not be null`);
       }
       check(method, value[key], where);
     }
@@ -58740,7 +60421,7 @@ Return JSON format:
     ["notes", tList(tStr), REQ]
   ];
   function puzzleAttemptArg(method, value, name) {
-    if (needArray(method, value, name).length !== 2) throw refuse4(method, `\`${name}\` must be a [riddle, count] pair`);
+    if (needArray(method, value, name).length !== 2) throw refuse5(method, `\`${name}\` must be a [riddle, count] pair`);
     needString(method, value[0], `${name}[0]`);
     needNumber(method, value[1], `${name}[1]`);
   }
@@ -58843,7 +60524,7 @@ Return JSON format:
     ["notes", tList(tStr), REQ]
   ];
   function platformerClearArg(method, value, name) {
-    if (needArray(method, value, name).length !== 2) throw refuse4(method, `\`${name}\` must be a [level, stars] pair`);
+    if (needArray(method, value, name).length !== 2) throw refuse5(method, `\`${name}\` must be a [level, stars] pair`);
     needString(method, value[0], `${name}[0]`);
     needNumber(method, value[1], `${name}[1]`);
   }
@@ -58874,7 +60555,7 @@ Return JSON format:
     const options = {};
     for (const k of keys) {
       if (!hasOwn3(args, k)) continue;
-      if (args[k] === null) throw refuse4(method, `\`${k}\` must not be null`);
+      if (args[k] === null) throw refuse5(method, `\`${k}\` must not be null`);
       checks[k](method, args[k], k);
       options[k] = args[k];
     }
@@ -58887,7 +60568,7 @@ Return JSON format:
     });
   }
   var tTuple = (shape, ...checks) => (m, v, n) => {
-    if (needArray(m, v, n).length !== checks.length) throw refuse4(m, `\`${n}\` must be a ${shape}`);
+    if (needArray(m, v, n).length !== checks.length) throw refuse5(m, `\`${n}\` must be a ${shape}`);
     checks.forEach((check, k) => check(m, v[k], `${n}[${k}]`));
   };
   var STRATEGY_AMOUNTS = tRecord(tNum);
@@ -59007,14 +60688,14 @@ Return JSON format:
     ])), REQ]
   ];
   var GENRE_BUILD_ANCHORS = [
-    ["places", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-    ["links", tRecord(tOrNull(tObj([["from", tStr, REQ], ["to", tStr, REQ]]))), REQ],
-    ["containers", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-    ["locks", tRecord(tOrNull(tStr)), REQ],
-    ["clues", tRecord(tOrNull(tStr)), REQ],
-    ["businesses", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-    ["settlements", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ],
-    ["people", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), REQ]
+    ["places", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+    ["links", tRecord(tOrNull(tObj([["from", tStr, REQ], ["to", tStr, REQ]]))), OPT],
+    ["containers", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+    ["locks", tRecord(tOrNull(tStr)), OPT],
+    ["clues", tRecord(tOrNull(tStr)), OPT],
+    ["businesses", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+    ["settlements", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT],
+    ["people", tRecord(tOrNull(tObj(GENRE_PIECE_POINT))), OPT]
   ];
   var GENRE_PIECE_COURSE = PLATFORMER_COURSE.filter(([k]) => ["places", "links", "levels"].includes(k)).map(
     ([k, check, how]) => k === "links" ? [k, check, how] : k === "places" ? [k, tList(tObj([
@@ -59077,7 +60758,7 @@ Return JSON format:
   ];
   var tReplayPath = (m, v, n) => {
     tList(tGround)(m, v, n);
-    if (v.length === 0) throw refuse4(m, `\`${n}\` is empty: core's replay walks to its first point`);
+    if (v.length === 0) throw refuse5(m, `\`${n}\` is empty: core's replay walks to its first point`);
   };
   var PASS_BY_SCENE = [
     ["dt", tNum, OPT],
@@ -59145,10 +60826,10 @@ Return JSON format:
   var VEHICLE_POINT = [["x", tNum, REQ], ["z", tNum, REQ]];
   function vehicleParkingInputOf(method, args) {
     if (args.streets !== void 0) {
-      if (args.streets === null) throw refuse4(method, "`streets` must not be null: absent is the street everywhere, [] nowhere");
+      if (args.streets === null) throw refuse5(method, "`streets` must not be null: absent is the street everywhere, [] nowhere");
       needArray(method, args.streets, "streets");
     }
-    for (const key of ["buildings", "statics", "slots", "interactables"]) optArrayValue(method, args[key], key);
+    for (const key of ["buildings", "statics", "slots", "interactables", "parked"]) optArrayValue(method, args[key], key);
     return args;
   }
   var VEHICLE_PARK_CONSTANTS = [
@@ -59167,7 +60848,8 @@ Return JSON format:
     ["slotClearM", "VEHICLE_PARK_SLOT_CLEAR_M", VEHICLE_PARK_SLOT_CLEAR_M],
     ["reachMarginM", "VEHICLE_PARK_REACH_MARGIN_M", VEHICLE_PARK_REACH_MARGIN_M],
     ["reachM", "VEHICLE_PARK_REACH_M", VEHICLE_PARK_REACH_M],
-    ["fallbackM", "VEHICLE_PARK_FALLBACK_M", VEHICLE_PARK_FALLBACK_M]
+    ["fallbackM", "VEHICLE_PARK_FALLBACK_M", VEHICLE_PARK_FALLBACK_M],
+    ["vehicleClearM", "VEHICLE_PARK_VEHICLE_CLEAR_M", VEHICLE_PARK_VEHICLE_CLEAR_M]
   ];
   function vehicleParkingContract() {
     return plain({
@@ -59601,7 +61283,7 @@ Return JSON format:
       const read = readConversationRecords(args.records);
       if (!read.ok) {
         coded("invalid-input", () => {
-          throw refuse4(m, `\`records\` cannot be read: ${read.keys.length ? read.keys.join(", ") : "not a list"}`);
+          throw refuse5(m, `\`records\` cannot be read: ${read.keys.length ? read.keys.join(", ") : "not a list"}`);
         });
       }
       return { rows: plain(conversationRowsOf(args.stored, read.value)) };
@@ -59846,7 +61528,7 @@ Return JSON format:
       coded("invalid-input", () => needObject(m, args.row, "row"));
       const read = readLanguageBlock({ book: { words: [args.row] } });
       if (!read.ok) coded("invalid-input", () => {
-        throw refuse4(m, `\`row\` is not a word row core's save reader reads`);
+        throw refuse5(m, `\`row\` is not a word row core's save reader reads`);
       });
       return { view: plain(wordView(read.value.book.words[0])) };
     },
@@ -59881,13 +61563,13 @@ Return JSON format:
     /** `language.book.isWeak { row }` → `{ weak }`: core's `isWeak` over a grammar row's `correct` and `incorrect`. */
     "language.book.isWeak": (args) => {
       const m = "language.book.isWeak";
-      const row = coded("invalid-input", () => {
+      const row2 = coded("invalid-input", () => {
         needObject(m, args.row, "row");
         needNumber(m, args.row.correct, "row.correct");
         needNumber(m, args.row.incorrect, "row.incorrect");
         return args.row;
       });
-      return { weak: isWeak(row) };
+      return { weak: isWeak(row2) };
     },
     /** `language.book.recordGrammar { book, feedback }` → `{ book, touched, signals }`: core's `recordGrammar`. */
     "language.book.recordGrammar": (args) => {
@@ -59975,7 +61657,7 @@ Return JSON format:
       const read = readLanguageBlock(args.block);
       if (!read.ok || read.value === null) {
         coded("invalid-input", () => {
-          throw refuse4(m, `\`block\` cannot be read: ${!read.ok ? read.keys.length ? read.keys.join(", ") : "not an object" : "no block"}`);
+          throw refuse5(m, `\`block\` cannot be read: ${!read.ok ? read.keys.length ? read.keys.join(", ") : "not an object" : "no block"}`);
         });
       }
       return { block: plain(languageBlockOf(read.value)) };
@@ -60173,7 +61855,7 @@ Return JSON format:
     "language.hover.lookup": (args) => {
       const m = "language.hover.lookup";
       const state = hoverStateArg(m, args.state);
-      return plain(lookup(state, coded("invalid-input", () => needString(m, args.word, "word"))));
+      return plain(lookup2(state, coded("invalid-input", () => needString(m, args.word, "word"))));
     },
     /** `language.hover.resolve { state, word, translation, context? }` → `{ state, result, signals }`: core's `resolveLookup`, the translator's answer (null: it failed). */
     "language.hover.resolve": (args) => {
@@ -60628,7 +62310,7 @@ Return JSON format:
       const m = "language.objects.examine";
       const [objects, at, options] = coded("invalid-input", () => {
         const opts = needObject(m, args.options, "options");
-        if (typeof opts.languageWorld !== "boolean") throw refuse4(m, "`options.languageWorld` must be a boolean");
+        if (typeof opts.languageWorld !== "boolean") throw refuse5(m, "`options.languageWorld` must be a boolean");
         needString(m, opts.targetLanguage, "options.targetLanguage");
         needNumber(m, opts.fluency, "options.fluency");
         optNumber(m, opts.range, "options.range");
@@ -60692,7 +62374,7 @@ Return JSON format:
       const m = "language.listening.grade";
       const state = listeningStateArg(m, args.state);
       const [questId, score] = coded("invalid-input", () => {
-        if (args.score !== null && (typeof args.score !== "number" || !Number.isFinite(args.score))) throw refuse4(m, "`score` must be a finite number or null");
+        if (args.score !== null && (typeof args.score !== "number" || !Number.isFinite(args.score))) throw refuse5(m, "`score` must be a finite number or null");
         return [needString(m, args.questId, "questId"), args.score];
       });
       return plain(gradeListening(state, questId, score));
@@ -60890,7 +62572,7 @@ Return JSON format:
         for (const [k, w2] of Object.entries(s)) genreWorldArg(m, w2, `slices.${k}`);
         const named = (v, where) => {
           needString(m, v, where);
-          if (!hasOwn3(s, v)) throw refuse4(m, `\`${where}\` names no slice of \`slices\` (got ${JSON.stringify(v)})`);
+          if (!hasOwn3(s, v)) throw refuse5(m, `\`${where}\` names no slice of \`slices\` (got ${JSON.stringify(v)})`);
         };
         const w = args.world;
         if (typeof w === "string") named(w, "world");
@@ -61010,7 +62692,7 @@ Return JSON format:
         if (input.kb !== void 0) {
           const consulted = await engine.consult(input.kb);
           if (!consulted.success) {
-            const err = refuse4(m, `the KB refused \`kb\`: ${consulted.error}`);
+            const err = refuse5(m, `the KB refused \`kb\`: ${consulted.error}`);
             err.code = "invalid-input";
             throw err;
           }
@@ -61258,7 +62940,7 @@ Return JSON format:
         if (input.kb !== void 0) {
           const consulted = await engine.consult(input.kb);
           if (!consulted.success) {
-            const err = refuse4(m, `the KB refused \`kb\`: ${consulted.error}`);
+            const err = refuse5(m, `the KB refused \`kb\`: ${consulted.error}`);
             err.code = "invalid-input";
             throw err;
           }
@@ -61278,8 +62960,8 @@ Return JSON format:
       const [probe, stuck] = coded("invalid-input", () => {
         const p = optionalArg(args.probe, (v) => probeTableArg(m, v, "probe"));
         const k = optionalArg(args.stuck, (v) => stuckTableArg(m, v, "stuck"));
-        if (p !== void 0 && s.hosts.probe === null) throw refuse4(m, "`probe`: the director was created with no probe");
-        if (k !== void 0 && s.hosts.stuck === null) throw refuse4(m, "`stuck`: the director was created with no locomotion host");
+        if (p !== void 0 && s.hosts.probe === null) throw refuse5(m, "`probe`: the director was created with no probe");
+        if (k !== void 0 && s.hosts.stuck === null) throw refuse5(m, "`stuck`: the director was created with no locomotion host");
         return [p, k];
       });
       if (probe !== void 0) s.hosts.probe = probe;
@@ -61478,7 +63160,7 @@ Return JSON format:
         if (input.kb !== void 0) {
           const consulted = await engine.consult(input.kb);
           if (!consulted.success) {
-            const err = refuse4(m, `the KB refused \`kb\`: ${consulted.error}`);
+            const err = refuse5(m, `the KB refused \`kb\`: ${consulted.error}`);
             err.code = "invalid-input";
             throw err;
           }
@@ -61744,7 +63426,8 @@ Return JSON format:
      * (`{ genre, pieces, unplaced }`, or `{ refused: 'unknown-genre' }`). `pieces` is core's
      * `unknown[] | null` (each item checked by core: `invalid-piece`); `anchors` is core's
      * `GenreBuildAnchors`, absent or null read as no tables (core's corpus pins an absent
-     * `anchors` as every anchored piece missing its anchor).
+     * `anchors` as every anchored piece missing its anchor), and any one table absent read
+     * as empty, as core reads it.
      */
     "genrePieces.place": (args) => {
       const m = "genrePieces.place";
@@ -61879,7 +63562,7 @@ Return JSON format:
       const m = "passBy.planRound";
       const radii = coded("invalid-input", () => {
         for (const k of ["here", "next", "player"]) {
-          if (!hasOwn3(args, k)) throw refuse4(m, `\`args.${k}\` is missing`);
+          if (!hasOwn3(args, k)) throw refuse5(m, `\`args.${k}\` is missing`);
           tGround(m, args[k], `args.${k}`);
         }
         return [passByRadiusArg(m, args, "villagerRadius"), passByRadiusArg(m, args, "playerRadius")];
@@ -61921,7 +63604,7 @@ Return JSON format:
       const maxItems = coded("invalid-input", () => {
         if (args.historyMax === void 0) return NOTIFICATION_HISTORY_MAX;
         const n = needNumber(m, args.historyMax, "historyMax");
-        if (!Number.isInteger(n) || n < 0) throw refuse4(m, "`historyMax` must be a whole number from 0");
+        if (!Number.isInteger(n) || n < 0) throw refuse5(m, "`historyMax` must be a whole number from 0");
         return n;
       });
       const model = new Notifications();
@@ -63210,7 +64893,7 @@ Return JSON format:
     // Where a world vehicle is parked (PL.native-vehicle-rows, U128, U115; core's
     // PL.core-vehicle-rules, U106(3), U49(3)). Stateless, one core function each,
     // answering what core's function answers (the shape its corpus runner,
-    // `runVehiclePlacementOp`, records: ops park and probes). Metres on core's ground
+    // `runVehiclePlacementOp`, records: ops park, pass and probes). Metres on core's ground
     // plane `(x, z)`, heights `y`, angles from +x toward +z; a binding maps its own frame
     // in (Unreal: its (X, Y) ÷ 100 as core (z, x) since B9.unreal.core-handedness, its
     // Z ÷ 100 as y) and states its street, footprints and statics as areas (core's
@@ -63233,6 +64916,27 @@ Return JSON format:
     "props.vehicle.park": (args) => {
       const input = coded("invalid-input", () => vehicleParkingInputOf("props.vehicle.park", args));
       return plain(parkVehicle(input));
+    },
+    /**
+     * `props.vehicle.pass { vehicles: [{ id, input }] }` → `{ vehicles: [{ id, parking }] }` — core's
+     * `parkVehicles` (PL.core-vehicle-parking-statements): one pass over a world's vehicles in the order listed,
+     * each `input` read as `props.vehicle.park`'s, and each vehicle placed (or still drawn after `no-open-spot`)
+     * added to the next ones' `parked`, so no two stand closer than `vehicleClearM`. An `id` that is not a string
+     * is answered as `''`, as core answers it. Called once per pass, where an engine would call
+     * `props.vehicle.park` once per vehicle.
+     */
+    "props.vehicle.pass": (args) => {
+      const m = "props.vehicle.pass";
+      const vehicles = coded("invalid-input", () => {
+        needArray(m, args.vehicles, "vehicles");
+        return args.vehicles.map((v, i) => {
+          if (v === null || typeof v !== "object" || Array.isArray(v)) throw refuse5(m, `\`vehicles[${i}]\` must be an object`);
+          if (v.input === void 0) return v;
+          if (v.input === null || typeof v.input !== "object" || Array.isArray(v.input)) throw refuse5(m, `\`vehicles[${i}].input\` must be an object`);
+          return { ...v, input: vehicleParkingInputOf(m, v.input) };
+        });
+      });
+      return { vehicles: plain(parkVehicles(vehicles)) };
     },
     /**
      * `props.vehicle.streetProbes { at, radiusM }` → `{ points: [{ x, z }] }` — core's
@@ -63549,7 +65253,7 @@ Return JSON format:
       const results = await applyOps(m, s, args, {
         update: ({ clock }, op) => {
           const ms = needNumber(m, op.deltaMs, "deltaMs");
-          if (ms < 0) throw refuse4(m, "`deltaMs` must not be negative");
+          if (ms < 0) throw refuse5(m, "`deltaMs` must not be negative");
           return clock.update(ms);
         },
         advanceHours: ({ clock }, op) => clock.advanceHours(needNumber(m, op.hours, "hours")),
@@ -64270,7 +65974,7 @@ Return JSON format:
     /** `traversal.fastTravel.discovery { location, known }` → `{ delta }` — core's `discoveryDelta`: `location_discovered/1` asserted unless already `known`. */
     "traversal.fastTravel.discovery": (args) => {
       coded("invalid-input", () => {
-        if (typeof args.known !== "boolean") throw refuse4("traversal.fastTravel.discovery", "`known` must be a boolean");
+        if (typeof args.known !== "boolean") throw refuse5("traversal.fastTravel.discovery", "`known` must be a boolean");
       });
       return { delta: plain(discoveryDelta(args.location, args.known)) };
     },
@@ -64344,11 +66048,11 @@ Return JSON format:
           const at = `bodies[${i}]`;
           needObject(m, body2, at);
           const unseating = optionalArg(body2.unseat, (v) => {
-            if (typeof v !== "boolean") throw refuse4(m, `\`${at}.unseat\` must be a boolean`);
+            if (typeof v !== "boolean") throw refuse5(m, `\`${at}.unseat\` must be a boolean`);
             return v;
           });
           const wantMm = optNumber(m, body2.wantMm, `${at}.wantMm`);
-          if (unseating && wantMm !== void 0) throw refuse4(m, `\`${at}\` cannot both unseat and send a \`wantMm\``);
+          if (unseating && wantMm !== void 0) throw refuse5(m, `\`${at}\` cannot both unseat and send a \`wantMm\``);
           return {
             state: optionalArg(body2.state, (v) => needObject(m, v, `${at}.state`)),
             at: unseating ? optNumber(m, body2.at, `${at}.at`) : needNumber(m, body2.at, `${at}.at`),
@@ -64577,7 +66281,7 @@ Return JSON format:
         const input2 = coded("invalid-input", () => {
           for (const key of ["links", "tuning", "fastTravel", "seed", "stamina", "probe", "locomotion"]) {
             if (args[key] !== void 0 && args[key] !== null) {
-              throw refuse4(m, `\`${key}\` configures traversal, which a session with \`runsTraversal: false\` does not run`);
+              throw refuse5(m, `\`${key}\` configures traversal, which a session with \`runsTraversal: false\` does not run`);
             }
           }
           return {
@@ -64788,8 +66492,8 @@ Return JSON format:
           const [probe, stuck] = coded("invalid-input", () => {
             const p = optionalArg(op.probe, (v) => probeTableArg(m, v, "probe"));
             const k = optionalArg(op.stuck, (v) => stuckTableArg(m, v, "stuck"));
-            if (p !== void 0 && st.hosts.probe === null) throw refuse4(m, "`probe`: the session was created with no probe");
-            if (k !== void 0 && st.hosts.stuck === null) throw refuse4(m, "`stuck`: the session was created with no locomotion host");
+            if (p !== void 0 && st.hosts.probe === null) throw refuse5(m, "`probe`: the session was created with no probe");
+            if (k !== void 0 && st.hosts.stuck === null) throw refuse5(m, "`stuck`: the session was created with no locomotion host");
             return [p, k];
           });
           if (probe !== void 0) st.hosts.probe = probe;
@@ -64925,7 +66629,7 @@ Return JSON format:
       const [result2, hide] = coded("invalid-input", () => [
         buildResultLineArg(m, args.result),
         optionalArg(args.hideDetails, (v) => {
-          if (typeof v !== "boolean") throw refuse4(m, "`hideDetails` must be a boolean");
+          if (typeof v !== "boolean") throw refuse5(m, "`hideDetails` must be a boolean");
           return v;
         })
       ]);
@@ -64953,7 +66657,7 @@ Return JSON format:
      */
     "build.findSecrets": (args) => {
       coded("invalid-input", () => {
-        if (args.value === void 0) throw refuse4("build.findSecrets", "`value` must be sent (any JSON)");
+        if (args.value === void 0) throw refuse5("build.findSecrets", "`value` must be sent (any JSON)");
       });
       return { fields: findSecrets(args.value) };
     },
@@ -65494,7 +67198,7 @@ Return JSON format:
         const consulted = await engine.consult(input.kb);
         if (!consulted.success) {
           engine.destroy();
-          const err = refuse4(m, `the KB refused \`kb\`: ${consulted.error}`);
+          const err = refuse5(m, `the KB refused \`kb\`: ${consulted.error}`);
           err.code = "invalid-input";
           throw err;
         }
@@ -65676,7 +67380,7 @@ Return JSON format:
       try {
         kb = await SkillKbSession.open(world2);
       } catch (e) {
-        const err = refuse4(m, String(e && e.message ? e.message : e));
+        const err = refuse5(m, String(e && e.message ? e.message : e));
         err.code = "invalid-input";
         throw err;
       }
@@ -66043,7 +67747,7 @@ Return JSON format:
       for (const marker of model.markers()) {
         if (marker.color !== void 0 && marker.color !== null) continue;
         const tone = model.toneFor(marker.type);
-        if (!hasOwn3(theme, tone)) throw refuse4(method, `\`op.theme\` has no colour for role '${tone}' (marker ${JSON.stringify(marker.id)})`);
+        if (!hasOwn3(theme, tone)) throw refuse5(method, `\`op.theme\` has no colour for role '${tone}' (marker ${JSON.stringify(marker.id)})`);
       }
       return { color: (role) => theme[role] };
     });
