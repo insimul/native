@@ -1,0 +1,9469 @@
+{
+ "area": "ui-compass-frame",
+ "description": "Hand cases for the ui.compass.frame row (PL.native-hud-strip-one-row, U148(4), U151(5)): the compass strip's whole frame in one call, exactly as .worldView and then .stripRelative of every strip target at the heading it answered. Core's world_view cases (conformance/ui/compass-cases.json) each through the single rows and then as one frame with the strip's 24 ticks, each view held to the corpus's expected; targets behind the player and at the strip's edges, mirrored and not; an empty target list; refused views (strip null); and the row's [invalid-input] refusals. Every expectation is core's own answer at the pin, computed by tools/hand-cases/compass-frame.mjs through tools/gen-hand-cases.mjs.",
+ "generatedBy": "corebridge/tools/gen-hand-cases.mjs (tools/hand-cases/compass-frame.mjs) — do not hand-edit; regenerate with --core <checkout>",
+ "source": {
+  "coreCommit": "6a2b0d1082fa748a887f79e8641f36d70e93a2da",
+  "spec": "compass-frame.mjs"
+ },
+ "cases": [
+  {
+   "name": "frame over core's world_view case: world: no geography, facing +Z is N; a marker at +X is due east",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 150,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 90,
+         "visible": false,
+         "offset": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 150,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 90,
+          "visible": false,
+          "offset": null
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: the georeference states the north: turned 90, facing +Z is W and +X is N",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "plusX",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "plusZ",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 1.5707963267948966,
+       "source": "georeference"
+      },
+      "value": {
+       "heading": 270,
+       "cardinal": "W",
+       "span": 150,
+       "markers": [
+        {
+         "id": "plusX",
+         "distance": 20,
+         "bearing": 0,
+         "relative": 90,
+         "visible": false,
+         "offset": null
+        },
+        {
+         "id": "plusZ",
+         "distance": 20,
+         "bearing": 270,
+         "relative": 0,
+         "visible": true,
+         "offset": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "plusX",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "plusZ",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       }
+      ],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 1.5707963267948966,
+        "source": "georeference"
+       },
+       "value": {
+        "heading": 270,
+        "cardinal": "W",
+        "span": 150,
+        "markers": [
+         {
+          "id": "plusX",
+          "distance": 20,
+          "bearing": 0,
+          "relative": 90,
+          "visible": false,
+          "offset": null
+         },
+         {
+          "id": "plusZ",
+          "distance": 20,
+          "bearing": 270,
+          "relative": 0,
+          "visible": true,
+          "offset": 0
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: an unturned georeference agrees with the default but says it is stated",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 0
+       }
+      },
+      "yaw": 0.7853981633974483,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "georeference"
+      },
+      "value": {
+       "heading": 45,
+       "cardinal": "NE",
+       "span": 150,
+       "markers": []
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 45
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 45
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 0
+       }
+      },
+      "yaw": 0.7853981633974483,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "georeference"
+       },
+       "value": {
+        "heading": 45,
+        "cardinal": "NE",
+        "span": 150,
+        "markers": []
+       }
+      },
+      "strip": [
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: a facing direction instead of a yaw: +X is E",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 90,
+       "cardinal": "E",
+       "span": 150,
+       "markers": []
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 90
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 90
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 90,
+        "cardinal": "E",
+        "span": 150,
+        "markers": []
+       }
+      },
+      "strip": [
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: a facing need not be a unit vector",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": -3,
+       "z": -3
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 225,
+       "cardinal": "SW",
+       "span": 150,
+       "markers": []
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 225
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 225
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": -3,
+       "z": -3
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 225,
+        "cardinal": "SW",
+        "span": 150,
+        "markers": []
+       }
+      },
+      "strip": [
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level (X=x, Y=z): an Unreal yaw of 0 faces the IR +x, heading 90, E (yaw less a fixed north says 270, W)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 90,
+       "cardinal": "E",
+       "span": 150,
+       "markers": [],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 90,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 90,
+        "cardinal": "E",
+        "span": 150,
+        "markers": [],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level: an Unreal yaw of 90 faces the IR +z, heading 0, N",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 150,
+       "markers": [],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 150,
+        "markers": [],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level: an Unreal yaw of 30 is heading 60 (the mirror reverses the turn; the strip is mirrored with it)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0.8660254037844387,
+       "z": 0.49999999999999994
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 60.00000000000001,
+       "cardinal": "NE",
+       "span": 150,
+       "markers": [],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60.00000000000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45.00000000000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30.000000000000007
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15.000000000000007
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 7.105427357601002e-15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 60.00000000000001,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0.8660254037844387,
+       "z": 0.49999999999999994
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 60.00000000000001,
+        "cardinal": "NE",
+        "span": 150,
+        "markers": [],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 60.00000000000001
+       },
+       {
+        "relative": 45.00000000000001
+       },
+       {
+        "relative": 30.000000000000007
+       },
+       {
+        "relative": 15.000000000000007
+       },
+       {
+        "relative": 7.105427357601002e-15
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level: an Unreal yaw of -120 is heading 210, SW",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": -0.4999999999999998,
+       "z": -0.8660254037844387
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 210,
+       "cardinal": "SW",
+       "span": 150,
+       "markers": [],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 210,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": -0.4999999999999998,
+       "z": -0.8660254037844387
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 210,
+        "cardinal": "SW",
+        "span": 150,
+        "markers": [],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level: facing north, a marker at the level's +X (east, on the player's left) is on the strip's left",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "levelPlusX",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "levelMinusX",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       }
+      ],
+      "span": 200
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 200,
+       "markers": [
+        {
+         "id": "levelPlusX",
+         "distance": 20,
+         "bearing": 90,
+         "relative": -90,
+         "visible": true,
+         "offset": -0.9
+        },
+        {
+         "id": "levelMinusX",
+         "distance": 20,
+         "bearing": 270,
+         "relative": 90,
+         "visible": true,
+         "offset": 0.9
+        }
+       ],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "levelPlusX",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "levelMinusX",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       }
+      ],
+      "span": 200,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 200,
+        "markers": [
+         {
+          "id": "levelPlusX",
+          "distance": 20,
+          "bearing": 90,
+          "relative": -90,
+          "visible": true,
+          "offset": -0.9
+         },
+         {
+          "id": "levelMinusX",
+          "distance": 20,
+          "bearing": 270,
+          "relative": 90,
+          "visible": true,
+          "offset": 0.9
+         }
+        ],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level: facing north, the labels run N W S E clockwise (W on the right, E on the left, S behind)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "n",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       },
+       {
+        "id": "w",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       },
+       {
+        "id": "s",
+        "position": {
+         "x": 11,
+         "z": 0
+        }
+       },
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 360
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 360,
+       "markers": [
+        {
+         "id": "n",
+         "distance": 20,
+         "bearing": 0,
+         "relative": 0,
+         "visible": true,
+         "offset": 0
+        },
+        {
+         "id": "w",
+         "distance": 20,
+         "bearing": 270,
+         "relative": 90,
+         "visible": true,
+         "offset": 0.5
+        },
+        {
+         "id": "s",
+         "distance": 20.024984394500787,
+         "bearing": 177.13759477388825,
+         "relative": -177.13759477388825,
+         "visible": true,
+         "offset": -0.9840977487438236
+        },
+        {
+         "id": "e",
+         "distance": 20,
+         "bearing": 90,
+         "relative": -90,
+         "visible": true,
+         "offset": -0.5
+        }
+       ],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "n",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       },
+       {
+        "id": "w",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       },
+       {
+        "id": "s",
+        "position": {
+         "x": 11,
+         "z": 0
+        }
+       },
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 360,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 360,
+        "markers": [
+         {
+          "id": "n",
+          "distance": 20,
+          "bearing": 0,
+          "relative": 0,
+          "visible": true,
+          "offset": 0
+         },
+         {
+          "id": "w",
+          "distance": 20,
+          "bearing": 270,
+          "relative": 90,
+          "visible": true,
+          "offset": 0.5
+         },
+         {
+          "id": "s",
+          "distance": 20.024984394500787,
+          "bearing": 177.13759477388825,
+          "relative": -177.13759477388825,
+          "visible": true,
+          "offset": -0.9840977487438236
+         },
+         {
+          "id": "e",
+          "distance": 20,
+          "bearing": 90,
+          "relative": -90,
+          "visible": true,
+          "offset": -0.5
+         }
+        ],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: mirrored level with a georeference turned 90: the level's +X is north, and its +Y (W) is on the player's right",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "levelPlusY",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       }
+      ],
+      "span": 200
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 1.5707963267948966,
+       "source": "georeference"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 200,
+       "markers": [
+        {
+         "id": "levelPlusY",
+         "distance": 20,
+         "bearing": 270,
+         "relative": 90,
+         "visible": true,
+         "offset": 0.9
+        }
+       ],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "EPSG:32630",
+        "origin": {
+         "x": 500000,
+         "y": 4100000
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "levelPlusY",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       }
+      ],
+      "span": 200,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 1.5707963267948966,
+        "source": "georeference"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 200,
+        "markers": [
+         {
+          "id": "levelPlusY",
+          "distance": 20,
+          "bearing": 270,
+          "relative": 90,
+          "visible": true,
+          "offset": 0.9
+         }
+        ],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: the same markers unmirrored put E on the right and W on the left (the control for the mirrored strip)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "n",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       },
+       {
+        "id": "w",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       },
+       {
+        "id": "s",
+        "position": {
+         "x": 11,
+         "z": 0
+        }
+       },
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 360
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 360,
+       "markers": [
+        {
+         "id": "n",
+         "distance": 20,
+         "bearing": 0,
+         "relative": 0,
+         "visible": true,
+         "offset": 0
+        },
+        {
+         "id": "w",
+         "distance": 20,
+         "bearing": 270,
+         "relative": -90,
+         "visible": true,
+         "offset": -0.5
+        },
+        {
+         "id": "s",
+         "distance": 20.024984394500787,
+         "bearing": 177.13759477388825,
+         "relative": 177.13759477388825,
+         "visible": true,
+         "offset": 0.9840977487438236
+        },
+        {
+         "id": "e",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 90,
+         "visible": true,
+         "offset": 0.5
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "n",
+        "position": {
+         "x": 10,
+         "z": 40
+        }
+       },
+       {
+        "id": "w",
+        "position": {
+         "x": -10,
+         "z": 20
+        }
+       },
+       {
+        "id": "s",
+        "position": {
+         "x": 11,
+         "z": 0
+        }
+       },
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 360,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 360,
+        "markers": [
+         {
+          "id": "n",
+          "distance": 20,
+          "bearing": 0,
+          "relative": 0,
+          "visible": true,
+          "offset": 0
+         },
+         {
+          "id": "w",
+          "distance": 20,
+          "bearing": 270,
+          "relative": -90,
+          "visible": true,
+          "offset": -0.5
+         },
+         {
+          "id": "s",
+          "distance": 20.024984394500787,
+          "bearing": 177.13759477388825,
+          "relative": 177.13759477388825,
+          "visible": true,
+          "offset": 0.9840977487438236
+         },
+         {
+          "id": "e",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 90,
+          "visible": true,
+          "offset": 0.5
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: mirrored false is an unmirrored level",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": false,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 200
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 200,
+       "markers": [
+        {
+         "id": "e",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 90,
+         "visible": true,
+         "offset": 0.9
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": false,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": 200,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 200,
+        "markers": [
+         {
+          "id": "e",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 90,
+          "visible": true,
+          "offset": 0.9
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refused, a mirrored that is not a boolean",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": "yes",
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "not_boolean",
+       "field": "mirrored",
+       "message": "mirrored must be true or false, got yes"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": "yes",
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "not_boolean",
+        "field": "mirrored",
+        "message": "mirrored must be true or false, got yes"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refused, a facing given as both a yaw and a direction",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 0,
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "facing_twice",
+       "field": "facing",
+       "message": "give yaw or facing, not both"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "facing_twice",
+        "field": "facing",
+        "message": "give yaw or facing, not both"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refused, no facing at all",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "facing_unstated",
+       "field": "facing",
+       "message": "give yaw or facing"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "facing_unstated",
+        "field": "facing",
+        "message": "give yaw or facing"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refused, a facing of length 0",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "facing_zero",
+       "field": "facing",
+       "message": "facing must be a direction, not a point"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "facing_zero",
+        "field": "facing",
+        "message": "facing must be a direction, not a point"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refused, a non-finite facing",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": null
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "not_finite",
+       "field": "facing.z",
+       "message": "facing.z must be a finite number"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 1,
+       "z": null
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "not_finite",
+        "field": "facing.z",
+        "message": "facing.z must be a finite number"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: refusal order: the north facts before the facing",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "local",
+        "origin": {
+         "x": 0,
+         "y": 0
+        },
+        "rotationRad": null
+       }
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "not_finite",
+       "field": "georeference.rotationRad",
+       "message": "georeference.rotationRad must be a finite number, got null"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "local",
+        "origin": {
+         "x": 0,
+         "y": 0
+        },
+        "rotationRad": null
+       }
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "not_finite",
+        "field": "georeference.rotationRad",
+        "message": "georeference.rotationRad must be a finite number, got null"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: the view's own refusals follow (a span of 0)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "span": 0
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "span_out_of_range",
+       "field": "span",
+       "message": "span must be in (0, 360], got 0"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "span": 0,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "span_out_of_range",
+        "field": "span",
+        "message": "span must be in (0, 360], got 0"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame over core's world_view case: world: a span of null reads as absent, the default span",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": null
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 150,
+       "markers": [
+        {
+         "id": "e",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 90,
+         "visible": false,
+         "offset": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 15,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 30,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 45,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 60,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 105,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 120,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 135,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 150,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 165,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 195,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 210,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -150
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -135
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 240,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -120
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 255,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 285,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 300,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -60
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 330,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -30
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 345,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "e",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "span": null,
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 150,
+        "markers": [
+         {
+          "id": "e",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 90,
+          "visible": false,
+          "offset": null
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 30
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": 60
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 90
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": 120
+       },
+       {
+        "relative": 135
+       },
+       {
+        "relative": 150
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": -150
+       },
+       {
+        "relative": -135
+       },
+       {
+        "relative": -120
+       },
+       {
+        "relative": -105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": -60
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": -30
+       },
+       {
+        "relative": -15
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: targets at the heading, straight behind (heading +- 180: +180 both ways), on the strip's edges (heading +- span/2) and just outside, past 360 and below 0, unmirrored, the default span",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 0.5,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 28.64788975654116,
+       "cardinal": "NE",
+       "span": 150,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 61.35211024345884,
+         "visible": true,
+         "offset": 0.8180281365794512
+        },
+        {
+         "id": "south",
+         "distance": 20,
+         "bearing": 180,
+         "relative": 151.35211024345884,
+         "visible": false,
+         "offset": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 28.64788975654116,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 208.64788975654116,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -151.35211024345884,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 103.64788975654116,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -46.35211024345884,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 103.64789075654116,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -46.352111243458836,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": -75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 388.6478897565412,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -691.3521102434588,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -15,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": -43.64788975654119
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 375,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": -13.64788975654119
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": 151.35211024345884
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 28.64788975654116
+     },
+     "expect": {
+      "relative": -28.64788975654119
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0.5,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ],
+      "bearings": [
+       28.64788975654116,
+       208.64788975654116,
+       -151.35211024345884,
+       103.64788975654116,
+       -46.35211024345884,
+       103.64789075654116,
+       -46.352111243458836,
+       388.6478897565412,
+       -691.3521102434588,
+       -15,
+       375,
+       180,
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 28.64788975654116,
+        "cardinal": "NE",
+        "span": 150,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 61.35211024345884,
+          "visible": true,
+          "offset": 0.8180281365794512
+         },
+         {
+          "id": "south",
+          "distance": 20,
+          "bearing": 180,
+          "relative": 151.35211024345884,
+          "visible": false,
+          "offset": null
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": 75.000001
+       },
+       {
+        "relative": -75.000001
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": -43.64788975654119
+       },
+       {
+        "relative": -13.64788975654119
+       },
+       {
+        "relative": 151.35211024345884
+       },
+       {
+        "relative": -28.64788975654119
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: the same targets on a mirrored level, where the strip runs the other way",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 0.5,
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 28.64788975654116,
+       "cardinal": "NE",
+       "span": 150,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": -61.35211024345881,
+         "visible": true,
+         "offset": -0.8180281365794508
+        },
+        {
+         "id": "south",
+         "distance": 20,
+         "bearing": 180,
+         "relative": -151.35211024345884,
+         "visible": false,
+         "offset": null
+        }
+       ],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 28.64788975654116,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 208.64788975654116,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -151.35211024345884,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 103.64788975654116,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -46.35211024345884,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 103.64789075654116,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -46.352111243458836,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 388.6478897565412,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -691.3521102434588,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -15,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 43.64788975654116
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 375,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 13.64788975654119
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": -151.35211024345884
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 28.64788975654116,
+      "mirrored": true
+     },
+     "expect": {
+      "relative": 28.64788975654116
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0.5,
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ],
+      "bearings": [
+       28.64788975654116,
+       208.64788975654116,
+       -151.35211024345884,
+       103.64788975654116,
+       -46.35211024345884,
+       103.64789075654116,
+       -46.352111243458836,
+       388.6478897565412,
+       -691.3521102434588,
+       -15,
+       375,
+       180,
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 28.64788975654116,
+        "cardinal": "NE",
+        "span": 150,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": -61.35211024345881,
+          "visible": true,
+          "offset": -0.8180281365794508
+         },
+         {
+          "id": "south",
+          "distance": 20,
+          "bearing": 180,
+          "relative": -151.35211024345884,
+          "visible": false,
+          "offset": null
+         }
+        ],
+        "mirrored": true
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": -75.000001
+       },
+       {
+        "relative": 75.000001
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 43.64788975654116
+       },
+       {
+        "relative": 13.64788975654119
+       },
+       {
+        "relative": -151.35211024345884
+       },
+       {
+        "relative": 28.64788975654116
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: the same targets under a stated span of 90 (edges at +-45), facing west",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": -1,
+       "z": 0
+      },
+      "span": 90,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 270,
+       "cardinal": "W",
+       "span": 90,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 180,
+         "visible": false,
+         "offset": null
+        },
+        {
+         "id": "south",
+         "distance": 20,
+         "bearing": 180,
+         "relative": -90,
+         "visible": false,
+         "offset": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 270,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 450,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 90,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 225,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -45
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 315.000001,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 45.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 224.999999,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -45.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 630,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -450,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -15,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 375,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 105
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 270
+     },
+     "expect": {
+      "relative": -90
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 270
+     },
+     "expect": {
+      "relative": 90
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": -1,
+       "z": 0
+      },
+      "span": 90,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       },
+       {
+        "id": "south",
+        "position": {
+         "x": 10,
+         "z": 0
+        }
+       }
+      ],
+      "bearings": [
+       270,
+       450,
+       90,
+       315,
+       225,
+       315.000001,
+       224.999999,
+       630,
+       -450,
+       -15,
+       375,
+       180,
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 270,
+        "cardinal": "W",
+        "span": 90,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 180,
+          "visible": false,
+          "offset": null
+         },
+         {
+          "id": "south",
+          "distance": 20,
+          "bearing": 180,
+          "relative": -90,
+          "visible": false,
+          "offset": null
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 45
+       },
+       {
+        "relative": -45
+       },
+       {
+        "relative": 45.000001
+       },
+       {
+        "relative": -45.000001
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": 105
+       },
+       {
+        "relative": -90
+       },
+       {
+        "relative": 90
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: a span of 360, where every target is on the strip and straight behind is its edge; mirrored false is unmirrored",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": -1
+      },
+      "span": 360,
+      "mirrored": false,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 180,
+       "cardinal": "S",
+       "span": 360,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": -90,
+         "visible": true,
+         "offset": -0.5
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 360,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 360,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 360.000001,
+      "heading": 180
+     },
+     "expect": {
+      "relative": -179.999999
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -0.000001,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 179.999999
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 540,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -540,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -15,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 375,
+      "heading": 180
+     },
+     "expect": {
+      "relative": -165
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 180
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": -1
+      },
+      "span": 360,
+      "mirrored": false,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "bearings": [
+       180,
+       360,
+       0,
+       360,
+       0,
+       360.000001,
+       -0.000001,
+       540,
+       -540,
+       -15,
+       375,
+       180,
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 180,
+        "cardinal": "S",
+        "span": 360,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": -90,
+          "visible": true,
+          "offset": -0.5
+         }
+        ]
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": -179.999999
+       },
+       {
+        "relative": 179.999999
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 165
+       },
+       {
+        "relative": -165
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: north from the world's georeference: the targets are placed at the heading it gives",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "local",
+        "origin": {
+         "x": 0,
+         "y": 0
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 1.5707963267948966,
+       "source": "georeference"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 150,
+       "markers": []
+      }
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -75,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 75.000001,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -75.000001,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -75.000001
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 360,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -720,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": -15,
+      "heading": 0
+     },
+     "expect": {
+      "relative": -15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 375,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 15
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 180,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 180
+     }
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": 0,
+      "heading": 0
+     },
+     "expect": {
+      "relative": 0
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "crs": "local",
+        "origin": {
+         "x": 0,
+         "y": 0
+        },
+        "rotationRad": 1.5707963267948966
+       }
+      },
+      "facing": {
+       "x": 1,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       180,
+       -180,
+       75,
+       -75,
+       75.000001,
+       -75.000001,
+       360,
+       -720,
+       -15,
+       375,
+       180,
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 1.5707963267948966,
+        "source": "georeference"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 150,
+        "markers": []
+       }
+      },
+      "strip": [
+       {
+        "relative": 0
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 75
+       },
+       {
+        "relative": -75
+       },
+       {
+        "relative": 75.000001
+       },
+       {
+        "relative": -75.000001
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": 0
+       },
+       {
+        "relative": -15
+       },
+       {
+        "relative": 15
+       },
+       {
+        "relative": 180
+       },
+       {
+        "relative": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: an empty target list answers the view and strip []",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 1,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 57.29577951308232,
+       "cardinal": "NE",
+       "span": 150,
+       "markers": [
+        {
+         "id": "east",
+         "distance": 20,
+         "bearing": 90,
+         "relative": 32.70422048691768,
+         "visible": true,
+         "offset": 0.4360562731589024
+        }
+       ]
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 1,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [
+       {
+        "id": "east",
+        "position": {
+         "x": 30,
+         "z": 20
+        }
+       }
+      ],
+      "bearings": []
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 57.29577951308232,
+        "cardinal": "NE",
+        "span": 150,
+        "markers": [
+         {
+          "id": "east",
+          "distance": 20,
+          "bearing": 90,
+          "relative": 32.70422048691768,
+          "visible": true,
+          "offset": 0.4360562731589024
+         }
+        ]
+       }
+      },
+      "strip": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: an empty target list with no markers",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": true,
+      "north": {
+       "northYaw": 0,
+       "source": "default"
+      },
+      "value": {
+       "heading": 0,
+       "cardinal": "N",
+       "span": 150,
+       "markers": [],
+       "mirrored": true
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": true,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": []
+     },
+     "expect": {
+      "view": {
+       "ok": true,
+       "north": {
+        "northYaw": 0,
+        "source": "default"
+       },
+       "value": {
+        "heading": 0,
+        "cardinal": "N",
+        "span": 150,
+        "markers": [],
+        "mirrored": true
+       }
+      },
+      "strip": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: a refused view answers strip null, with targets or without (no heading to place them against)",
+   "steps": [
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "facing_zero",
+       "field": "facing",
+       "message": "facing must be a direction, not a point"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75,
+       90,
+       105,
+       120,
+       135,
+       150,
+       165,
+       180,
+       195,
+       210,
+       225,
+       240,
+       255,
+       270,
+       285,
+       300,
+       315,
+       330,
+       345
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "facing_zero",
+        "field": "facing",
+        "message": "facing must be a direction, not a point"
+       }
+      },
+      "strip": null
+     }
+    },
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "yaw": 0,
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "facing_twice",
+       "field": "facing",
+       "message": "give yaw or facing, not both"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": []
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "facing_twice",
+        "field": "facing",
+        "message": "give yaw or facing, not both"
+       }
+      },
+      "strip": null
+     }
+    },
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": "yes",
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "not_boolean",
+       "field": "mirrored",
+       "message": "mirrored must be true or false, got yes"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "mirrored": "yes",
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       90
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "not_boolean",
+        "field": "mirrored",
+        "message": "mirrored must be true or false, got yes"
+       }
+      },
+      "strip": null
+     }
+    },
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "span": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "span_out_of_range",
+       "field": "span",
+       "message": "span must be in (0, 360], got 0"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 1
+      },
+      "span": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "span_out_of_range",
+        "field": "span",
+        "message": "span must be in (0, 360], got 0"
+       }
+      },
+      "strip": null
+     }
+    },
+    {
+     "call": "ui.compass.worldView",
+     "args": {
+      "geography": {
+       "georeference": {
+        "rotationRad": null
+       }
+      },
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expect": {
+      "ok": false,
+      "refusal": {
+       "code": "not_finite",
+       "field": "georeference.rotationRad",
+       "message": "georeference.rotationRad must be a finite number, got null"
+      }
+     }
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": {
+       "georeference": {
+        "rotationRad": null
+       }
+      },
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0
+      ]
+     },
+     "expect": {
+      "view": {
+       "ok": false,
+       "refusal": {
+        "code": "not_finite",
+        "field": "georeference.rotationRad",
+        "message": "georeference.rotationRad must be a finite number, got null"
+       }
+      },
+      "strip": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "frame: the row refuses a malformed frame whole, [invalid-input], naming the target; the single row refuses the same bearing",
+   "steps": [
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": []
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings` must be an array"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": null
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings` must be an array"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": {
+       "0": 15
+      }
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings` must be an array"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       15,
+       "30"
+      ]
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings[2]` must be a finite number"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       null
+      ]
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings[0]` must be a finite number"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       0,
+       [
+        15
+       ]
+      ]
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings[1]` must be a finite number"
+    },
+    {
+     "call": "ui.compass.frame",
+     "argsText": "{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[],\"bearings\":[0,1e999]}",
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings[1]` must be a finite number"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": {
+       "x": 0,
+       "z": 0
+      },
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": [
+       "x"
+      ]
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `bearings[0]` must be a finite number"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "markers": [],
+      "bearings": []
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `args.position` is missing"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": {},
+      "bearings": []
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `args.markers` must be an array"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "facing": [
+       0,
+       1
+      ],
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": []
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `facing` must be a JSON object"
+    },
+    {
+     "call": "ui.compass.frame",
+     "args": {
+      "geography": 5,
+      "yaw": 0,
+      "position": {
+       "x": 10,
+       "z": 20
+      },
+      "markers": [],
+      "bearings": []
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.frame: `geography` must be a JSON object"
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": "30",
+      "heading": 0
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.stripRelative: `bearing` must be a finite number"
+    },
+    {
+     "call": "ui.compass.stripRelative",
+     "args": {
+      "bearing": null,
+      "heading": 0
+     },
+     "expectError": "insimulcore: Error: [invalid-input] insimulcore: ui.compass.stripRelative: `bearing` must be a finite number"
+    }
+   ]
+  }
+ ]
+}

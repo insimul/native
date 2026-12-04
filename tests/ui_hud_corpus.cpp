@@ -43,8 +43,12 @@
 // and when its comparator, its perturbation or its contract check cannot fail (self-tests on every
 // start).
 //
+// The compass file also drives the ui.compass.frame differential (PL.native-hud-strip-one-row, below
+// strip_frame): the frame row's RAW answer must be .worldView's and .stripRelative's raw answers
+// composed, byte for byte, over every view and world_view case.
+//
 // --negative perturbs EVERY driven case's expectation (its last leaf) and requires every one to be
-// refused.
+// refused, and doctors every composed frame, which must differ from the frame's answer.
 //
 // A pure consumer of insimulcore.h (no quickjs.h, no insimul.h). The JSON reader is
 // tests/radiant/json_value.{h,cpp}, used as is.
@@ -102,7 +106,8 @@ const char *const kRows[] = {
     "ui.notifications.create", "ui.notifications.apply", "ui.notifications.contract", "ui.compass.contract",
     "ui.compass.view",         "ui.compass.worldView",   "ui.compass.north",          "ui.compass.heading",
     "ui.compass.cardinal",     "ui.minimap.contract",    "ui.minimap.project",        "ui.minimap.toneFor",
-    "ui.minimap.sizeFor",      "ui.minimap.create",      "ui.minimap.apply",
+    "ui.minimap.sizeFor",      "ui.minimap.create",      "ui.minimap.apply",           "ui.compass.stripRelative",
+    "ui.compass.frame",
 };
 
 const Area *area_of(const std::string &name) {
@@ -462,6 +467,17 @@ struct Caller {
 			return nullptr;
 		}
 		return parsed.root;
+	}
+
+	// The row's RAW answer string (true), or false with `last_error` set (the row's error).
+	bool raw(const char *method, const std::string &args, std::string &out) {
+		const char *r = insimul_core_call(core, method, args.c_str());
+		if (!r) {
+			last_error = insimul_core_last_error(core);
+			return false;
+		}
+		out = r;
+		return true;
 	}
 
 	// The parsed answer; a row's error is a DriveError.
@@ -906,6 +922,194 @@ std::vector<std::string> measured_problems(Caller &c, const Area &a, const JsonV
 	return out;
 }
 
+// ── the strip frame row (PL.native-hud-strip-one-row): the single rows composed, byte for byte ──
+//
+// ui.compass.frame is DEFINED as .worldView and then .stripRelative of every strip target at the heading the view
+// answered (U148(4), U151(5)), so this differential holds its RAW answer to the single rows' raw answers composed,
+// `{"view":<.worldView's answer>,"strip":[<.stripRelative's answer>,…]}`, or `"strip":null` when core refuses the
+// view, byte for byte. The inputs are the compass file's own cases: every world_view case as it stands, and every view
+// case as a world view (its northYaw stated as the georeference's rotationRad, which worldNorth answers as that north;
+// with none, a georeference with no rotation). Each frame carries the strip's 24 ticks (every multiple of 15 degrees,
+// what a binding draws), each marker's bearing as the view answered it, and targets straight behind (heading +- 180)
+// and on the strip's edges (heading +- span/2); a marker's bearing must be placed exactly at the marker's own
+// `relative` (core's relativeRule: "Cardinal ticks use the same rule"). Each case is also framed with no target. An
+// input the single row refuses as [invalid-input] must be refused so by the frame. Malformed targets must be refused
+// [invalid-input], and the single row given the same value likewise. With `sabotage` (--negative) the composed answer
+// is doctored (the last target one degree off; a refused view's null strip as []; an empty strip as null) and every
+// frame must differ from it.
+
+struct StripTally {
+	int frames = 0, targets = 0, markers_held = 0, refused_views = 0, mirrored = 0, empty = 0, invalid_inputs = 0, refusals = 0,
+	    single_refusals = 0, sabotage_refused = 0, sabotage_total = 0;
+};
+
+std::string number_text(double d) {
+	char buf[64];
+	std::snprintf(buf, sizeof buf, "%.17g", d);
+	return buf;
+}
+
+// `{…}` with `"bearings":[…]` added as its last member.
+std::string with_bearings(const std::string &object, const std::vector<std::string> &bearings) {
+	std::string list;
+	for (const std::string &b : bearings) list += (list.empty() ? "" : ",") + b;
+	const bool empty = object.find_first_not_of(" {}") == std::string::npos;
+	return object.substr(0, object.rfind('}')) + (empty ? "" : ",") + "\"bearings\":[" + list + "]}";
+}
+
+bool is_invalid_input(const std::string &error) { return error.find("[invalid-input]") != std::string::npos; }
+
+// One frame of `input`: the single rows composed against the frame's raw answer.
+bool strip_frame(Caller &c, const JsonValue &input, bool targets, bool sabotage, StripTally &t, std::string &why) {
+	const std::string args = json_of(input);
+	std::string view_raw, frame_raw;
+	if (!c.raw("ui.compass.worldView", args, view_raw)) {
+		const std::string single = c.last_error;
+		if (!is_invalid_input(single)) return why = "the single .worldView failed, but not [invalid-input]: " + single, false;
+		if (c.raw("ui.compass.frame", with_bearings(args, {"0"}), frame_raw)) return why = "the frame accepted what .worldView refused: " + args, false;
+		if (!is_invalid_input(c.last_error)) return why = "the frame refused what .worldView refused, but not [invalid-input]: " + c.last_error, false;
+		t.invalid_inputs++;
+		return true;
+	}
+	auto view = parse(view_raw);
+	const JsonValue *ok = view->find("ok");
+	if (!ok || ok->type != JsonType::Bool) return why = ".worldView answered no ok: " + view_raw, false;
+	std::vector<std::string> bearings, parts;
+	std::vector<std::pair<std::size_t, double>> held;  // (target index, the marker's relative)
+	bool strip_null = !ok->bool_value;
+	if (targets) {
+		for (int k = 0; k < 24; k++) bearings.push_back(std::to_string(15 * k));
+	}
+	if (ok->bool_value) {
+		const JsonValue *value = view->find("value");
+		const JsonValue *heading = value ? value->find("heading") : nullptr;
+		const JsonValue *span = value ? value->find("span") : nullptr;
+		if (!heading || !heading->is_number() || !span || !span->is_number()) return why = ".worldView answered no heading or span: " + view_raw, false;
+		const JsonValue *m = value->find("mirrored");
+		const bool mirrored = m && m->type == JsonType::Bool && m->bool_value;
+		if (mirrored) t.mirrored++;
+		if (targets) {
+			const JsonValue *markers = value->find("markers");
+			if (markers && markers->is_array()) {
+				for (const auto &mk : markers->array_items) {
+					const JsonValue *b = mk->find("bearing");
+					const JsonValue *r = mk->find("relative");
+					if (b && b->is_number() && r && r->is_number()) {
+						held.emplace_back(bearings.size(), r->number_value);
+						bearings.push_back(b->raw_number);
+					}
+				}
+			}
+			const double h = heading->number_value, half = span->number_value / 2;
+			for (const double b : {h + 180, h - 180, h + half, h - half}) bearings.push_back(number_text(b));
+		}
+		for (const std::string &b : bearings) {
+			std::string one;
+			const std::string single = "{\"bearing\":" + b + ",\"heading\":" + heading->raw_number + (mirrored ? ",\"mirrored\":true}" : "}");
+			if (!c.raw("ui.compass.stripRelative", single, one)) return why = ".stripRelative refused " + single + ": " + c.last_error, false;
+			parts.push_back(one);
+		}
+		for (const auto &[i, relative] : held) {
+			const JsonValuePtr answer = parse(parts[i]);
+			const JsonValue *placed = answer->find("relative");
+			if (!placed || !placed->is_number() || placed->number_value != relative) {
+				return why = "a marker's bearing " + bearings[i] + " is placed at " + parts[i] + ", not at the marker's relative " + number_text(relative), false;
+			}
+			t.markers_held++;
+		}
+	} else {
+		t.refused_views++;
+	}
+	if (!c.raw("ui.compass.frame", with_bearings(args, bearings), frame_raw)) return why = "the frame failed: " + c.last_error, false;
+	auto compose = [&](bool doctored) {
+		std::string strip;
+		if (strip_null) {
+			strip = doctored ? "[]" : "null";
+		} else if (parts.empty()) {
+			strip = doctored ? "null" : "[]";
+		} else {
+			strip = "[";
+			for (std::size_t i = 0; i < parts.size(); i++) {
+				std::string p = parts[i];
+				if (doctored && i + 1 == parts.size()) {
+					const JsonValuePtr last = parse(p);
+					p = "{\"relative\":" + number_text(last->find("relative")->number_value + 1) + "}";
+				}
+				strip += (i ? "," : "") + p;
+			}
+			strip += "]";
+		}
+		return "{\"view\":" + view_raw + ",\"strip\":" + strip + "}";
+	};
+	if (sabotage) {
+		t.sabotage_total++;
+		if (frame_raw != compose(true)) t.sabotage_refused++;
+		else return why = "a doctored composition was accepted: " + frame_raw, false;
+	} else if (frame_raw != compose(false)) {
+		return why = "the frame is not the single rows composed:\n      frame:   " + frame_raw + "\n      singles: " + compose(false), false;
+	}
+	t.frames++;
+	t.targets += static_cast<int>(bearings.size());
+	if (bearings.empty()) t.empty++;
+	return true;
+}
+
+// The compass file's view and world_view cases as frames, then the malformed targets.
+bool strip_differential(Caller &c, const JsonValue &doc, bool sabotage, StripTally &t, std::string &why) {
+	const JsonValue *cases = doc.find("cases");
+	if (!cases || !cases->is_array()) return why = "no cases", false;
+	for (const auto &cp : cases->array_items) {
+		const std::string op = cp->get_string("op");
+		const JsonValue *input = cp->find("input");
+		if ((op != "view" && op != "world_view") || !input || !input->is_object()) continue;
+		JsonValuePtr world = deep_copy(*input);
+		if (op == "view") {
+			// The view's north stated as the world's: georeference.rotationRad = northYaw.
+			auto geo = parse("{\"georeference\":{}}");
+			auto &members = world->object_items;
+			for (auto it = members.begin(); it != members.end(); ++it) {
+				if (it->first == "northYaw") {
+					geo->object_items[0].second->object_items.emplace_back("rotationRad", it->second);
+					members.erase(it);
+					break;
+				}
+			}
+			members.emplace_back("geography", geo);
+		}
+		for (const bool targets : {true, false}) {
+			if (!strip_frame(c, *world, targets, sabotage, t, why)) return why = cp->get_string("name") + (targets ? "" : " (no target)") + ": " + why, false;
+		}
+	}
+	// Views core cannot read: the single row's [invalid-input] must be the frame's too.
+	for (const char *view : {"{\"yaw\":0,\"markers\":[]}", "{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":{}}",
+	                         "{\"facing\":[0,1],\"position\":{\"x\":10,\"z\":20},\"markers\":[]}",
+	                         "{\"geography\":5,\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[]}"}) {
+		if (!strip_frame(c, *parse(view), true, sabotage, t, why)) return why = std::string(view) + ": " + why, false;
+	}
+	// Malformed targets: [invalid-input], and the single row given the same value refuses it the same way.
+	struct Bad {
+		const char *bearings, *bearing;
+	};
+	const Bad bad[] = {{"[\"30\"]", "\"30\""}, {"[null]", "null"}, {"[[15]]", "[15]"}, {"[0,1e999]", "1e999"}, {"[0,{\"0\":15}]", "{\"0\":15}"}};
+	const std::string base = "{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[]";
+	std::string ignored;
+	for (const Bad &b : bad) {
+		if (c.raw("ui.compass.frame", base + ",\"bearings\":" + b.bearings + "}", ignored)) return why = std::string("the frame accepted bearings ") + b.bearings, false;
+		if (!is_invalid_input(c.last_error)) return why = std::string("bearings ") + b.bearings + " were refused, but not [invalid-input]: " + c.last_error, false;
+		t.refusals++;
+		if (c.raw("ui.compass.stripRelative", std::string("{\"bearing\":") + b.bearing + ",\"heading\":0}", ignored)) return why = std::string(".stripRelative accepted bearing ") + b.bearing, false;
+		if (!is_invalid_input(c.last_error)) return why = std::string(".stripRelative refused bearing ") + b.bearing + ", but not [invalid-input]: " + c.last_error, false;
+		t.single_refusals++;
+	}
+	for (const char *frame : {"{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[]}", "{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[],\"bearings\":{\"0\":15}}",
+	                          "{\"yaw\":0,\"position\":{\"x\":10,\"z\":20},\"markers\":[],\"bearings\":null}"}) {
+		if (c.raw("ui.compass.frame", frame, ignored)) return why = std::string("the frame accepted ") + frame, false;
+		if (!is_invalid_input(c.last_error)) return why = std::string(frame) + " was refused, but not [invalid-input]: " + c.last_error, false;
+		t.refusals++;
+	}
+	return true;
+}
+
 // ── the refusal probes ────────────────────────────────────────────────────────
 
 struct Probes {
@@ -1156,6 +1360,31 @@ int main(int argc, char **argv) {
 		}
 		total_all += total;
 		driven_all += file_driven;
+
+		// The strip frame row against the single rows, over this file's view and world_view cases
+		// (PL.native-hud-strip-one-row).
+		if (area_name == "ui-compass") {
+			StripTally t;
+			std::string why_frame;
+			if (!strip_differential(c, doc, negative, t, why_frame)) {
+				std::printf("  [FAIL] ui.compass.frame differential: %s\n", why_frame.c_str());
+				failed++;
+			} else if (negative) {
+				std::printf("ui.compass.frame --negative: %d of %d doctored frame answer(s) refused\n", t.sabotage_refused, t.sabotage_total);
+				if (t.sabotage_total == 0 || t.sabotage_refused != t.sabotage_total) failed++;
+			} else {
+				std::printf("ui.compass.frame: %d frame(s), %d target(s) byte-identical to the single rows composed (markers held %d, refused "
+				            "views %d, mirrored %d, no target %d, [invalid-input] as .worldView %d), %d malformed frame(s) refused "
+				            "[invalid-input], %d by the single row too\n",
+				            t.frames, t.targets, t.markers_held, t.refused_views, t.mirrored, t.empty, t.invalid_inputs, t.refusals,
+				            t.single_refusals);
+				if (!t.frames || !t.targets || !t.markers_held || !t.refused_views || !t.mirrored || !t.empty || !t.invalid_inputs || !t.refusals ||
+				    !t.single_refusals) {
+					std::printf("  [FAIL] ui.compass.frame differential: a kind of frame or refusal was never driven\n");
+					failed++;
+				}
+			}
+		}
 	}
 
 	// No session left open.

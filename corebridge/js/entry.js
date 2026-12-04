@@ -8156,6 +8156,32 @@ const METHODS = {
 		return { relative: stripRelative(bearing, heading, mirrored) };
 	},
 
+	/**
+	 * `ui.compass.frame { geography?, yaw? | facing?, position, markers, span?, mirrored?, bearings }` →
+	 * `{ view, strip }` (PL.native-hud-strip-one-row, U148(4), U151(5)): the compass strip's whole frame in
+	 * ONE call, its view and the place of every strip target. It is EXACTLY the single rows composed:
+	 * `view` is `.worldView`'s answer for the same args (`bearings` aside), and while that view stands,
+	 * `strip[i]` is `.stripRelative { bearing: bearings[i], heading: view.value.heading, mirrored }`'s
+	 * answer `{ relative }`, in input order, `mirrored` as the view states it (absent is false). When
+	 * core refuses the view, `strip` is null: there is no heading to place a target against. Every
+	 * bearing is checked before anything is answered, and a malformed one refuses the whole frame,
+	 * `[invalid-input]`, naming `bearings[<i>]`.
+	 */
+	'ui.compass.frame': (args) => {
+		const m = 'ui.compass.frame';
+		const bearings = coded('invalid-input', () => {
+			compassViewArgs(m, args);
+			northFactsArg(m, args.geography, 'geography');
+			if (args.facing !== undefined && args.facing !== null) needObject(m, args.facing, 'facing');
+			return needArray(m, args.bearings, 'bearings').map((b, i) => needNumber(m, b, `bearings[${i}]`));
+		});
+		const { bearings: _bearings, ...input } = args;
+		const view = plain(worldCompassView(input));
+		if (!view.ok) return { view, strip: null };
+		const mirrored = view.value.mirrored === true;
+		return { view, strip: bearings.map((bearing) => ({ relative: stripRelative(bearing, view.value.heading, mirrored) })) };
+	},
+
 	// ── the HUD minimap (P2; PL.native-hud-rows, U143(2)) ──
 	// Core's `MinimapModel` (`ui/minimap-model`): the stateless projection, tone and size rows,
 	// and a session holding one model (the marker table, the live-feed fold, the visibility).

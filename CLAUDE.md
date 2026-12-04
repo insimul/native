@@ -1067,7 +1067,7 @@
   re-derives it byte for byte. `core_vendor` refuses a generated file that names another
   commit than the pin (and a spec with no file), so a re-pin is red until you regenerate. A spec
   computes every `expect` by calling core; only the rows' own `[invalid-input]` errors are
-  literal. Today: `build-redact`, `ground-seat-frame`, `hillside`, `level-villagers`, `pack-axes` and
+  literal. Today: `build-redact`, `compass-frame`, `ground-seat-frame`, `hillside`, `level-villagers`, `pack-axes` and
   `runtime-save`, each `hand-cases/<name>.mjs` → `bridge-<name>.json`. The older hand
   files (e.g. `bridge-village-save.json`) were generated outside the repo and are not covered.
 - **The language rows (PL.native-language-rows, U118, U128; landed in SLICES) run core's
@@ -1268,6 +1268,16 @@
   Never import `ui/hud-corpus` (core's runner). Unreal's `Portable/InsimulHudModels` is the
   interim copy these rows retire (`P2.unreal.retire-hud-copy`; `corebridge/ENGINE_BINDINGS.md`
   maps it).
+  **`ui.compass.frame` (PL.native-hud-strip-one-row, U148(4), U151(5)) is DEFINED as `.worldView`
+  and then `.stripRelative` of every `bearings[i]` at the heading it answered** (`{ view, strip }`;
+  `strip` null when core refuses the view): one call for the strip's frame instead of about 25.
+  Change a single row and the frame must change with it. `ui_hud_corpus` holds its RAW answer to
+  the single rows' raw answers composed, byte for byte, over every view and world_view case of the
+  compass file (each marker's bearing held to the marker's `relative`), and its negative doctors
+  each composition; `tests/cases/bridge-compass-frame.json` is generated from core
+  (`tools/hand-cases/compass-frame.mjs`). It does not repeal "Nothing per-frame crosses this
+  boundary" (corebridge/README.md, Limits): it bounds what a frame that must ask costs, as
+  `traversal.groundSeating.frame` does.
 - **The quest lifecycle rows (PL.native-quest-lifecycle-rows, U143(2), U128) run core's
   `conformance/quests/lifecycle.json` UNCHANGED** (273 cases at 6a2b0d1: 153 of op `session`,
   and 120 of op `restore`, which no row answers; 229, 149 and 80 at b67a459), copied as their own

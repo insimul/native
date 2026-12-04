@@ -457,6 +457,7 @@ game; **meta** = about the bridge itself.
 | `ui.compass.heading` | `{ yaw, northYaw }` → `{ heading }` | `ui/compass-model` `compassHeading` | P2 HUD |
 | `ui.compass.cardinal` | `{ degrees }` → `{ cardinal }` | `ui/compass-model` `compassCardinal` | P2 HUD |
 | `ui.compass.stripRelative` | `{ bearing, heading, mirrored? }` → `{ relative }` | `ui/compass-model` `stripRelative` | P2 HUD |
+| `ui.compass.frame` | `{ geography?, yaw? or facing?, position, markers, span?, mirrored?, bearings }` → `{ view, strip }`: `view` is `.worldView`'s answer, `strip` `[{ relative }]` (each `.stripRelative` of a bearing at the view's heading, in input order) or null when the view is refused; one call a frame for the strip | `ui/compass-model` `worldCompassView` + `stripRelative` | P2 HUD (PL.native-hud-strip-one-row) |
 | `ui.minimap.contract` | `{}` → `{ markerTypes, tones, unknownTypeTone, sizesPx, unknownTypeSizePx, defaultWorldSize, feedOwnedIds }` | `ui/minimap-model` `MINIMAP_MARKER_TYPES`, `MINIMAP_FEED_OWNED`, `MinimapModel` | P2 HUD (PL.native-hud-rows) |
 | `ui.minimap.project` | `{ worldSize?, position, sizePx, northYaw?, mirrored? }` → `{ x, y }` | `ui/minimap-model` `MinimapModel.project` | P2 HUD |
 | `ui.minimap.toneFor` | `{ type }` → `{ tone }` | `MinimapModel.toneFor` | P2 HUD |
@@ -3462,6 +3463,71 @@ tolerance. Hand cases:
 classes at the pin. Unreal's interim `Portable/InsimulHudModels` is what these rows retire
 (`P2.unreal.retire-hud-copy`; `ENGINE_BINDINGS.md`).
 
+### The compass strip in one call (PL.native-hud-strip-one-row)
+
+A HUD that draws the compass strip asked `.worldView` and then `.stripRelative` of every tick
+at the heading it answered: Unreal's village asks 24 ticks (every multiple of 15 degrees), so
+about 25 calls a frame while the facing turns, which Unreal run 21 measured at 196-232 us a
+frame (U148(4)). `ui.compass.frame` answers that frame in ONE call (U151(5), U153, U164(5)):
+
+- **`ui.compass.frame { geography?, yaw? or facing?, position, markers, span?, mirrored?,
+  bearings }` → `{ view, strip }`.** It is DEFINED as the single rows composed: `view` is
+  `.worldView`'s answer for the same args (`bearings` aside) and, while that view stands,
+  `strip[i]` is `.stripRelative { bearing: bearings[i], heading: view.value.heading, mirrored }`'s
+  answer `{ relative }`, in input order, `mirrored` as the view states it (absent is false).
+  When core refuses the view (a facing given twice or of length 0, a mirrored that is not a
+  boolean, a span of 0, a georeference rotation that is not finite, …) `strip` is null:
+  there is no heading to place a target against. Change a single row and the frame must
+  change with it; the single rows stay as they are.
+- **The targets are the binding's**: `bearings` is any list of finite numbers in degrees
+  clockwise from north (the 24 ticks; a marker's own `bearing`, which lands exactly on the
+  marker's `relative`; anything else the strip draws), empty included (`strip: []`). The
+  cardinal labels (`.cardinal` of every multiple of 45) do not move with the heading, so a
+  binding asks them once, not every frame.
+- **`[invalid-input]`** is `.worldView`'s (a position or marker that is not an object, markers
+  that are not an array, a facing or geography that is not an object) and the targets':
+  `bearings` not an array, or a member that is not a finite number, refuses the whole frame,
+  naming `bearings[<i>]`, before anything is answered. The single `.stripRelative` refuses the
+  same bearing the same way.
+- **How it sits with "Nothing per-frame crosses this boundary"** (Limits, below). That rule
+  stands, and this row does not make a per-frame call part of the contract. A compass strip
+  that follows the camera is the one HUD piece whose answer changes with every turn of the
+  facing, so a binding that draws it from core has to ask at least when the heading moved.
+  What the row changes is the cost of asking: one JSON round trip instead of about 25, on the
+  precedent of `traversal.groundSeating.frame` (PL.native-ground-seat-batch, U115), which
+  batches a frame's settle rows the same way. A binding still asks only when the facing, the
+  position or the markers moved since the frame it last drew (Unreal's `StripPlaces` already
+  keeps its places while the heading stands), and the clock, the weather and every other
+  stateful row stay at event rate.
+
+**The evidence** is in two parts, both replayable from data.
+`tests/cases/bridge-compass-frame.json` is generated from core at the pin by
+`tools/hand-cases/compass-frame.mjs` through `tools/gen-hand-cases.mjs` (every `expect` is
+core's `worldCompassView` and `stripRelative`): each of core's world_view cases of the vendored
+`conformance/ui/compass-cases.json` first through the single rows (`.worldView`, then
+`.stripRelative` of the 24 ticks at the heading it answered) and then as one frame with the
+same args and those bearings, every view held to the corpus's own `expected` (within its
+tolerance) when the file is generated; targets at the heading, straight behind (heading +- 180,
++180 both ways), on the strip's edges (heading +- span/2) and just outside, past 360 and below
+0, unmirrored, mirrored, under a stated span of 90 and of 360 and under a georeference's north,
+each beside the single rows; empty target lists; refused views (strip null, with targets and
+without); and fourteen refusals (`[invalid-input]` frames, and the single row given the same
+bearing). One world_view case is left out of the file, by name: its marker is a library-version
+answer (QuickJS's `Math.atan2` one ulp from V8's), so no expectation computed on V8 holds both
+legs. An engine runner replays the file as the case harnesses do: each step's `call` with its
+`args`, its answer matched to `expect` (or its error to `expectError`). And `ui_hud_corpus`
+(`tests/ui_hud_corpus.cpp`) holds the frame's RAW answer to the single rows' raw answers
+composed, `{"view":<.worldView's text>,"strip":[<.stripRelative's text>,…]}` (or
+`"strip":null`), byte for byte, over EVERY view and world_view case of the same file, the
+library-version one included (a view case as a world view, its `northYaw` stated as the
+georeference's `rotationRad`): each with the 24 ticks, every marker's bearing (held to the
+marker's `relative`), straight behind and the strip's edges, and again with no target (110
+frames, 1500 targets at 6a2b0d1); four views core cannot read must be `[invalid-input]` from
+the frame as from `.worldView`, and eight malformed frames `[invalid-input]` (five of them also
+from `.stripRelative` given the same bearing). `ui_hud_corpus_negative` doctors each composed
+frame (the last target one degree off; a null strip as `[]`, an empty one as null) and must see
+all 110 refused.
+
 ### The quest lifecycle rows (PL.native-quest-lifecycle-rows)
 
 Core's quest lifecycle host contract (P3.core; U143(2), U128): `src/quests/quest-lifecycle.ts`,
@@ -3642,7 +3708,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `props_pickup_placement_corpus`, `props_pickup_placement_corpus_negative` | core's pick-up placement corpus driven whole through the `props.pickups.*` rows (72 cases; its `numerics` must name double precision; its contract tables, `frames` and the constants' values among them, held to `props.contract`), and a wrong numerics, frame, constant, undriven op and four wrong answers (a mirrored building axis among them) seen as wrong |
 | `props_vehicle_placement_corpus`, `props_vehicle_placement_corpus_negative`, `props_vehicle_placement_corpus_numerics` | core's world-vehicle parking corpus (`conformance/props/vehicle-placement.json`, 41 cases at 6a2b0d1: park 28, probes 3, pass 10) driven whole through the `props.vehicle.*` rows by `tests/props_vehicle_placement_corpus.cpp`, one row call per case (0 undriven; `numerics` must name double precision; `props.vehicle.contract` held to the file's contract; refusal probes for `bad-place`, `no-open-spot`, `[invalid-input]`, an unknown op and row); the negative perturbs every case; the numerics control (`tests/props-negative/vehicle-placement-float.json`, a file naming single precision) must fail on that line |
 | `core_vendor_vehicle_placement_negative` | the vehicle-placement transcription guard alone, over thirteen in-memory perturbations of `cases/core-props-vehicle-placement.json` (a dropped case, an invented one, a call changed, an argument dropped, an answer weakened to a subset, a number changed, a refusal code changed, a case on one leg, a contract constant dropped, the deviations weakened, a tier reworded, a declared answer outside the corpus's tolerance, a declaration whose V8 answer is not the corpus's): passes only when the guard names all thirteen |
-| `ui_hud_corpus`, `ui_hud_corpus_negative`, `ui_hud_corpus_wrong` | core's HUD corpora (`conformance/ui/{notifications,compass,minimap}-cases.json`, 22, 82 and 50 cases at 45409ed) driven whole through the `ui.notifications.*`, `ui.compass.*` and `ui.minimap.*` rows by `tests/ui_hud_corpus.cpp`, each case as core's `runHudOp` answers it (0 undriven; each file's contract block held whole: the keys its contract row states, the keys the run measures, the rule keys the cases pin; refusal probes for core's value refusals, `[invalid-input]`, an unknown op and row); the negative perturbs every case; the wrong-file control (`tests/hud-negative/compass-wrong.json` and `minimap-wrong.json`) must see each doctored contract key, feed id prefix, expectation and op named |
+| `ui_hud_corpus`, `ui_hud_corpus_negative`, `ui_hud_corpus_wrong` | core's HUD corpora (`conformance/ui/{notifications,compass,minimap}-cases.json`, 22, 82 and 50 cases at 45409ed) driven whole through the `ui.notifications.*`, `ui.compass.*` and `ui.minimap.*` rows by `tests/ui_hud_corpus.cpp`, each case as core's `runHudOp` answers it (0 undriven; each file's contract block held whole: the keys its contract row states, the keys the run measures, the rule keys the cases pin; refusal probes for core's value refusals, `[invalid-input]`, an unknown op and row); the compass file also drives the `ui.compass.frame` differential (PL.native-hud-strip-one-row: the frame's raw answer byte for byte the single rows' composed, 110 frames and 1500 targets over every view and world_view case, plus its `[invalid-input]` frames); the negative perturbs every case and doctors every composed frame; the wrong-file control (`tests/hud-negative/compass-wrong.json` and `minimap-wrong.json`) must see each doctored contract key, feed id prefix, expectation and op named |
 | `core_vendor_hud_negative` | the HUD transcription guard alone, over seventeen in-memory perturbations of `cases/core-ui-{notifications,compass,minimap}.json` (a dropped case, an invented one, a call changed, an argument dropped, a refusal's message no longer held, a number changed, a minimap view weakened, a placed list dropped, a toast op dropped, a history clock dropped, history ids weakened, a case on one leg, a contract key dropped, a contract value changed, a declared library-version answer past the tolerance, a declaration's V8 answer not the corpus's, a declaration on a minimap case): passes only when the guard names all seventeen |
 | `quests_lifecycle_corpus`, `quests_lifecycle_corpus_negative`, `quests_lifecycle_corpus_wrong` | core's quest lifecycle corpus (`conformance/quests/lifecycle.json`, 273 cases at 6a2b0d1): its 153 sessions driven through the `quest.lifecycle.*` rows by `tests/quests_lifecycle_corpus.cpp`, and its 120 `restore` cases named as unbound and counted apart. Each session as core's `runQuestOp` op `session` answers it: `create`, then one `apply` per step (0 undriven; the contract block held whole: the seven keys `quest.lifecycle.contract` states, `deltaRule` measured after every accepted session through `quest.lifecycle.facts`, the rule keys the cases pin; the stated refusal codes, predicates, statuses and ops held to what the rows answered over the cases; `quest.lifecycle.quests` held to the state; refusal probes for core's value refusals, `[invalid-input]`, core's own refusal over the boundary, another session kind and an unknown op and row); the negative perturbs every case; the wrong-file control (`tests/quests-negative/lifecycle-wrong.json`) must see the doctored contract value and key, a wrong expectation, an op core's runner does not have and the tables the cut file does not answer named |
 | `core_vendor_quest_lifecycle_negative` | the quest lifecycle transcription guard alone, over thirteen in-memory perturbations of `cases/core-quests-lifecycle.json` (a dropped case, an invented one, a call changed, two steps merged into one apply, a step's atMs dropped, a result weakened to a subset, a state dropped, the initial facts dropped, a refusal's field changed, a completedAtMs changed, a case on one leg, a contract key dropped, a contract value changed): passes only when the guard names all thirteen |
@@ -3706,6 +3772,12 @@ node corebridge/tools/vendor-core-bundle.mjs --check --core <core checkout>
   clock in particular: send `clock.apply { ops: [{ op: "update", deltaMs }] }` at
   event rate (a fraction of a second is plenty) with the real time since the last
   one, never once a frame; core accrues minutes from any delta.
+  Where a binding must draw a core answer that changes as the camera turns, it asks
+  ONE batched row for the whole frame, and only when its inputs moved:
+  `traversal.groundSeating.frame` for the carried bodies and `ui.compass.frame` for
+  the compass strip (each defined as single rows composed). Those rows bound the
+  cost of a frame that has to ask; they do not make asking every frame the
+  contract.
 - **`insimul_core_call` is synchronous**, driving the JS job queue until the
   promise settles. Every promise in the adopted surface is resolved by JS or by
   a synchronous C call. A method that awaits real I/O would need a pump driven

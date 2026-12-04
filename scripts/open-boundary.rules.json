@@ -470,6 +470,15 @@
     },
     {
       "rule": "undeclared-dependency",
+      "path": "corebridge/tools/hand-cases/compass-frame.mjs",
+      "specifier": "@insimul/core/ui/compass-model",
+      "classification": "keep",
+      "reason": "A GENERATOR INPUT, never shipped: the hand-case spec tools/gen-hand-cases.mjs bundles against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, exactly as vendor-core-bundle.mjs resolves entry.js's specifiers, to compute corebridge/tests/cases/bridge-compass-frame.json's expectations with core's own worldCompassView and stripRelative (PL.native-hud-strip-one-row, rulings U148(4), U151(5) and U128). Nothing in the shipped artifact imports it. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-native-hud-strip-one-row (Features Gauntlet PL.native-hud-strip-one-row)",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "rule": "undeclared-dependency",
       "path": "corebridge/js/entry.js",
       "specifier": "@insimul/core/audio/ground-from-ir",
       "classification": "keep",
