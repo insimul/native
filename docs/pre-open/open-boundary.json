@@ -3,15 +3,15 @@
   "rules": "scripts/open-boundary.rules.json",
   "rulesVersion": 1,
   "repository": {
-    "root": "native-native-chat-cefr-rows-s1-generated-corpus",
-    "gitHead": "bec08b58fafdd4d237978a882f12e493137a7448"
+    "root": "native-native-hud-strip-one-row",
+    "gitHead": "bba2f2bb62990891f3f71ee0c1b0cb6ed42f3b9a"
   },
   "coverage": {
-    "files": 650,
-    "packScanned": 382,
+    "files": 652,
+    "packScanned": 384,
     "packDocuments": [],
-    "importFiles": 31,
-    "importSpecifiers": 263,
+    "importFiles": 32,
+    "importSpecifiers": 265,
     "cargoManifests": 3,
     "cargoDependencies": 3,
     "cFiles": 163,
@@ -2926,6 +2926,19 @@
       "rule": "undeclared-dependency",
       "kind": "import",
       "classification": "keep",
+      "path": "corebridge/tools/hand-cases/compass-frame.mjs",
+      "line": 23,
+      "specifier": "@insimul/core/ui/compass-model",
+      "detail": "\"@insimul/core\" is not a Node builtin, and this repository declares no npm dependencies at all (there is no package.json), so it is not on the path a standalone clone can resolve",
+      "resolved": true,
+      "reason": "A GENERATOR INPUT, never shipped: the hand-case spec tools/gen-hand-cases.mjs bundles against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, exactly as vendor-core-bundle.mjs resolves entry.js's specifiers, to compute corebridge/tests/cases/bridge-compass-frame.json's expectations with core's own worldCompassView and stripRelative (PL.native-hud-strip-one-row, rulings U148(4), U151(5) and U128). Nothing in the shipped artifact imports it. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-native-hud-strip-one-row (Features Gauntlet PL.native-hud-strip-one-row)",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "rule": "undeclared-dependency",
+      "kind": "import",
+      "classification": "keep",
       "path": "corebridge/tools/hand-cases/ground-seat-frame.mjs",
       "line": 20,
       "specifier": "@insimul/core/ground-seating/ground-seat",
@@ -3229,7 +3242,7 @@
       "unresolved": 0
     },
     "dependency": {
-      "findings": 159,
+      "findings": 160,
       "unresolved": 0
     },
     "unusedAllowances": 0

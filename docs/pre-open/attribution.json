@@ -1,11 +1,11 @@
 {
   "tool": "scripts/check-attribution.mjs",
   "repository": {
-    "root": "native-native-chat-cefr-rows-s1-generated-corpus",
-    "gitHead": "bec08b58fafdd4d237978a882f12e493137a7448"
+    "root": "native-native-hud-strip-one-row",
+    "gitHead": "bba2f2bb62990891f3f71ee0c1b0cb6ed42f3b9a"
   },
   "coverage": {
-    "trackedFiles": 650,
+    "trackedFiles": 652,
     "components": 26,
     "registryPackages": 11,
     "firstPartyPackages": 2,
