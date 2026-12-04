@@ -810,17 +810,22 @@ set_tests_properties(core_vendor_runtime_save_negative PROPERTIES
 # transcribed by corebridge/tools/chat-cefr-cases.mjs into corebridge/tests/cases/chat-cefr-corpus.json,
 # which corebridge_cases and corebridge_cases_js run (and corebridge_cases_parity diffs). This ctest
 # holds the transcription to the corpus (and refuses a family the slice does not map); its negative
-# perturbs the corpus in every family (sixteen ways) and passes only when every one is named.
+# perturbs the corpus in every family (sixteen ways) and passes only when every one is named. The GENERATED
+# corpus, corebridge/tests/chat-cefr/chat-cefr-generated.json (lines and words drawn by
+# corebridge/tools/gen-chat-cefr-lines.mjs from the hand corpus's lexicons and a Unicode-class alphabet,
+# every answer the export's), is transcribed into corebridge/tests/cases/chat-cefr-generated.json; the
+# same ctest draws its inputs again from the stated seed and holds them and the transcription to it, and
+# the negative perturbs it eight more ways (twenty-four in all).
 add_test(NAME chat_cefr_cases COMMAND
   bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_chat_cefr_cases.sh
        ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/tools/chat-cefr-cases.mjs --check)
 set_tests_properties(chat_cefr_cases PROPERTIES
-  PASS_REGULAR_EXPRESSION "chat-cefr-cases: [1-9][0-9]* world[(]s[)], levelCases [1-9][0-9]*, npcModeCases [1-9][0-9]*, lookupCases [1-9][0-9]*, lineCases [1-9][0-9]*, lineLanguageRule 1, messageKindCases [1-9][0-9]*, messageHintCases [1-9][0-9]*, and the transcription is the corpus's mapping: PASS|\\[SKIP\\] chat_cefr_cases")
+  PASS_REGULAR_EXPRESSION "chat-cefr-cases: [1-9][0-9]* world[(]s[)], levelCases [1-9][0-9]*, npcModeCases [1-9][0-9]*, lookupCases [1-9][0-9]*, lineCases [1-9][0-9]*, lineLanguageRule 1, messageKindCases [1-9][0-9]*, messageHintCases [1-9][0-9]*; generated lineCases [1-9][0-9]* and lookupCases [1-9][0-9]*, drawn again from seed [0-9]+; and each transcription is its corpus's mapping: PASS|\\[SKIP\\] chat_cefr_cases")
 add_test(NAME chat_cefr_cases_negative COMMAND
   bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_chat_cefr_cases.sh
        ${CMAKE_CURRENT_SOURCE_DIR}/corebridge/tools/chat-cefr-cases.mjs --check-negative)
 set_tests_properties(chat_cefr_cases_negative PROPERTIES
-  PASS_REGULAR_EXPRESSION "chat-cefr-cases --check-negative: 16 of 16 perturbed corpora named|\\[SKIP\\] chat_cefr_cases_negative")
+  PASS_REGULAR_EXPRESSION "chat-cefr-cases --check-negative: 24 of 24 perturbed corpora named|\\[SKIP\\] chat_cefr_cases_negative")
 
 # corebridge_cases (Features Round C0): every method of libinsimulcore's table,
 # called from C through insimulcore.h, over two case directories — the corpus

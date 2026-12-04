@@ -3365,6 +3365,19 @@ own rule. `tools/chat-cefr-cases.mjs --write` transcribes it into
 `tests/cases/chat-cefr-corpus.json` (189 cases, each section named by `$file`), which both
 case legs run and `corebridge_cases_parity` diffs byte for byte; `chat_cefr_cases` holds the
 transcription to the corpus and `chat_cefr_cases_negative` names sixteen perturbations.
+Beside it, a GENERATED differential corpus, `tests/chat-cefr/chat-cefr-generated.json`:
+`lineCases` 2500 and `lookupCases` 300 in the same two families, read against the hand
+corpus's own sections by world name (no section and no lexicon entry of its own).
+`tools/gen-chat-cefr-lines.mjs` draws the inputs with a fixed seed (20261203) from those
+sections' entries, phrase pieces, glosses, homographs and evidence words and from a
+Unicode-class alphabet (ECMAScript `\s` members and non-members, `\p{N}` beyond ASCII,
+`\p{M}`, apostrophe and quote variants, keyless separator tokens, clause ends); every answer
+is the export's own `vocabHintsForLine`, `translateWord` or `vocabHintFor` at the commit the
+file names, run by `gen-chat-cefr-lines.mjs --reference <its chat-cefr.ts> --write` with a
+TypeScript loader. `chat-cefr-cases.mjs --write` transcribes it into
+`tests/cases/chat-cefr-generated.json` (112 cases, 3100 steps); `chat_cefr_cases` draws the
+inputs again from the seed and holds them and the transcription to it, and the negative names
+eight perturbations of it (twenty-four in all).
 Hand cases: `tests/cases/bridge-chat-cefr.json` (every declared member of the section answered
 unreadable, the refusal by every other row, the level names, a section's own table, a key held
 twice, the hint rule over every level, absent state and mastered words, the whole kind row, a

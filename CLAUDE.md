@@ -1332,9 +1332,17 @@
   runner replays it from the data alone). `tools/chat-cefr-cases.mjs --write` transcribes
   it into `tests/cases/chat-cefr-corpus.json` (sections named by `$file`) for both case legs
   and parity; `chat_cefr_cases` holds the transcription to the corpus, and
-  `chat_cefr_cases_negative` must see sixteen perturbations named. To compare with the
-  export's own corpus, `--emit <dir> --corpus <file>` transcribes it OUTSIDE this tree for a
-  local run; never commit what it writes. Slice 2 (the grammar check, the strips, the speech
+  `chat_cefr_cases_negative` must see twenty-four perturbations named (sixteen of this
+  corpus, eight of the generated one below). To compare with the export's own corpus, `--emit <dir> --corpus <file>` transcribes it OUTSIDE this tree for a
+  local run; never commit what it writes. **The line rule is Unicode-heavy, so hand witnesses
+  are not enough:** `tests/chat-cefr/chat-cefr-generated.json` is a GENERATED differential
+  corpus (drawn `lineCases` and `lookupCases` over the hand corpus's sections, named by world;
+  no section or lexicon entry of its own). `tools/gen-chat-cefr-lines.mjs` draws the inputs
+  from a fixed seed and is the only writer: run it with `--reference <the export's
+  chat-cefr.ts> --write` under a TypeScript loader, so every answer is the export's, then
+  `chat-cefr-cases.mjs --write`. `chat_cefr_cases` draws the inputs again and fails on any
+  drift, so a change to the generator, its alphabets or the hand corpus's sections means
+  regenerating; it never adds lexicon content or world data (native is public). Slice 2 (the grammar check, the strips, the speech
   steps, the marker-only rule) is still to come; Unreal's `Portable/InsimulChatCefr` is the
   interim copy both slices retire (`ENGINE_BINDINGS.md` maps slice 1's part).
 - **The bundle carries one npm package, `zod`** (core's `system-packs/schema`
