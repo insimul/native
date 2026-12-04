@@ -3,20 +3,20 @@
   "rules": "scripts/open-boundary.rules.json",
   "rulesVersion": 1,
   "repository": {
-    "root": "native-native-bundle-core-r5",
-    "gitHead": "2b31d9e0f444d05ce8c51727bdb133352ef1c75e"
+    "root": "native-native-chat-cefr-rows-s1-generated-corpus",
+    "gitHead": "bec08b58fafdd4d237978a882f12e493137a7448"
   },
   "coverage": {
-    "files": 642,
-    "packScanned": 375,
+    "files": 650,
+    "packScanned": 382,
     "packDocuments": [],
-    "importFiles": 29,
-    "importSpecifiers": 256,
+    "importFiles": 31,
+    "importSpecifiers": 263,
     "cargoManifests": 3,
     "cargoDependencies": 3,
     "cFiles": 163,
     "cIncludes": 1023,
-    "buildFiles": 25
+    "buildFiles": 26
   },
   "content": [
     {
