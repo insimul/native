@@ -194,6 +194,43 @@ import {
 	stepResponse,
 } from '@insimul/core/camera/movement-rules';
 
+// ── camera modes, the running camera and the control table (PL.native-camera-mode-rows,
+// U241(2), U243(3); core's P7.core) ────────────────────────────────────────────
+// Which of core's six modes a game is seen through and which the player may switch
+// to (`selectCamera`, `selectGameCamera`), each mode's numbers with a game's
+// overrides (`resolveCameraParameters`), the field of view on a screen, the running
+// camera (`startCameraSession`, `stepCameraSession`: the toggle, a setting, photo
+// mode, the dialogue framing) and the control bindings it frames (`CONTROL_BINDINGS`,
+// `actionForControl`, `controlBindingConflicts`). Never `camera/camera-corpus`: its
+// comparator import is the save-file code UNBUNDLED_CORE_MODULES refuses.
+import {
+	CAMERA_MODE_PARAMETERS,
+	CAMERA_OVERRIDE_FIELDS,
+	CAMERA_TRANSITION,
+	DIALOGUE_FRAMING,
+	horizontalFovDeg,
+	resolveCameraParameters,
+	verticalFovDeg,
+} from '@insimul/core/camera/camera-modes';
+import {
+	BODY_VIEW_MODES,
+	PHOTO_MODE_CAMERA,
+	selectCamera,
+	selectGameCamera,
+	startCameraSession,
+	stepCameraSession,
+} from '@insimul/core/camera/camera-select';
+import {
+	CONTROL_BINDINGS,
+	CONTROL_BINDING_DEPARTURES,
+	CONTROL_CONTEXTS,
+	GAMEPAD_CONTROLS,
+	KEYBOARD_MAP_CHORDS,
+	KEY_MODIFIERS,
+	actionForControl,
+	controlBindingConflicts,
+} from '@insimul/core/game-engine/logic/KeyboardMap';
+
 // ── the place and the ground underfoot read from the World IR (PL.native-ground-row,
 // U97(3); core's PL.ground-from-ir, U94(5)) ─────────────────────────────────────
 // Core states how a host reads, from the IR it holds, where its listener is
@@ -1987,6 +2024,124 @@ function movementContract() {
 			ground: PLAYER_GROUND,
 		},
 	});
+}
+
+// ── camera modes, the running camera and the control table (PL.native-camera-mode-rows) ──
+
+/**
+ * The control table as core states it (`src/game-engine/logic/KeyboardMap.ts`):
+ * every action's bindings (`CONTROL_BINDINGS`: `action`, `kind` button or axis2d,
+ * the `contexts` it applies in, `keys` as KeyboardEvent.code or a chord, `pointer`,
+ * `gamepad` by the W3C standard layout's positions, `source`), the contexts, the
+ * gamepad controls a binding may name, the chord modifiers in their canonical
+ * order, the old constants that are chords, and where the table departs from the
+ * old Babylon constants. The data keys of core's `conformance/camera/modes.json`
+ * `contract.controls`, built as core's emitter (`scripts/emit-camera-corpus.ts`)
+ * builds them; its prose keys (`keys`, `lookup`, `conflicts`) are not here.
+ */
+function controlTable() {
+	return plain({
+		contexts: [...CONTROL_CONTEXTS],
+		gamepad: [...GAMEPAD_CONTROLS],
+		modifiers: [...KEY_MODIFIERS],
+		chords: KEYBOARD_MAP_CHORDS,
+		bindings: CONTROL_BINDINGS,
+		departures: CONTROL_BINDING_DEPARTURES,
+	});
+}
+
+/**
+ * The data tables of core's `conformance/camera/modes.json` `contract`, keyed by
+ * the file's `area`, built from core's constants as core's emitter builds them:
+ * `modes` (the canonical order the toggle cycles), `bodyViews` (the two views that
+ * offer each other), `photoMode.camera` (the mode photo mode looks through; the
+ * table's `rule` is prose), `parameters` (every mode's numbers), `overrideFields`
+ * (what a game may change), `dialogueFraming`, `transition` (a mode change's ease
+ * and the events that cut) and `controls` ({@link controlTable}). The prose keys
+ * (`order`, `irFieldThatWins`, `spellings`, `offered`, `toggle`, `dialogue`,
+ * `overrideRules`, `sessionTransition`, `movementFrame`, `fov`) are rules written
+ * out, not data, and are not here.
+ */
+function cameraModesContract() {
+	return plain({
+		'camera-modes': {
+			modes: [...CAMERA_MODES],
+			bodyViews: [...BODY_VIEW_MODES],
+			photoMode: { camera: PHOTO_MODE_CAMERA },
+			parameters: CAMERA_MODE_PARAMETERS,
+			overrideFields: [...CAMERA_OVERRIDE_FIELDS],
+			dialogueFraming: DIALOGUE_FRAMING,
+			transition: CAMERA_TRANSITION,
+			controls: controlTable(),
+		},
+	});
+}
+
+/**
+ * The camera rows check only the JSON types core's TypeScript declares and core
+ * does not read itself; everything core reads goes to core AS IS, because its
+ * corpus pins the reading (a `configMode`, a world perspective, a game's pick, an
+ * `offered` entry or a player's setting that names no mode is a NOTE in core's
+ * answer, never an error here; an override that breaks a rule is a refusal; an
+ * unknown session event or a setting that is not offered is `ignored`; a control
+ * no binding holds answers null).
+ */
+const CAMERA_POLICIES = ['recipe', 'world-default'];
+const CAMERA_FRAMINGS = ['play', 'dialogue', 'photo'];
+const FOV_AXES = ['vertical', 'horizontal'];
+
+/** A string, or absent/null (null): the shape core's `CameraLayers` and world fields declare. */
+function cameraTextOf(method, value, name) {
+	return value === undefined || value === null ? null : needString(method, value, name);
+}
+
+/** The game's and the player's layers (`gameMode`, `offered`, `playerSetting`), each absent or null for none. */
+function cameraLayersOf(method, args) {
+	return {
+		gameMode: cameraTextOf(method, args.gameMode, 'gameMode'),
+		offered: optArrayValue(method, args.offered, 'offered') ?? null,
+		playerSetting: cameraTextOf(method, args.playerSetting, 'playerSetting'),
+	};
+}
+
+/** A list of camera modes: an array of mode names (core puts it in canonical order). */
+function cameraModeListOf(method, value, name) {
+	const list = needArray(method, value, name);
+	list.forEach((m, i) => oneOf(method, m, CAMERA_MODES, `${name}[${i}]`));
+	return list;
+}
+
+/**
+ * A running camera's state, as `camera.session.start` and `.step` answer it: `mode`
+ * and `resume` (a mode, or null) among core's modes, `offered` a list of modes,
+ * `framing` play, dialogue or photo, `talking` a boolean. Core reads none of these
+ * itself (its step indexes its tables by the mode), so each is checked.
+ */
+function cameraSessionStateOf(method, value) {
+	const s = needObject(method, value, 'state');
+	oneOf(method, s.mode, CAMERA_MODES, 'state.mode');
+	cameraModeListOf(method, s.offered, 'state.offered');
+	oneOf(method, s.framing, CAMERA_FRAMINGS, 'state.framing');
+	if (s.resume !== null) oneOf(method, s.resume, CAMERA_MODES, 'state.resume');
+	if (typeof s.talking !== 'boolean') throw refuse(method, '`state.talking` must be a boolean');
+	return { mode: s.mode, offered: s.offered, framing: s.framing, resume: s.resume, talking: s.talking };
+}
+
+/**
+ * A game's own control table, or absent/null for core's `CONTROL_BINDINGS`. Core
+ * walks each binding's `contexts` and its three device lists, so each is an array;
+ * `action` is a string. Everything else (`kind`, `source`, the entries) core reads
+ * or ignores itself.
+ */
+function controlBindingsOf(method, value) {
+	const list = optArrayValue(method, value, 'bindings');
+	if (list === undefined) return CONTROL_BINDINGS;
+	list.forEach((b, i) => {
+		needObject(method, b, `bindings[${i}]`);
+		needString(method, b.action, `bindings[${i}].action`);
+		for (const k of ['contexts', 'keys', 'pointer', 'gamepad']) needArray(method, b[k], `bindings[${i}].${k}`);
+	});
+	return list;
 }
 
 // ── the ground reading (PL.native-ground-row) ─────────────────────────────────
@@ -10006,6 +10161,172 @@ const METHODS = {
 
 	/** `camera.movement.step { riseM }` → `{ response }` — core's `stepResponse` (`none`, `step`, `blocked`; null unreadable). */
 	'camera.movement.step': (args) => ({ response: stepResponse(args.riseM) }),
+
+	// ── camera modes, the running camera and the control table (P7;
+	// PL.native-camera-mode-rows, U241(2), U243(3)) ────────────────────────────
+	// One row per op of core's `conformance/camera/modes.json`, each ONE core
+	// function of `camera/camera-select`, `camera/camera-modes` or
+	// `game-engine/logic/KeyboardMap`; the corpus's `session` op is a list of
+	// events, which a host sends one at a time: `camera.session.start`, then one
+	// `camera.session.step` per event with the state the last answer carried
+	// (STATELESS: the host keeps the state, as `audio.stepFootsteps`'s does). Core
+	// keeps no camera state in a save, so neither does any row. Core's answers are
+	// VALUES — a note, a refusal, an `ignored` reason, a null action, and
+	// `selectGame`'s `{ error }` for a recipe core cannot resolve; only a field of
+	// the wrong JSON type is an ERROR coded `[invalid-input]`.
+
+	/**
+	 * `camera.modes.contract` → `{ 'camera-modes': { modes, bodyViews, photoMode,
+	 * parameters, overrideFields, dialogueFraming, transition, controls } }` — the
+	 * data tables of core's camera-modes contract.
+	 */
+	'camera.modes.contract': () => cameraModesContract(),
+
+	/**
+	 * `camera.modes.select { configMode, policy, worldPerspective?, worldPlayerCamera?,
+	 * gameMode?, offered?, playerSetting? }` → `{ selection: { mode, startMode,
+	 * decidedBy, source, offered, canToggle, notes } }` — core's `selectCamera`, over
+	 * plain values: layer 1 the recipe's `genreConfig.cameraMode` (`configMode`; under
+	 * `world-default` the world's `meta.cameraPerspective`, else its `player.camera`),
+	 * layer 2 the game's own pick (`gameMode`), layer 3 the player's setting (`auto`
+	 * or none keeps the start mode; a mode the game offers replaces it). `offered` is
+	 * the modes the player may switch to (absent: the start mode's group, so a body
+	 * view offers both body views and a genre view only itself).
+	 */
+	'camera.modes.select': (args) => {
+		const m = 'camera.modes.select';
+		const input = coded('invalid-input', () => ({
+			configMode: args.configMode,
+			policy: oneOf(m, args.policy, CAMERA_POLICIES, 'policy'),
+			worldPerspective: cameraTextOf(m, args.worldPerspective, 'worldPerspective'),
+			worldPlayerCamera: cameraTextOf(m, args.worldPlayerCamera, 'worldPlayerCamera'),
+			...cameraLayersOf(m, args),
+		}));
+		return { selection: plain(selectCamera(input)) };
+	},
+
+	/**
+	 * `camera.modes.selectGame { recipe?, world?, gameMode?, offered?, playerSetting? }`
+	 * → `{ selection }` as `camera.modes.select`'s, or `{ error: <code> }` for a recipe
+	 * core cannot resolve — core's `selectGameCamera`: `resolveGameGenre` decides
+	 * layer 1 from the recipe and the world (its camera notes are carried), then the
+	 * game's and the player's layers. Send the world's `meta` (its `genreConfig`,
+	 * `cameraPerspective`) and `player.camera` only, never the whole World IR: those
+	 * are all the camera reads.
+	 */
+	'camera.modes.selectGame': (args) => {
+		const m = 'camera.modes.selectGame';
+		const layers = coded('invalid-input', () => cameraLayersOf(m, args));
+		try {
+			return { selection: plain(selectGameCamera({ recipe: args.recipe ?? null, world: args.world ?? null, ...layers })) };
+		} catch (err) {
+			if (err instanceof GenreResolutionError) return { error: err.code };
+			throw err;
+		}
+	},
+
+	/**
+	 * `camera.modes.parameters { mode, overrides? }` → `{ parameters, applied, refusals }`
+	 * — core's `resolveCameraParameters`: the mode's numbers (rig, distance, zoom,
+	 * pivot, offset, pitch, yaw rule, fixed yaw, field of view and its axis, whether
+	 * the body is drawn, collision, follow lag, movement frame and plane) with a
+	 * game's overrides applied; a field that breaks a rule is refused whole and the
+	 * table's value stands. Core's metres and degrees, pitch + looks up, a fixed yaw
+	 * in the IR's world frame.
+	 */
+	'camera.modes.parameters': (args) => {
+		const m = 'camera.modes.parameters';
+		const mode = coded('invalid-input', () => oneOf(m, args.mode, CAMERA_MODES, 'mode'));
+		return plain(resolveCameraParameters(mode, args.overrides ?? null));
+	},
+
+	/**
+	 * `camera.modes.fov { fov: { deg, axis }, aspect }` → `{ verticalDeg, horizontalDeg }`
+	 * — core's `verticalFovDeg` and `horizontalFovDeg` on a screen `aspect` (width /
+	 * height) wide: a mode states its field of view on one axis, and an engine sets
+	 * the other (Godot and Babylon the vertical, Unreal the horizontal).
+	 */
+	'camera.modes.fov': (args) => {
+		const m = 'camera.modes.fov';
+		const [fov, aspect] = coded('invalid-input', () => {
+			const f = needObject(m, args.fov, 'fov');
+			needNumber(m, f.deg, 'fov.deg');
+			oneOf(m, f.axis, FOV_AXES, 'fov.axis');
+			return [{ deg: f.deg, axis: f.axis }, needNumber(m, args.aspect, 'aspect')];
+		});
+		return { verticalDeg: verticalFovDeg(fov, aspect), horizontalDeg: horizontalFovDeg(fov, aspect) };
+	},
+
+	/**
+	 * `camera.session.start { mode, offered }` → `{ state: { mode, offered, framing,
+	 * resume, talking } }` — core's `startCameraSession` at a selection's mode (pass
+	 * `camera.modes.select`'s `selection`, whose `mode` and `offered` are read):
+	 * framing `play`, no mode to resume, not talking; `offered` in canonical order.
+	 */
+	'camera.session.start': (args) => {
+		const m = 'camera.session.start';
+		const start = coded('invalid-input', () => ({
+			mode: oneOf(m, args.mode, CAMERA_MODES, 'mode'),
+			offered: needArray(m, args.offered, 'offered'),
+		}));
+		return { state: plain(startCameraSession(start)) };
+	},
+
+	/**
+	 * `camera.session.step { state, event }` → `{ state, change, transition, ignored }`
+	 * — core's `stepCameraSession`: one event (`{ type: 'toggle' }`, `{ type:
+	 * 'setting', value }`, `photo-enter`, `photo-exit`, `dialogue-start`,
+	 * `dialogue-end`) against the running camera. `change` says what moved (`none`,
+	 * `mode`, `framing`, `mode-and-framing`), `transition` how the lens gets there
+	 * (`none`, `cut`, `ease` over `transition.seconds`, `blend` at the dialogue
+	 * framing's rate), `ignored` why an event changed nothing (null when it did).
+	 * The next step takes the answer's `state`.
+	 */
+	'camera.session.step': (args) => {
+		const m = 'camera.session.step';
+		const [state, event] = coded('invalid-input', () => [cameraSessionStateOf(m, args.state), needObject(m, args.event, 'event')]);
+		return plain(stepCameraSession(state, event));
+	},
+
+	/**
+	 * `camera.controls.table` → `{ contexts, gamepad, modifiers, chords, bindings,
+	 * departures }` — core's control table ({@link controlTable}): each action's keys,
+	 * pointer and gamepad bindings and the contexts they apply in. A game that
+	 * rebinds passes its own `bindings` to `camera.controls.action` and `.conflicts`.
+	 */
+	'camera.controls.table': () => controlTable(),
+
+	/**
+	 * `camera.controls.action { device, control, context, bindings? }` → `{ action }`
+	 * — core's `actionForControl`: the action a key (KeyboardEvent.code or a chord,
+	 * `Shift+KeyV`), pointer or gamepad control does in a context (`play`, `photo`),
+	 * or null; the first in table order where two claim it; a chord no binding holds
+	 * falls to its plain key. `bindings` absent is core's table.
+	 */
+	'camera.controls.action': (args) => {
+		const m = 'camera.controls.action';
+		const [query, bindings] = coded('invalid-input', () => [
+			{
+				device: needString(m, args.device, 'device'),
+				control: needString(m, args.control, 'control'),
+				context: needString(m, args.context, 'context'),
+			},
+			controlBindingsOf(m, args.bindings),
+		]);
+		return { action: actionForControl(query, bindings) };
+	},
+
+	/**
+	 * `camera.controls.conflicts { bindings? }` → `{ conflicts: [{ context, device,
+	 * control, actions }] }` — core's `controlBindingConflicts`: every control two
+	 * actions claim in one context, sorted (a game's rebinding screen asks this before
+	 * it keeps a binding). `bindings` absent is core's table, which has none.
+	 */
+	'camera.controls.conflicts': (args) => {
+		const m = 'camera.controls.conflicts';
+		const bindings = coded('invalid-input', () => controlBindingsOf(m, args.bindings));
+		return { conflicts: plain(controlBindingConflicts(bindings)) };
+	},
 
 	// ── the place and the ground underfoot (P5; PL.native-ground-row, U97(3)) ───
 	// One row per op of core's `conformance/audio/ground.json`, each ONE core

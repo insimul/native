@@ -1,6 +1,8 @@
 // props_corpus.cpp — core's P6 corpora, driven through libinsimulcore's
 // `props.*` and `inventory.*` rows, core's movement contract corpus through
-// its `camera.movement.*` rows, core's ground reading corpus through its
+// its `camera.movement.*` rows, core's camera-modes corpus through its
+// `camera.modes.*`, `camera.session.*` and `camera.controls.*` rows, core's
+// ground reading corpus through its
 // `audio.ground.*` rows, and the footstep cases of core's audio cue corpus
 // through its `audio.stepFootsteps` row.
 //
@@ -30,6 +32,13 @@
 //                                (PL.native-camera-movement, U95(5): core's
 //                                PL.movement-contract and PL.movement-followups,
 //                                src/camera/movement-rules.ts)
+//   camera/modes.json            area camera-modes
+//                                select, selectGame, parameters, fov, session,
+//                                control, conflicts
+//                                (PL.native-camera-mode-rows, U241(2), U243(3):
+//                                core's P7.core, src/camera/camera-select.ts,
+//                                src/camera/camera-modes.ts and
+//                                src/game-engine/logic/KeyboardMap.ts)
 //   audio/ground.json            area audio-ground
 //                                placeAt, groundSurfaceAt, footstepAt
 //                                (PL.native-ground-row, U97(3): core's
@@ -126,6 +135,23 @@
 //   with `solids` and `exclude` reversed (`reversed_lists`, self-tested), and that
 //   answer must equal `expected` too. Its contract tables are held to
 //   `camera.movement.contract`, not `props.contract`.
+//   camera-modes (core's runner, src/camera/camera-corpus.ts `runCameraOp`, is the
+//   reference): select/selectGame/parameters/fov through `camera.modes.<op>`,
+//   control through `camera.controls.action` and conflicts through
+//   `camera.controls.conflicts`, each with the case's `input` AS IS as the row's
+//   args, the answer compared whole (`selectGame`'s `{error}` for a recipe core
+//   cannot resolve is a value). session {start, steps}: the rows are STATELESS, so
+//   the runner keeps the state as a host does: `camera.session.start` with
+//   `start` → `{state}`, then one `camera.session.step {state, event}` per step,
+//   each with the state the last answer carried → `{steps: [answer]}`, as core's
+//   runner records them. The file's order rule ("answers must not depend on the
+//   order of a game's offered list") is driven as core's runner drives it
+//   (`checkCameraCase`, `reversedCameraInput`): every case is run a second time
+//   with the top-level `offered` and `start.offered` reversed (`reversed_offered`,
+//   self-tested). Its contract mixes data and prose: `camera.modes.contract`
+//   states the data tables, `photoMode` and `controls` on the keys it states
+//   (`keyed_tables`), and `camera.controls.table` must answer exactly the
+//   contract's `controls`.
 //   audio-ground placeAt/groundSurfaceAt/footstepAt: the case's `input` is the
 //   row's args AS IS (`audio.ground.<op>`: `world`, the IR's own paths, and `at`
 //   in IR metres on `{x, z}`; `gait` for a footstep), and the row's answer
@@ -387,6 +413,7 @@ JsonValuePtr meaning_counts(const std::vector<JsonValuePtr> &meanings, std::stri
 JsonValuePtr spread(const JsonValue &base, const JsonValue &over);
 JsonValuePtr reversed_lists(const JsonValue &input, bool &changed);
 JsonValuePtr reversed_world(const JsonValue &input, bool &changed);
+JsonValuePtr reversed_offered(const JsonValue &input, bool &changed);
 
 // `table`'s entries for exactly `keys`' keys (a key `table` lacks stays absent, so the
 // comparison reports it); `table` itself when it is not an object.
@@ -573,6 +600,26 @@ bool self_test() {
 			}
 		}
 	}
+	// The camera order projection: the top-level offered and start.offered reversed, nothing else.
+	{
+		bool changed = false;
+		auto in = parse("{\"offered\":[\"a\",\"b\"],\"start\":{\"mode\":\"m\",\"offered\":[\"c\",\"d\",\"e\"]},"
+		                "\"steps\":[1,2],\"bindings\":[3,4]}");
+		auto got = in ? reversed_offered(*in, changed) : nullptr;
+		auto want = parse("{\"offered\":[\"b\",\"a\"],\"start\":{\"mode\":\"m\",\"offered\":[\"e\",\"d\",\"c\"]},"
+		                  "\"steps\":[1,2],\"bindings\":[3,4]}");
+		if (!got || !changed || compare(*want, *got, 0.0, "$") != "") {
+			std::printf("  [FAIL] camera order self-test: offered [a, b] and start.offered [c, d, e] should reverse, and nothing else\n");
+			ok = false;
+		}
+		bool none = true;
+		auto still = parse("{\"offered\":[\"a\"],\"start\":{\"offered\":\"ab\"},\"bindings\":[1,2]}");
+		auto r = still ? reversed_offered(*still, none) : nullptr;
+		if (!r || none || compare(*still, *r, 0.0, "$") != "") {
+			std::printf("  [FAIL] camera order self-test: no offered list of two should come back as it is, reporting nothing reversed\n");
+			ok = false;
+		}
+	}
 	// The keyed-table projection: only the keys the row states, a missing one left absent.
 	{
 		auto table = parse("{\"tiers\":[\"road\"],\"road\":\"prose\",\"kindFallback\":\"p\"}");
@@ -598,7 +645,7 @@ bool self_test() {
 
 // ── the areas: their ops and the rows each op is driven through ───────────────
 
-enum class Order { None, SolidsExclude, WorldLists };
+enum class Order { None, SolidsExclude, WorldLists, Offered };
 
 struct Area {
 	const char *name;
@@ -612,8 +659,9 @@ struct Area {
 	// The row whose answer holds the area's contract tables, keyed by the area.
 	const char *contract_row = "props.contract";
 	// The file's order rule: every case is driven again with its lists reversed —
-	// `solids` and `exclude` (camera-movement), or the world's settlements,
-	// groundSurfaces and roads (audio-ground).
+	// `solids` and `exclude` (camera-movement), the world's settlements,
+	// groundSurfaces and roads (audio-ground), or `offered` and `start.offered`
+	// (camera-modes).
 	Order order = Order::None;
 	// Tables that mix data and prose: held to the file's on the keys the row states.
 	std::vector<std::string> keyed_tables = {};
@@ -674,6 +722,17 @@ const std::vector<Area> &areas() {
 	     false,
 	     "camera.movement.contract",
 	     Order::SolidsExclude},
+	    {"camera-modes",
+	     {"select", "selectGame", "parameters", "fov", "session", "control", "conflicts"},
+	     {"camera.modes.select", "camera.modes.selectGame", "camera.modes.parameters", "camera.modes.fov",
+	      "camera.session.start", "camera.session.step", "camera.controls.action", "camera.controls.conflicts",
+	      "camera.controls.table", "camera.modes.contract"},
+	     {"modes", "bodyViews", "photoMode", "parameters", "overrideFields", "dialogueFraming", "transition", "controls"},
+	     {},
+	     false,
+	     "camera.modes.contract",
+	     Order::Offered,
+	     {"photoMode", "controls"}},
 	    {"audio-ground",
 	     {"placeAt", "groundSurfaceAt", "footstepAt"},
 	     {"audio.ground.placeAt", "audio.ground.groundSurfaceAt", "audio.ground.footstepAt", "audio.ground.contract"},
@@ -700,6 +759,7 @@ const std::vector<Area> &areas() {
 
 // What an order rule reverses, as the run reports it.
 const char *order_lists(Order o) {
+	if (o == Order::Offered) return "offered and start.offered";
 	return o == Order::WorldLists ? "the world's settlements, groundSurfaces and roads" : "solids and exclude";
 }
 
@@ -1081,6 +1141,35 @@ JsonValuePtr reversed_lists(const JsonValue &input, bool &changed) {
 	return make_object(std::move(items));
 }
 
+// core's camera runner's order check (camera-corpus.ts, reversedCameraInput): the
+// input with its top-level `offered` and its `start.offered` reversed, every other
+// key as it stands (a list or a start of another JSON type is left alone, as
+// core's is); `changed` says whether a list of two or more was reversed.
+JsonValuePtr reversed_offered(const JsonValue &input, bool &changed) {
+	changed = false;
+	if (!input.is_object()) return copy_of(input);
+	auto flip = [&](const JsonValuePtr &list) {
+		std::vector<JsonValuePtr> rev(list->array_items.rbegin(), list->array_items.rend());
+		changed = changed || rev.size() > 1;
+		return make_array(std::move(rev));
+	};
+	std::vector<std::pair<std::string, JsonValuePtr>> items;
+	for (const auto &kv : input.object_items) {
+		if (kv.first == "offered" && kv.second->is_array()) {
+			items.emplace_back(kv.first, flip(kv.second));
+		} else if (kv.first == "start" && kv.second->is_object()) {
+			std::vector<std::pair<std::string, JsonValuePtr>> st;
+			for (const auto &sv : kv.second->object_items) {
+				st.emplace_back(sv.first, sv.first == "offered" && sv.second->is_array() ? flip(sv.second) : sv.second);
+			}
+			items.emplace_back(kv.first, make_object(std::move(st)));
+		} else {
+			items.emplace_back(kv.first, kv.second);
+		}
+	}
+	return make_object(std::move(items));
+}
+
 // core's ground runner's order check (ground-corpus.ts, reversedGroundInput): the
 // input with its world's `geography.settlements`, `geography.groundSurfaces` and
 // `entities.roads` reversed, every other key as it stands (a world, holder or list
@@ -1223,6 +1312,49 @@ bool drive_footsteps(Caller &c, const std::string &op, const JsonValue &input, J
 	return true;
 }
 
+// camera-modes: one op of core's camera-modes corpus through its row (core's
+// runner, camera-corpus.ts `runCameraOp`). `session` keeps the state as a host
+// does: `camera.session.start`, then one `camera.session.step` per event with the
+// state the last answer carried.
+bool drive_camera_modes(Caller &c, const std::string &op, const JsonValue &input, JsonValuePtr &out, std::string &why) {
+	if (op == "session") {
+		const JsonValue *start = input.find("start");
+		const JsonValue *steps = input.find("steps");
+		if (!start || !start->is_object()) return why = "session needs a start object", false;
+		if (steps && !steps->is_array()) return why = "steps is not an array", false;
+		auto s = c.call("camera.session.start", json_of(*start));
+		if (!s) return why = c.error, false;
+		const JsonValue *st = s->find("state");
+		if (!st) return why = "camera.session.start answered no state: " + json_of(*s), false;
+		JsonValuePtr state = copy_of(*st);
+		std::vector<JsonValuePtr> answers;
+		if (steps) {
+			for (const auto &ev : steps->array_items) {
+				ObjectText args;
+				args.add("state", *state);
+				args.add("event", *ev);
+				auto r = c.call("camera.session.step", args.done());
+				if (!r) return why = c.error, false;
+				const JsonValue *next = r->find("state");
+				if (!next) return why = "camera.session.step answered no state: " + json_of(*r), false;
+				state = copy_of(*next);
+				answers.push_back(r);
+			}
+		}
+		out = make_object({{"steps", make_array(std::move(answers))}});
+		return true;
+	}
+	std::string row;
+	if (op == "control") row = "camera.controls.action";
+	else if (op == "conflicts") row = "camera.controls.conflicts";
+	else if (op == "select" || op == "selectGame" || op == "parameters" || op == "fov") row = "camera.modes." + op;
+	else return why = "op " + op + " is not one of camera-modes'", false;
+	auto r = c.call(row, json_of(input));
+	if (!r) return why = c.error, false;
+	out = r;
+	return true;
+}
+
 bool drive(Caller &c, const std::string &area, const std::string &op, const JsonValue &input, JsonValuePtr &out,
            std::string &why) {
 	if (area == "props-containers") {
@@ -1316,6 +1448,7 @@ bool drive(Caller &c, const std::string &area, const std::string &op, const Json
 		out = r;
 		return true;
 	}
+	if (area == "camera-modes") return drive_camera_modes(c, op, input, out, why);
 	if (area == "audio-ground") {
 		auto r = c.call("audio.ground." + op, json_of(input));
 		if (!r) return why = c.error, false;
@@ -1505,8 +1638,9 @@ int main(int argc, char **argv) {
 			}
 			if (area->order != Order::None) {
 				bool changed = false;
-				JsonValuePtr reversed =
-				    area->order == Order::WorldLists ? reversed_world(*input, changed) : reversed_lists(*input, changed);
+				JsonValuePtr reversed = area->order == Order::WorldLists ? reversed_world(*input, changed)
+				                        : area->order == Order::Offered  ? reversed_offered(*input, changed)
+				                                                         : reversed_lists(*input, changed);
 				if (changed) {
 					JsonValuePtr again;
 					if (!drive(c, area_name, op, *reversed, again, why)) {
@@ -1564,6 +1698,23 @@ int main(int argc, char **argv) {
 				            g_stands_without_y);
 			}
 			g_stands_without_y = 0;
+		}
+		if (area_name == "camera-modes") {
+			// The control table a host reads (camera.controls.table) is the contract's, which is the file's.
+			auto t = c.call("camera.controls.table", "{}");
+			const JsonValuePtr &ct = contract_answers["camera.modes.contract"];
+			const JsonValue *mine = ct ? ct->find("camera-modes") : nullptr;
+			const JsonValue *controls = mine ? mine->find("controls") : nullptr;
+			const std::string diff = !t ? "camera.controls.table failed: " + c.error
+			                         : !controls ? std::string("camera.modes.contract states no controls")
+			                                     : compare(*controls, *t, 0.0, "camera.controls.table");
+			if (!diff.empty()) {
+				std::printf("  [FAIL] %s\n", diff.c_str());
+				failed++;
+			} else {
+				std::printf("  control table: camera.controls.table is camera.modes.contract's controls (%zu binding(s))\n",
+				            t->find("bindings") && t->find("bindings")->is_array() ? t->find("bindings")->size() : 0);
+			}
 		}
 	}
 

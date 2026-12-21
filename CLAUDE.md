@@ -684,7 +684,7 @@
   SP.composer's composer and its corpus); before that, 4a46789 (2026-10-29, L.native-layout: it holds L1's layout rules and B9's
   composition rules); before that, c4b46c4 (the 2026-10-16 landing of tracks G and E and C0's wasm entry). To
   move it again: bump the pin, re-vendor, re-run `--check --core` and
-  `ctest -R 'corebridge|core_vendor|layout|packs|corpus'` (every corpus ctest matches `corpus`: the P9a, saves-slots, props, pick-up, interactables, title-flow, tutorial, tutorial progress, camera movement, audio ground, audio cues, hillside, survival, traversal (vehicles-only among them), headless build, build-log redaction, progression, village save, runtime save, interior save, villager pass-by, world-vehicle parking, HUD (notifications, compass, minimap), quest lifecycle and dock-operations ones and their negatives; `core-pin.json`'s `coreRefNote` lists them by name), then regenerate the generated hand cases
+  `ctest -R 'corebridge|core_vendor|layout|packs|corpus'` (every corpus ctest matches `corpus`: the P9a, saves-slots, props, pick-up, interactables, title-flow, tutorial, tutorial progress, camera movement, camera modes, audio ground, audio cues, hillside, survival, traversal (vehicles-only among them), headless build, build-log redaction, progression, village save, runtime save, interior save, villager pass-by, world-vehicle parking, HUD (notifications, compass, minimap), quest lifecycle and dock-operations ones and their negatives; `core-pin.json`'s `coreRefNote` lists them by name), then regenerate the generated hand cases
   (`node corebridge/tools/gen-hand-cases.mjs --core <checkout>`; `core_vendor` refuses them until you do) and the two pre-open
   reports (`node scripts/check-attribution.mjs . --report docs/pre-open/attribution.json`,
   `check-open-boundary.mjs . --rules scripts/open-boundary.rules.json --report docs/pre-open/open-boundary.json`) — NOTICE's `Pinned-Commit` must move too.
@@ -819,8 +819,8 @@
   position that is not a finite point goes to core (the corpus pins `x: "here"`).
 - **The camera movement rows (PL.native-camera-movement, U95(5)) run core's
   `conformance/camera/movement.json` UNCHANGED**, copied as their own set
-  (`CAMERA_CORPUS_FILES`; P7.core's `modes.json` beside it is not copied, no row
-  runs it) and driven by the same runner as `camera_movement_corpus` (+
+  (`CAMERA_CORPUS_FILES`; P7.core's `modes.json` beside it joined the set with
+  PL.native-camera-mode-rows, below) and driven by the same runner as `camera_movement_corpus` (+
   `camera_movement_corpus_negative`). `camera.movement.{occluders, sideView,
   buildingSolid, move, slope, slopeAtRest, step}` are stateless, one core
   function of `camera/movement-contract` each (`sightOccluders`,
@@ -840,6 +840,27 @@
   maps it). Refusals (`missing-view-yaw`, `not-a-side-view`, `invalid-radius`,
   `invalid-move`, `invalid-walk`) are values; only `mode`, `feet`, `view`,
   `solids`, `exclude` and `running` are type-checked.
+- **The camera mode rows (PL.native-camera-mode-rows, U241(2), U243(3)) run core's
+  `conformance/camera/modes.json` UNCHANGED** (125 cases at 6a2b0d1), copied into
+  the camera set beside `movement.json` and driven by the same runner as
+  `camera_modes_corpus` (+ `camera_modes_corpus_negative`). Mode selection
+  (`camera.modes.select` over plain values, `.selectGame` over a recipe and the
+  world's settings), each mode's numbers (`.parameters`, `.fov`), the running
+  camera (`camera.session.start`, `.step`) and the control table
+  (`camera.controls.table`, `.action`, `.conflicts`) are one core function each of
+  `camera/camera-select`, `camera/camera-modes` or `game-engine/logic/KeyboardMap`
+  (never `camera/camera-corpus`: its comparator is the save-file code
+  `UNBUNDLED_CORE_MODULES` refuses). The session rows are STATELESS: the host keeps
+  `{ mode, offered, framing, resume, talking }` and the runner drives a `session`
+  case one `.step` per event with the state carried, as a host does; core keeps no
+  camera state in a save, so no row writes one. Every case is driven again with
+  its `offered` and `start.offered` reversed (core's `checkCameraCase`); the data
+  tables are held to `camera.modes.contract` (`photoMode` and `controls` keyed) and
+  `camera.controls.table` to the contract's `controls`. Notes, refusals, `ignored`
+  reasons, a null action and `selectGame`'s `{ error }` are values; only a field of
+  the wrong JSON type is `[invalid-input]`. `selectGame` takes the world's `meta`
+  and `player.camera` only, never the whole World IR. Hand cases:
+  `corebridge/tests/cases/bridge-camera-modes.json`.
 - **The ground reading rows (PL.native-ground-row, U97(3)) run core's
   `conformance/audio/ground.json` UNCHANGED**, copied as their own set
   (`AUDIO_CORPUS_FILES`, which since PL.native-step-clock-row holds P5.core's

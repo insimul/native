@@ -461,6 +461,33 @@
     },
     {
       "rule": "undeclared-dependency",
+      "path": "corebridge/js/entry.js",
+      "specifier": "@insimul/core/camera/camera-modes",
+      "classification": "keep",
+      "reason": "A BUNDLE INPUT of the camera.modes.*, camera.session.* and camera.controls.* rows (PL.native-camera-mode-rows, rulings U241(2), U243(3) and U36; core's P7.core camera-modes contract), exactly as the camera.movement.* rows' specifier above: resolved by corebridge/tools/vendor-core-bundle.mjs against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, and absent from the shipped artifact, which carries zero bare specifiers. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-gpar18-native (Godot parity run 18, PL.native-camera-mode-rows)",
+      "reviewedAt": "2026-12-21"
+    },
+    {
+      "rule": "undeclared-dependency",
+      "path": "corebridge/js/entry.js",
+      "specifier": "@insimul/core/camera/camera-select",
+      "classification": "keep",
+      "reason": "A BUNDLE INPUT of the camera.modes.*, camera.session.* and camera.controls.* rows (PL.native-camera-mode-rows, rulings U241(2), U243(3) and U36; core's P7.core camera-modes contract), exactly as the camera.movement.* rows' specifier above: resolved by corebridge/tools/vendor-core-bundle.mjs against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, and absent from the shipped artifact, which carries zero bare specifiers. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-gpar18-native (Godot parity run 18, PL.native-camera-mode-rows)",
+      "reviewedAt": "2026-12-21"
+    },
+    {
+      "rule": "undeclared-dependency",
+      "path": "corebridge/js/entry.js",
+      "specifier": "@insimul/core/game-engine/logic/KeyboardMap",
+      "classification": "keep",
+      "reason": "A BUNDLE INPUT of the camera.modes.*, camera.session.* and camera.controls.* rows (PL.native-camera-mode-rows, rulings U241(2), U243(3) and U36; core's P7.core camera-modes contract), exactly as the camera.movement.* rows' specifier above: resolved by corebridge/tools/vendor-core-bundle.mjs against @insimul/core (licensed Apache-2.0; its repository is still private) at the commit corebridge/core-pin.json pins, and absent from the shipped artifact, which carries zero bare specifiers. Allowed per specifier so a future import in this file is still a finding.",
+      "reviewedBy": "features-gpar18-native (Godot parity run 18, PL.native-camera-mode-rows)",
+      "reviewedAt": "2026-12-21"
+    },
+    {
+      "rule": "undeclared-dependency",
       "path": "corebridge/tools/hand-cases/ground-seat-frame.mjs",
       "specifier": "@insimul/core/ground-seating/ground-seat",
       "classification": "keep",

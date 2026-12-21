@@ -1,0 +1,984 @@
+{
+  "area": "camera-modes",
+  "description": "Hand-written (the answers generated from the rows over the vendored bundle, then reviewed): the camera.modes.*, camera.session.* and camera.controls.* rows' own contract (PL.native-camera-mode-rows, U241(2), U243(3); core's P7.core camera-modes contract) — the contract row's tables and the control table, each row's answer shape, core's notes, refusals, ignored events, null actions and selectGame's { error } as VALUES, what core reads itself (a game list entry that names no mode, an unknown override, a setting not offered, an unknown event, an unbound device) going to core, and the rows' own refusals as errors coded [invalid-input]. Core's own corpus (conformance/camera/modes.json, 125 cases at core 6a2b0d1) is driven whole through these rows by the camera_modes_corpus ctest (tests/props_corpus.cpp), not transcribed here.",
+  "cases": [
+    {
+      "name": "camera.modes.contract and camera.controls.table: the camera-modes corpus's data tables, from core's constants",
+      "steps": [
+        {
+          "call": "camera.modes.contract",
+          "args": {},
+          "expect": {
+            "camera-modes": {
+              "$subset": {
+                "modes": [
+                  "first_person",
+                  "third_person",
+                  "isometric",
+                  "side_scroll",
+                  "top_down",
+                  "fighting"
+                ],
+                "bodyViews": [
+                  "first_person",
+                  "third_person"
+                ],
+                "photoMode": {
+                  "camera": "first_person"
+                },
+                "parameters": {
+                  "$subset": {
+                    "third_person": {
+                      "$subset": {
+                        "rig": "boom",
+                        "distanceM": 4.2,
+                        "yaw": "follow"
+                      }
+                    },
+                    "side_scroll": {
+                      "$subset": {
+                        "yaw": "fixed",
+                        "fixedViewYawDeg": 180,
+                        "movement": {
+                          "frame": "view",
+                          "plane": "xy"
+                        }
+                      }
+                    }
+                  }
+                },
+                "overrideFields": [
+                  "distanceM",
+                  "zoom",
+                  "pivotHeightM",
+                  "offset",
+                  "pitchDeg",
+                  "fov",
+                  "playerVisible",
+                  "followLagPerSecond"
+                ],
+                "dialogueFraming": {
+                  "$subset": {
+                    "distanceM": 3,
+                    "blendPerSecond": 5
+                  }
+                },
+                "transition": {
+                  "$subset": {
+                    "seconds": 0.5,
+                    "ease": "cubic-in-out",
+                    "cut": [
+                      "photo-enter",
+                      "photo-exit",
+                      "load",
+                      "spawn"
+                    ]
+                  }
+                },
+                "controls": {
+                  "$subset": {
+                    "contexts": [
+                      "play",
+                      "photo"
+                    ],
+                    "modifiers": [
+                      "Control",
+                      "Alt",
+                      "Shift",
+                      "Meta"
+                    ],
+                    "bindings": {
+                      "$len": 12
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": "camera.controls.table",
+          "args": {},
+          "expect": {
+            "$subset": {
+              "contexts": [
+                "play",
+                "photo"
+              ],
+              "gamepad": [
+                "south",
+                "east",
+                "west",
+                "north",
+                "leftShoulder",
+                "rightShoulder",
+                "leftTrigger",
+                "rightTrigger",
+                "select",
+                "start",
+                "leftStickPress",
+                "rightStickPress",
+                "dpadUp",
+                "dpadDown",
+                "dpadLeft",
+                "dpadRight",
+                "leftStick",
+                "rightStick"
+              ],
+              "modifiers": [
+                "Control",
+                "Alt",
+                "Shift",
+                "Meta"
+              ],
+              "chords": {
+                "KEY_TOGGLE_VR": "Shift+KeyV"
+              },
+              "bindings": {
+                "$ids": [
+                  "move",
+                  "look",
+                  "run",
+                  "jump",
+                  "interact",
+                  "pause",
+                  "quest_log",
+                  "camera_view",
+                  "photo_mode",
+                  "take_photo",
+                  "quick_save",
+                  "quick_load"
+                ],
+                "$key": "action"
+              },
+              "departures": {
+                "$len": 5
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "camera.modes, camera.session and camera.controls: each row's answer; notes, refusals, ignored events and a null action are values; selectGame's unknown recipe is { error }",
+      "steps": [
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "first_person",
+            "policy": "recipe"
+          },
+          "expect": {
+            "selection": {
+              "mode": "first_person",
+              "startMode": "first_person",
+              "decidedBy": "recipe",
+              "source": "genreConfig.cameraMode",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "canToggle": true,
+              "notes": []
+            }
+          }
+        },
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "third_person",
+            "policy": "world-default",
+            "worldPerspective": "first_person",
+            "gameMode": null,
+            "offered": null,
+            "playerSetting": "third"
+          },
+          "expect": {
+            "selection": {
+              "mode": "third_person",
+              "startMode": "first_person",
+              "decidedBy": "player",
+              "source": "playerSetting",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "canToggle": true,
+              "notes": []
+            }
+          }
+        },
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "isometric",
+            "policy": "recipe",
+            "playerSetting": "first_person"
+          },
+          "expect": {
+            "selection": {
+              "mode": "isometric",
+              "startMode": "isometric",
+              "decidedBy": "recipe",
+              "source": "genreConfig.cameraMode",
+              "offered": [
+                "isometric"
+              ],
+              "canToggle": false,
+              "notes": [
+                {
+                  "code": "player-setting-not-offered",
+                  "detail": "the game does not offer 'first_person' (it offers isometric); 'isometric' stands"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "call": "camera.modes.selectGame",
+          "args": {
+            "recipe": "racing",
+            "world": {
+              "meta": {}
+            }
+          },
+          "expect": {
+            "error": "unknown-recipe"
+          }
+        },
+        {
+          "call": "camera.modes.selectGame",
+          "args": {
+            "world": {
+              "meta": {
+                "genreConfig": {
+                  "id": "shooter",
+                  "cameraMode": "first_person"
+                }
+              }
+            }
+          },
+          "expect": {
+            "selection": {
+              "mode": "first_person",
+              "startMode": "first_person",
+              "decidedBy": "world-default",
+              "source": "genreConfig.cameraMode",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "canToggle": true,
+              "notes": []
+            }
+          }
+        },
+        {
+          "call": "camera.modes.parameters",
+          "args": {
+            "mode": "isometric",
+            "overrides": {
+              "distanceM": 40,
+              "warp": 1
+            }
+          },
+          "expect": {
+            "parameters": {
+              "mode": "isometric",
+              "rig": "overhead",
+              "distanceM": 40,
+              "zoom": {
+                "minM": 15,
+                "maxM": 50
+              },
+              "pivotHeightM": 1.6,
+              "offset": {
+                "rightM": 0,
+                "upM": 0
+              },
+              "pitchDeg": {
+                "rest": -45,
+                "min": -60,
+                "max": -30
+              },
+              "yaw": "orbit",
+              "fixedViewYawDeg": null,
+              "fov": {
+                "deg": 34.3775,
+                "axis": "vertical"
+              },
+              "playerVisible": true,
+              "collision": null,
+              "followLagPerSecond": null,
+              "movement": {
+                "frame": "world",
+                "plane": "free"
+              },
+              "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1); overridden by the game: distanceM"
+            },
+            "applied": [
+              "distanceM"
+            ],
+            "refusals": [
+              {
+                "field": "warp",
+                "code": "not-overridable",
+                "detail": "'warp' is not a camera parameter a game may change"
+              }
+            ]
+          }
+        },
+        {
+          "call": "camera.modes.parameters",
+          "args": {
+            "mode": "third_person",
+            "overrides": "x"
+          },
+          "expect": {
+            "parameters": {
+              "mode": "third_person",
+              "rig": "boom",
+              "distanceM": 4.2,
+              "zoom": null,
+              "pivotHeightM": 0.96,
+              "offset": {
+                "rightM": 0,
+                "upM": 0.6
+              },
+              "pitchDeg": {
+                "rest": -10,
+                "min": -35.5234,
+                "max": 16.0428
+              },
+              "yaw": "follow",
+              "fixedViewYawDeg": null,
+              "fov": {
+                "deg": 90,
+                "axis": "horizontal"
+              },
+              "playerVisible": true,
+              "collision": {
+                "probeRadiusM": 0.3,
+                "minDistanceM": 1.4
+              },
+              "followLagPerSecond": 12,
+              "movement": {
+                "frame": "view",
+                "plane": "free"
+              },
+              "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+            },
+            "applied": [],
+            "refusals": []
+          }
+        },
+        {
+          "call": "camera.modes.fov",
+          "args": {
+            "fov": {
+              "deg": 70,
+              "axis": "vertical"
+            },
+            "aspect": 1.7777777777777777
+          },
+          "expect": {
+            "verticalDeg": 70,
+            "horizontalDeg": 102.44785777798825
+          }
+        },
+        {
+          "call": "camera.session.start",
+          "args": {
+            "mode": "third_person",
+            "offered": [
+              "third_person",
+              "first_person",
+              "drone"
+            ],
+            "startMode": "third_person"
+          },
+          "expect": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            }
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "toggle"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "dialogue-start"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "framing",
+            "transition": "blend",
+            "ignored": null
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "photo-enter"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "event": {
+              "type": "photo-exit"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "setting",
+              "value": "isometric"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "the game does not offer 'isometric'"
+          }
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "zoom"
+            }
+          },
+          "expect": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "unknown event 'zoom'"
+          }
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "gamepad",
+            "control": "rightStickPress",
+            "context": "play"
+          },
+          "expect": {
+            "action": "camera_view"
+          }
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "key",
+            "control": "Space",
+            "context": "photo"
+          },
+          "expect": {
+            "action": "take_photo"
+          }
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "key",
+            "control": "Shift+KeyV",
+            "context": "play"
+          },
+          "expect": {
+            "action": "camera_view"
+          }
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "wheel",
+            "control": "up",
+            "context": "play"
+          },
+          "expect": {
+            "action": null
+          }
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "key",
+            "control": "KeyE",
+            "context": "play",
+            "bindings": [
+              {
+                "action": "talk",
+                "contexts": [
+                  "play"
+                ],
+                "keys": [
+                  "KeyE"
+                ],
+                "pointer": [],
+                "gamepad": []
+              }
+            ]
+          },
+          "expect": {
+            "action": "talk"
+          }
+        },
+        {
+          "call": "camera.controls.conflicts",
+          "args": {},
+          "expect": {
+            "conflicts": []
+          }
+        },
+        {
+          "call": "camera.controls.conflicts",
+          "args": {
+            "bindings": [
+              {
+                "action": "jump",
+                "contexts": [
+                  "play"
+                ],
+                "keys": [
+                  "Space"
+                ],
+                "pointer": [],
+                "gamepad": [
+                  "south"
+                ]
+              },
+              {
+                "action": "dodge",
+                "contexts": [
+                  "play"
+                ],
+                "keys": [
+                  "Space"
+                ],
+                "pointer": [],
+                "gamepad": []
+              }
+            ]
+          },
+          "expect": {
+            "conflicts": [
+              {
+                "context": "play",
+                "device": "key",
+                "control": "Space",
+                "actions": [
+                  "dodge",
+                  "jump"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "camera.modes, camera.session and camera.controls: the rows refuse a field of the wrong JSON type as [invalid-input]",
+      "steps": [
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "isometric",
+            "policy": "auto"
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.select: `policy` must be one of recipe, world-default (got \"auto\")"
+        },
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "isometric",
+            "policy": "recipe",
+            "offered": "isometric"
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.select: `offered` must be an array"
+        },
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "isometric",
+            "policy": "recipe",
+            "playerSetting": 3
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.select: `playerSetting` must be a string"
+        },
+        {
+          "call": "camera.modes.select",
+          "args": {
+            "configMode": "isometric",
+            "policy": "world-default",
+            "worldPerspective": [
+              "first_person"
+            ]
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.select: `worldPerspective` must be a string"
+        },
+        {
+          "call": "camera.modes.selectGame",
+          "args": {
+            "world": {
+              "meta": {}
+            },
+            "gameMode": 7
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.selectGame: `gameMode` must be a string"
+        },
+        {
+          "call": "camera.modes.parameters",
+          "args": {
+            "mode": "orbit"
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.parameters: `mode` must be one of first_person, third_person, isometric, side_scroll, top_down, fighting (got \"orbit\")"
+        },
+        {
+          "call": "camera.modes.fov",
+          "args": {
+            "fov": {
+              "deg": 70,
+              "axis": "diagonal"
+            },
+            "aspect": 1.5
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.fov: `fov.axis` must be one of vertical, horizontal (got \"diagonal\")"
+        },
+        {
+          "call": "camera.modes.fov",
+          "args": {
+            "fov": {
+              "deg": "70",
+              "axis": "vertical"
+            },
+            "aspect": 1.5
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.fov: `fov.deg` must be a finite number"
+        },
+        {
+          "call": "camera.modes.fov",
+          "args": {
+            "fov": {
+              "deg": 70,
+              "axis": "vertical"
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.modes.fov: `aspect` must be a finite number"
+        },
+        {
+          "call": "camera.session.start",
+          "args": {
+            "mode": "third_person"
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.start: `offered` must be an array"
+        },
+        {
+          "call": "camera.session.start",
+          "args": {
+            "mode": "drone",
+            "offered": []
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.start: `mode` must be one of first_person, third_person, isometric, side_scroll, top_down, fighting (got \"drone\")"
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "talk",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "toggle"
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.step: `state.framing` must be one of play, dialogue, photo (got \"talk\")"
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": "no"
+            },
+            "event": {
+              "type": "toggle"
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.step: `state.talking` must be a boolean"
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": "drone",
+              "talking": false
+            },
+            "event": {
+              "type": "toggle"
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.step: `state.resume` must be one of first_person, third_person, isometric, side_scroll, top_down, fighting (got \"drone\")"
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "bogus"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "event": {
+              "type": "toggle"
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.step: `state.offered[1]` must be one of first_person, third_person, isometric, side_scroll, top_down, fighting (got \"bogus\")"
+        },
+        {
+          "call": "camera.session.step",
+          "args": {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            }
+          },
+          "expectError": "[invalid-input] insimulcore: camera.session.step: `event` must be a JSON object"
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "key",
+            "control": 32,
+            "context": "play"
+          },
+          "expectError": "[invalid-input] insimulcore: camera.controls.action: `control` must be a string"
+        },
+        {
+          "call": "camera.controls.action",
+          "args": {
+            "device": "key",
+            "control": "KeyE",
+            "context": "play",
+            "bindings": [
+              {
+                "action": "talk",
+                "contexts": "play",
+                "keys": [
+                  "KeyE"
+                ],
+                "pointer": [],
+                "gamepad": []
+              }
+            ]
+          },
+          "expectError": "[invalid-input] insimulcore: camera.controls.action: `bindings[0].contexts` must be an array"
+        },
+        {
+          "call": "camera.controls.conflicts",
+          "args": {
+            "bindings": {}
+          },
+          "expectError": "[invalid-input] insimulcore: camera.controls.conflicts: `bindings` must be an array"
+        },
+        {
+          "call": "camera.controls.conflicts",
+          "args": {
+            "bindings": [
+              {
+                "contexts": [
+                  "play"
+                ],
+                "keys": [],
+                "pointer": [],
+                "gamepad": []
+              }
+            ]
+          },
+          "expectError": "[invalid-input] insimulcore: camera.controls.conflicts: `bindings[0].action` must be a string"
+        }
+      ]
+    }
+  ]
+}

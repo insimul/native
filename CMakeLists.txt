@@ -1137,6 +1137,34 @@ add_test(NAME camera_movement_corpus_negative COMMAND insimulcore_props_corpus
 set_tests_properties(camera_movement_corpus_negative PROPERTIES
   PASS_REGULAR_EXPRESSION "contract.ground.stepUpM: 0.45 != 0.75.*expected WRONGLY the Smithy drawn in the side view [^\n]*hidden: length 0 != 1.*expected WRONGLY a third-person sight line read at yaw 0 [^\n]*unexpected key .error.*expected WRONGLY the isometric right mirrored [^\n]*velocity.x: -4.5 != 4.5.*expected WRONGLY Unreal.s 7.5/4.2 run [^\n]*velocity.z: 8.03.*expected WRONGLY a 50 degree slope walked [^\n]*response: .walk. != .slide.*expected WRONGLY a 0.75 m rise refused [^\n]*response: .blocked. != .step.*op slopeAtRest of area camera-movement: no case of it was driven.*props_corpus: FAIL")
 
+# PL.native-camera-mode-rows (U241(2), U243(3)): core's camera-modes corpus (P7.core,
+# conformance/camera/modes.json: which of the six modes a game is seen through and
+# which the player may switch to, each mode's numbers with a game's overrides, the
+# field of view on a screen, the running camera and the control table) through the
+# camera.modes.*, camera.session.* and camera.controls.* rows, by the same runner:
+# every case driven (session as a host drives it, one camera.session.step per event
+# with the state the last answer carried), every case driven again with its offered
+# lists reversed (the file's order rule, as core's checkCameraCase drives it), the
+# contract's data tables held to camera.modes.contract and camera.controls.table to
+# its controls. Godot's PL.godot-camera-mode-selection binds these rows. As
+# camera_movement_corpus's, the regex demands the order run and 0 undriven, and
+# holds no ';'.
+add_test(NAME camera_modes_corpus COMMAND insimulcore_props_corpus ${INSIMUL_PROPS_CORPUS}/camera/modes.json)
+set_tests_properties(camera_modes_corpus PROPERTIES
+  PASS_REGULAR_EXPRESSION "contract: 8 table[(]s[)] are camera.modes.contract's\n.*camera-modes: [0-9]+ case[(]s[)], driven select [0-9]+, selectGame [0-9]+, parameters [0-9]+, fov [0-9]+, session [0-9]+, control [0-9]+, conflicts [0-9]+. 0 undriven\n  order: [1-9][0-9]* case[(]s[)] driven again with offered and start.offered reversed, the same answer\n  control table: camera.controls.table is camera.modes.contract's controls [(][1-9][0-9]* binding[(]s[)][)]\n.*props_corpus: PASS")
+# Its negative control (tests/props-negative/camera-modes-wrong.json, made from the
+# vendored file): Godot's 2.8 m boom in the contract, every fov case removed (an op
+# with no case), and five wrong cases, each the answer an engine keeping its own rule
+# would give: a genre view offering the body views, an unknown recipe played as rpg,
+# photo mode not looking through the eye, the old Babylon G talking, and a chord and
+# its plain key reported as a conflict. It passes only when the runner
+# reports each of them and the run as failed, in that order. No two wildcards stand
+# side by side in the regex.
+add_test(NAME camera_modes_corpus_negative COMMAND insimulcore_props_corpus
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/props-negative/camera-modes-wrong.json)
+set_tests_properties(camera_modes_corpus_negative PROPERTIES
+  PASS_REGULAR_EXPRESSION "contract.parameters.third_person.distanceM: 2.8 != 4.2.*expected WRONGLY a genre view offering the body views [^\n]*offered: length 3 != 1.*expected WRONGLY an unknown recipe played as rpg [^\n]*unexpected key .error.*expected WRONGLY photo mode keeping the mode [^\n]*mode: .third_person. != .first_person.*expected WRONGLY the old Babylon G talking [^\n]*action: expected a string, got a null.*expected WRONGLY a chord and its plain key reported as a conflict [^\n]*conflicts: length 1 != 0.*op fov of area camera-modes: no case of it was driven.*props_corpus: FAIL")
+
 # PL.native-ground-row (U97(3)): core's ground reading (PL.ground-from-ir, core
 # 91a180d, U94(5): where the host's listener is, settlement or wilderness, and what
 # is under the foot, read from the World IR's settlements, roads and ground

@@ -1578,3 +1578,41 @@ operator's order (Unreal, Unity, Babylon, Godot). Nothing here is done yet.
   - **Same semantics**: `modules.activate`, `modules.table`, `prolog.packs` were
     carried over unchanged.
 - Godot's `insimulcore.h` copy is still diff-identical to this one.
+- **Camera modes, the running camera and the control table (Godot's
+  PL.godot-camera-mode-selection, after PL.native-camera-mode-rows; U241(2),
+  U243(3)).** Rows by these names, and no other: `camera.modes.select`,
+  `.selectGame`, `.parameters`, `.fov`, `.contract`; `camera.session.start`,
+  `.step`; `camera.controls.table`, `.action`, `.conflicts` (README.md "The camera
+  mode rows"). A binding reads them in this order:
+  1. **At spawn**, `camera.modes.select { configMode, policy, worldPerspective,
+     worldPlayerCamera, gameMode, offered, playerSetting }` with the recipe's
+     `genreConfig.cameraMode` and camera policy, the world's
+     `meta.cameraPerspective` and `player.camera`, the game's own pick (Godot:
+     the `camera_view` export, else the `insimul/player/camera` setting, resolved
+     between the two first), the game's offered list (Godot's "third person off"
+     is `offered: ['first_person']`) and the player's setting. Godot's own
+     merge (export > setting > world > route default > first) is retired for
+     the answer's `mode`, `offered` and `canToggle`; its `notes` are the
+     warnings. A shooter world plays `first_person`; isometric, top-down,
+     side-scroll and fighting worlds play their genre's view with no toggle.
+  2. **The rig** from `camera.modes.parameters { mode, overrides }` (the camera
+     pack's per-mode parameters as `overrides`): Godot sets the vertical field of
+     view (`fov.axis` vertical as stated; `camera.modes.fov` converts Unreal's
+     horizontal one), pitch is `rotation.x` with + looking up, a fixed yaw is in
+     the IR's frame (watch Godot's −Z forward against the IR's +Z yaw), and the
+     movement frame is the one `camera.movement.move` maps the input into.
+     Each overhead mode then gives `camera.movement.occluders` (what to hide
+     per frame), `camera.movement.sideView` (side-scroll and fighting) and
+     `camera.movement.buildingSolid` (the solids) their caller.
+  3. **While playing**, `camera.session.start` with the selection, then one
+     `camera.session.step { state, event }` per toggle (V / right stick
+     press), settings change, photo mode in or out and conversation start or
+     end, keeping the answer's `state`; `transition` says cut, ease
+     (`camera.modes.contract` `transition`) or blend (`dialogueFraming`). Nothing
+     of it goes in a save (core keeps none); a load starts a new session from
+     the selection.
+  4. **Input**: the project's InputMap from `camera.controls.table` (each
+     action's keys, chords, pointer and gamepad positions per context); a
+     rebinding screen checks a candidate table with `camera.controls.conflicts`
+     and resolves a press with `camera.controls.action` when the table is the
+     game's own.

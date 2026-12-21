@@ -510,6 +510,16 @@ game; **meta** = about the bridge itself.
 | `camera.movement.slope` | `{ slopeDeg }` → `{ response }`: `walk`, `slide`, `blocked`, or null (unreadable) | `camera/movement-rules` `slopeResponse` | P7 movement |
 | `camera.movement.slopeAtRest` | `{ slopeDeg }` → `{ atRest }`: `stand`, `slideBack`, or null (unreadable) | `camera/movement-rules` `slopeAtRest` | P7 movement |
 | `camera.movement.step` | `{ riseM }` → `{ response }`: `none`, `step`, `blocked`, or null (unreadable) | `camera/movement-rules` `stepResponse` | P7 movement |
+| `camera.modes.contract` | `{}` → `{ 'camera-modes': { modes, bodyViews, photoMode, parameters, overrideFields, dialogueFraming, transition, controls } }` — the data tables of core's `conformance/camera/modes.json` `contract` | `camera/camera-modes` `CAMERA_MODE_PARAMETERS`, `CAMERA_OVERRIDE_FIELDS`, `DIALOGUE_FRAMING`, `CAMERA_TRANSITION`; `camera/camera-select` `BODY_VIEW_MODES`, `PHOTO_MODE_CAMERA`; `game-engine/logic/KeyboardMap` | P7 camera modes (PL.native-camera-mode-rows, U241(2), U243(3); core's P7.core) |
+| `camera.modes.select` | `{ configMode, policy, worldPerspective?, worldPlayerCamera?, gameMode?, offered?, playerSetting? }` → `{ selection: { mode, startMode, decidedBy, source, offered, canToggle, notes } }` | `camera/camera-select` `selectCamera` | P7 camera modes |
+| `camera.modes.selectGame` | `{ recipe?, world?, gameMode?, offered?, playerSetting? }` → `{ selection }`, or the value `{ error: <code> }` for a recipe core cannot resolve (send the world's `meta` and `player.camera` only) | `camera/camera-select` `selectGameCamera` | P7 camera modes |
+| `camera.modes.parameters` | `{ mode, overrides? }` → `{ parameters, applied, refusals }` — the mode's numbers with a game's overrides | `camera/camera-modes` `resolveCameraParameters` | P7 camera modes |
+| `camera.modes.fov` | `{ fov: { deg, axis }, aspect }` → `{ verticalDeg, horizontalDeg }` | `camera/camera-modes` `verticalFovDeg`, `horizontalFovDeg` | P7 camera modes |
+| `camera.session.start` | `{ mode, offered }` (a selection) → `{ state: { mode, offered, framing, resume, talking } }` | `camera/camera-select` `startCameraSession` | P7 camera modes |
+| `camera.session.step` | `{ state, event }` → `{ state, change, transition, ignored }` — STATELESS: the host keeps `state` and sends the answer's on the next step | `camera/camera-select` `stepCameraSession` | P7 camera modes |
+| `camera.controls.table` | `{}` → `{ contexts, gamepad, modifiers, chords, bindings, departures }` — core's control table | `game-engine/logic/KeyboardMap` `CONTROL_BINDINGS`, `GAMEPAD_CONTROLS`, `KEY_MODIFIERS`, `KEYBOARD_MAP_CHORDS`, `CONTROL_BINDING_DEPARTURES` | P7 camera modes |
+| `camera.controls.action` | `{ device, control, context, bindings? }` → `{ action }` (null: nothing bound) | `game-engine/logic/KeyboardMap` `actionForControl` | P7 camera modes |
+| `camera.controls.conflicts` | `{ bindings? }` → `{ conflicts: [{ context, device, control, actions }] }` | `game-engine/logic/KeyboardMap` `controlBindingConflicts` | P7 camera modes |
 | `audio.ground.contract` | `{}` → `{ 'audio-ground': { ground: { tiers, kindDefaults, kindFallback }, defaultFootstepSurface } }` — the data of core's `conformance/audio/ground.json` `contract` | `audio/ground-from-ir` `GROUND_TIERS`, `GROUND_SURFACE_KIND_DEFAULTS`, `GROUND_SURFACE_KIND_FALLBACK`; `audio/footsteps` `DEFAULT_FOOTSTEP_SURFACE` | P5 ground (PL.native-ground-row, U97(3); core's PL.ground-from-ir, U94(5)) |
 | `audio.ground.placeAt` | `{ world, at }` → `{ reading }`: `{ place: settlement, settlementId, settlementName }`, `{ place: wilderness, settlementId: null, settlementName: null }`, or null (no position) | `audio/ground-from-ir` `placeAt` | P5 ground |
 | `audio.ground.groundSurfaceAt` | `{ world, at }` → `{ reading }`: `{ surface, tier, shapeId }` (tier `road`, `closed`, `open`, or `ground`: the open ground `terrain.texture.ground`, a default), or null (no position) | `audio/ground-from-ir` `groundSurfaceAt` | P5 ground |
@@ -1564,6 +1574,118 @@ rows import `camera/movement-rules` instead, which leaves core's prose tables ou
 1,652,390 → 1,649,195 (−3,195) before the ground rows. Importing
 `camera/movement-contract` again would bring them back; the vendor tool refuses that
 (`UNBUNDLED_CORE_MODULES`).
+
+### The camera mode rows: which view, the running camera and the control table (PL.native-camera-mode-rows)
+
+Core's camera-modes contract (P7.core; `src/camera/camera-select.ts`,
+`src/camera/camera-modes.ts` and the control bindings of
+`src/game-engine/logic/KeyboardMap.ts`; `docs/camera-modes.md`) answers three
+questions no engine had a row for (P7.godot.wired: "camera mode selection, the camera
+session and the control table have no row on any engine"). The rows (rulings U241(2)
+and U243(3)) call it and decide nothing, so an engine's camera, its view toggle and
+its input map bind them instead of keeping their own rule:
+
+- **Mode selection** — **`camera.modes.select`** (`selectCamera`, over plain values)
+  and **`camera.modes.selectGame`** (`selectGameCamera`, over a recipe and the world's
+  settings): which of core's six modes (`first_person`, `third_person`, `isometric`,
+  `side_scroll`, `top_down`, `fighting`) the game is seen through, and which the player
+  may switch to. Layer 1 is the recipe's `genreConfig.cameraMode` (under the
+  `world-default` policy the world's `meta.cameraPerspective` replaces it, else its
+  `player.camera`), layer 2 the game project's own pick (`gameMode`: Godot's
+  `camera_view` export or `insimul/player/camera` setting, resolved between themselves
+  first), layer 3 the player's setting (`auto` or none keeps the start mode; a mode
+  the game offers replaces it; any other is a note). `offered` defaults to the start
+  mode's group: a body view offers both body views, a genre view only itself, so a
+  shooter plays first person with third person on the toggle and a strategy game is
+  isometric with no toggle. `canToggle` says whether the view toggle does anything.
+  Every reading core makes is a NOTE in the answer, never an error. `selectGame`'s
+  recipe core cannot resolve is the value `{ error: <code> }`. Send `selectGame` the
+  world's `meta` (its `genreConfig`, `cameraPerspective`) and `player.camera` only,
+  never the whole World IR.
+- **Each mode's numbers** — **`camera.modes.parameters`** (`resolveCameraParameters`):
+  the rig (`eye`, `boom`, `overhead`), distance and zoom range, pivot height, offset,
+  pitch rest and range (+ looks up), the yaw rule (`follow`, `orbit`, `fixed`) and a
+  fixed yaw in the IR's world frame, the field of view and its axis, whether the body is
+  drawn, the boom's collision and follow lag, and the movement frame and plane (the same
+  frame `camera.movement.move` maps the input into), with a game's overrides: a field
+  that breaks a rule is refused whole and the table's value stands.
+  **`camera.modes.fov`** converts a field of view to the other axis for a screen.
+- **The camera session** — **`camera.session.start`** (`startCameraSession`) and
+  **`camera.session.step`** (`stepCameraSession`): the running camera as a state
+  `{ mode, offered, framing, resume, talking }` and one event at a time (`toggle`,
+  `setting`, `photo-enter`, `photo-exit`, `dialogue-start`, `dialogue-end`). The toggle
+  cycles the offered modes in canonical order; photo mode looks through
+  `first_person` and returns to the mode it left (a setting made meanwhile is what it
+  returns to); a conversation puts a `boom` mode into the dialogue framing. Each step
+  answers what moved (`change`), how the lens gets there (`transition`: `cut` for
+  photo mode, `ease` over `transition.seconds` for a mode change, `blend` at the
+  dialogue framing's rate for a framing change) and why an event changed nothing
+  (`ignored`). The rows are STATELESS: the host keeps the state and sends the
+  answer's `state` with its next event. **A save carries nothing of it**: core keeps no
+  camera state in a save, so a load starts a session again from the selection (the
+  player's setting is the game's settings, not the save's).
+- **The control table** — **`camera.controls.table`** (core's `CONTROL_BINDINGS` and
+  the tables beside it): each action (`move`, `look`, `run`, `jump`, `interact`,
+  `pause`, `quest_log`, `camera_view`, `photo_mode`, `take_photo`, `quick_save`,
+  `quick_load`), its kind (`button`, `axis2d`), the contexts it applies in (`play`,
+  `photo`), and its keys (KeyboardEvent.code or a chord such as `Shift+KeyV`), pointer
+  and gamepad bindings (the W3C standard layout's positions: `south` is Xbox A, Godot
+  `JOY_BUTTON_A`); the gamepad controls a binding may name, the chord modifiers in
+  their canonical order, and where the table departs from the old Babylon constants.
+  **`camera.controls.action`** (`actionForControl`) answers what a control does in a
+  context (null: nothing), and **`camera.controls.conflicts`**
+  (`controlBindingConflicts`) every control two actions claim in one context; both
+  take a game's own `bindings` (a rebinding screen asks `conflicts` before it keeps
+  one), and absent mean core's table.
+- **`camera.modes.contract`** — the corpus's data tables from core's constants:
+  `modes`, `bodyViews`, `photoMode.camera`, `parameters`, `overrideFields`,
+  `dialogueFraming`, `transition` and `controls` (the control table). The prose keys
+  stay in the corpus.
+
+What stays the engine's: the rig itself (spring arm, sweep, lens, blending curves),
+drawing or hiding the body, reading its input devices and mapping the IR's frame onto
+its level.
+
+**Errors** (`[invalid-input]`) are only a field of the wrong JSON type core's types
+declare and core does not read itself: a `policy` that is not `recipe` or
+`world-default`; a world perspective, player camera, game pick or player setting that
+is not a string or null; an `offered` that is not an array; a `mode` that is not one
+of core's `CAMERA_MODES` (`parameters`, `session.start`); a `fov` that is not
+`{ deg, axis }` with a finite `deg` and an axis `vertical` or `horizontal`, or an
+`aspect` that is not a finite number; a session `state` whose `mode`, `offered`
+entries or `resume` are not modes, whose `framing` is not `play`, `dialogue` or
+`photo`, or whose `talking` is not a boolean, and an `event` that is not an object; a
+`device`, `control` or `context` that is not a string; a `bindings` that is not an
+array of objects with a string `action` and arrays `contexts`, `keys`, `pointer` and
+`gamepad`. Everything else goes to core, which answers it as its corpus pins: a
+config, perspective, game pick, `offered` entry or setting that names no mode (a
+note), an override (a refusal), an unknown event or a setting not offered
+(`ignored`), an unbound device or control (null).
+
+**The evidence** is core's `conformance/camera/modes.json` (125 cases at the 6a2b0d1
+pin over `select` 33, `selectGame` 8, `parameters` 32, `fov` 4, `session` 12,
+`control` 31, `conflicts` 5), copied byte for byte into the camera set
+(`CAMERA_CORPUS_FILES`, beside `movement.json`) and driven by `tests/props_corpus.cpp`
+as the ctest `camera_modes_corpus`, 0 undriven: the case's `input` is the row's args as
+it stands, and a `session` case is driven as a host drives it (`camera.session.start`,
+then one `camera.session.step` per event with the state the last answer carried).
+Every case with an `offered` list of two or more (top level or `start.offered`) is
+driven a second time with it reversed (the file's order rule, as core's
+`checkCameraCase` checks it; 13 cases), the data tables are held to
+`camera.modes.contract` (`photoMode` and `controls` on the keys the row states), and
+`camera.controls.table` must answer exactly the contract's `controls`.
+`camera_modes_corpus_negative` (`tests/props-negative/camera-modes-wrong.json`) must
+see Godot's 2.8 m boom in the contract, an op with no case, and five answers an engine
+keeping its own rule would give — a genre view offering the body views, an unknown
+recipe played as rpg, photo mode not looking through the eye, the old Babylon G
+talking and a chord reported as conflicting with its plain key — each reported. The
+hand cases in `tests/cases/bridge-camera-modes.json` pin the answer shapes, the values
+and the errors.
+
+**Cost.** One core module more (`camera/camera-select`; `camera/camera-modes` and
+`KeyboardMap` were already bundled; 293 → 294 at the 6a2b0d1 pin): the bundle went
+from 3,047,422 to 3,075,171 bytes (+27,749). The 125 cases with their 13 reversed runs
+take about 13 ms under QuickJS.
 
 ### The ground reading rows: where the listener is and what is under the foot (PL.native-ground-row)
 
@@ -3717,6 +3839,7 @@ compiling a JS engine to wasm in order to run JS would be circular.
 | `audio_cues_corpus`, `audio_cues_corpus_negative` | the footstep cases of core's audio cue corpus (`conformance/audio/cues.json` at 6a2b0d1: footstepRun 7, footstep 28) driven through the stateless `audio.stepFootsteps` row (0 undriven; the runner keeps the state as a host does; its contract's `footsteps` data held to `audio.footsteps.contract`; the other 161 cases, ambient, music, thunder and the door, event, attack and menu sounds, reported as not reached op by op), and a wrong run interval, seven wrong clocks and an op on no list seen as wrong |
 | `hillside_corpus`, `hillside_corpus_negative` | core's hillside grading corpus (`conformance/hillside/pads.json` at 45409ed: 16 cases, 14 controls) driven whole through the stateless `hillside.gradingPlan` row, one call per engine a case names (64), projected as core's runner projects (the 1 mm quantum, r6), every engine the same, compared within the file's tolerance, every control refused, the contract's data held to `hillside.contract`; and a wrong `wallMaxM`, a contract key the file lacks, six wrong answers and a control that changes nothing seen as wrong |
 | `camera_movement_corpus`, `camera_movement_corpus_negative` | core's movement contract corpus driven whole through the `camera.movement.*` rows (95 cases at 6cd4b4e, 0 undriven; every case with more than one solid or exclusion driven again with them reversed; its contract's data tables held to `camera.movement.contract`), and Unreal's step in the contract, an undriven op and six answers an engine keeping one of its interim rules would give seen as wrong |
+| `camera_modes_corpus`, `camera_modes_corpus_negative` | core's camera-modes corpus driven whole through the `camera.modes.*`, `camera.session.*` and `camera.controls.*` rows (125 cases at 6a2b0d1, 0 undriven; a session driven one event at a time with the state carried; every case with an offered list of two or more driven again with it reversed; its contract's data tables held to `camera.modes.contract` and `camera.controls.table` to its controls), and Godot's boom in the contract, an undriven op and five answers an engine keeping its own rule would give seen as wrong |
 | `title_flow_corpus`, `tutorial_corpus`, `title_flow_corpus_negative`, `tutorial_corpus_negative` | core's P8 corpora driven whole through the `ui.titleFlow.*`, `ui.tutorial.*` and `ui.onboarding.*` rows (97 cases, 0 undriven; each file's contract tables held to its contract row), and a wrong contract table, a wrong answer per op and an undrivable case per file seen as wrong |
 | `survival_corpus`, `survival_corpus_negative` | core's three P9c corpora (`needs.json`, `hud.json`, `stamina.json`; 89 cases at 6cd4b4e) driven whole through the `survival.*` rows by `tests/survival_corpus.cpp` (0 undriven per file; a `run` one row per step over the state the last answer carried, a `pool` one `survival.stamina.pool.apply` per step; each file's catalog and op list held to core's), and EVERY case's expectation perturbed and seen as wrong, as Unreal's `survival_corpus_negative` does |
 | `traversal_corpus`, `traversal_corpus_negative` | core's eight P9e corpora (the kernels' `affordances.json`, `vehicles.json`, `fast-travel.json`, `ground-seating.json`, and the layers' `session.json`, `mounts.json`, `save.json`, `vehicles-only.json`; 140 cases at 45409ed with vehicles-only's 4 runs in a `runsTraversal: false` session, 136 at d88b6f0, 129 at 6cd4b4e) driven whole through the `traversal.*` rows by `tests/traversal_corpus.cpp` (0 undriven per file; each older case's record composed from one row per core function and driven again with its lists reversed, a settle one row per step, a session case one `traversal.session` with one apply per step, a mounts run one personal row per step; each systems file's catalog, ops and steps held to core's and every step driven), and EVERY case's expectation perturbed and seen as wrong, as Unreal's `traversal_corpus_negative` does; with them the `traversal.groundSeating.frame` differential (PL.native-ground-seat-batch): the frame's raw answer byte-identical to the settle rows' raw answers composed over the settle cases (in order, reversed, under params, one body a frame, empty, no state), ten malformed frames refused `[invalid-input]`, and, in the negative, every doctored composition refused |

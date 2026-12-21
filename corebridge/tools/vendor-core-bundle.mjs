@@ -297,11 +297,12 @@ const QUEST_LIFECYCLE_CORPUS_FILES = ['conformance/quests/lifecycle.json'];
 const SHARED_COPY_DIRS = [...P9A_COPY_ROOTS, 'conformance/quests'];
 
 // core's movement contract corpus (PL.native-camera-movement, U95(5); core's
-// PL.movement-contract and PL.movement-followups), copied verbatim the same way.
-// Only `movement.json` of `conformance/camera/`: P7.core's camera-modes corpus
-// (`modes.json`) beside it has no rows here, so it is not copied; any other file
-// found in vendor/core/conformance/camera/ is a stray the next write removes.
-const CAMERA_CORPUS_FILES = ['conformance/camera/movement.json'];
+// PL.movement-contract and PL.movement-followups) and P7.core's camera-modes corpus
+// (PL.native-camera-mode-rows, U241(2), U243(3): mode selection, the running camera
+// and the control table, driven through the `camera.modes.*`, `camera.session.*` and
+// `camera.controls.*` rows), copied verbatim the same way. Any other file found in
+// vendor/core/conformance/camera/ is a stray the next write removes.
+const CAMERA_CORPUS_FILES = ['conformance/camera/modes.json', 'conformance/camera/movement.json'];
 
 // core's ground reading corpus (PL.native-ground-row, U97(3); core's
 // PL.ground-from-ir, U94(5)) and P5.core's audio cue corpus (PL.native-step-clock-row,
@@ -2901,9 +2902,9 @@ function ownDirFilesOnDisk(files) {
   return out.sort();
 }
 
-/** core's movement contract corpus at the pin, as { 'vendor/core/<path>': Buffer }. */
+/** core's camera corpora (modes, movement) at the pin, as { 'vendor/core/<path>': Buffer }. */
 function cameraFilesAtPin(src) {
-  return filesAtPin(src, CAMERA_CORPUS_FILES, 'the camera.movement rows');
+  return filesAtPin(src, CAMERA_CORPUS_FILES, 'the camera rows');
 }
 
 /** core's ground reading and audio cue corpora at the pin, as { 'vendor/core/<path>': Buffer }. */
@@ -3536,7 +3537,7 @@ async function write(coreDir) {
     console.log(`  P8 title-flow and tutorial corpus files (${Object.keys(title).length}), copied unchanged`);
     console.log(`  P2 HUD corpus files, notifications, compass and minimap (${Object.keys(hudSet).length}), copied unchanged`);
     console.log(`  quest lifecycle corpus files (${Object.keys(lifecycleSet).length}), copied unchanged`);
-    console.log(`  camera movement corpus files (${Object.keys(camera).length}), copied unchanged`);
+    console.log(`  camera corpus files (${Object.keys(camera).length}), copied unchanged`);
     console.log(`  audio ground reading and audio cue corpus files (${Object.keys(audio).length}), copied unchanged`);
     console.log(`  hillside grading corpus files (${Object.keys(hillside).length}), copied unchanged`);
     console.log(`  survival corpus files (${Object.keys(survival).length}), copied unchanged`);
@@ -3617,7 +3618,7 @@ async function check(coreDir) {
   }
   const cameraFiles = cameraFilesOnDisk();
   for (const rel of CAMERA_CORPUS_FILES) {
-    if (!cameraFiles.includes(`vendor/core/${rel}`)) fail(`vendor/core/${rel} is missing — the camera movement corpus gate would run nothing`);
+    if (!cameraFiles.includes(`vendor/core/${rel}`)) fail(`vendor/core/${rel} is missing — the camera corpus gates would run nothing`);
   }
   const audioFiles = audioFilesOnDisk();
   for (const rel of AUDIO_CORPUS_FILES) {
@@ -3960,7 +3961,7 @@ async function check(coreDir) {
       const camera = cameraFilesAtPin(src);
       const wantCamera = Object.keys(camera).sort();
       if (JSON.stringify(wantCamera) !== JSON.stringify(cameraFiles)) {
-        fail(`DRIFT: core ${pin.coreCommit}'s camera movement corpus is ${wantCamera.join(', ')} but vendor/core/ holds ${cameraFiles.join(', ')}`);
+        fail(`DRIFT: core ${pin.coreCommit}'s camera corpora are ${wantCamera.join(', ')} but vendor/core/ holds ${cameraFiles.join(', ')}`);
       }
       for (const rel of wantCamera) {
         if (!fs.readFileSync(path.join(BRIDGE, rel)).equals(camera[rel])) {
@@ -4077,7 +4078,7 @@ async function check(coreDir) {
           `all ${want.length} layout corpus file(s), all ${wantPacks.length} pack corpus/catalog file(s), all ` +
           `${wantP9a.length} P9a corpus file(s), all ${wantSaves.length} save (slots, tutorial progress, village state, runtime save, interior state) corpus file(s), all ` +
           `${wantProps.length} P6 props/inventory corpus file(s), all ${wantTitle.length} P8 title/tutorial ` +
-          `corpus file(s), all ${wantCamera.length} camera movement corpus file(s), all ${wantAudio.length} audio (ground, cues) ` +
+          `corpus file(s), all ${wantCamera.length} camera corpus file(s) (modes, movement), all ${wantAudio.length} audio (ground, cues) ` +
           `corpus file(s), all ${wantHillside.length} hillside corpus file(s), all ${wantSurvival.length} survival corpus file(s), all ${wantTraversal.length} traversal ` +
           `corpus file(s), all ${wantBuild.length} headless build corpus file(s), all ${wantProgression.length} progression/skill ` +
           `corpus file(s), all ${wantLanguage.length} language corpus file(s), all ${wantGenre.length} genre systems corpus ` +

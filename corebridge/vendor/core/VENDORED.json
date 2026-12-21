@@ -25,6 +25,7 @@
     "src/build/headless-build.ts",
     "src/business/business-predicates.ts",
     "src/camera/camera-modes.ts",
+    "src/camera/camera-select.ts",
     "src/camera/movement-rules.ts",
     "src/combat/action-table.ts",
     "src/combat/combat-facts.ts",
@@ -354,6 +355,7 @@
     "conformance/quests/lifecycle.json"
   ],
   "cameraCorpus": [
+    "conformance/camera/modes.json",
     "conformance/camera/movement.json"
   ],
   "audioCorpus": [
@@ -433,11 +435,11 @@
     "conformance/editor-operations/mint-play-grant.json",
     "conformance/editor-operations/reread-reference-texts.json"
   ],
-  "bundleBytes": 3047422,
-  "bundleSha256": "703a47668b85333ddf716fbf2409a24938d19bfc33e6e4a9848e6c0c2a42d6ba",
+  "bundleBytes": 3075171,
+  "bundleSha256": "1546fc1e36853cbbae54913884e408fcdfdbdb4babc06918155d01142886ddd8",
   "files": {
-    "vendor/core/insimul-core-bundle.js": "703a47668b85333ddf716fbf2409a24938d19bfc33e6e4a9848e6c0c2a42d6ba",
-    "vendor/core/insimul_core_bundle.c": "3024c7a91e1385cb69a169b1db3dd7858819853e0ca05b1c24ae23dd4ed2e10e",
+    "vendor/core/insimul-core-bundle.js": "1546fc1e36853cbbae54913884e408fcdfdbdb4babc06918155d01142886ddd8",
+    "vendor/core/insimul_core_bundle.c": "2eea194b3ce804a72231eee4c9a34882b95ab017eedc8443b561bda07128e8b7",
     "vendor/core/insimul_core_bundle.h": "018ad9ea2e1b2693e6bb224bf845ed63a6b01d26249d93ced1b7e04162cbbd08",
     "vendor/core/cases/core-genre-genre-pieces-build-plan.json": "9849195d221b65b4ae73a2154c28d7e4ec4a11a0823419caa96660355bc4ffd0",
     "vendor/core/cases/core-genre-genre-pieces-kinds.json": "55e0fc9ade2340827bdba39120447f413189175133ee1d9b509edd2516d569fb",
@@ -566,6 +568,7 @@
     "vendor/core/conformance/ui/minimap-cases.json": "0d09d10e197cc3cc718787b75347800e4365b7fa30cd08b68119eeb1478708d7",
     "vendor/core/conformance/ui/notifications-cases.json": "ebc61f0b7159f91c025ca81a0d988996e8df8b0e57a911fcb8dbcb9fc203bc04",
     "vendor/core/conformance/quests/lifecycle.json": "cfdd58420107c46995293c8a2165d9ff2d01a5f340d9dcfbca31fa06df5d113f",
+    "vendor/core/conformance/camera/modes.json": "0e34f4e0bb09b3c7a3b40b4657328f327929fa2b422b0cf3907a58dd6187380c",
     "vendor/core/conformance/camera/movement.json": "2d4d9e31b81c67361d12c66512b12aa5f647fdd39c0ed6b530c4c83222c76f36",
     "vendor/core/conformance/audio/cues.json": "ee87785f0de96ce74dc19c5fd93211710b3701f3e48f01de9b73e4bdcc63fdad",
     "vendor/core/conformance/audio/ground.json": "e0da12f66977b5cc69d6d75bed273949dbf0782e59c3d3d90de3c22e9eca3572",
@@ -624,13 +627,13 @@
     "vendor/core/conformance/editor-operations/get-world-ir-summary.json": "e782bd1a7d8cbd32fb95d07230fcaa70d4615cc43c67306d24ff66b11d927db0",
     "vendor/core/conformance/editor-operations/mint-play-grant.json": "941cb0a5c749b6594d9bf53080dd68c8d913e1d95dbf72044d587c03513d196e",
     "vendor/core/conformance/editor-operations/reread-reference-texts.json": "fb1d23e1a47b2df0be959d31f3cef619007fbc1ba15730f1e064a94d5cd305c1",
-    "js/entry.js": "7503812b1363e73ccc58832e205712155baeb43bd67ad2f9e7155fd7749a6ca9",
+    "js/entry.js": "ebae4b48a679ad85fce85c4ea0639e43bf6bf5b1a4dc54ff478d84bf40cd7188",
     "js/host-console.js": "f123ce4a4728838d5d1b0e8a29aacbf39f13d75b31468516fa5b6bcd36341fa3",
     "js/host-crypto.js": "3768d0976c2a3793524c3ba94ec4ce90ba2e1e280b361d6f05dbd44bf228ea03",
     "js/host-prolog-engine.js": "a6bfb9fcd60c24be8c0e8a6b7a6a3e27ff45352873c384e2711a90e26c781ab6",
     "js/host-sessions.js": "8a09ea25aa989bd1f79c809da9044dc14e7570fd8a9453f00f2b65d99b3e26ab",
     "js/host-text-codec.js": "658423774903633c499e3510ed3f903209a91e2073b46585cd0f893557515b4e",
     "tools/emit-bridge-cases.mjs": "86beadfe45a7d922ecbee57ba9b9bbe5b4b94fb6f76a1f318d85f7d9a49ebddf",
-    "core-pin.json": "27ec63149018fd07401aab2a1be32142287b27da4f5dcc2f053f0183f354e104"
+    "core-pin.json": "5214946ab1f1d091a944dc23dc5be4e6da3d73211c082e735d12a48f04730af2"
   }
 }

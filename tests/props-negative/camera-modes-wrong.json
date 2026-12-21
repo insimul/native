@@ -1,0 +1,5775 @@
+{
+  "area": "camera-modes",
+  "description": "NEGATIVE CONTROL for camera_modes_corpus_negative (PL.native-camera-mode-rows), made from core's conformance/camera/modes.json at 6a2b0d1: the contract's third_person distanceM set to Godot's 2.8 m boom (recorded, not taken), every fov case removed (an op of the area no case drives), and five cases given a wrong answer, each one an engine keeping its own rule would give: a genre view offering the body views, photo mode not looking through the eye, the old Babylon G talking, a chord and its plain key reported as a conflict, and an unknown recipe played as rpg.",
+  "version": 1,
+  "sources": [
+    "core conformance/camera/modes.json at 6a2b0d1 (P7.core), changed as the description says"
+  ],
+  "tolerance": 1e-09,
+  "contract": {
+    "modes": [
+      "first_person",
+      "third_person",
+      "isometric",
+      "side_scroll",
+      "top_down",
+      "fighting"
+    ],
+    "order": "layer 1: genreConfig.cameraMode; under world-default, meta.cameraPerspective (normalizeCameraMode) when it names a mode, else player.camera (cameraModeOf) when it names one. layer 2: the game's pick (cameraModeOf). layer 3: the player's setting, when it names an offered mode; auto, blank or absent keeps the start mode",
+    "irFieldThatWins": "meta.cameraPerspective; player.camera is a fallback read only when meta.cameraPerspective names no mode",
+    "spellings": "normalizeCameraMode: trim, lower case, runs of spaces and hyphens to _, then one of modes. cameraModeOf adds first → first_person and third → third_person",
+    "bodyViews": [
+      "first_person",
+      "third_person"
+    ],
+    "offered": "the game's list read with cameraModeOf (unreadable entries noted, sorted, and left out), plus the start mode, in the order of modes; with no list: both body views for a body view, else the start mode alone",
+    "toggle": "the next offered mode in the order of modes, wrapping; nothing with one mode offered or in photo mode",
+    "photoMode": {
+      "camera": "first_person",
+      "rule": "enter remembers the mode and looks through first_person; exit restores it; a setting made meanwhile is what exit restores"
+    },
+    "dialogue": "a boom mode takes the dialogue framing while talking; eye and overhead modes keep play framing; photo framing outranks both",
+    "parameters": {
+      "first_person": {
+        "mode": "first_person",
+        "rig": "eye",
+        "distanceM": 0,
+        "zoom": null,
+        "pivotHeightM": 1.7,
+        "offset": {
+          "rightM": 0,
+          "upM": 0
+        },
+        "pitchDeg": {
+          "rest": 0,
+          "min": -85.9437,
+          "max": 85.9437
+        },
+        "yaw": "follow",
+        "fixedViewYawDeg": null,
+        "fov": {
+          "deg": 70,
+          "axis": "vertical"
+        },
+        "playerVisible": false,
+        "collision": null,
+        "followLagPerSecond": null,
+        "movement": {
+          "frame": "view",
+          "plane": "free"
+        },
+        "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad)"
+      },
+      "third_person": {
+        "mode": "third_person",
+        "rig": "boom",
+        "distanceM": 2.8,
+        "zoom": null,
+        "pivotHeightM": 0.96,
+        "offset": {
+          "rightM": 0,
+          "upM": 0.6
+        },
+        "pitchDeg": {
+          "rest": -10,
+          "min": -35.5234,
+          "max": 16.0428
+        },
+        "yaw": "follow",
+        "fixedViewYawDeg": null,
+        "fov": {
+          "deg": 90,
+          "axis": "horizontal"
+        },
+        "playerVisible": true,
+        "collision": {
+          "probeRadiusM": 0.3,
+          "minDistanceM": 1.4
+        },
+        "followLagPerSecond": 12,
+        "movement": {
+          "frame": "view",
+          "plane": "free"
+        },
+        "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+      },
+      "isometric": {
+        "mode": "isometric",
+        "rig": "overhead",
+        "distanceM": 25,
+        "zoom": {
+          "minM": 15,
+          "maxM": 50
+        },
+        "pivotHeightM": 1.6,
+        "offset": {
+          "rightM": 0,
+          "upM": 0
+        },
+        "pitchDeg": {
+          "rest": -45,
+          "min": -60,
+          "max": -30
+        },
+        "yaw": "orbit",
+        "fixedViewYawDeg": null,
+        "fov": {
+          "deg": 34.3775,
+          "axis": "vertical"
+        },
+        "playerVisible": true,
+        "collision": null,
+        "followLagPerSecond": null,
+        "movement": {
+          "frame": "world",
+          "plane": "free"
+        },
+        "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1)"
+      },
+      "side_scroll": {
+        "mode": "side_scroll",
+        "rig": "overhead",
+        "distanceM": 15,
+        "zoom": {
+          "minM": 8,
+          "maxM": 30
+        },
+        "pivotHeightM": 1.6,
+        "offset": {
+          "rightM": 0,
+          "upM": 0
+        },
+        "pitchDeg": {
+          "rest": 0,
+          "min": -2.8648,
+          "max": 2.8648
+        },
+        "yaw": "fixed",
+        "fixedViewYawDeg": 180,
+        "fov": {
+          "deg": 40.107,
+          "axis": "vertical"
+        },
+        "playerVisible": true,
+        "collision": null,
+        "followLagPerSecond": null,
+        "movement": {
+          "frame": "view",
+          "plane": "xy"
+        },
+        "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.side_scroll (radius 15, limits 8-30, beta π/2 ± 0.05, alpha π/2 locked, fov 0.7 rad, controllerMode 0, plane xy)"
+      },
+      "top_down": {
+        "mode": "top_down",
+        "rig": "overhead",
+        "distanceM": 30,
+        "zoom": {
+          "minM": 15,
+          "maxM": 60
+        },
+        "pivotHeightM": 1.6,
+        "offset": {
+          "rightM": 0,
+          "upM": 0
+        },
+        "pitchDeg": {
+          "rest": -87.1352,
+          "min": -89.427,
+          "max": -78.5408
+        },
+        "yaw": "orbit",
+        "fixedViewYawDeg": null,
+        "fov": {
+          "deg": 28.6479,
+          "axis": "vertical"
+        },
+        "playerVisible": true,
+        "collision": null,
+        "followLagPerSecond": null,
+        "movement": {
+          "frame": "world",
+          "plane": "free"
+        },
+        "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.top_down (radius 30, limits 15-60, beta 0.05 in 0.01-0.2, fov 0.5 rad, controllerMode 1)"
+      },
+      "fighting": {
+        "mode": "fighting",
+        "rig": "overhead",
+        "distanceM": 12,
+        "zoom": {
+          "minM": 8,
+          "maxM": 20
+        },
+        "pivotHeightM": 1.6,
+        "offset": {
+          "rightM": 0,
+          "upM": 0
+        },
+        "pitchDeg": {
+          "rest": -8.1818,
+          "min": -30,
+          "max": 0
+        },
+        "yaw": "fixed",
+        "fixedViewYawDeg": 180,
+        "fov": {
+          "deg": 45.8366,
+          "axis": "vertical"
+        },
+        "playerVisible": true,
+        "collision": null,
+        "followLagPerSecond": null,
+        "movement": {
+          "frame": "view",
+          "plane": "xy"
+        },
+        "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.fighting (radius 12, limits 8-20, beta π/2.2 in π/3-π/2, alpha π/2 locked, fov 0.8 rad, controllerMode 0, plane xy)"
+      }
+    },
+    "overrideFields": [
+      "distanceM",
+      "zoom",
+      "pivotHeightM",
+      "offset",
+      "pitchDeg",
+      "fov",
+      "playerVisible",
+      "followLagPerSecond"
+    ],
+    "overrideRules": "partial objects merge; a field that breaks a rule is refused whole; applied lists the fields taken in overrideFields order. distanceM and zoom are checked together: each is read alone (distance > 0 and, for a boom, >= collision.minDistanceM; zoom null, or 0 < minM <= maxM with a boom's minM >= collision.minDistanceM), then the distance (the override, else the table's) must lie in the zoom (the override, else the table's; null holds any); when they disagree, both are refused if both were given, else the one given; pivot >= 0; -90 <= pitch min <= rest <= max <= 90; 0 < fov < 180 with axis vertical or horizontal; playerVisible boolean; lag > 0 or null; an eye has no distance or zoom; unknown fields are not-overridable (sorted, reported first)",
+    "dialogueFraming": {
+      "distanceM": 3,
+      "offset": {
+        "rightM": 1.05,
+        "upM": 0.45
+      },
+      "pitchDeg": -8,
+      "sideYawDeg": 18,
+      "blendPerSecond": 5,
+      "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:1219-1232 (arm 300 cm, offset (0, ±105, 45) cm, view pitch −8°, yaw ∓18°, blend 5/s)"
+    },
+    "transition": {
+      "seconds": 0.5,
+      "ease": "cubic-in-out",
+      "cut": [
+        "photo-enter",
+        "photo-exit",
+        "load",
+        "spawn"
+      ],
+      "source": "babylon bfcdeb2 CameraManager.ts transitionDuration 500 ms, CubicEase EASINGMODE_EASEINOUT, setMode(mode, animate = true); BabylonGame.ts C handler setMode(first_person | prePhotoCameraMode, false), the start mode at spawn setMode(cameraMode, false)"
+    },
+    "sessionTransition": "each step answers transition: none when nothing moved; cut on photo-enter and photo-exit; ease (transition.seconds, transition.ease) when the mode moved; blend (dialogueFraming.blendPerSecond) when only the framing moved",
+    "movementFrame": "view: forward is where the view looks and right is the view's right (under a fixed yaw of 180°, right is -X, screen-right); world: forward is +Z and right is +X; plane xy drops the depth (z) component, xz the height, free none. Babylon controllerMode 1 is world, 0 is view",
+    "fov": "vertical = 2·atan(tan(h/2) / aspect); horizontal = 2·atan(tan(v/2) · aspect); aspect = width / height",
+    "controls": {
+      "contexts": [
+        "play",
+        "photo"
+      ],
+      "gamepad": [
+        "south",
+        "east",
+        "west",
+        "north",
+        "leftShoulder",
+        "rightShoulder",
+        "leftTrigger",
+        "rightTrigger",
+        "select",
+        "start",
+        "leftStickPress",
+        "rightStickPress",
+        "dpadUp",
+        "dpadDown",
+        "dpadLeft",
+        "dpadRight",
+        "leftStick",
+        "rightStick"
+      ],
+      "keys": "KeyboardEvent.code, or a chord: modifiers then the code joined by +, modifiers among Control, Alt, Shift, Meta, compared in that order",
+      "modifiers": [
+        "Control",
+        "Alt",
+        "Shift",
+        "Meta"
+      ],
+      "chords": {
+        "KEY_TOGGLE_VR": "Shift+KeyV"
+      },
+      "bindings": [
+        {
+          "action": "move",
+          "kind": "axis2d",
+          "contexts": [
+            "play",
+            "photo"
+          ],
+          "keys": [
+            "KeyW",
+            "KeyA",
+            "KeyS",
+            "KeyD",
+            "ArrowUp",
+            "ArrowLeft",
+            "ArrowDown",
+            "ArrowRight"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "leftStick"
+          ],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (W/A/S/D, Gamepad_Left2D); arrows godot 6599874 insimul_first_person_player.gd ACTIONS"
+        },
+        {
+          "action": "look",
+          "kind": "axis2d",
+          "contexts": [
+            "play",
+            "photo"
+          ],
+          "keys": [],
+          "pointer": [
+            "move"
+          ],
+          "gamepad": [
+            "rightStick"
+          ],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (Mouse2D, Gamepad_Right2D)"
+        },
+        {
+          "action": "run",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "ShiftLeft",
+            "ShiftRight"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "leftStickPress"
+          ],
+          "source": "godot 6599874 insimul_first_person_player.gd ACTIONS insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)"
+        },
+        {
+          "action": "jump",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "Space"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "south"
+          ],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (SpaceBar, Gamepad_FaceButton_Bottom)"
+        },
+        {
+          "action": "interact",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "KeyE"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "west"
+          ],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (E, Gamepad_FaceButton_Left); godot 6599874 insimul_first_person_player.gd ACTIONS insimul_interact (E)"
+        },
+        {
+          "action": "pause",
+          "kind": "button",
+          "contexts": [
+            "play",
+            "photo"
+          ],
+          "keys": [
+            "Escape",
+            "KeyP",
+            "Tab"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "start"
+          ],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)"
+        },
+        {
+          "action": "quest_log",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "KeyJ"
+          ],
+          "pointer": [],
+          "gamepad": [],
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (J); KEY_QUEST_LOG"
+        },
+        {
+          "action": "camera_view",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "KeyV"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "rightStickPress"
+          ],
+          "source": "KEY_CAMERA_VIEW: godot 6599874 insimul_first_person_player.gd ACTIONS insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core"
+        },
+        {
+          "action": "photo_mode",
+          "kind": "button",
+          "contexts": [
+            "play",
+            "photo"
+          ],
+          "keys": [
+            "KeyC"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "select"
+          ],
+          "source": "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+        },
+        {
+          "action": "take_photo",
+          "kind": "button",
+          "contexts": [
+            "photo"
+          ],
+          "keys": [
+            "Space"
+          ],
+          "pointer": [],
+          "gamepad": [
+            "south"
+          ],
+          "source": "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+        },
+        {
+          "action": "quick_save",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "F5"
+          ],
+          "pointer": [],
+          "gamepad": [],
+          "source": "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+        },
+        {
+          "action": "quick_load",
+          "kind": "button",
+          "contexts": [
+            "play"
+          ],
+          "keys": [
+            "F9"
+          ],
+          "pointer": [],
+          "gamepad": [],
+          "source": "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+        }
+      ],
+      "departures": [
+        {
+          "constant": "KEY_NPC_INTERACT",
+          "key": "KeyG",
+          "boundTo": "(nothing)",
+          "reason": "every new plugin talks on E (Unreal, Godot); G was the old Babylon game's, where E strafed right"
+        },
+        {
+          "constant": "KEY_FULLSCREEN_MAP",
+          "key": "Tab",
+          "boundTo": "pause",
+          "reason": "Unreal pauses on Tab because Escape ends Play-In-Editor; the full map (P2) needs another key when it is bound"
+        },
+        {
+          "constant": "KEY_PHOTO_BOOK",
+          "key": "KeyP",
+          "boundTo": "pause",
+          "reason": "Unreal pauses on P; the old game's P opened the game menu's Photos tab, which the menu still reaches"
+        },
+        {
+          "constant": "KEY_VOCABULARY_PANEL",
+          "key": "KeyV",
+          "boundTo": "camera_view",
+          "reason": "the camera toggle is V in Godot and in Babylon's CameraManager; the vocabulary panel (P9h) needs another key when it is bound"
+        },
+        {
+          "constant": "KEY_TOGGLE_VR",
+          "key": "Shift+KeyV",
+          "boundTo": "camera_view",
+          "reason": "the old game's chord Shift+V (KEYBOARD_MAP_CHORDS); VR is port-later and the table binds no chord, so Shift+V falls through to V. A game that binds VR puts it on 'Shift+KeyV', which then takes Shift+V from camera_view with no conflict"
+        }
+      ],
+      "lookup": "the first binding in table order whose contexts hold the context and whose device list holds the control (chords in canonical order); a key chord no binding holds falls to its plain code; an unreadable chord answers null",
+      "conflicts": "a (context, device, control) two different actions claim, chords in canonical order, sorted by context, device, control; actions sorted; a chord and its plain key are different controls"
+    }
+  },
+  "cases": [
+    {
+      "name": "select: a recipe decides; the world is not read",
+      "op": "select",
+      "input": {
+        "configMode": "isometric",
+        "policy": "recipe",
+        "worldPerspective": "first_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "isometric",
+          "startMode": "isometric",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "isometric"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "world-perspective-unused",
+              "detail": "the recipe decides the camera ('isometric'); the world's 'first_person' is only a default"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: a recipe decides; Godot's player.camera is not read either",
+      "op": "select",
+      "input": {
+        "configMode": "side_scroll",
+        "policy": "recipe",
+        "worldPlayerCamera": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "side_scroll",
+          "startMode": "side_scroll",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "side_scroll"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "world-player-camera-unused",
+              "detail": "the recipe decides the camera ('side_scroll'); the world's player.camera 'third' is only a default"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: world default, the world names first person",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "first_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, the server's spelling (Third-Person)",
+      "op": "select",
+      "input": {
+        "configMode": "first_person",
+        "policy": "world-default",
+        "worldPerspective": "Third-Person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, the world states nothing",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, an unreadable perspective is noted and the config stands",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "cinematic"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "world-perspective-ignored",
+              "detail": "meta.cameraPerspective 'cinematic' names no camera mode; genreConfig.cameraMode 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: world default, a blank perspective is no perspective (no note)",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "   "
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, meta.cameraPerspective wins over a different player.camera",
+      "note": "meta.cameraPerspective is the World IR field; player.camera is Godot's fallback.",
+      "op": "select",
+      "input": {
+        "configMode": "top_down",
+        "policy": "world-default",
+        "worldPerspective": "first_person",
+        "worldPlayerCamera": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "world-player-camera-overridden",
+              "detail": "meta.cameraPerspective 'first_person' wins over player.camera 'third'"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: world default, the same mode in both fields (no note)",
+      "op": "select",
+      "input": {
+        "configMode": "top_down",
+        "policy": "world-default",
+        "worldPerspective": "third_person",
+        "worldPlayerCamera": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, player.camera is read when meta.cameraPerspective is absent",
+      "op": "select",
+      "input": {
+        "configMode": "first_person",
+        "policy": "world-default",
+        "worldPlayerCamera": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "player.camera",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: world default, player.camera is read when meta.cameraPerspective names nothing",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "cinematic",
+        "worldPlayerCamera": "first"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "player.camera",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "world-perspective-ignored",
+              "detail": "meta.cameraPerspective 'cinematic' names no camera mode; genreConfig.cameraMode 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: world default, an unreadable player.camera is noted",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPlayerCamera": "over-the-shoulder"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "world-player-camera-ignored",
+              "detail": "player.camera 'over-the-shoulder' names no camera mode; 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: an invalid config camera falls back to the rpg camera",
+      "op": "select",
+      "input": {
+        "configMode": "cinematic",
+        "policy": "recipe"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "config-camera-invalid",
+              "detail": "genreConfig.cameraMode 'cinematic' names no camera mode; 'third_person' (the 'rpg' camera) is used"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: the game's pick beats the recipe",
+      "op": "select",
+      "input": {
+        "configMode": "isometric",
+        "policy": "recipe",
+        "gameMode": "top_down"
+      },
+      "expected": {
+        "selection": {
+          "mode": "top_down",
+          "startMode": "top_down",
+          "decidedBy": "game",
+          "source": "gameMode",
+          "offered": [
+            "top_down"
+          ],
+          "canToggle": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: the game's pick beats the world default",
+      "note": "Godot's camera_view export and insimul/player/camera setting are this layer; first and third are its spellings.",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "third_person",
+        "gameMode": "first"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "game",
+          "source": "gameMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: an unreadable game pick is noted; the world's stands",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPerspective": "first_person",
+        "gameMode": "drone"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "game-mode-invalid",
+              "detail": "the game's camera 'drone' names no camera mode; 'first_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: an empty game pick is none",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "gameMode": ""
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: a body view offers both body views",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "expected WRONGLY a genre view offering the body views (the toggle reaching third person in a fighting game)",
+      "op": "select",
+      "input": {
+        "configMode": "fighting",
+        "policy": "recipe"
+      },
+      "expected": {
+        "selection": {
+          "mode": "fighting",
+          "startMode": "fighting",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person",
+            "fighting"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: the player picks the other body view",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": "first_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "third_person",
+          "decidedBy": "player",
+          "source": "playerSetting",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: the player's setting in Godot's spelling",
+      "op": "select",
+      "input": {
+        "configMode": "first_person",
+        "policy": "world-default",
+        "playerSetting": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "first_person",
+          "decidedBy": "player",
+          "source": "playerSetting",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: auto keeps the start mode",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": "auto"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: AUTO with spaces keeps the start mode",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": " Auto "
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: the player's setting for the start mode is the start mode (decided by the recipe)",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": "third_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: a genre view refuses a body view the player asks for",
+      "note": "Puzzle, Platformer and Strategy need their genre's view (decision X3).",
+      "op": "select",
+      "input": {
+        "configMode": "isometric",
+        "policy": "recipe",
+        "playerSetting": "third_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "isometric",
+          "startMode": "isometric",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "isometric"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "player-setting-not-offered",
+              "detail": "the game does not offer 'third_person' (it offers isometric); 'isometric' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: a body view refuses a genre view the player asks for",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": "top_down"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "player-setting-not-offered",
+              "detail": "the game does not offer 'top_down' (it offers first_person, third_person); 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: an unreadable setting is noted",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "playerSetting": "drone"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "player-setting-invalid",
+              "detail": "the player's camera setting 'drone' names no camera mode; 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: a game that offers all six lets the player choose a genre view",
+      "note": "Babylon's old CameraManager offered all six; a game says so with its own list.",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "offered": [
+          "fighting",
+          "first_person",
+          "isometric",
+          "side_scroll",
+          "third_person",
+          "top_down"
+        ],
+        "playerSetting": "isometric"
+      },
+      "expected": {
+        "selection": {
+          "mode": "isometric",
+          "startMode": "third_person",
+          "decidedBy": "player",
+          "source": "playerSetting",
+          "offered": [
+            "first_person",
+            "third_person",
+            "isometric",
+            "side_scroll",
+            "top_down",
+            "fighting"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "select: Godot's parity-off: the game picks first person and offers it alone",
+      "note": "Godot with insimul/player/third_person off plays first person whatever the world asks and [V] does nothing: the game's pick and its one-mode list.",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "world-default",
+        "worldPlayerCamera": "third",
+        "gameMode": "first",
+        "offered": [
+          "first"
+        ],
+        "playerSetting": "third"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "game",
+          "source": "gameMode",
+          "offered": [
+            "first_person"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "player-setting-not-offered",
+              "detail": "the game does not offer 'third_person' (it offers first_person); 'first_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: the game's list must hold its start mode",
+      "op": "select",
+      "input": {
+        "configMode": "side_scroll",
+        "policy": "recipe",
+        "offered": [
+          "top_down",
+          "isometric"
+        ]
+      },
+      "expected": {
+        "selection": {
+          "mode": "side_scroll",
+          "startMode": "side_scroll",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "isometric",
+            "side_scroll",
+            "top_down"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "offered-start-added",
+              "detail": "the game's list leaves out the start mode 'side_scroll'; it is offered too"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: unreadable entries leave the list (sorted notes), duplicates are one",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "offered": [
+          "zeta",
+          "first",
+          "third_person",
+          "alpha",
+          "first_person",
+          "zeta"
+        ]
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": [
+            {
+              "code": "offered-invalid",
+              "detail": "the game offers 'alpha', which names no camera mode; it is left out"
+            },
+            {
+              "code": "offered-invalid",
+              "detail": "the game offers 'zeta', which names no camera mode; it is left out"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: an empty list offers only the start mode",
+      "op": "select",
+      "input": {
+        "configMode": "third_person",
+        "policy": "recipe",
+        "offered": [],
+        "playerSetting": "first_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "third_person"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "offered-start-added",
+              "detail": "the game's list leaves out the start mode 'third_person'; it is offered too"
+            },
+            {
+              "code": "player-setting-not-offered",
+              "detail": "the game does not offer 'first_person' (it offers third_person); 'third_person' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "select: the player's setting over the game's pick",
+      "op": "select",
+      "input": {
+        "configMode": "isometric",
+        "policy": "recipe",
+        "gameMode": "third_person",
+        "playerSetting": "first_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "third_person",
+          "decidedBy": "player",
+          "source": "playerSetting",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "selectGame: a world-only game on an rpg world takes the world's perspective",
+      "op": "selectGame",
+      "input": {
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            },
+            "cameraPerspective": "first_person"
+          }
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "selectGame: Living world keeps the world's camera default",
+      "op": "selectGame",
+      "input": {
+        "recipe": "rpg-adventure",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            },
+            "cameraPerspective": "isometric"
+          }
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "isometric",
+          "startMode": "isometric",
+          "decidedBy": "world-default",
+          "source": "meta.cameraPerspective",
+          "offered": [
+            "isometric"
+          ],
+          "canToggle": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "selectGame: Strategy decides isometric over the world's first person",
+      "op": "selectGame",
+      "input": {
+        "recipe": "strategy",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            },
+            "cameraPerspective": "first_person"
+          }
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "isometric",
+          "startMode": "isometric",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "isometric"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "world-perspective-unused",
+              "detail": "the recipe decides the camera ('isometric'); the world's 'first_person' is only a default"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "selectGame: Platformer refuses the player's third person",
+      "op": "selectGame",
+      "input": {
+        "recipe": "platformer",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            }
+          }
+        },
+        "playerSetting": "third_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "side_scroll",
+          "startMode": "side_scroll",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "side_scroll"
+          ],
+          "canToggle": false,
+          "notes": [
+            {
+              "code": "player-setting-not-offered",
+              "detail": "the game does not offer 'third_person' (it offers side_scroll); 'side_scroll' stands"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "selectGame: Godot's player.camera on a world with no perspective",
+      "op": "selectGame",
+      "input": {
+        "recipe": "rpg-adventure",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            }
+          },
+          "player": {
+            "camera": "first"
+          }
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "first_person",
+          "startMode": "first_person",
+          "decidedBy": "world-default",
+          "source": "player.camera",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "selectGame: a world with nothing: rpg's third person, both body views offered",
+      "op": "selectGame",
+      "input": {
+        "world": {
+          "meta": {}
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "world-default",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "selectGame: the composer's game choice is the game's pick",
+      "op": "selectGame",
+      "input": {
+        "recipe": "puzzle",
+        "world": {
+          "meta": {
+            "genreConfig": {
+              "id": "rpg",
+              "cameraMode": "third_person"
+            }
+          }
+        },
+        "gameMode": "third_person"
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "game",
+          "source": "gameMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "expected WRONGLY an unknown recipe played as rpg (never silently rpg)",
+      "op": "selectGame",
+      "input": {
+        "recipe": "racing",
+        "world": {
+          "meta": {}
+        }
+      },
+      "expected": {
+        "selection": {
+          "mode": "third_person",
+          "startMode": "third_person",
+          "decidedBy": "recipe",
+          "source": "genreConfig.cameraMode",
+          "offered": [
+            "first_person",
+            "third_person"
+          ],
+          "canToggle": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "parameters: first_person, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "first_person"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "first_person",
+          "rig": "eye",
+          "distanceM": 0,
+          "zoom": null,
+          "pivotHeightM": 1.7,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -85.9437,
+            "max": 85.9437
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 70,
+            "axis": "vertical"
+          },
+          "playerVisible": false,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad)"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: third_person, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: isometric, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "isometric"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "isometric",
+          "rig": "overhead",
+          "distanceM": 25,
+          "zoom": {
+            "minM": 15,
+            "maxM": 50
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -45,
+            "min": -60,
+            "max": -30
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 34.3775,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1)"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: side_scroll, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "side_scroll"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "side_scroll",
+          "rig": "overhead",
+          "distanceM": 15,
+          "zoom": {
+            "minM": 8,
+            "maxM": 30
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -2.8648,
+            "max": 2.8648
+          },
+          "yaw": "fixed",
+          "fixedViewYawDeg": 180,
+          "fov": {
+            "deg": 40.107,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "xy"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.side_scroll (radius 15, limits 8-30, beta π/2 ± 0.05, alpha π/2 locked, fov 0.7 rad, controllerMode 0, plane xy)"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: top_down, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "top_down"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "top_down",
+          "rig": "overhead",
+          "distanceM": 30,
+          "zoom": {
+            "minM": 15,
+            "maxM": 60
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -87.1352,
+            "min": -89.427,
+            "max": -78.5408
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 28.6479,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.top_down (radius 30, limits 15-60, beta 0.05 in 0.01-0.2, fov 0.5 rad, controllerMode 1)"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: fighting, the table",
+      "op": "parameters",
+      "input": {
+        "mode": "fighting"
+      },
+      "expected": {
+        "parameters": {
+          "mode": "fighting",
+          "rig": "overhead",
+          "distanceM": 12,
+          "zoom": {
+            "minM": 8,
+            "maxM": 20
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -8.1818,
+            "min": -30,
+            "max": 0
+          },
+          "yaw": "fixed",
+          "fixedViewYawDeg": 180,
+          "fov": {
+            "deg": 45.8366,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "xy"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.fighting (radius 12, limits 8-20, beta π/2.2 in π/3-π/2, alpha π/2 locked, fov 0.8 rad, controllerMode 0, plane xy)"
+        },
+        "applied": [],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a game lengthens the third-person arm and narrows the lens",
+      "note": "Godot's rig, as a game's own numbers.",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "distanceM": 2.8,
+          "fov": {
+            "deg": 43,
+            "axis": "vertical"
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 2.8,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 43,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: distanceM, fov"
+        },
+        "applied": [
+          "distanceM",
+          "fov"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a partial pitch keeps the rest of the table's",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "pitchDeg": {
+            "min": -40
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -40,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: pitchDeg"
+        },
+        "applied": [
+          "pitchDeg"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a pitch whose rest leaves its range is refused whole",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "pitchDeg": {
+            "rest": 30
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "pitchDeg",
+            "code": "out-of-range",
+            "detail": "the pitch must keep -90 ≤ min ≤ rest ≤ max ≤ 90"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a pitch beyond straight down is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "first_person",
+        "overrides": {
+          "pitchDeg": {
+            "min": -95
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "first_person",
+          "rig": "eye",
+          "distanceM": 0,
+          "zoom": null,
+          "pivotHeightM": 1.7,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -85.9437,
+            "max": 85.9437
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 70,
+            "axis": "vertical"
+          },
+          "playerVisible": false,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "pitchDeg",
+            "code": "out-of-range",
+            "detail": "the pitch must keep -90 ≤ min ≤ rest ≤ max ≤ 90"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: an eye has no distance or zoom",
+      "op": "parameters",
+      "input": {
+        "mode": "first_person",
+        "overrides": {
+          "distanceM": 2,
+          "zoom": {
+            "minM": 1,
+            "maxM": 3
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "first_person",
+          "rig": "eye",
+          "distanceM": 0,
+          "zoom": null,
+          "pivotHeightM": 1.7,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -85.9437,
+            "max": 85.9437
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 70,
+            "axis": "vertical"
+          },
+          "playerVisible": false,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "distanceM",
+            "code": "not-overridable",
+            "detail": "an eye camera has no distance"
+          },
+          {
+            "field": "zoom",
+            "code": "not-overridable",
+            "detail": "an eye camera has no zoom"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a distance outside the zoom range is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "isometric",
+        "overrides": {
+          "distanceM": 60
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "isometric",
+          "rig": "overhead",
+          "distanceM": 25,
+          "zoom": {
+            "minM": 15,
+            "maxM": 50
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -45,
+            "min": -60,
+            "max": -30
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 34.3775,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "distanceM",
+            "code": "out-of-range",
+            "detail": "the distance must lie in the zoom range 15-50 m"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: the zoom range is checked against the distance the same overrides set",
+      "note": "distanceM and zoom are checked together, each against the other's value after the overrides; applied lists fields in overrideFields order.",
+      "op": "parameters",
+      "input": {
+        "mode": "isometric",
+        "overrides": {
+          "distanceM": 40,
+          "zoom": {
+            "maxM": 45
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "isometric",
+          "rig": "overhead",
+          "distanceM": 40,
+          "zoom": {
+            "minM": 15,
+            "maxM": 45
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -45,
+            "min": -60,
+            "max": -30
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 34.3775,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1); overridden by the game: distanceM, zoom"
+        },
+        "applied": [
+          "distanceM",
+          "zoom"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a distance beyond the table's zoom holds when the same overrides widen the zoom",
+      "note": "Not checked in field order: the distance is read against the zoom the game sets, not the table's 15-50 m.",
+      "op": "parameters",
+      "input": {
+        "mode": "isometric",
+        "overrides": {
+          "distanceM": 60,
+          "zoom": {
+            "maxM": 70
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "isometric",
+          "rig": "overhead",
+          "distanceM": 60,
+          "zoom": {
+            "minM": 15,
+            "maxM": 70
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -45,
+            "min": -60,
+            "max": -30
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 34.3775,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1); overridden by the game: distanceM, zoom"
+        },
+        "applied": [
+          "distanceM",
+          "zoom"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a distance and a zoom given together that disagree are both refused",
+      "op": "parameters",
+      "input": {
+        "mode": "isometric",
+        "overrides": {
+          "distanceM": 60,
+          "zoom": {
+            "maxM": 55
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "isometric",
+          "rig": "overhead",
+          "distanceM": 25,
+          "zoom": {
+            "minM": 15,
+            "maxM": 50
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -45,
+            "min": -60,
+            "max": -30
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 34.3775,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.isometric (radius 25, limits 15-50, beta π/4 in π/6-π/3, fov 0.6 rad, controllerMode 1)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "distanceM",
+            "code": "out-of-range",
+            "detail": "the distance 60 m lies outside the zoom range 15-55 m the same overrides set"
+          },
+          {
+            "field": "zoom",
+            "code": "out-of-range",
+            "detail": "the distance 60 m lies outside the zoom range 15-55 m the same overrides set"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a boom's distance may not come nearer than its collision minimum",
+      "note": "Third person's collision.minDistanceM is 1.4 m (Unreal MinArmLength 140 cm).",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "distanceM": 1
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "distanceM",
+            "code": "out-of-range",
+            "detail": "the distance must be at least the collision minimum 1.4 m"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a boom at exactly its collision minimum",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "distanceM": 1.4
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 1.4,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: distanceM"
+        },
+        "applied": [
+          "distanceM"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a boom's zoom may not come nearer than its collision minimum",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "zoom": {
+            "minM": 1,
+            "maxM": 6
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "zoom",
+            "code": "out-of-range",
+            "detail": "the zoom may not come nearer than the collision minimum 1.4 m"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a zoom that does not hold the distance is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "top_down",
+        "overrides": {
+          "zoom": {
+            "minM": 40
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "top_down",
+          "rig": "overhead",
+          "distanceM": 30,
+          "zoom": {
+            "minM": 15,
+            "maxM": 60
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -87.1352,
+            "min": -89.427,
+            "max": -78.5408
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 28.6479,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.top_down (radius 30, limits 15-60, beta 0.05 in 0.01-0.2, fov 0.5 rad, controllerMode 1)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "zoom",
+            "code": "out-of-range",
+            "detail": "the zoom range must hold the distance 30 m"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: zoom null turns zoom off",
+      "op": "parameters",
+      "input": {
+        "mode": "top_down",
+        "overrides": {
+          "zoom": null
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "top_down",
+          "rig": "overhead",
+          "distanceM": 30,
+          "zoom": null,
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -87.1352,
+            "min": -89.427,
+            "max": -78.5408
+          },
+          "yaw": "orbit",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 28.6479,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "world",
+            "plane": "free"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.top_down (radius 30, limits 15-60, beta 0.05 in 0.01-0.2, fov 0.5 rad, controllerMode 1); overridden by the game: zoom"
+        },
+        "applied": [
+          "zoom"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a game adds zoom to the third-person arm",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "zoom": {
+            "minM": 2,
+            "maxM": 6
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": {
+            "minM": 2,
+            "maxM": 6
+          },
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: zoom"
+        },
+        "applied": [
+          "zoom"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a boom's distance must be more than 0",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "distanceM": 0
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "distanceM",
+            "code": "out-of-range",
+            "detail": "the distance must be more than 0 m"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a field of view of 180° is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "fighting",
+        "overrides": {
+          "fov": {
+            "deg": 180
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "fighting",
+          "rig": "overhead",
+          "distanceM": 12,
+          "zoom": {
+            "minM": 8,
+            "maxM": 20
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -8.1818,
+            "min": -30,
+            "max": 0
+          },
+          "yaw": "fixed",
+          "fixedViewYawDeg": 180,
+          "fov": {
+            "deg": 45.8366,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "xy"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.fighting (radius 12, limits 8-20, beta π/2.2 in π/3-π/2, alpha π/2 locked, fov 0.8 rad, controllerMode 0, plane xy)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "fov",
+            "code": "out-of-range",
+            "detail": "a field of view lies between 0° and 180°"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a bad axis is invalid",
+      "op": "parameters",
+      "input": {
+        "mode": "fighting",
+        "overrides": {
+          "fov": {
+            "axis": "diagonal"
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "fighting",
+          "rig": "overhead",
+          "distanceM": 12,
+          "zoom": {
+            "minM": 8,
+            "maxM": 20
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": -8.1818,
+            "min": -30,
+            "max": 0
+          },
+          "yaw": "fixed",
+          "fixedViewYawDeg": 180,
+          "fov": {
+            "deg": 45.8366,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "xy"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.fighting (radius 12, limits 8-20, beta π/2.2 in π/3-π/2, alpha π/2 locked, fov 0.8 rad, controllerMode 0, plane xy)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "fov",
+            "code": "invalid",
+            "detail": "a field of view is a finite deg and an axis, vertical or horizontal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a negative pivot height is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "pivotHeightM": -0.1
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "pivotHeightM",
+            "code": "out-of-range",
+            "detail": "the pivot cannot be below the feet"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: offsets merge (a shoulder view)",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "offset": {
+            "rightM": 0.62
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0.62,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: offset"
+        },
+        "applied": [
+          "offset"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a non-number offset is invalid",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "offset": {
+            "upM": "high"
+          }
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "offset",
+            "code": "invalid",
+            "detail": "offsets are finite numbers of metres"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: lag null is rigid",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "followLagPerSecond": null
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51; overridden by the game: followLagPerSecond"
+        },
+        "applied": [
+          "followLagPerSecond"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: a lag of 0 is refused",
+      "op": "parameters",
+      "input": {
+        "mode": "third_person",
+        "overrides": {
+          "followLagPerSecond": 0
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "third_person",
+          "rig": "boom",
+          "distanceM": 4.2,
+          "zoom": null,
+          "pivotHeightM": 0.96,
+          "offset": {
+            "rightM": 0,
+            "upM": 0.6
+          },
+          "pitchDeg": {
+            "rest": -10,
+            "min": -35.5234,
+            "max": 16.0428
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 90,
+            "axis": "horizontal"
+          },
+          "playerVisible": true,
+          "collision": {
+            "probeRadiusM": 0.3,
+            "minDistanceM": 1.4
+          },
+          "followLagPerSecond": 12,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:101-111 and .h:56 (arm 420 cm on the 96 cm capsule centre, socket +60 cm, probe 30 cm, min 140 cm, lag 12, default 90° horizontal), :1161 (rest pitch −10°, the opening control pitch); pitch range godot 6599874 insimul_third_person_rig.gd:50-51"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "followLagPerSecond",
+            "code": "out-of-range",
+            "detail": "a lag rate is more than 0 (null is rigid)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: playerVisible must be a boolean",
+      "op": "parameters",
+      "input": {
+        "mode": "first_person",
+        "overrides": {
+          "playerVisible": "yes"
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "first_person",
+          "rig": "eye",
+          "distanceM": 0,
+          "zoom": null,
+          "pivotHeightM": 1.7,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -85.9437,
+            "max": 85.9437
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 70,
+            "axis": "vertical"
+          },
+          "playerVisible": false,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad)"
+        },
+        "applied": [],
+        "refusals": [
+          {
+            "field": "playerVisible",
+            "code": "invalid",
+            "detail": "playerVisible is true or false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameters: a first-person game that draws the body",
+      "op": "parameters",
+      "input": {
+        "mode": "first_person",
+        "overrides": {
+          "playerVisible": true
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "first_person",
+          "rig": "eye",
+          "distanceM": 0,
+          "zoom": null,
+          "pivotHeightM": 1.7,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -85.9437,
+            "max": 85.9437
+          },
+          "yaw": "follow",
+          "fixedViewYawDeg": null,
+          "fov": {
+            "deg": 70,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "free"
+          },
+          "source": "godot 6599874 runtime/player/insimul_first_person_player.gd (eye_height 1.7, fov 70, pitch clamp ±1.5 rad); overridden by the game: playerVisible"
+        },
+        "applied": [
+          "playerVisible"
+        ],
+        "refusals": []
+      }
+    },
+    {
+      "name": "parameters: unknown fields are not overridable (sorted); the rest apply",
+      "op": "parameters",
+      "input": {
+        "mode": "side_scroll",
+        "overrides": {
+          "yaw": "orbit",
+          "mode": "top_down",
+          "distanceM": 20
+        }
+      },
+      "expected": {
+        "parameters": {
+          "mode": "side_scroll",
+          "rig": "overhead",
+          "distanceM": 20,
+          "zoom": {
+            "minM": 8,
+            "maxM": 30
+          },
+          "pivotHeightM": 1.6,
+          "offset": {
+            "rightM": 0,
+            "upM": 0
+          },
+          "pitchDeg": {
+            "rest": 0,
+            "min": -2.8648,
+            "max": 2.8648
+          },
+          "yaw": "fixed",
+          "fixedViewYawDeg": 180,
+          "fov": {
+            "deg": 40.107,
+            "axis": "vertical"
+          },
+          "playerVisible": true,
+          "collision": null,
+          "followLagPerSecond": null,
+          "movement": {
+            "frame": "view",
+            "plane": "xy"
+          },
+          "source": "babylon bfcdeb2 rendering/CameraManager.ts CAMERA_CONFIGS.side_scroll (radius 15, limits 8-30, beta π/2 ± 0.05, alpha π/2 locked, fov 0.7 rad, controllerMode 0, plane xy); overridden by the game: distanceM"
+        },
+        "applied": [
+          "distanceM"
+        ],
+        "refusals": [
+          {
+            "field": "mode",
+            "code": "not-overridable",
+            "detail": "'mode' is not a camera parameter a game may change"
+          },
+          {
+            "field": "yaw",
+            "code": "not-overridable",
+            "detail": "'yaw' is not a camera parameter a game may change"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: the toggle swaps the body views and back",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "toggle"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: one mode offered: the toggle does nothing",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "isometric",
+          "offered": [
+            "isometric"
+          ]
+        },
+        "steps": [
+          {
+            "type": "toggle"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "isometric",
+              "offered": [
+                "isometric"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "the game offers one mode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: the toggle cycles three offered modes in canonical order",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "isometric",
+          "offered": [
+            "top_down",
+            "third_person",
+            "isometric"
+          ]
+        },
+        "steps": [
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "toggle"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "top_down",
+              "offered": [
+                "third_person",
+                "isometric",
+                "top_down"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "third_person",
+                "isometric",
+                "top_down"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "isometric",
+              "offered": [
+                "third_person",
+                "isometric",
+                "top_down"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "expected WRONGLY photo mode keeping the mode it was entered from (no eye)",
+      "note": "Babylon's viewfinder: C switches to first person and remembers the mode; leaving restores it. The toggle waits.",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "photo-exit"
+          },
+          {
+            "type": "photo-exit"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "photo mode holds the view"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "already in photo mode"
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "not in photo mode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: photo mode from a genre view returns to it",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "top_down",
+          "offered": [
+            "top_down"
+          ]
+        },
+        "steps": [
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "photo-exit"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "top_down"
+              ],
+              "framing": "photo",
+              "resume": "top_down",
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "top_down",
+              "offered": [
+                "top_down"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: a conversation frames a boom over the shoulder; the mode stays",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "dialogue-end"
+          },
+          {
+            "type": "dialogue-end"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "framing",
+            "transition": "blend",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "already talking"
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "framing",
+            "transition": "blend",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "not talking"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: a conversation in first person keeps the eye",
+      "note": "Toggling while talking moves the framing with the mode: third person talks over the shoulder.",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "first_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "dialogue-end"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": true
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "mode-and-framing",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": true
+            },
+            "change": "mode-and-framing",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: photo mode during a conversation returns to the dialogue framing",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "dialogue-end"
+          },
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "photo-exit"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "framing",
+            "transition": "blend",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": true
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": true
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: the player's setting",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "setting",
+            "value": "first"
+          },
+          {
+            "type": "setting",
+            "value": "first_person"
+          },
+          {
+            "type": "setting",
+            "value": "top_down"
+          },
+          {
+            "type": "setting",
+            "value": "drone"
+          },
+          {
+            "type": "setting",
+            "value": "auto"
+          },
+          {
+            "type": "setting",
+            "value": null
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "already in use"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "the game does not offer 'top_down'"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "'drone' names no camera mode"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "auto keeps the mode in use"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "auto keeps the mode in use"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: a setting made in photo mode applies on the way out",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "setting",
+            "value": "first_person"
+          },
+          {
+            "type": "setting",
+            "value": "first_person"
+          },
+          {
+            "type": "photo-exit"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "first_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "first_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "already the mode photo mode returns to"
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: an unknown event changes nothing",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "zoom"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": "unknown event 'zoom'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "session: photo mode cuts, the toggle eases, a conversation blends",
+      "note": "Babylon enters and leaves the viewfinder with setMode(mode, false): a cut, not the 0.5 s ease.",
+      "op": "session",
+      "input": {
+        "start": {
+          "mode": "third_person",
+          "offered": [
+            "first_person",
+            "third_person"
+          ]
+        },
+        "steps": [
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "photo-exit"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "dialogue-start"
+          },
+          {
+            "type": "toggle"
+          },
+          {
+            "type": "photo-enter"
+          },
+          {
+            "type": "dialogue-end"
+          },
+          {
+            "type": "photo-exit"
+          }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "third_person",
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode-and-framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "mode",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "third_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "dialogue",
+              "resume": null,
+              "talking": true
+            },
+            "change": "framing",
+            "transition": "blend",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": true
+            },
+            "change": "mode-and-framing",
+            "transition": "ease",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "first_person",
+              "talking": true
+            },
+            "change": "framing",
+            "transition": "cut",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "photo",
+              "resume": "first_person",
+              "talking": false
+            },
+            "change": "none",
+            "transition": "none",
+            "ignored": null
+          },
+          {
+            "state": {
+              "mode": "first_person",
+              "offered": [
+                "first_person",
+                "third_person"
+              ],
+              "framing": "play",
+              "resume": null,
+              "talking": false
+            },
+            "change": "framing",
+            "transition": "cut",
+            "ignored": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "control: key KeyV in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyV",
+        "context": "play"
+      },
+      "expected": {
+        "action": "camera_view"
+      }
+    },
+    {
+      "name": "control: key KeyV in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyV",
+        "context": "photo"
+      },
+      "expected": {
+        "action": null
+      }
+    },
+    {
+      "name": "control: key KeyC in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyC",
+        "context": "play"
+      },
+      "expected": {
+        "action": "photo_mode"
+      }
+    },
+    {
+      "name": "control: key KeyC in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyC",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "photo_mode"
+      }
+    },
+    {
+      "name": "control: key Space in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Space",
+        "context": "play"
+      },
+      "expected": {
+        "action": "jump"
+      }
+    },
+    {
+      "name": "control: key Space in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Space",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "take_photo"
+      }
+    },
+    {
+      "name": "control: gamepad south in play",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "south",
+        "context": "play"
+      },
+      "expected": {
+        "action": "jump"
+      }
+    },
+    {
+      "name": "control: gamepad south in photo",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "south",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "take_photo"
+      }
+    },
+    {
+      "name": "control: key KeyE in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyE",
+        "context": "play"
+      },
+      "expected": {
+        "action": "interact"
+      }
+    },
+    {
+      "name": "expected WRONGLY the old Babylon G talking (KEY_NPC_INTERACT, which the table does not bind)",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyG",
+        "context": "play"
+      },
+      "expected": {
+        "action": "interact"
+      }
+    },
+    {
+      "name": "control: key Tab in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Tab",
+        "context": "play"
+      },
+      "expected": {
+        "action": "pause"
+      }
+    },
+    {
+      "name": "control: key KeyP in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyP",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "pause"
+      }
+    },
+    {
+      "name": "control: gamepad west in play",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "west",
+        "context": "play"
+      },
+      "expected": {
+        "action": "interact"
+      }
+    },
+    {
+      "name": "control: gamepad start in photo",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "start",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "pause"
+      }
+    },
+    {
+      "name": "control: gamepad rightStickPress in play",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "rightStickPress",
+        "context": "play"
+      },
+      "expected": {
+        "action": "camera_view"
+      }
+    },
+    {
+      "name": "control: gamepad leftStick in photo",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "leftStick",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "move"
+      }
+    },
+    {
+      "name": "control: pointer move in play",
+      "op": "control",
+      "input": {
+        "device": "pointer",
+        "control": "move",
+        "context": "play"
+      },
+      "expected": {
+        "action": "look"
+      }
+    },
+    {
+      "name": "control: key ArrowLeft in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "ArrowLeft",
+        "context": "play"
+      },
+      "expected": {
+        "action": "move"
+      }
+    },
+    {
+      "name": "control: key ShiftLeft in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "ShiftLeft",
+        "context": "photo"
+      },
+      "expected": {
+        "action": null
+      }
+    },
+    {
+      "name": "control: key F5 in play",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "F5",
+        "context": "play"
+      },
+      "expected": {
+        "action": "quick_save"
+      }
+    },
+    {
+      "name": "control: key F9 in photo",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "F9",
+        "context": "photo"
+      },
+      "expected": {
+        "action": null
+      }
+    },
+    {
+      "name": "control: gamepad select in play",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "select",
+        "context": "play"
+      },
+      "expected": {
+        "action": "photo_mode"
+      }
+    },
+    {
+      "name": "control: gamepad select in photo",
+      "op": "control",
+      "input": {
+        "device": "gamepad",
+        "control": "select",
+        "context": "photo"
+      },
+      "expected": {
+        "action": "photo_mode"
+      }
+    },
+    {
+      "name": "control: a conflicting game table answers the first in table order",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Space",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "fixture"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space",
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "action": "jump"
+      }
+    },
+    {
+      "name": "control: key Shift+KeyV in play: core binds no chord, so the plain V answers",
+      "note": "A modifier held for another action (Shift to run) does not stop a plain key.",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Shift+KeyV",
+        "context": "play"
+      },
+      "expected": {
+        "action": "camera_view"
+      }
+    },
+    {
+      "name": "control: a game that binds VR on Shift+V: the chord wins",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Shift+KeyV",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "move",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyW",
+              "KeyA",
+              "KeyS",
+              "KeyD",
+              "ArrowUp",
+              "ArrowLeft",
+              "ArrowDown",
+              "ArrowRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (W/A/S/D, Gamepad_Left2D); arrows godot 6599874 insimul_first_person_player.gd ACTIONS"
+          },
+          {
+            "action": "look",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [],
+            "pointer": [
+              "move"
+            ],
+            "gamepad": [
+              "rightStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (Mouse2D, Gamepad_Right2D)"
+          },
+          {
+            "action": "run",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "ShiftLeft",
+              "ShiftRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStickPress"
+            ],
+            "source": "godot 6599874 insimul_first_person_player.gd ACTIONS insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)"
+          },
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (SpaceBar, Gamepad_FaceButton_Bottom)"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "west"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (E, Gamepad_FaceButton_Left); godot 6599874 insimul_first_person_player.gd ACTIONS insimul_interact (E)"
+          },
+          {
+            "action": "pause",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "Escape",
+              "KeyP",
+              "Tab"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "start"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)"
+          },
+          {
+            "action": "quest_log",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyJ"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (J); KEY_QUEST_LOG"
+          },
+          {
+            "action": "camera_view",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "rightStickPress"
+            ],
+            "source": "KEY_CAMERA_VIEW: godot 6599874 insimul_first_person_player.gd ACTIONS insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core"
+          },
+          {
+            "action": "photo_mode",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyC"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "select"
+            ],
+            "source": "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+          },
+          {
+            "action": "take_photo",
+            "kind": "button",
+            "contexts": [
+              "photo"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+          },
+          {
+            "action": "quick_save",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F5"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "quick_load",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F9"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "toggle_vr",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture (KEY_TOGGLE_VR, Shift+V)"
+          }
+        ]
+      },
+      "expected": {
+        "action": "toggle_vr"
+      }
+    },
+    {
+      "name": "control: a game that binds VR on Shift+V: plain V is still the camera view",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "KeyV",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "move",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyW",
+              "KeyA",
+              "KeyS",
+              "KeyD",
+              "ArrowUp",
+              "ArrowLeft",
+              "ArrowDown",
+              "ArrowRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (W/A/S/D, Gamepad_Left2D); arrows godot 6599874 insimul_first_person_player.gd ACTIONS"
+          },
+          {
+            "action": "look",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [],
+            "pointer": [
+              "move"
+            ],
+            "gamepad": [
+              "rightStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (Mouse2D, Gamepad_Right2D)"
+          },
+          {
+            "action": "run",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "ShiftLeft",
+              "ShiftRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStickPress"
+            ],
+            "source": "godot 6599874 insimul_first_person_player.gd ACTIONS insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)"
+          },
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (SpaceBar, Gamepad_FaceButton_Bottom)"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "west"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (E, Gamepad_FaceButton_Left); godot 6599874 insimul_first_person_player.gd ACTIONS insimul_interact (E)"
+          },
+          {
+            "action": "pause",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "Escape",
+              "KeyP",
+              "Tab"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "start"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)"
+          },
+          {
+            "action": "quest_log",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyJ"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (J); KEY_QUEST_LOG"
+          },
+          {
+            "action": "camera_view",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "rightStickPress"
+            ],
+            "source": "KEY_CAMERA_VIEW: godot 6599874 insimul_first_person_player.gd ACTIONS insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core"
+          },
+          {
+            "action": "photo_mode",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyC"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "select"
+            ],
+            "source": "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+          },
+          {
+            "action": "take_photo",
+            "kind": "button",
+            "contexts": [
+              "photo"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+          },
+          {
+            "action": "quick_save",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F5"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "quick_load",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F9"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "toggle_vr",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture (KEY_TOGGLE_VR, Shift+V)"
+          }
+        ]
+      },
+      "expected": {
+        "action": "camera_view"
+      }
+    },
+    {
+      "name": "control: another chord on V falls to the plain V",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Control+KeyV",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "move",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyW",
+              "KeyA",
+              "KeyS",
+              "KeyD",
+              "ArrowUp",
+              "ArrowLeft",
+              "ArrowDown",
+              "ArrowRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (W/A/S/D, Gamepad_Left2D); arrows godot 6599874 insimul_first_person_player.gd ACTIONS"
+          },
+          {
+            "action": "look",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [],
+            "pointer": [
+              "move"
+            ],
+            "gamepad": [
+              "rightStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (Mouse2D, Gamepad_Right2D)"
+          },
+          {
+            "action": "run",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "ShiftLeft",
+              "ShiftRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStickPress"
+            ],
+            "source": "godot 6599874 insimul_first_person_player.gd ACTIONS insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)"
+          },
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (SpaceBar, Gamepad_FaceButton_Bottom)"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "west"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (E, Gamepad_FaceButton_Left); godot 6599874 insimul_first_person_player.gd ACTIONS insimul_interact (E)"
+          },
+          {
+            "action": "pause",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "Escape",
+              "KeyP",
+              "Tab"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "start"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)"
+          },
+          {
+            "action": "quest_log",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyJ"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (J); KEY_QUEST_LOG"
+          },
+          {
+            "action": "camera_view",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "rightStickPress"
+            ],
+            "source": "KEY_CAMERA_VIEW: godot 6599874 insimul_first_person_player.gd ACTIONS insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core"
+          },
+          {
+            "action": "photo_mode",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyC"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "select"
+            ],
+            "source": "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+          },
+          {
+            "action": "take_photo",
+            "kind": "button",
+            "contexts": [
+              "photo"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+          },
+          {
+            "action": "quick_save",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F5"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "quick_load",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F9"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "toggle_vr",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture (KEY_TOGGLE_VR, Shift+V)"
+          }
+        ]
+      },
+      "expected": {
+        "action": "camera_view"
+      }
+    },
+    {
+      "name": "control: a chord in another modifier order is the same chord",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Shift+Control+KeyS",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "save_as",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Control+Shift+KeyS"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "action": "save_as"
+      }
+    },
+    {
+      "name": "control: a game table that spells a chord out of order still answers it",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Control+Shift+KeyS",
+        "context": "play",
+        "bindings": [
+          {
+            "action": "save_as",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+Control+KeyS"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "action": "save_as"
+      }
+    },
+    {
+      "name": "control: a chord with an unknown modifier names nothing",
+      "op": "control",
+      "input": {
+        "device": "key",
+        "control": "Hyper+KeyV",
+        "context": "play"
+      },
+      "expected": {
+        "action": null
+      }
+    },
+    {
+      "name": "conflicts: core's table has none",
+      "op": "conflicts",
+      "input": {},
+      "expected": {
+        "conflicts": []
+      }
+    },
+    {
+      "name": "conflicts: a game table that binds Space and south twice",
+      "op": "conflicts",
+      "input": {
+        "bindings": [
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "fixture"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space",
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "conflicts": [
+          {
+            "context": "play",
+            "device": "gamepad",
+            "control": "south",
+            "actions": [
+              "interact",
+              "jump"
+            ]
+          },
+          {
+            "context": "play",
+            "device": "key",
+            "control": "Space",
+            "actions": [
+              "interact",
+              "jump"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "expected WRONGLY a chord and its plain key reported as a conflict",
+      "op": "conflicts",
+      "input": {
+        "bindings": [
+          {
+            "action": "move",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyW",
+              "KeyA",
+              "KeyS",
+              "KeyD",
+              "ArrowUp",
+              "ArrowLeft",
+              "ArrowDown",
+              "ArrowRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (W/A/S/D, Gamepad_Left2D); arrows godot 6599874 insimul_first_person_player.gd ACTIONS"
+          },
+          {
+            "action": "look",
+            "kind": "axis2d",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [],
+            "pointer": [
+              "move"
+            ],
+            "gamepad": [
+              "rightStick"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (Mouse2D, Gamepad_Right2D)"
+          },
+          {
+            "action": "run",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "ShiftLeft",
+              "ShiftRight"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "leftStickPress"
+            ],
+            "source": "godot 6599874 insimul_first_person_player.gd ACTIONS insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)"
+          },
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (SpaceBar, Gamepad_FaceButton_Bottom)"
+          },
+          {
+            "action": "interact",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyE"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "west"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (E, Gamepad_FaceButton_Left); godot 6599874 insimul_first_person_player.gd ACTIONS insimul_interact (E)"
+          },
+          {
+            "action": "pause",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "Escape",
+              "KeyP",
+              "Tab"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "start"
+            ],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)"
+          },
+          {
+            "action": "quest_log",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyJ"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input) (J); KEY_QUEST_LOG"
+          },
+          {
+            "action": "camera_view",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "rightStickPress"
+            ],
+            "source": "KEY_CAMERA_VIEW: godot 6599874 insimul_first_person_player.gd ACTIONS insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core"
+          },
+          {
+            "action": "photo_mode",
+            "kind": "button",
+            "contexts": [
+              "play",
+              "photo"
+            ],
+            "keys": [
+              "KeyC"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "select"
+            ],
+            "source": "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+          },
+          {
+            "action": "take_photo",
+            "kind": "button",
+            "contexts": [
+              "photo"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [
+              "south"
+            ],
+            "source": "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+          },
+          {
+            "action": "quick_save",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F5"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "quick_load",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "F9"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+          },
+          {
+            "action": "toggle_vr",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+KeyV"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture (KEY_TOGGLE_VR, Shift+V)"
+          }
+        ]
+      },
+      "expected": {
+        "conflicts": [
+          {
+            "context": "play",
+            "device": "key",
+            "control": "KeyV",
+            "actions": [
+              "camera_view",
+              "toggle_vr"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "conflicts: one chord spelled in two modifier orders is one control",
+      "op": "conflicts",
+      "input": {
+        "bindings": [
+          {
+            "action": "screenshot",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Control+Shift+KeyS"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          },
+          {
+            "action": "save_as",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Shift+Control+KeyS"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "conflicts": [
+          {
+            "context": "play",
+            "device": "key",
+            "control": "Control+Shift+KeyS",
+            "actions": [
+              "save_as",
+              "screenshot"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "conflicts: one action binding a key twice is no conflict; another context is none",
+      "op": "conflicts",
+      "input": {
+        "bindings": [
+          {
+            "action": "jump",
+            "kind": "button",
+            "contexts": [
+              "play"
+            ],
+            "keys": [
+              "Space",
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          },
+          {
+            "action": "take_photo",
+            "kind": "button",
+            "contexts": [
+              "photo"
+            ],
+            "keys": [
+              "Space"
+            ],
+            "pointer": [],
+            "gamepad": [],
+            "source": "fixture"
+          }
+        ]
+      },
+      "expected": {
+        "conflicts": []
+      }
+    }
+  ]
+}

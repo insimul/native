@@ -21433,6 +21433,16 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     source: "babylon bfcdeb2 CameraManager.ts transitionDuration 500 ms, CubicEase EASINGMODE_EASEINOUT, setMode(mode, animate = true); BabylonGame.ts C handler setMode(first_person | prePhotoCameraMode, false), the start mode at spawn setMode(cameraMode, false)"
   });
   var CAMERA_TUNING = Object.freeze({ transitionSeconds: CAMERA_TRANSITION.seconds });
+  function verticalFovDeg(fov, aspect) {
+    if (fov.axis === "vertical") return fov.deg;
+    const half = fov.deg * Math.PI / 360;
+    return Math.atan(Math.tan(half) / aspect) * 360 / Math.PI;
+  }
+  function horizontalFovDeg(fov, aspect) {
+    if (fov.axis === "horizontal") return fov.deg;
+    const half = fov.deg * Math.PI / 360;
+    return Math.atan(Math.tan(half) * aspect) * 360 / Math.PI;
+  }
   var CAMERA_OVERRIDE_FIELDS = Object.freeze([
     "distanceM",
     "zoom",
@@ -21443,6 +21453,165 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     "playerVisible",
     "followLagPerSecond"
   ]);
+  var isNum2 = (v) => typeof v === "number" && Number.isFinite(v);
+  var isObj12 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  function resolveCameraParameters(mode, overrides) {
+    const base = CAMERA_MODE_PARAMETERS[mode];
+    const refusals = [];
+    const applied = [];
+    const o = isObj12(overrides) ? overrides : {};
+    for (const key of Object.keys(o).sort()) {
+      if (!CAMERA_OVERRIDE_FIELDS.includes(key)) {
+        refusals.push({ field: key, code: "not-overridable", detail: `'${key}' is not a camera parameter a game may change` });
+      }
+    }
+    let p = base;
+    const refuse6 = (field, code, detail) => {
+      refusals.push({ field, code, detail });
+    };
+    const take = (field, next) => {
+      p = next;
+      applied.push(field);
+    };
+    const has3 = (field) => Object.prototype.hasOwnProperty.call(o, field);
+    const nearest = base.collision?.minDistanceM ?? 0;
+    let distance2;
+    let zoom;
+    if (has3("distanceM")) {
+      const v = o.distanceM;
+      if (base.rig === "eye") refuse6("distanceM", "not-overridable", "an eye camera has no distance");
+      else if (!isNum2(v)) refuse6("distanceM", "invalid", "a distance is a finite number of metres");
+      else if (v <= 0) refuse6("distanceM", "out-of-range", "the distance must be more than 0 m");
+      else if (v < nearest) refuse6("distanceM", "out-of-range", `the distance must be at least the collision minimum ${nearest} m`);
+      else distance2 = v;
+    }
+    if (has3("zoom")) {
+      const v = o.zoom;
+      if (base.rig === "eye") refuse6("zoom", "not-overridable", "an eye camera has no zoom");
+      else if (v === null) zoom = null;
+      else if (!isObj12(v)) refuse6("zoom", "invalid", "a zoom is {minM, maxM} or null");
+      else {
+        const z = { minM: v.minM ?? base.zoom?.minM ?? distance2 ?? base.distanceM, maxM: v.maxM ?? base.zoom?.maxM ?? distance2 ?? base.distanceM };
+        if (!isNum2(z.minM) || !isNum2(z.maxM)) refuse6("zoom", "invalid", "zoom limits are finite numbers of metres");
+        else if (z.minM <= 0 || z.minM > z.maxM) refuse6("zoom", "out-of-range", "the zoom range must be positive, min \u2264 max");
+        else if (z.minM < nearest) refuse6("zoom", "out-of-range", `the zoom may not come nearer than the collision minimum ${nearest} m`);
+        else zoom = { minM: z.minM, maxM: z.maxM };
+      }
+    }
+    if (distance2 !== void 0 || zoom !== void 0) {
+      const d = distance2 ?? base.distanceM;
+      const z = zoom === void 0 ? base.zoom : zoom;
+      if (z === null || d >= z.minM && d <= z.maxM) {
+        if (distance2 !== void 0) take("distanceM", { ...p, distanceM: distance2 });
+        if (zoom !== void 0) take("zoom", { ...p, zoom });
+      } else if (distance2 !== void 0 && zoom !== void 0) {
+        const detail = `the distance ${d} m lies outside the zoom range ${z.minM}-${z.maxM} m the same overrides set`;
+        refuse6("distanceM", "out-of-range", detail);
+        refuse6("zoom", "out-of-range", detail);
+      } else if (distance2 !== void 0) {
+        refuse6("distanceM", "out-of-range", `the distance must lie in the zoom range ${z.minM}-${z.maxM} m`);
+      } else {
+        refuse6("zoom", "out-of-range", `the zoom range must hold the distance ${d} m`);
+      }
+    }
+    for (const field of CAMERA_OVERRIDE_FIELDS) {
+      if (!has3(field)) continue;
+      const v = o[field];
+      switch (field) {
+        case "distanceM":
+        case "zoom":
+          break;
+        case "pivotHeightM": {
+          if (!isNum2(v)) {
+            refuse6(field, "invalid", "a height is a finite number of metres");
+            break;
+          }
+          if (v < 0) {
+            refuse6(field, "out-of-range", "the pivot cannot be below the feet");
+            break;
+          }
+          take(field, { ...p, pivotHeightM: v });
+          break;
+        }
+        case "offset": {
+          if (!isObj12(v)) {
+            refuse6(field, "invalid", "an offset is {rightM, upM}");
+            break;
+          }
+          const off = { rightM: v.rightM ?? p.offset.rightM, upM: v.upM ?? p.offset.upM };
+          if (!isNum2(off.rightM) || !isNum2(off.upM)) {
+            refuse6(field, "invalid", "offsets are finite numbers of metres");
+            break;
+          }
+          take(field, { ...p, offset: { rightM: off.rightM, upM: off.upM } });
+          break;
+        }
+        case "pitchDeg": {
+          if (!isObj12(v)) {
+            refuse6(field, "invalid", "a pitch is {rest, min, max}");
+            break;
+          }
+          const pd = { rest: v.rest ?? p.pitchDeg.rest, min: v.min ?? p.pitchDeg.min, max: v.max ?? p.pitchDeg.max };
+          if (!isNum2(pd.rest) || !isNum2(pd.min) || !isNum2(pd.max)) {
+            refuse6(field, "invalid", "pitches are finite numbers of degrees");
+            break;
+          }
+          if (pd.min < -90 || pd.max > 90 || pd.min > pd.rest || pd.rest > pd.max) {
+            refuse6(field, "out-of-range", "the pitch must keep -90 \u2264 min \u2264 rest \u2264 max \u2264 90");
+            break;
+          }
+          take(field, { ...p, pitchDeg: { rest: pd.rest, min: pd.min, max: pd.max } });
+          break;
+        }
+        case "fov": {
+          if (!isObj12(v)) {
+            refuse6(field, "invalid", "a field of view is {deg, axis}");
+            break;
+          }
+          const f = { deg: v.deg ?? p.fov.deg, axis: v.axis ?? p.fov.axis };
+          if (!isNum2(f.deg) || f.axis !== "vertical" && f.axis !== "horizontal") {
+            refuse6(field, "invalid", "a field of view is a finite deg and an axis, vertical or horizontal");
+            break;
+          }
+          if (f.deg <= 0 || f.deg >= 180) {
+            refuse6(field, "out-of-range", "a field of view lies between 0\xB0 and 180\xB0");
+            break;
+          }
+          take(field, { ...p, fov: { deg: f.deg, axis: f.axis } });
+          break;
+        }
+        case "playerVisible": {
+          if (typeof v !== "boolean") {
+            refuse6(field, "invalid", "playerVisible is true or false");
+            break;
+          }
+          take(field, { ...p, playerVisible: v });
+          break;
+        }
+        case "followLagPerSecond": {
+          if (v === null) {
+            take(field, { ...p, followLagPerSecond: null });
+            break;
+          }
+          if (!isNum2(v)) {
+            refuse6(field, "invalid", "a lag is a finite rate per second or null");
+            break;
+          }
+          if (v <= 0) {
+            refuse6(field, "out-of-range", "a lag rate is more than 0 (null is rigid)");
+            break;
+          }
+          take(field, { ...p, followLagPerSecond: v });
+          break;
+        }
+      }
+    }
+    return {
+      parameters: p === base ? base : freezeParams({ ...p, source: `${base.source}; overridden by the game: ${applied.join(", ")}` }),
+      applied,
+      refusals
+    };
+  }
 
   // @insimul/core/src/camera/movement-rules.ts
   var BABYLON2 = "babylon bfcdeb2 packages/babylon/src/engine/game-engine/rendering";
@@ -21456,16 +21625,16 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   });
   var MOVEMENT_SOLID_KINDS = Object.freeze(["building", "prop"]);
   var BUILDING_STOREY_M = 4;
-  var isNum2 = (v) => typeof v === "number" && Number.isFinite(v);
-  var isObj12 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-  var isVec = (v) => isObj12(v) && isNum2(v.x) && isNum2(v.y) && isNum2(v.z);
+  var isNum3 = (v) => typeof v === "number" && Number.isFinite(v);
+  var isObj13 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isVec = (v) => isObj13(v) && isNum3(v.x) && isNum3(v.y) && isNum3(v.z);
   function buildingSolidOf(b) {
-    if (!isObj12(b) || typeof b.id !== "string" || !isVec(b.position) || !isNum2(b.rotation)) return null;
+    if (!isObj13(b) || typeof b.id !== "string" || !isVec(b.position) || !isNum3(b.rotation)) return null;
     const w = b.spec?.width;
     const d = b.spec?.depth;
-    if (!isNum2(w) || !isNum2(d) || w <= 0 || d <= 0) return null;
+    if (!isNum3(w) || !isNum3(d) || w <= 0 || d <= 0) return null;
     const f = b.spec?.floors;
-    const floors = isNum2(f) ? Math.max(1, Math.floor(f)) : 1;
+    const floors = isNum3(f) ? Math.max(1, Math.floor(f)) : 1;
     return Object.freeze({
       id: b.id,
       at: Object.freeze({ x: b.position.x, y: b.position.y, z: b.position.z }),
@@ -21476,7 +21645,7 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     });
   }
   function isMovementSolid(s) {
-    return isObj12(s) && typeof s.id === "string" && isVec(s.at) && isNum2(s.rotation) && isNum2(s.halfWidthM) && s.halfWidthM > 0 && isNum2(s.halfDepthM) && s.halfDepthM > 0 && isNum2(s.heightM) && s.heightM > 0 && (s.kind === void 0 || MOVEMENT_SOLID_KINDS.includes(s.kind));
+    return isObj13(s) && typeof s.id === "string" && isVec(s.at) && isNum3(s.rotation) && isNum3(s.halfWidthM) && s.halfWidthM > 0 && isNum3(s.halfDepthM) && s.halfDepthM > 0 && isNum3(s.heightM) && s.heightM > 0 && (s.kind === void 0 || MOVEMENT_SOLID_KINDS.includes(s.kind));
   }
   function lensHides(s) {
     return s.kind !== "prop";
@@ -21522,8 +21691,8 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     const p = CAMERA_MODE_PARAMETERS[mode];
     const yawDeg = viewYawOf(mode, view2.yawDeg);
     if (yawDeg === null) return { error: "missing-view-yaw" };
-    const pitchDeg = isNum2(view2.pitchDeg) ? view2.pitchDeg : p.pitchDeg.rest;
-    const distanceM = isNum2(view2.distanceM) ? view2.distanceM : p.distanceM;
+    const pitchDeg = isNum3(view2.pitchDeg) ? view2.pitchDeg : p.pitchDeg.rest;
+    const distanceM = isNum3(view2.distanceM) ? view2.distanceM : p.distanceM;
     const pivot = { x: feet.x, y: feet.y + p.pivotHeightM, z: feet.z };
     const look = viewDirection(yawDeg, pitchDeg);
     const right = viewRight(yawDeg);
@@ -21576,7 +21745,7 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   }
   function sideViewBlockers(input) {
     if (CAMERA_MODE_PARAMETERS[input.mode].movement.plane !== "xy") return { error: "not-a-side-view" };
-    if (!isNum2(input.radiusM) || input.radiusM < 0) return { error: "invalid-radius" };
+    if (!isNum3(input.radiusM) || input.radiusM < 0) return { error: "invalid-radius" };
     const z = input.feet.z;
     const blockers = [];
     let unreadable = 0;
@@ -21608,7 +21777,7 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   function viewYawOf(mode, given) {
     const p = CAMERA_MODE_PARAMETERS[mode];
     if (p.yaw === "fixed" && p.fixedViewYawDeg !== null) return p.fixedViewYawDeg;
-    if (isNum2(given)) return given;
+    if (isNum3(given)) return given;
     const open = CAMERA_OPENING_VIEW_YAW[mode];
     return typeof open === "number" ? open : null;
   }
@@ -21619,8 +21788,8 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   function playerMove(input) {
     const p = CAMERA_MODE_PARAMETERS[input.mode];
     const m = input.move;
-    if (!isObj12(m) || !isNum2(m.forward) || !isNum2(m.right)) return { error: "invalid-move" };
-    if (!isNum2(input.walkMps) || input.walkMps <= 0) return { error: "invalid-walk" };
+    if (!isObj13(m) || !isNum3(m.forward) || !isNum3(m.right)) return { error: "invalid-move" };
+    if (!isNum3(input.walkMps) || input.walkMps <= 0) return { error: "invalid-walk" };
     const yaw = viewYawOf(input.mode, input.viewYawDeg);
     if (p.movement.frame === "view" && yaw === null) return { error: "missing-view-yaw" };
     const len = Math.hypot(m.forward, m.right);
@@ -21649,22 +21818,962 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     source: `${BABYLON2}/BabylonGame.ts:10769-10770 (setStepOffset(0.75), setSlopeLimit(15, 75)); CharacterController.ts:1463-1521 _doIdle (:1491-1497 and :1512-1518: slope <= the lower limit (_sl1) grounded, else ungrounded and slideBack, with no test of the upper limit), :1138-1153 _doMove (>= the upper limit (_sl2) going up: moved back to where it started; above the lower: slowed), the step offset (a rise > stepOffset is refused)`
   });
   function slopeResponse(slopeDeg) {
-    if (!isNum2(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
+    if (!isNum3(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
     if (slopeDeg <= PLAYER_GROUND.standMaxDeg) return "walk";
     if (slopeDeg < PLAYER_GROUND.climbMaxDeg) return "slide";
     return "blocked";
   }
   function slopeAtRest(slopeDeg) {
-    if (!isNum2(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
+    if (!isNum3(slopeDeg) || slopeDeg < 0 || slopeDeg > 90) return null;
     return slopeDeg <= PLAYER_GROUND.standMaxDeg ? "stand" : "slideBack";
   }
   function stepResponse(riseM) {
-    if (!isNum2(riseM)) return null;
+    if (!isNum3(riseM)) return null;
     if (riseM <= 0) return "none";
     return riseM <= PLAYER_GROUND.stepUpM ? "step" : "blocked";
   }
   function movementModeTable() {
     return CAMERA_MODES.map((mode) => ({ mode, occlusion: CAMERA_OCCLUSION[mode], openingViewYaw: CAMERA_OPENING_VIEW_YAW[mode] }));
+  }
+
+  // @insimul/core/src/modules/enabled-modules.ts
+  var ENABLED_MODULES_VOCABULARY = Object.freeze({
+    mechanic: Object.freeze(INSIMUL_MODULES.map((m) => m.id)),
+    feature: Object.freeze(FEATURE_MODULE_VERDICTS.map((v) => v.id)),
+    token: Object.freeze([NO_MECHANIC_MODULES])
+  });
+  var FEATURE_IDS = new Set(ENABLED_MODULES_VOCABULARY.feature);
+  function isFeatureModuleId(id4) {
+    return typeof id4 === "string" && FEATURE_IDS.has(id4);
+  }
+  var fold = (s) => s.toLowerCase().replace(/[-_\s]/g, "");
+  var ACCEPTED = [
+    ...ENABLED_MODULES_VOCABULARY.mechanic,
+    ...ENABLED_MODULES_VOCABULARY.feature,
+    ...ENABLED_MODULES_VOCABULARY.token
+  ];
+  function nearestEnabledModuleId(id4) {
+    const f = fold(id4);
+    return ACCEPTED.find((a) => fold(a) === f) ?? null;
+  }
+  var ENABLED_MODULE_REFUSAL_CODES = Object.freeze([
+    "refused-unknown-module",
+    "refused-not-an-id",
+    "refused-feature-module"
+  ]);
+  var FEATURE_MODULES_SERVED_REGARDLESS = Object.freeze(["voice", "onboarding"]);
+  var SERVED_REGARDLESS = new Set(FEATURE_MODULES_SERVED_REGARDLESS);
+  function featureReadBy(id4) {
+    return SERVED_REGARDLESS.has(id4) ? null : FEATURE_MODULE_READERS[id4]?.how ?? null;
+  }
+  function readEnabledModules(enabledModules) {
+    if (!Array.isArray(enabledModules)) {
+      return { form: "absent", selects: false, mechanic: [], feature: [], aliases: [], refused: [] };
+    }
+    const list3 = enabledModules;
+    const mechanicSet = /* @__PURE__ */ new Set();
+    const feature = [];
+    const aliases = [];
+    const refused2 = [];
+    let token = false;
+    const seenStrings = /* @__PURE__ */ new Set();
+    const seenOthers = /* @__PURE__ */ new Set();
+    for (const raw of list3) {
+      if (isMechanicModuleId(raw)) {
+        mechanicSet.add(raw);
+        continue;
+      }
+      if (raw === NO_MECHANIC_MODULES) {
+        token = true;
+        continue;
+      }
+      const id4 = String(raw);
+      const seen = typeof raw === "string" ? seenStrings : seenOthers;
+      if (seen.has(id4)) continue;
+      seen.add(id4);
+      if (typeof raw !== "string") {
+        refused2.push({
+          id: id4,
+          code: "refused-not-an-id",
+          reason: `${JSON.stringify(raw) ?? id4} is not a module id (meta.enabledModules holds strings)`,
+          nearest: null
+        });
+      } else if (isFeatureModuleId(raw)) {
+        const r = featureModuleRefusal(raw);
+        if (r) {
+          refused2.push({ id: id4, code: "refused-feature-module", reason: `feature module '${raw}': ${r.reason} (${r.code})`, nearest: null });
+        } else {
+          feature.push(raw);
+          aliases.push({ id: raw, family: "feature", mechanic: [], readBy: featureReadBy(raw) });
+        }
+      } else {
+        const nearest = nearestEnabledModuleId(raw);
+        refused2.push({
+          id: id4,
+          code: "refused-unknown-module",
+          reason: `'${raw}' is neither a mechanic module id nor a feature-module id nor '${NO_MECHANIC_MODULES}'` + (nearest ? `; ids are exact (did you mean '${nearest}'?)` : ""),
+          nearest
+        });
+      }
+    }
+    const mechanic = ENABLED_MODULES_VOCABULARY.mechanic.filter((m) => mechanicSet.has(m));
+    const selects = mechanic.length > 0 || token;
+    const form = list3.length === 0 ? "empty" : mechanic.length > 0 ? "selection" : token ? "none" : "no-selection";
+    return { form, selects, mechanic, feature, aliases, refused: refused2 };
+  }
+
+  // @insimul/core/src/game-genres/recipes.ts
+  function binding(b) {
+    return Object.freeze({
+      ...b,
+      overrides: Object.freeze(b.overrides.map((o) => Object.freeze({ ...o }))),
+      keepWorldConfigFor: Object.freeze([...b.keepWorldConfigFor])
+    });
+  }
+  var RECIPE_GENRE_BINDINGS = Object.freeze({
+    // Living world: the village pipeline. On an rpg or adventure world (every loop
+    // world) the game IS the world's — its own genre settings, its own camera
+    // default — so choosing this recipe changes nothing today's pipeline reads.
+    "rpg-adventure": binding({
+      recipeId: "rpg-adventure",
+      genreId: "adventure",
+      overrides: [],
+      keepWorldConfigFor: ["rpg", "adventure"],
+      camera: "world-default"
+    }),
+    puzzle: binding({
+      recipeId: "puzzle",
+      genreId: "puzzle",
+      overrides: [],
+      keepWorldConfigFor: [],
+      camera: "recipe"
+    }),
+    // The registry's platformer says `combatStyle: 'melee'` with
+    // `features.combat: false`. The game's genre block must not contradict itself
+    // (a script that reads only the style would see melee), so the recipe says
+    // `none`; the registry entry is unchanged.
+    platformer: binding({
+      recipeId: "platformer",
+      genreId: "platformer",
+      overrides: [{ path: "combatStyle", value: "none" }],
+      keepWorldConfigFor: [],
+      camera: "recipe"
+    }),
+    strategy: binding({
+      recipeId: "strategy",
+      genreId: "strategy",
+      overrides: [],
+      keepWorldConfigFor: [],
+      camera: "recipe"
+    })
+  });
+  var RECIPE_IDS = Object.freeze(Object.keys(RECIPE_GENRE_BINDINGS));
+  function getRecipeGenreBinding(recipeId) {
+    return Object.prototype.hasOwnProperty.call(RECIPE_GENRE_BINDINGS, recipeId) ? RECIPE_GENRE_BINDINGS[recipeId] : void 0;
+  }
+
+  // @insimul/core/src/game-genres/resolution.ts
+  var GenreResolutionError = class extends Error {
+    constructor(code, message) {
+      super(`${code}: ${message}`);
+      __publicField(this, "code");
+      this.name = "GenreResolutionError";
+      this.code = code;
+    }
+  };
+  var hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  function clone3(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+  var ENUM_FIELDS = {
+    cameraMode: CAMERA_MODES,
+    movementPlane: ["free", "xy", "xz"],
+    controlScheme: ["wasd_mouse", "point_click", "controller", "touch"],
+    combatStyle: ["melee", "ranged", "hybrid", "none", "turn_based"],
+    movementStyle: ["free", "grid", "platformer", "vehicle"],
+    uiLayout: ["action_rpg", "fps", "rts", "platformer", "puzzle", "minimal"]
+  };
+  var OPTIONAL_FEATURE_FLAGS = [
+    "knowledgeAcquisition",
+    "proficiencyTracking",
+    "patternRecognition",
+    "assessment",
+    "npcExams",
+    "performanceScoring",
+    "voiceInteraction",
+    "adaptiveDifficulty",
+    "worldLore",
+    "conversationAnalytics",
+    "onboarding"
+  ];
+  function normalizeCameraMode(value) {
+    if (typeof value !== "string") return null;
+    const key = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    return CAMERA_MODES.includes(key) ? key : null;
+  }
+  var SHORT_CAMERA_MODES = Object.freeze({
+    first: "first_person",
+    third: "third_person"
+  });
+  function cameraModeOf(value) {
+    const full = normalizeCameraMode(value);
+    if (full) return full;
+    if (typeof value !== "string") return null;
+    const key = value.trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(SHORT_CAMERA_MODES, key) ? SHORT_CAMERA_MODES[key] : null;
+  }
+  function decideCameraMode(input) {
+    const notes = [];
+    const worldPerspective = typeof input.worldPerspective === "string" ? input.worldPerspective : null;
+    const worldPlayerCamera = typeof input.worldPlayerCamera === "string" ? input.worldPlayerCamera : null;
+    const fromConfig = normalizeCameraMode(input.configMode);
+    let mode = fromConfig ?? GENRE_REGISTRY[DEFAULT_GENRE_ID].cameraMode;
+    if (!fromConfig) {
+      notes.push({
+        code: "config-camera-invalid",
+        detail: `genreConfig.cameraMode '${String(input.configMode)}' names no camera mode; '${mode}' (the '${DEFAULT_GENRE_ID}' camera) is used`
+      });
+    }
+    let source = "genreConfig.cameraMode";
+    const perspective = normalizeCameraMode(worldPerspective);
+    const playerCamera = cameraModeOf(worldPlayerCamera);
+    const stated2 = (v) => v !== null && v.trim() !== "";
+    if (input.policy === "world-default") {
+      if (perspective) {
+        mode = perspective;
+        source = "meta.cameraPerspective";
+        if (playerCamera && playerCamera !== perspective) {
+          notes.push({
+            code: "world-player-camera-overridden",
+            detail: `meta.cameraPerspective '${worldPerspective}' wins over player.camera '${worldPlayerCamera}'`
+          });
+        }
+      } else {
+        if (stated2(worldPerspective)) {
+          notes.push({
+            code: "world-perspective-ignored",
+            detail: `meta.cameraPerspective '${worldPerspective}' names no camera mode; genreConfig.cameraMode '${mode}' stands`
+          });
+        }
+        if (playerCamera) {
+          mode = playerCamera;
+          source = "player.camera";
+        } else if (stated2(worldPlayerCamera)) {
+          notes.push({
+            code: "world-player-camera-ignored",
+            detail: `player.camera '${worldPlayerCamera}' names no camera mode; '${mode}' stands`
+          });
+        }
+      }
+    } else {
+      if (perspective && perspective !== mode) {
+        notes.push({
+          code: "world-perspective-unused",
+          detail: `the recipe decides the camera ('${mode}'); the world's '${worldPerspective}' is only a default`
+        });
+      }
+      if (playerCamera && playerCamera !== mode) {
+        notes.push({
+          code: "world-player-camera-unused",
+          detail: `the recipe decides the camera ('${mode}'); the world's player.camera '${worldPlayerCamera}' is only a default`
+        });
+      }
+    }
+    return { mode, source, notes };
+  }
+  function bundleFor(genreId, refused2) {
+    const bundle = genreId === null ? void 0 : getGenreBundle(genreId);
+    if (!bundle) return { id: null, featureModules: [] };
+    const featureModules = [];
+    for (const id4 of bundle.defaultModules) {
+      const r = featureModuleRefusal(id4);
+      if (r) refused2.push({ kind: "module", id: id4, from: "bundle", ...r });
+      else featureModules.push(id4);
+    }
+    return { id: bundle.id, featureModules };
+  }
+  function refuseFeatures(config, refused2) {
+    const features = config.features;
+    if (features === null || typeof features !== "object") return;
+    for (const flag of Object.keys(GENRE_FEATURE_VERDICTS)) {
+      const r = genreFeatureRefusal(flag);
+      if (r && features[flag] === true) {
+        features[flag] = false;
+        refused2.push({ kind: "feature", id: flag, from: "settings", ...r });
+      }
+    }
+  }
+  function refuseWorldModules(listed, refused2) {
+    for (const r of readEnabledModules(listed).refused) {
+      const feature = r.code === "refused-feature-module" ? featureModuleRefusal(r.id) : null;
+      if (feature) refused2.push({ kind: "module", id: r.id, from: "world-modules", ...feature });
+      else if (r.code !== "refused-feature-module") {
+        refused2.push({ kind: "module", id: r.id, from: "world-modules", code: r.code, reason: r.reason });
+      }
+    }
+  }
+  function activationFor(genreId, enabledModules) {
+    const set = resolveWorldActivation(genreId, enabledModules);
+    return {
+      genre: set.genre,
+      known: set.known,
+      modules: set.modules.map((m) => m.id),
+      predicatePacks: [...set.predicatePacks],
+      hostInterfaces: [...set.hostInterfaces]
+    };
+  }
+  function isGenreId(id4) {
+    return typeof id4 === "string" && id4.length > 0;
+  }
+  function resolveGenre(requested) {
+    const refused2 = [];
+    if (isGenreId(requested) && hasOwn(GENRE_REGISTRY, requested)) {
+      const config2 = clone3(GENRE_REGISTRY[requested]);
+      refuseFeatures(config2, refused2);
+      const bundle = bundleFor(requested, refused2);
+      return {
+        requested,
+        known: true,
+        id: requested,
+        config: config2,
+        fallback: null,
+        bundle,
+        activation: activationFor(requested),
+        refused: refused2
+      };
+    }
+    const asked = isGenreId(requested) ? requested : null;
+    const config = clone3(GENRE_REGISTRY[DEFAULT_GENRE_ID]);
+    refuseFeatures(config, refused2);
+    return {
+      requested: asked,
+      known: false,
+      id: DEFAULT_GENRE_ID,
+      config,
+      fallback: { reason: asked === null ? "no-genre" : "unknown-genre", requested: asked, to: DEFAULT_GENRE_ID },
+      bundle: { id: null, featureModules: [] },
+      // The id that was asked for, not rpg's: an unknown genre gets no mechanics.
+      // With no id at all there is still nothing to activate; '' resolves as unknown.
+      activation: activationFor(asked ?? ""),
+      refused: refused2
+    };
+  }
+  function applyOverride(config, override, recipeId) {
+    const where = `recipe '${recipeId}' override '${String(override.path)}'`;
+    if (typeof override.path !== "string" || !/^[A-Za-z]+(\.[A-Za-z]+)?$/.test(override.path)) {
+      throw new GenreResolutionError("invalid-override", `${where}: a path is 'field' or 'features.field'`);
+    }
+    const [head, sub2] = override.path.split(".");
+    const target = config;
+    if (head === "id") {
+      throw new GenreResolutionError("invalid-override", `${where}: the genre id is not overridable (name another genre instead)`);
+    }
+    if (sub2 !== void 0) {
+      if (head !== "features") {
+        throw new GenreResolutionError("invalid-override", `${where}: only 'features' has sub-fields`);
+      }
+      const features = config.features;
+      if (!hasOwn(features, sub2) && !OPTIONAL_FEATURE_FLAGS.includes(sub2)) {
+        throw new GenreResolutionError("invalid-override", `${where}: features has no '${sub2}'`);
+      }
+      const refusal3 = genreFeatureRefusal(sub2);
+      if (refusal3) {
+        throw new GenreResolutionError("refused-feature", `${where}: ${refusal3.code}: ${refusal3.reason}`);
+      }
+      if (typeof override.value !== "boolean") {
+        throw new GenreResolutionError("invalid-override", `${where}: a feature switch is a boolean`);
+      }
+      features[sub2] = override.value;
+      return;
+    }
+    if (!hasOwn(target, head)) {
+      throw new GenreResolutionError("invalid-override", `${where}: the genre settings have no '${head}'`);
+    }
+    if (head === "features") {
+      throw new GenreResolutionError("invalid-override", `${where}: override one feature at a time ('features.<name>')`);
+    }
+    const current = target[head];
+    const value = override.value;
+    if (Array.isArray(current)) {
+      if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) {
+        throw new GenreResolutionError("invalid-override", `${where}: '${head}' is a list of strings`);
+      }
+    } else if (typeof current !== typeof value || value === null) {
+      throw new GenreResolutionError("invalid-override", `${where}: '${head}' is a ${typeof current}`);
+    }
+    if (hasOwn(ENUM_FIELDS, head) && !ENUM_FIELDS[head].includes(value)) {
+      throw new GenreResolutionError(
+        "invalid-override",
+        `${where}: '${String(value)}' is not one of ${ENUM_FIELDS[head].join(", ")}`
+      );
+    }
+    target[head] = clone3(value);
+  }
+  function applyGenreOverrides(config, overrides, label = "composition") {
+    const out = clone3(config);
+    for (const o of overrides) applyOverride(out, o, label);
+    return out;
+  }
+  function recipeConfig(b) {
+    const config = clone3(GENRE_REGISTRY[b.genreId]);
+    for (const o of b.overrides) applyOverride(config, o, b.recipeId);
+    return config;
+  }
+  function sameJson(a, b) {
+    return JSON.stringify(canonical2(a)) === JSON.stringify(canonical2(b));
+  }
+  function canonical2(value) {
+    if (Array.isArray(value)) return value.map(canonical2);
+    if (value !== null && typeof value === "object") {
+      return Object.fromEntries(
+        Object.keys(value).sort().map((k) => [k, canonical2(value[k])])
+      );
+    }
+    return value;
+  }
+  function bindingFor(recipe) {
+    if (typeof recipe === "string") {
+      const bound2 = getRecipeGenreBinding(recipe);
+      if (!bound2) {
+        throw new GenreResolutionError("unknown-recipe", `core binds no recipe '${recipe}'`);
+      }
+      return { binding: bound2, bound: true };
+    }
+    if (recipe === null || typeof recipe !== "object" || !isGenreId(recipe.id) || recipe.genre === null || typeof recipe.genre !== "object" || typeof recipe.genre.id !== "string") {
+      throw new GenreResolutionError("invalid-recipe", "a recipe needs a string id and a genre block with a string id");
+    }
+    const g = recipe.genre;
+    if (!hasOwn(GENRE_REGISTRY, g.id)) {
+      throw new GenreResolutionError(
+        "unknown-recipe-genre",
+        `recipe '${recipe.id}' names genre '${g.id}', which the registry does not hold`
+      );
+    }
+    if (g.camera !== void 0 && g.camera !== "recipe" && g.camera !== "world-default") {
+      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': camera is 'recipe' or 'world-default'`);
+    }
+    if (g.overrides !== void 0 && !Array.isArray(g.overrides)) {
+      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': overrides is a list`);
+    }
+    if (g.keepWorldConfigFor !== void 0 && (!Array.isArray(g.keepWorldConfigFor) || !g.keepWorldConfigFor.every((x) => typeof x === "string"))) {
+      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': keepWorldConfigFor is a list of genre ids`);
+    }
+    const bound = getRecipeGenreBinding(recipe.id);
+    const stated2 = {
+      recipeId: recipe.id,
+      genreId: g.id,
+      // Only what the binding reads: a recipe's override also carries its `why`.
+      overrides: (g.overrides ?? []).map((o) => ({ path: o?.path, value: o?.value })),
+      keepWorldConfigFor: [...g.keepWorldConfigFor ?? []],
+      camera: g.camera ?? bound?.camera ?? "recipe"
+    };
+    if (bound) {
+      const drift = [];
+      if (stated2.genreId !== bound.genreId) drift.push(`genre '${stated2.genreId}' (core: '${bound.genreId}')`);
+      if (!sameJson(stated2.overrides, bound.overrides)) drift.push("overrides");
+      if (!sameJson([...stated2.keepWorldConfigFor].sort(), [...bound.keepWorldConfigFor].sort())) {
+        drift.push("keepWorldConfigFor");
+      }
+      if (stated2.camera !== bound.camera) drift.push(`camera '${stated2.camera}' (core: '${bound.camera}')`);
+      if (drift.length > 0) {
+        throw new GenreResolutionError(
+          "recipe-drift",
+          `recipe '${recipe.id}' disagrees with core's binding on ${drift.join(", ")}`
+        );
+      }
+    }
+    if (g.config !== void 0) {
+      const expected = recipeConfig(stated2);
+      if (!sameJson(g.config, expected)) {
+        const fields = Object.keys({ ...expected, ...g.config }).filter(
+          (k) => !sameJson(
+            g.config[k],
+            expected[k]
+          )
+        );
+        throw new GenreResolutionError(
+          "recipe-config-drift",
+          `recipe '${recipe.id}': genre.config is not the registry's '${g.id}' with the overrides (differs on ${fields.join(", ")})`
+        );
+      }
+    }
+    return { binding: bound ?? stated2, bound: bound !== void 0 };
+  }
+  function worldConfig(world2) {
+    const g = world2?.meta?.genreConfig;
+    return g !== null && typeof g === "object" && isGenreId(g.id) ? clone3(g) : null;
+  }
+  function resolveGameGenre(request = {}) {
+    const notes = [];
+    const world2 = request.world ?? null;
+    const own = worldConfig(world2);
+    const rawPerspective = world2?.meta?.cameraPerspective;
+    const worldPerspective = typeof rawPerspective === "string" ? rawPerspective : null;
+    let config;
+    let configSource;
+    let fallback = null;
+    let policy2;
+    let recipeOut = null;
+    if (request.recipe !== void 0 && request.recipe !== null) {
+      const { binding: binding2, bound } = bindingFor(request.recipe);
+      recipeOut = { id: binding2.recipeId, bound };
+      policy2 = binding2.camera;
+      if (own && binding2.keepWorldConfigFor.includes(own.id)) {
+        config = own;
+        configSource = "world";
+        notes.push({
+          code: "world-config-kept",
+          detail: `recipe '${binding2.recipeId}' keeps the settings of a '${own.id}' world unchanged`
+        });
+      } else {
+        config = recipeConfig(binding2);
+        configSource = "recipe";
+      }
+    } else {
+      policy2 = "world-default";
+      if (own) {
+        config = own;
+        configSource = "world";
+      } else {
+        const r = resolveGenre(world2?.meta?.genreConfig?.id);
+        config = r.config;
+        configSource = "registry-fallback";
+        fallback = r.fallback;
+        notes.push({
+          code: r.fallback?.reason ?? "no-genre",
+          detail: r.fallback?.reason === "unknown-genre" ? `the world names genre '${r.fallback.requested}' and carries no settings; the '${DEFAULT_GENRE_ID}' settings are used` : `the world carries no genre; the '${DEFAULT_GENRE_ID}' settings are used`
+        });
+      }
+    }
+    const declared2 = fallback ? fallback.requested ?? "" : config.id;
+    const known = fallback === null && hasOwn(GENRE_REGISTRY, config.id);
+    if (!known && configSource === "world") {
+      notes.push({
+        code: "unknown-genre",
+        detail: `the world's genre '${config.id}' is not in the registry: its own settings are kept, and it activates no bundle and no mechanic module`
+      });
+    }
+    const rawPlayerCamera = world2?.player?.camera;
+    const decided = decideCameraMode({
+      configMode: config.cameraMode,
+      policy: policy2,
+      worldPerspective,
+      worldPlayerCamera: typeof rawPlayerCamera === "string" ? rawPlayerCamera : null
+    });
+    notes.push(...decided.notes);
+    const { mode, source } = decided;
+    config.cameraMode = mode;
+    const rawModules = world2?.meta?.enabledModules;
+    const listed = Array.isArray(rawModules) ? rawModules : [];
+    const worldsGame = configSource !== "recipe";
+    const activation = activationFor(declared2, worldsGame ? listed : null);
+    const refused2 = [];
+    refuseFeatures(config, refused2);
+    const bundle = known ? bundleFor(config.id, refused2) : { id: null, featureModules: [] };
+    if (worldsGame) refuseWorldModules(listed, refused2);
+    if (listed.length > 0) {
+      const mechanic = listed.filter(isMechanicModuleId);
+      const shown = listed.map((id4) => String(id4)).join(", ");
+      if (!worldsGame) {
+        notes.push({
+          code: "world-modules-unused",
+          detail: `recipe '${recipeOut?.id}' replaces the world's settings, so the world's enabledModules (${shown}) is not used: the recipe's genre decides the modules`
+        });
+      } else if (mechanic.length > 0) {
+        notes.push({
+          code: "world-modules-selected",
+          detail: `the world's enabledModules selects the modules (${activation.modules.join(", ")}) in place of its genre's bundle`
+        });
+      } else if (listed.includes(NO_MECHANIC_MODULES)) {
+        notes.push({
+          code: "world-modules-selected",
+          detail: `the world's enabledModules ('${NO_MECHANIC_MODULES}') selects no mechanic module in place of its genre's bundle`
+        });
+      } else {
+        notes.push({
+          code: "world-modules-not-mechanic",
+          detail: `the world's enabledModules (${shown}) names no mechanic module (feature-module ids select none), so its genre decides the modules`
+        });
+      }
+      if (worldsGame) {
+        for (const a of readEnabledModules(listed).aliases) {
+          notes.push({
+            code: "world-modules-alias",
+            detail: `'${a.id}' is a feature-module id: it selects no mechanic module` + (a.readBy ? ` (read by core: ${a.readBy})` : " (nothing reads the id: its system runs whether or not it is listed)")
+          });
+        }
+      }
+    }
+    return {
+      recipe: recipeOut,
+      genre: { id: config.id, known, fallback },
+      configSource,
+      config,
+      camera: { mode, policy: policy2, source, worldPerspective },
+      bundle,
+      activation,
+      refused: refused2,
+      notes
+    };
+  }
+
+  // @insimul/core/src/camera/camera-select.ts
+  var BODY_VIEW_MODES = Object.freeze(["first_person", "third_person"]);
+  var PHOTO_MODE_CAMERA = "first_person";
+  var canonical3 = (modes) => {
+    const set = new Set(modes);
+    return CAMERA_MODES.filter((m) => set.has(m));
+  };
+  function defaultOfferedModes(start) {
+    return BODY_VIEW_MODES.includes(start) ? BODY_VIEW_MODES : [start];
+  }
+  function layerCamera(decided, layers, inherited = []) {
+    const notes = [...inherited];
+    let startMode = decided.mode;
+    let decidedBy = decided.decidedBy;
+    let source = decided.source;
+    const gameMode = typeof layers.gameMode === "string" ? layers.gameMode : null;
+    if (gameMode !== null && gameMode.trim() !== "") {
+      const m = cameraModeOf(gameMode);
+      if (m) {
+        startMode = m;
+        decidedBy = "game";
+        source = "gameMode";
+      } else {
+        notes.push({ code: "game-mode-invalid", detail: `the game's camera '${gameMode}' names no camera mode; '${startMode}' stands` });
+      }
+    }
+    let offered;
+    if (Array.isArray(layers.offered)) {
+      const named = [];
+      const unnamed = [];
+      for (const v of layers.offered) {
+        const m = cameraModeOf(v);
+        if (m) named.push(m);
+        else unnamed.push(String(v));
+      }
+      for (const v of [...new Set(unnamed)].sort()) {
+        notes.push({ code: "offered-invalid", detail: `the game offers '${v}', which names no camera mode; it is left out` });
+      }
+      if (!named.includes(startMode)) {
+        notes.push({ code: "offered-start-added", detail: `the game's list leaves out the start mode '${startMode}'; it is offered too` });
+        named.push(startMode);
+      }
+      offered = canonical3(named);
+    } else {
+      offered = [...defaultOfferedModes(startMode)];
+    }
+    let mode = startMode;
+    const setting = typeof layers.playerSetting === "string" ? layers.playerSetting.trim() : "";
+    if (setting !== "" && setting.toLowerCase() !== "auto") {
+      const m = cameraModeOf(setting);
+      if (!m) {
+        notes.push({ code: "player-setting-invalid", detail: `the player's camera setting '${setting}' names no camera mode; '${startMode}' stands` });
+      } else if (!offered.includes(m)) {
+        notes.push({ code: "player-setting-not-offered", detail: `the game does not offer '${m}' (it offers ${offered.join(", ")}); '${startMode}' stands` });
+      } else if (m !== startMode) {
+        mode = m;
+        decidedBy = "player";
+        source = "playerSetting";
+      }
+    }
+    return { mode, startMode, decidedBy, source, offered, canToggle: offered.length > 1, notes };
+  }
+  function selectCamera(input) {
+    const decided = decideCameraMode({
+      configMode: input.configMode,
+      policy: input.policy,
+      worldPerspective: input.worldPerspective ?? null,
+      worldPlayerCamera: input.worldPlayerCamera ?? null
+    });
+    return layerCamera({ mode: decided.mode, decidedBy: input.policy, source: decided.source }, input, decided.notes);
+  }
+  function selectGameCamera(request) {
+    const r = resolveGameGenre({ recipe: request.recipe, world: request.world });
+    const cameraNotes = r.notes.filter(
+      (n) => ["config-camera-invalid", "world-perspective-ignored", "world-perspective-unused", "world-player-camera-overridden", "world-player-camera-ignored", "world-player-camera-unused"].includes(n.code)
+    );
+    return layerCamera({ mode: r.camera.mode, decidedBy: r.camera.policy, source: r.camera.source }, request, cameraNotes);
+  }
+  function nextCameraMode(current, offered) {
+    const list3 = canonical3(offered);
+    if (list3.length === 0) return current;
+    const i = list3.indexOf(current);
+    if (i < 0) return list3[0];
+    return list3[(i + 1) % list3.length];
+  }
+  function startCameraSession(selection) {
+    return { mode: selection.mode, offered: canonical3(selection.offered), framing: "play", resume: null, talking: false };
+  }
+  var talkFraming = (mode) => CAMERA_MODE_PARAMETERS[mode].rig === "boom" ? "dialogue" : "play";
+  function stepCameraSession(state, event) {
+    const result2 = (next, ignored = null) => {
+      const modeMoved = next.mode !== state.mode;
+      const framingMoved = next.framing !== state.framing;
+      const change = modeMoved && framingMoved ? "mode-and-framing" : modeMoved ? "mode" : framingMoved ? "framing" : "none";
+      const photo = event?.type === "photo-enter" || event?.type === "photo-exit";
+      const transition = change === "none" ? "none" : photo ? "cut" : modeMoved ? "ease" : "blend";
+      return { state: next, change, transition, ignored };
+    };
+    switch (event?.type) {
+      case "toggle": {
+        if (state.framing === "photo") return result2(state, "photo mode holds the view");
+        if (state.offered.length < 2) return result2(state, "the game offers one mode");
+        const mode = nextCameraMode(state.mode, state.offered);
+        return result2({ ...state, mode, framing: state.talking ? talkFraming(mode) : "play" });
+      }
+      case "setting": {
+        const raw = typeof event.value === "string" ? event.value.trim() : "";
+        if (raw === "" || raw.toLowerCase() === "auto") return result2(state, "auto keeps the mode in use");
+        const m = cameraModeOf(raw);
+        if (!m) return result2(state, `'${raw}' names no camera mode`);
+        if (!state.offered.includes(m)) return result2(state, `the game does not offer '${m}'`);
+        if (state.framing === "photo") {
+          return result2({ ...state, resume: m }, m === state.resume ? "already the mode photo mode returns to" : null);
+        }
+        if (m === state.mode) return result2(state, "already in use");
+        return result2({ ...state, mode: m, framing: state.talking ? talkFraming(m) : "play" });
+      }
+      case "photo-enter": {
+        if (state.framing === "photo") return result2(state, "already in photo mode");
+        return result2({ ...state, mode: PHOTO_MODE_CAMERA, framing: "photo", resume: state.mode });
+      }
+      case "photo-exit": {
+        if (state.framing !== "photo") return result2(state, "not in photo mode");
+        const mode = state.resume ?? state.mode;
+        return result2({ ...state, mode, framing: state.talking ? talkFraming(mode) : "play", resume: null });
+      }
+      case "dialogue-start": {
+        if (state.talking) return result2(state, "already talking");
+        const framing = state.framing === "photo" ? "photo" : talkFraming(state.mode);
+        return result2({ ...state, talking: true, framing });
+      }
+      case "dialogue-end": {
+        if (!state.talking) return result2(state, "not talking");
+        return result2({ ...state, talking: false, framing: state.framing === "photo" ? "photo" : "play" });
+      }
+      default:
+        return result2(state, `unknown event '${String(event?.type)}'`);
+    }
+  }
+
+  // @insimul/core/src/game-engine/logic/KeyboardMap.ts
+  var KEY_QUICK_SAVE = "F5";
+  var KEY_QUICK_LOAD = "F9";
+  var GAMEPAD_CONTROLS = Object.freeze([
+    "south",
+    "east",
+    "west",
+    "north",
+    "leftShoulder",
+    "rightShoulder",
+    "leftTrigger",
+    "rightTrigger",
+    "select",
+    "start",
+    "leftStickPress",
+    "rightStickPress",
+    "dpadUp",
+    "dpadDown",
+    "dpadLeft",
+    "dpadRight",
+    "leftStick",
+    "rightStick"
+  ]);
+  var CONTROL_CONTEXTS = Object.freeze(["play", "photo"]);
+  var KEY_MODIFIERS = Object.freeze(["Control", "Alt", "Shift", "Meta"]);
+  function keyChordOf(control) {
+    if (typeof control !== "string") return null;
+    const parts = control.split("+");
+    const code = parts.pop() ?? "";
+    if (code === "" || KEY_MODIFIERS.includes(code)) return null;
+    const mods = /* @__PURE__ */ new Set();
+    for (const m of parts) {
+      if (!KEY_MODIFIERS.includes(m) || mods.has(m)) return null;
+      mods.add(m);
+    }
+    const modifiers = KEY_MODIFIERS.filter((m) => mods.has(m));
+    return { modifiers, code, chord: [...modifiers, code].join("+") };
+  }
+  var UNREAL_INPUT = "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input)";
+  var GODOT_ACTIONS = "godot 6599874 insimul_first_person_player.gd ACTIONS";
+  function bind(b) {
+    return Object.freeze({
+      ...b,
+      contexts: Object.freeze([...b.contexts]),
+      keys: Object.freeze([...b.keys]),
+      pointer: Object.freeze([...b.pointer]),
+      gamepad: Object.freeze([...b.gamepad])
+    });
+  }
+  var CONTROL_BINDINGS = Object.freeze([
+    bind({
+      action: "move",
+      kind: "axis2d",
+      contexts: ["play", "photo"],
+      keys: ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"],
+      pointer: [],
+      gamepad: ["leftStick"],
+      source: `${UNREAL_INPUT} (W/A/S/D, Gamepad_Left2D); arrows ${GODOT_ACTIONS}`
+    }),
+    bind({
+      action: "look",
+      kind: "axis2d",
+      contexts: ["play", "photo"],
+      keys: [],
+      pointer: ["move"],
+      gamepad: ["rightStick"],
+      source: `${UNREAL_INPUT} (Mouse2D, Gamepad_Right2D)`
+    }),
+    bind({
+      action: "run",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["ShiftLeft", "ShiftRight"],
+      pointer: [],
+      gamepad: ["leftStickPress"],
+      source: `${GODOT_ACTIONS} insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)`
+    }),
+    bind({
+      action: "jump",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["Space"],
+      pointer: [],
+      gamepad: ["south"],
+      source: `${UNREAL_INPUT} (SpaceBar, Gamepad_FaceButton_Bottom)`
+    }),
+    bind({
+      action: "interact",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["KeyE"],
+      pointer: [],
+      gamepad: ["west"],
+      source: `${UNREAL_INPUT} (E, Gamepad_FaceButton_Left); ${GODOT_ACTIONS} insimul_interact (E)`
+    }),
+    bind({
+      action: "pause",
+      kind: "button",
+      contexts: ["play", "photo"],
+      keys: ["Escape", "KeyP", "Tab"],
+      pointer: [],
+      gamepad: ["start"],
+      source: `${UNREAL_INPUT} (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)`
+    }),
+    bind({
+      action: "quest_log",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["KeyJ"],
+      pointer: [],
+      gamepad: [],
+      source: `${UNREAL_INPUT} (J); KEY_QUEST_LOG`
+    }),
+    bind({
+      action: "camera_view",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["KeyV"],
+      pointer: [],
+      gamepad: ["rightStickPress"],
+      source: `KEY_CAMERA_VIEW: ${GODOT_ACTIONS} insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core`
+    }),
+    bind({
+      action: "photo_mode",
+      kind: "button",
+      contexts: ["play", "photo"],
+      keys: ["KeyC"],
+      pointer: [],
+      gamepad: ["select"],
+      source: "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
+    }),
+    bind({
+      action: "take_photo",
+      kind: "button",
+      contexts: ["photo"],
+      keys: ["Space"],
+      pointer: [],
+      gamepad: ["south"],
+      source: "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
+    }),
+    bind({
+      action: "quick_save",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["F5"],
+      pointer: [],
+      gamepad: [],
+      source: "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
+    }),
+    bind({
+      action: "quick_load",
+      kind: "button",
+      contexts: ["play"],
+      keys: ["F9"],
+      pointer: [],
+      gamepad: [],
+      source: "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
+    })
+  ]);
+  var KEYBOARD_MAP_ACTIONS = Object.freeze({
+    KEY_QUEST_LOG: "quest_log",
+    KEY_CAMERA_VIEW: "camera_view",
+    KEY_CAMERA_MODE: "photo_mode",
+    KEY_TAKE_PHOTO: "take_photo",
+    KEY_QUICK_SAVE: "quick_save",
+    KEY_QUICK_LOAD: "quick_load"
+  });
+  var CONTROL_BINDING_DEPARTURES = Object.freeze([
+    { constant: "KEY_NPC_INTERACT", key: "KeyG", boundTo: "(nothing)", reason: "every new plugin talks on E (Unreal, Godot); G was the old Babylon game's, where E strafed right" },
+    { constant: "KEY_FULLSCREEN_MAP", key: "Tab", boundTo: "pause", reason: "Unreal pauses on Tab because Escape ends Play-In-Editor; the full map (P2) needs another key when it is bound" },
+    { constant: "KEY_PHOTO_BOOK", key: "KeyP", boundTo: "pause", reason: "Unreal pauses on P; the old game's P opened the game menu's Photos tab, which the menu still reaches" },
+    { constant: "KEY_VOCABULARY_PANEL", key: "KeyV", boundTo: "camera_view", reason: "the camera toggle is V in Godot and in Babylon's CameraManager; the vocabulary panel (P9h) needs another key when it is bound" },
+    { constant: "KEY_TOGGLE_VR", key: "Shift+KeyV", boundTo: "camera_view", reason: "the old game's chord Shift+V (KEYBOARD_MAP_CHORDS); VR is port-later and the table binds no chord, so Shift+V falls through to V. A game that binds VR puts it on 'Shift+KeyV', which then takes Shift+V from camera_view with no conflict" }
+  ].map((d) => Object.freeze(d)));
+  var KEYBOARD_MAP_CHORDS = Object.freeze({
+    KEY_TOGGLE_VR: "Shift+KeyV"
+  });
+  var DEVICES = [["key", "keys"], ["pointer", "pointer"], ["gamepad", "gamepad"]];
+  var controlKey = (device, control) => device === "key" ? keyChordOf(control)?.chord ?? control : control;
+  function controlBindingConflicts(bindings = CONTROL_BINDINGS) {
+    const claims = /* @__PURE__ */ new Map();
+    for (const b of bindings) {
+      for (const context of b.contexts) {
+        for (const [device, field] of DEVICES) {
+          for (const raw of b[field]) {
+            const control = controlKey(device, raw);
+            const k = `${context}\0${device}\0${control}`;
+            const set = claims.get(k) ?? /* @__PURE__ */ new Set();
+            set.add(b.action);
+            claims.set(k, set);
+          }
+        }
+      }
+    }
+    const out = [];
+    for (const [k, actions] of claims) {
+      if (actions.size < 2) continue;
+      const [context, device, control] = k.split("\0");
+      out.push({ context, device, control, actions: [...actions].sort() });
+    }
+    const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    return out.sort((a, b) => cmp(a.context, b.context) || cmp(a.device, b.device) || cmp(a.control, b.control));
+  }
+  function actionForControl(query, bindings = CONTROL_BINDINGS) {
+    const field = DEVICES.find(([d]) => d === query.device)?.[1];
+    if (!field) return null;
+    const find = (control2) => {
+      for (const b of bindings) {
+        if (b.contexts.includes(query.context) && b[field].some((c) => controlKey(query.device, c) === control2)) return b.action;
+      }
+      return null;
+    };
+    const control = controlKey(query.device, query.control);
+    const exact = find(control);
+    if (exact !== null || query.device !== "key") return exact;
+    const chord = keyChordOf(query.control);
+    return chord && chord.modifiers.length > 0 ? find(chord.code) : null;
   }
 
   // @insimul/core/src/geometry/plan-geometry.ts
@@ -22000,15 +23109,15 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   });
   var GROUND_SURFACE_KIND_FALLBACK = "terrain.texture.path";
   var GROUND_TIERS = Object.freeze(["road", "closed", "open"]);
-  var isObj13 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj14 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   var finite2 = (v) => typeof v === "number" && Number.isFinite(v);
   var str7 = (v) => typeof v === "string" && v.length > 0 ? v : null;
   var list = (o, key) => {
-    const v = isObj13(o) ? o[key] : void 0;
+    const v = isObj14(o) ? o[key] : void 0;
     return Array.isArray(v) ? v : [];
   };
   function pointOf2(at) {
-    if (!isObj13(at) || !finite2(at.x) || !finite2(at.z)) return null;
+    if (!isObj14(at) || !finite2(at.x) || !finite2(at.z)) return null;
     return { x: at.x, z: at.z };
   }
   function pointsOf(v) {
@@ -22034,17 +23143,17 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   }
   function shapesOf(world2) {
     const out = [];
-    const entities = isObj13(world2) ? world2.entities : void 0;
-    const geography = isObj13(world2) ? world2.geography : void 0;
+    const entities = isObj14(world2) ? world2.entities : void 0;
+    const geography = isObj14(world2) ? world2.geography : void 0;
     for (const r of list(entities, "roads")) {
-      if (!isObj13(r)) continue;
+      if (!isObj14(r)) continue;
       const points3 = pointsOf(r.waypoints);
       if (points3 === null || points3.length < 2 || !finite2(r.width) || !(r.width > 0)) continue;
       const id4 = str7(r.id) ?? `road.${str7(r.fromId) ?? "?"}.${str7(r.toId) ?? "?"}`;
       out.push({ tier: "road", id: id4, surface: str7(r.archetype) ?? ROAD_SURFACE_DEFAULT, points: points3, width: r.width });
     }
     for (const s of list(geography, "groundSurfaces")) {
-      if (!isObj13(s)) continue;
+      if (!isObj14(s)) continue;
       const points3 = pointsOf(s.points);
       const closed = s.closed === true;
       if (points3 === null || points3.length < 2) continue;
@@ -22082,10 +23191,10 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
   function placeAt(world2, at) {
     const p = pointOf2(at);
     if (p === null) return null;
-    const geography = isObj13(world2) ? world2.geography : void 0;
+    const geography = isObj14(world2) ? world2.geography : void 0;
     let best = null;
     for (const s of list(geography, "settlements")) {
-      if (!isObj13(s)) continue;
+      if (!isObj14(s)) continue;
       const c = pointOf2(s.position);
       if (c === null || !finite2(s.radius) || !(s.radius > 0)) continue;
       const d = Math.hypot(p.x - c.x, p.z - c.z);
@@ -30779,56 +31888,6 @@ stamina_regen(A, Rate) :- stamina_regen_base(A, Rate).
     return Array.isArray(v) ? v.map((set, i) => ({ set, at: `variants[${i}]` })) : [{ set: v, at: "variants" }];
   }
 
-  // @insimul/core/src/game-genres/recipes.ts
-  function binding(b) {
-    return Object.freeze({
-      ...b,
-      overrides: Object.freeze(b.overrides.map((o) => Object.freeze({ ...o }))),
-      keepWorldConfigFor: Object.freeze([...b.keepWorldConfigFor])
-    });
-  }
-  var RECIPE_GENRE_BINDINGS = Object.freeze({
-    // Living world: the village pipeline. On an rpg or adventure world (every loop
-    // world) the game IS the world's — its own genre settings, its own camera
-    // default — so choosing this recipe changes nothing today's pipeline reads.
-    "rpg-adventure": binding({
-      recipeId: "rpg-adventure",
-      genreId: "adventure",
-      overrides: [],
-      keepWorldConfigFor: ["rpg", "adventure"],
-      camera: "world-default"
-    }),
-    puzzle: binding({
-      recipeId: "puzzle",
-      genreId: "puzzle",
-      overrides: [],
-      keepWorldConfigFor: [],
-      camera: "recipe"
-    }),
-    // The registry's platformer says `combatStyle: 'melee'` with
-    // `features.combat: false`. The game's genre block must not contradict itself
-    // (a script that reads only the style would see melee), so the recipe says
-    // `none`; the registry entry is unchanged.
-    platformer: binding({
-      recipeId: "platformer",
-      genreId: "platformer",
-      overrides: [{ path: "combatStyle", value: "none" }],
-      keepWorldConfigFor: [],
-      camera: "recipe"
-    }),
-    strategy: binding({
-      recipeId: "strategy",
-      genreId: "strategy",
-      overrides: [],
-      keepWorldConfigFor: [],
-      camera: "recipe"
-    })
-  });
-  var RECIPE_IDS = Object.freeze(Object.keys(RECIPE_GENRE_BINDINGS));
-  function getRecipeGenreBinding(recipeId) {
-    return Object.prototype.hasOwnProperty.call(RECIPE_GENRE_BINDINGS, recipeId) ? RECIPE_GENRE_BINDINGS[recipeId] : void 0;
-  }
-
   // @insimul/core/src/build/headless-build.ts
   var BUILD_REQUEST_SCHEMA = "insimul.build-request/1";
   var BUILD_RESULT_SCHEMA = "insimul.build-result/1";
@@ -34863,7 +35922,7 @@ words_used_at_least(A, N) :- findall(W, vocab_used(A, W, _), Ws), length(Ws, C),
   var ATOM = /^[a-z][A-Za-z0-9_]*$/;
   var CONTROL = /[\u0000-\u001f\u007f]/;
   var RESERVED = new Set(SKILL_KB_RESERVED_PREDICATES);
-  var isObj14 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj15 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   function skillKbClause(fact) {
     const arg = (a) => typeof a === "number" ? skillKbNumber(a) : serializeArg(a);
     return fact.args.length === 0 ? `${fact.predicate}.` : `${fact.predicate}(${fact.args.map(arg).join(", ")}).`;
@@ -34872,7 +35931,7 @@ words_used_at_least(A, N) :- findall(W, vocab_used(A, W, _), Ws), length(Ws, C),
     return String(n).replace(/^(-?\d+)e/, "$1.0e");
   }
   function skillKbLiveFactOf(fact) {
-    if (!isObj14(fact) || typeof fact.predicate !== "string" || !ATOM.test(fact.predicate) || !Array.isArray(fact.args)) return { ok: false, code: "unreadable" };
+    if (!isObj15(fact) || typeof fact.predicate !== "string" || !ATOM.test(fact.predicate) || !Array.isArray(fact.args)) return { ok: false, code: "unreadable" };
     const args = [];
     for (const a of fact.args) {
       if (typeof a === "string" && !CONTROL.test(a) || typeof a === "number" && Number.isFinite(a)) args.push(a);
@@ -34903,8 +35962,8 @@ words_used_at_least(A, N) :- findall(W, vocab_used(A, W, _), Ws), length(Ws, C),
     return sp.roster().flatMap((actor) => actorPublishDelta(actor).assert);
   }
   function skillKbLoadOf(currentState) {
-    const cs = isObj14(currentState) ? currentState : {};
-    const extensions = isObj14(cs.extensions) ? cs.extensions : {};
+    const cs = isObj15(currentState) ? currentState : {};
+    const extensions = isObj15(cs.extensions) ? cs.extensions : {};
     const block = readProgressionBlock(extensions[PROGRESSION_EXTENSION_KEY]);
     if (!block.ok) return { ok: false, refusal: { code: "unreadable_progression", field: `currentState.extensions.${PROGRESSION_EXTENSION_KEY}`, keys: block.keys } };
     const { live, dropped: dropped2 } = skillKbLiveFactsOf(cs.prologFacts);
@@ -35061,537 +36120,6 @@ words_used_at_least(A, N) :- findall(W, vocab_used(A, W, _), Ws), length(Ws, C),
       this.engine.destroy?.();
     }
   };
-
-  // @insimul/core/src/modules/enabled-modules.ts
-  var ENABLED_MODULES_VOCABULARY = Object.freeze({
-    mechanic: Object.freeze(INSIMUL_MODULES.map((m) => m.id)),
-    feature: Object.freeze(FEATURE_MODULE_VERDICTS.map((v) => v.id)),
-    token: Object.freeze([NO_MECHANIC_MODULES])
-  });
-  var FEATURE_IDS = new Set(ENABLED_MODULES_VOCABULARY.feature);
-  function isFeatureModuleId(id4) {
-    return typeof id4 === "string" && FEATURE_IDS.has(id4);
-  }
-  var fold = (s) => s.toLowerCase().replace(/[-_\s]/g, "");
-  var ACCEPTED = [
-    ...ENABLED_MODULES_VOCABULARY.mechanic,
-    ...ENABLED_MODULES_VOCABULARY.feature,
-    ...ENABLED_MODULES_VOCABULARY.token
-  ];
-  function nearestEnabledModuleId(id4) {
-    const f = fold(id4);
-    return ACCEPTED.find((a) => fold(a) === f) ?? null;
-  }
-  var ENABLED_MODULE_REFUSAL_CODES = Object.freeze([
-    "refused-unknown-module",
-    "refused-not-an-id",
-    "refused-feature-module"
-  ]);
-  var FEATURE_MODULES_SERVED_REGARDLESS = Object.freeze(["voice", "onboarding"]);
-  var SERVED_REGARDLESS = new Set(FEATURE_MODULES_SERVED_REGARDLESS);
-  function featureReadBy(id4) {
-    return SERVED_REGARDLESS.has(id4) ? null : FEATURE_MODULE_READERS[id4]?.how ?? null;
-  }
-  function readEnabledModules(enabledModules) {
-    if (!Array.isArray(enabledModules)) {
-      return { form: "absent", selects: false, mechanic: [], feature: [], aliases: [], refused: [] };
-    }
-    const list3 = enabledModules;
-    const mechanicSet = /* @__PURE__ */ new Set();
-    const feature = [];
-    const aliases = [];
-    const refused2 = [];
-    let token = false;
-    const seenStrings = /* @__PURE__ */ new Set();
-    const seenOthers = /* @__PURE__ */ new Set();
-    for (const raw of list3) {
-      if (isMechanicModuleId(raw)) {
-        mechanicSet.add(raw);
-        continue;
-      }
-      if (raw === NO_MECHANIC_MODULES) {
-        token = true;
-        continue;
-      }
-      const id4 = String(raw);
-      const seen = typeof raw === "string" ? seenStrings : seenOthers;
-      if (seen.has(id4)) continue;
-      seen.add(id4);
-      if (typeof raw !== "string") {
-        refused2.push({
-          id: id4,
-          code: "refused-not-an-id",
-          reason: `${JSON.stringify(raw) ?? id4} is not a module id (meta.enabledModules holds strings)`,
-          nearest: null
-        });
-      } else if (isFeatureModuleId(raw)) {
-        const r = featureModuleRefusal(raw);
-        if (r) {
-          refused2.push({ id: id4, code: "refused-feature-module", reason: `feature module '${raw}': ${r.reason} (${r.code})`, nearest: null });
-        } else {
-          feature.push(raw);
-          aliases.push({ id: raw, family: "feature", mechanic: [], readBy: featureReadBy(raw) });
-        }
-      } else {
-        const nearest = nearestEnabledModuleId(raw);
-        refused2.push({
-          id: id4,
-          code: "refused-unknown-module",
-          reason: `'${raw}' is neither a mechanic module id nor a feature-module id nor '${NO_MECHANIC_MODULES}'` + (nearest ? `; ids are exact (did you mean '${nearest}'?)` : ""),
-          nearest
-        });
-      }
-    }
-    const mechanic = ENABLED_MODULES_VOCABULARY.mechanic.filter((m) => mechanicSet.has(m));
-    const selects = mechanic.length > 0 || token;
-    const form = list3.length === 0 ? "empty" : mechanic.length > 0 ? "selection" : token ? "none" : "no-selection";
-    return { form, selects, mechanic, feature, aliases, refused: refused2 };
-  }
-
-  // @insimul/core/src/game-genres/resolution.ts
-  var GenreResolutionError = class extends Error {
-    constructor(code, message) {
-      super(`${code}: ${message}`);
-      __publicField(this, "code");
-      this.name = "GenreResolutionError";
-      this.code = code;
-    }
-  };
-  var hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  function clone3(value) {
-    return JSON.parse(JSON.stringify(value));
-  }
-  var ENUM_FIELDS = {
-    cameraMode: CAMERA_MODES,
-    movementPlane: ["free", "xy", "xz"],
-    controlScheme: ["wasd_mouse", "point_click", "controller", "touch"],
-    combatStyle: ["melee", "ranged", "hybrid", "none", "turn_based"],
-    movementStyle: ["free", "grid", "platformer", "vehicle"],
-    uiLayout: ["action_rpg", "fps", "rts", "platformer", "puzzle", "minimal"]
-  };
-  var OPTIONAL_FEATURE_FLAGS = [
-    "knowledgeAcquisition",
-    "proficiencyTracking",
-    "patternRecognition",
-    "assessment",
-    "npcExams",
-    "performanceScoring",
-    "voiceInteraction",
-    "adaptiveDifficulty",
-    "worldLore",
-    "conversationAnalytics",
-    "onboarding"
-  ];
-  function normalizeCameraMode(value) {
-    if (typeof value !== "string") return null;
-    const key = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
-    return CAMERA_MODES.includes(key) ? key : null;
-  }
-  var SHORT_CAMERA_MODES = Object.freeze({
-    first: "first_person",
-    third: "third_person"
-  });
-  function cameraModeOf(value) {
-    const full = normalizeCameraMode(value);
-    if (full) return full;
-    if (typeof value !== "string") return null;
-    const key = value.trim().toLowerCase();
-    return Object.prototype.hasOwnProperty.call(SHORT_CAMERA_MODES, key) ? SHORT_CAMERA_MODES[key] : null;
-  }
-  function decideCameraMode(input) {
-    const notes = [];
-    const worldPerspective = typeof input.worldPerspective === "string" ? input.worldPerspective : null;
-    const worldPlayerCamera = typeof input.worldPlayerCamera === "string" ? input.worldPlayerCamera : null;
-    const fromConfig = normalizeCameraMode(input.configMode);
-    let mode = fromConfig ?? GENRE_REGISTRY[DEFAULT_GENRE_ID].cameraMode;
-    if (!fromConfig) {
-      notes.push({
-        code: "config-camera-invalid",
-        detail: `genreConfig.cameraMode '${String(input.configMode)}' names no camera mode; '${mode}' (the '${DEFAULT_GENRE_ID}' camera) is used`
-      });
-    }
-    let source = "genreConfig.cameraMode";
-    const perspective = normalizeCameraMode(worldPerspective);
-    const playerCamera = cameraModeOf(worldPlayerCamera);
-    const stated2 = (v) => v !== null && v.trim() !== "";
-    if (input.policy === "world-default") {
-      if (perspective) {
-        mode = perspective;
-        source = "meta.cameraPerspective";
-        if (playerCamera && playerCamera !== perspective) {
-          notes.push({
-            code: "world-player-camera-overridden",
-            detail: `meta.cameraPerspective '${worldPerspective}' wins over player.camera '${worldPlayerCamera}'`
-          });
-        }
-      } else {
-        if (stated2(worldPerspective)) {
-          notes.push({
-            code: "world-perspective-ignored",
-            detail: `meta.cameraPerspective '${worldPerspective}' names no camera mode; genreConfig.cameraMode '${mode}' stands`
-          });
-        }
-        if (playerCamera) {
-          mode = playerCamera;
-          source = "player.camera";
-        } else if (stated2(worldPlayerCamera)) {
-          notes.push({
-            code: "world-player-camera-ignored",
-            detail: `player.camera '${worldPlayerCamera}' names no camera mode; '${mode}' stands`
-          });
-        }
-      }
-    } else {
-      if (perspective && perspective !== mode) {
-        notes.push({
-          code: "world-perspective-unused",
-          detail: `the recipe decides the camera ('${mode}'); the world's '${worldPerspective}' is only a default`
-        });
-      }
-      if (playerCamera && playerCamera !== mode) {
-        notes.push({
-          code: "world-player-camera-unused",
-          detail: `the recipe decides the camera ('${mode}'); the world's player.camera '${worldPlayerCamera}' is only a default`
-        });
-      }
-    }
-    return { mode, source, notes };
-  }
-  function bundleFor(genreId, refused2) {
-    const bundle = genreId === null ? void 0 : getGenreBundle(genreId);
-    if (!bundle) return { id: null, featureModules: [] };
-    const featureModules = [];
-    for (const id4 of bundle.defaultModules) {
-      const r = featureModuleRefusal(id4);
-      if (r) refused2.push({ kind: "module", id: id4, from: "bundle", ...r });
-      else featureModules.push(id4);
-    }
-    return { id: bundle.id, featureModules };
-  }
-  function refuseFeatures(config, refused2) {
-    const features = config.features;
-    if (features === null || typeof features !== "object") return;
-    for (const flag of Object.keys(GENRE_FEATURE_VERDICTS)) {
-      const r = genreFeatureRefusal(flag);
-      if (r && features[flag] === true) {
-        features[flag] = false;
-        refused2.push({ kind: "feature", id: flag, from: "settings", ...r });
-      }
-    }
-  }
-  function refuseWorldModules(listed, refused2) {
-    for (const r of readEnabledModules(listed).refused) {
-      const feature = r.code === "refused-feature-module" ? featureModuleRefusal(r.id) : null;
-      if (feature) refused2.push({ kind: "module", id: r.id, from: "world-modules", ...feature });
-      else if (r.code !== "refused-feature-module") {
-        refused2.push({ kind: "module", id: r.id, from: "world-modules", code: r.code, reason: r.reason });
-      }
-    }
-  }
-  function activationFor(genreId, enabledModules) {
-    const set = resolveWorldActivation(genreId, enabledModules);
-    return {
-      genre: set.genre,
-      known: set.known,
-      modules: set.modules.map((m) => m.id),
-      predicatePacks: [...set.predicatePacks],
-      hostInterfaces: [...set.hostInterfaces]
-    };
-  }
-  function isGenreId(id4) {
-    return typeof id4 === "string" && id4.length > 0;
-  }
-  function resolveGenre(requested) {
-    const refused2 = [];
-    if (isGenreId(requested) && hasOwn(GENRE_REGISTRY, requested)) {
-      const config2 = clone3(GENRE_REGISTRY[requested]);
-      refuseFeatures(config2, refused2);
-      const bundle = bundleFor(requested, refused2);
-      return {
-        requested,
-        known: true,
-        id: requested,
-        config: config2,
-        fallback: null,
-        bundle,
-        activation: activationFor(requested),
-        refused: refused2
-      };
-    }
-    const asked = isGenreId(requested) ? requested : null;
-    const config = clone3(GENRE_REGISTRY[DEFAULT_GENRE_ID]);
-    refuseFeatures(config, refused2);
-    return {
-      requested: asked,
-      known: false,
-      id: DEFAULT_GENRE_ID,
-      config,
-      fallback: { reason: asked === null ? "no-genre" : "unknown-genre", requested: asked, to: DEFAULT_GENRE_ID },
-      bundle: { id: null, featureModules: [] },
-      // The id that was asked for, not rpg's: an unknown genre gets no mechanics.
-      // With no id at all there is still nothing to activate; '' resolves as unknown.
-      activation: activationFor(asked ?? ""),
-      refused: refused2
-    };
-  }
-  function applyOverride(config, override, recipeId) {
-    const where = `recipe '${recipeId}' override '${String(override.path)}'`;
-    if (typeof override.path !== "string" || !/^[A-Za-z]+(\.[A-Za-z]+)?$/.test(override.path)) {
-      throw new GenreResolutionError("invalid-override", `${where}: a path is 'field' or 'features.field'`);
-    }
-    const [head, sub2] = override.path.split(".");
-    const target = config;
-    if (head === "id") {
-      throw new GenreResolutionError("invalid-override", `${where}: the genre id is not overridable (name another genre instead)`);
-    }
-    if (sub2 !== void 0) {
-      if (head !== "features") {
-        throw new GenreResolutionError("invalid-override", `${where}: only 'features' has sub-fields`);
-      }
-      const features = config.features;
-      if (!hasOwn(features, sub2) && !OPTIONAL_FEATURE_FLAGS.includes(sub2)) {
-        throw new GenreResolutionError("invalid-override", `${where}: features has no '${sub2}'`);
-      }
-      const refusal3 = genreFeatureRefusal(sub2);
-      if (refusal3) {
-        throw new GenreResolutionError("refused-feature", `${where}: ${refusal3.code}: ${refusal3.reason}`);
-      }
-      if (typeof override.value !== "boolean") {
-        throw new GenreResolutionError("invalid-override", `${where}: a feature switch is a boolean`);
-      }
-      features[sub2] = override.value;
-      return;
-    }
-    if (!hasOwn(target, head)) {
-      throw new GenreResolutionError("invalid-override", `${where}: the genre settings have no '${head}'`);
-    }
-    if (head === "features") {
-      throw new GenreResolutionError("invalid-override", `${where}: override one feature at a time ('features.<name>')`);
-    }
-    const current = target[head];
-    const value = override.value;
-    if (Array.isArray(current)) {
-      if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) {
-        throw new GenreResolutionError("invalid-override", `${where}: '${head}' is a list of strings`);
-      }
-    } else if (typeof current !== typeof value || value === null) {
-      throw new GenreResolutionError("invalid-override", `${where}: '${head}' is a ${typeof current}`);
-    }
-    if (hasOwn(ENUM_FIELDS, head) && !ENUM_FIELDS[head].includes(value)) {
-      throw new GenreResolutionError(
-        "invalid-override",
-        `${where}: '${String(value)}' is not one of ${ENUM_FIELDS[head].join(", ")}`
-      );
-    }
-    target[head] = clone3(value);
-  }
-  function applyGenreOverrides(config, overrides, label = "composition") {
-    const out = clone3(config);
-    for (const o of overrides) applyOverride(out, o, label);
-    return out;
-  }
-  function recipeConfig(b) {
-    const config = clone3(GENRE_REGISTRY[b.genreId]);
-    for (const o of b.overrides) applyOverride(config, o, b.recipeId);
-    return config;
-  }
-  function sameJson(a, b) {
-    return JSON.stringify(canonical2(a)) === JSON.stringify(canonical2(b));
-  }
-  function canonical2(value) {
-    if (Array.isArray(value)) return value.map(canonical2);
-    if (value !== null && typeof value === "object") {
-      return Object.fromEntries(
-        Object.keys(value).sort().map((k) => [k, canonical2(value[k])])
-      );
-    }
-    return value;
-  }
-  function bindingFor(recipe) {
-    if (typeof recipe === "string") {
-      const bound2 = getRecipeGenreBinding(recipe);
-      if (!bound2) {
-        throw new GenreResolutionError("unknown-recipe", `core binds no recipe '${recipe}'`);
-      }
-      return { binding: bound2, bound: true };
-    }
-    if (recipe === null || typeof recipe !== "object" || !isGenreId(recipe.id) || recipe.genre === null || typeof recipe.genre !== "object" || typeof recipe.genre.id !== "string") {
-      throw new GenreResolutionError("invalid-recipe", "a recipe needs a string id and a genre block with a string id");
-    }
-    const g = recipe.genre;
-    if (!hasOwn(GENRE_REGISTRY, g.id)) {
-      throw new GenreResolutionError(
-        "unknown-recipe-genre",
-        `recipe '${recipe.id}' names genre '${g.id}', which the registry does not hold`
-      );
-    }
-    if (g.camera !== void 0 && g.camera !== "recipe" && g.camera !== "world-default") {
-      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': camera is 'recipe' or 'world-default'`);
-    }
-    if (g.overrides !== void 0 && !Array.isArray(g.overrides)) {
-      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': overrides is a list`);
-    }
-    if (g.keepWorldConfigFor !== void 0 && (!Array.isArray(g.keepWorldConfigFor) || !g.keepWorldConfigFor.every((x) => typeof x === "string"))) {
-      throw new GenreResolutionError("invalid-recipe", `recipe '${recipe.id}': keepWorldConfigFor is a list of genre ids`);
-    }
-    const bound = getRecipeGenreBinding(recipe.id);
-    const stated2 = {
-      recipeId: recipe.id,
-      genreId: g.id,
-      // Only what the binding reads: a recipe's override also carries its `why`.
-      overrides: (g.overrides ?? []).map((o) => ({ path: o?.path, value: o?.value })),
-      keepWorldConfigFor: [...g.keepWorldConfigFor ?? []],
-      camera: g.camera ?? bound?.camera ?? "recipe"
-    };
-    if (bound) {
-      const drift = [];
-      if (stated2.genreId !== bound.genreId) drift.push(`genre '${stated2.genreId}' (core: '${bound.genreId}')`);
-      if (!sameJson(stated2.overrides, bound.overrides)) drift.push("overrides");
-      if (!sameJson([...stated2.keepWorldConfigFor].sort(), [...bound.keepWorldConfigFor].sort())) {
-        drift.push("keepWorldConfigFor");
-      }
-      if (stated2.camera !== bound.camera) drift.push(`camera '${stated2.camera}' (core: '${bound.camera}')`);
-      if (drift.length > 0) {
-        throw new GenreResolutionError(
-          "recipe-drift",
-          `recipe '${recipe.id}' disagrees with core's binding on ${drift.join(", ")}`
-        );
-      }
-    }
-    if (g.config !== void 0) {
-      const expected = recipeConfig(stated2);
-      if (!sameJson(g.config, expected)) {
-        const fields = Object.keys({ ...expected, ...g.config }).filter(
-          (k) => !sameJson(
-            g.config[k],
-            expected[k]
-          )
-        );
-        throw new GenreResolutionError(
-          "recipe-config-drift",
-          `recipe '${recipe.id}': genre.config is not the registry's '${g.id}' with the overrides (differs on ${fields.join(", ")})`
-        );
-      }
-    }
-    return { binding: bound ?? stated2, bound: bound !== void 0 };
-  }
-  function worldConfig(world2) {
-    const g = world2?.meta?.genreConfig;
-    return g !== null && typeof g === "object" && isGenreId(g.id) ? clone3(g) : null;
-  }
-  function resolveGameGenre(request = {}) {
-    const notes = [];
-    const world2 = request.world ?? null;
-    const own = worldConfig(world2);
-    const rawPerspective = world2?.meta?.cameraPerspective;
-    const worldPerspective = typeof rawPerspective === "string" ? rawPerspective : null;
-    let config;
-    let configSource;
-    let fallback = null;
-    let policy2;
-    let recipeOut = null;
-    if (request.recipe !== void 0 && request.recipe !== null) {
-      const { binding: binding2, bound } = bindingFor(request.recipe);
-      recipeOut = { id: binding2.recipeId, bound };
-      policy2 = binding2.camera;
-      if (own && binding2.keepWorldConfigFor.includes(own.id)) {
-        config = own;
-        configSource = "world";
-        notes.push({
-          code: "world-config-kept",
-          detail: `recipe '${binding2.recipeId}' keeps the settings of a '${own.id}' world unchanged`
-        });
-      } else {
-        config = recipeConfig(binding2);
-        configSource = "recipe";
-      }
-    } else {
-      policy2 = "world-default";
-      if (own) {
-        config = own;
-        configSource = "world";
-      } else {
-        const r = resolveGenre(world2?.meta?.genreConfig?.id);
-        config = r.config;
-        configSource = "registry-fallback";
-        fallback = r.fallback;
-        notes.push({
-          code: r.fallback?.reason ?? "no-genre",
-          detail: r.fallback?.reason === "unknown-genre" ? `the world names genre '${r.fallback.requested}' and carries no settings; the '${DEFAULT_GENRE_ID}' settings are used` : `the world carries no genre; the '${DEFAULT_GENRE_ID}' settings are used`
-        });
-      }
-    }
-    const declared2 = fallback ? fallback.requested ?? "" : config.id;
-    const known = fallback === null && hasOwn(GENRE_REGISTRY, config.id);
-    if (!known && configSource === "world") {
-      notes.push({
-        code: "unknown-genre",
-        detail: `the world's genre '${config.id}' is not in the registry: its own settings are kept, and it activates no bundle and no mechanic module`
-      });
-    }
-    const rawPlayerCamera = world2?.player?.camera;
-    const decided = decideCameraMode({
-      configMode: config.cameraMode,
-      policy: policy2,
-      worldPerspective,
-      worldPlayerCamera: typeof rawPlayerCamera === "string" ? rawPlayerCamera : null
-    });
-    notes.push(...decided.notes);
-    const { mode, source } = decided;
-    config.cameraMode = mode;
-    const rawModules = world2?.meta?.enabledModules;
-    const listed = Array.isArray(rawModules) ? rawModules : [];
-    const worldsGame = configSource !== "recipe";
-    const activation = activationFor(declared2, worldsGame ? listed : null);
-    const refused2 = [];
-    refuseFeatures(config, refused2);
-    const bundle = known ? bundleFor(config.id, refused2) : { id: null, featureModules: [] };
-    if (worldsGame) refuseWorldModules(listed, refused2);
-    if (listed.length > 0) {
-      const mechanic = listed.filter(isMechanicModuleId);
-      const shown = listed.map((id4) => String(id4)).join(", ");
-      if (!worldsGame) {
-        notes.push({
-          code: "world-modules-unused",
-          detail: `recipe '${recipeOut?.id}' replaces the world's settings, so the world's enabledModules (${shown}) is not used: the recipe's genre decides the modules`
-        });
-      } else if (mechanic.length > 0) {
-        notes.push({
-          code: "world-modules-selected",
-          detail: `the world's enabledModules selects the modules (${activation.modules.join(", ")}) in place of its genre's bundle`
-        });
-      } else if (listed.includes(NO_MECHANIC_MODULES)) {
-        notes.push({
-          code: "world-modules-selected",
-          detail: `the world's enabledModules ('${NO_MECHANIC_MODULES}') selects no mechanic module in place of its genre's bundle`
-        });
-      } else {
-        notes.push({
-          code: "world-modules-not-mechanic",
-          detail: `the world's enabledModules (${shown}) names no mechanic module (feature-module ids select none), so its genre decides the modules`
-        });
-      }
-      if (worldsGame) {
-        for (const a of readEnabledModules(listed).aliases) {
-          notes.push({
-            code: "world-modules-alias",
-            detail: `'${a.id}' is a feature-module id: it selects no mechanic module` + (a.readBy ? ` (read by core: ${a.readBy})` : " (nothing reads the id: its system runs whether or not it is listed)")
-          });
-        }
-      }
-    }
-    return {
-      recipe: recipeOut,
-      genre: { id: config.id, known, fallback },
-      configSource,
-      config,
-      camera: { mode, policy: policy2, source, worldPerspective },
-      bundle,
-      activation,
-      refused: refused2,
-      notes
-    };
-  }
 
   // @insimul/core/src/ui/genre-hud-model.ts
   var GENRE_HUD_LAYOUTS = Object.freeze([
@@ -39443,171 +39971,6 @@ ${num3(combo.damage, 0)} DMG`, tone: "accent" });
       input: { ir: world("survival", ["none"]), seed: 7, steps: SESSION }
     }
   ];
-
-  // @insimul/core/src/game-engine/logic/KeyboardMap.ts
-  var KEY_QUICK_SAVE = "F5";
-  var KEY_QUICK_LOAD = "F9";
-  var GAMEPAD_CONTROLS = Object.freeze([
-    "south",
-    "east",
-    "west",
-    "north",
-    "leftShoulder",
-    "rightShoulder",
-    "leftTrigger",
-    "rightTrigger",
-    "select",
-    "start",
-    "leftStickPress",
-    "rightStickPress",
-    "dpadUp",
-    "dpadDown",
-    "dpadLeft",
-    "dpadRight",
-    "leftStick",
-    "rightStick"
-  ]);
-  var CONTROL_CONTEXTS = Object.freeze(["play", "photo"]);
-  var KEY_MODIFIERS = Object.freeze(["Control", "Alt", "Shift", "Meta"]);
-  var UNREAL_INPUT = "unreal d8b05f1 InsimulPlayerCharacter.cpp:150-171 (Enhanced Input)";
-  var GODOT_ACTIONS = "godot 6599874 insimul_first_person_player.gd ACTIONS";
-  function bind(b) {
-    return Object.freeze({
-      ...b,
-      contexts: Object.freeze([...b.contexts]),
-      keys: Object.freeze([...b.keys]),
-      pointer: Object.freeze([...b.pointer]),
-      gamepad: Object.freeze([...b.gamepad])
-    });
-  }
-  var CONTROL_BINDINGS = Object.freeze([
-    bind({
-      action: "move",
-      kind: "axis2d",
-      contexts: ["play", "photo"],
-      keys: ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"],
-      pointer: [],
-      gamepad: ["leftStick"],
-      source: `${UNREAL_INPUT} (W/A/S/D, Gamepad_Left2D); arrows ${GODOT_ACTIONS}`
-    }),
-    bind({
-      action: "look",
-      kind: "axis2d",
-      contexts: ["play", "photo"],
-      keys: [],
-      pointer: ["move"],
-      gamepad: ["rightStick"],
-      source: `${UNREAL_INPUT} (Mouse2D, Gamepad_Right2D)`
-    }),
-    bind({
-      action: "run",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["ShiftLeft", "ShiftRight"],
-      pointer: [],
-      gamepad: ["leftStickPress"],
-      source: `${GODOT_ACTIONS} insimul_run (Shift); gamepad core (Unreal runs by stick deflection and binds no run button)`
-    }),
-    bind({
-      action: "jump",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["Space"],
-      pointer: [],
-      gamepad: ["south"],
-      source: `${UNREAL_INPUT} (SpaceBar, Gamepad_FaceButton_Bottom)`
-    }),
-    bind({
-      action: "interact",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["KeyE"],
-      pointer: [],
-      gamepad: ["west"],
-      source: `${UNREAL_INPUT} (E, Gamepad_FaceButton_Left); ${GODOT_ACTIONS} insimul_interact (E)`
-    }),
-    bind({
-      action: "pause",
-      kind: "button",
-      contexts: ["play", "photo"],
-      keys: ["Escape", "KeyP", "Tab"],
-      pointer: [],
-      gamepad: ["start"],
-      source: `${UNREAL_INPUT} (P, Tab, Escape, Gamepad_Special_Right; Escape ends Play-In-Editor first, so P and Tab too)`
-    }),
-    bind({
-      action: "quest_log",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["KeyJ"],
-      pointer: [],
-      gamepad: [],
-      source: `${UNREAL_INPUT} (J); KEY_QUEST_LOG`
-    }),
-    bind({
-      action: "camera_view",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["KeyV"],
-      pointer: [],
-      gamepad: ["rightStickPress"],
-      source: `KEY_CAMERA_VIEW: ${GODOT_ACTIONS} insimul_camera_toggle (V), babylon CameraManager.handleKeyboardShortcut (v); gamepad core`
-    }),
-    bind({
-      action: "photo_mode",
-      kind: "button",
-      contexts: ["play", "photo"],
-      keys: ["KeyC"],
-      pointer: [],
-      gamepad: ["select"],
-      source: "KEY_CAMERA_MODE: babylon bfcdeb2 BabylonGame.ts handleKeyDown (C toggles the viewfinder); gamepad core"
-    }),
-    bind({
-      action: "take_photo",
-      kind: "button",
-      contexts: ["photo"],
-      keys: ["Space"],
-      pointer: [],
-      gamepad: ["south"],
-      source: "KEY_TAKE_PHOTO: babylon bfcdeb2 BabylonGame.ts handleKeyDown (Space in photo mode); gamepad core (the jump button, which photo mode suspends)"
-    }),
-    bind({
-      action: "quick_save",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["F5"],
-      pointer: [],
-      gamepad: [],
-      source: "KEY_QUICK_SAVE (P1.core-slots, src/save-slots.ts)"
-    }),
-    bind({
-      action: "quick_load",
-      kind: "button",
-      contexts: ["play"],
-      keys: ["F9"],
-      pointer: [],
-      gamepad: [],
-      source: "KEY_QUICK_LOAD (P1.core-slots, src/save-slots.ts)"
-    })
-  ]);
-  var KEYBOARD_MAP_ACTIONS = Object.freeze({
-    KEY_QUEST_LOG: "quest_log",
-    KEY_CAMERA_VIEW: "camera_view",
-    KEY_CAMERA_MODE: "photo_mode",
-    KEY_TAKE_PHOTO: "take_photo",
-    KEY_QUICK_SAVE: "quick_save",
-    KEY_QUICK_LOAD: "quick_load"
-  });
-  var CONTROL_BINDING_DEPARTURES = Object.freeze([
-    { constant: "KEY_NPC_INTERACT", key: "KeyG", boundTo: "(nothing)", reason: "every new plugin talks on E (Unreal, Godot); G was the old Babylon game's, where E strafed right" },
-    { constant: "KEY_FULLSCREEN_MAP", key: "Tab", boundTo: "pause", reason: "Unreal pauses on Tab because Escape ends Play-In-Editor; the full map (P2) needs another key when it is bound" },
-    { constant: "KEY_PHOTO_BOOK", key: "KeyP", boundTo: "pause", reason: "Unreal pauses on P; the old game's P opened the game menu's Photos tab, which the menu still reaches" },
-    { constant: "KEY_VOCABULARY_PANEL", key: "KeyV", boundTo: "camera_view", reason: "the camera toggle is V in Godot and in Babylon's CameraManager; the vocabulary panel (P9h) needs another key when it is bound" },
-    { constant: "KEY_TOGGLE_VR", key: "Shift+KeyV", boundTo: "camera_view", reason: "the old game's chord Shift+V (KEYBOARD_MAP_CHORDS); VR is port-later and the table binds no chord, so Shift+V falls through to V. A game that binds VR puts it on 'Shift+KeyV', which then takes Shift+V from camera_view with no conflict" }
-  ].map((d) => Object.freeze(d)));
-  var KEYBOARD_MAP_CHORDS = Object.freeze({
-    KEY_TOGGLE_VR: "Shift+KeyV"
-  });
 
   // @insimul/core/src/ui/save-indicator-model.ts
   var SAVE_INDICATOR_STATES = [
@@ -49806,7 +50169,7 @@ Return JSON format:
     "strategy/run": ["genre-strategy"],
     "strategy/save": ["genre-strategy"]
   });
-  var isObj15 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj16 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   var list2 = (v, name) => {
     if (!Array.isArray(v)) throw new Error(`genre corpus: ${name} must be a list`);
     return v;
@@ -49822,7 +50185,7 @@ Return JSON format:
       if (!w) throw new Error(`genre corpus: no world slice named ${v}`);
       return w;
     }
-    if (!isObj15(v)) throw new Error("genre corpus: world must be a slice name or an object");
+    if (!isObj16(v)) throw new Error("genre corpus: world must be a slice name or an object");
     if (typeof v.slice !== "string") return v;
     const base = worldOf(v.slice, slices);
     const drop = new Set(list2(v.dropFacts ?? [], "dropFacts").map((s) => str9(s, "dropFacts[]")));
@@ -51003,16 +51366,16 @@ Return JSON format:
     "experience",
     "skills"
   ]);
-  function canonical3(value) {
-    if (Array.isArray(value)) return value.map(canonical3);
+  function canonical4(value) {
+    if (Array.isArray(value)) return value.map(canonical4);
     if (value !== null && typeof value === "object") {
       return Object.fromEntries(
-        Object.keys(value).sort().map((k) => [k, canonical3(value[k])])
+        Object.keys(value).sort().map((k) => [k, canonical4(value[k])])
       );
     }
     return value;
   }
-  var sameJson2 = (a, b) => JSON.stringify(canonical3(a)) === JSON.stringify(canonical3(b));
+  var sameJson2 = (a, b) => JSON.stringify(canonical4(a)) === JSON.stringify(canonical4(b));
   function axesOf(row2, manifest) {
     if (manifest?.variants) {
       return variantSetsOf(manifest).map(({ set: v }) => ({
@@ -57005,7 +57368,7 @@ Return JSON format:
       hasFrontage: lot.frontageYaw !== null
     };
   }
-  var isObj16 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj17 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   var arr3 = (v) => Array.isArray(v) ? v : [];
   var num6 = (o, key) => {
     const v = o[key];
@@ -57015,19 +57378,19 @@ Return JSON format:
     const out = [];
     const take = (records) => {
       for (const r of arr3(records)) {
-        if (!isObj16(r)) continue;
+        if (!isObj17(r)) continue;
         const line = [];
-        for (const p of arr3(r.waypoints)) if (isObj16(p)) line.push([num6(p, "x") + half, num6(p, "z") + half]);
+        for (const p of arr3(r.waypoints)) if (isObj17(p)) line.push([num6(p, "x") + half, num6(p, "z") + half]);
         if (line.length >= 2) out.push(line);
       }
     };
-    const w = isObj16(world2) ? world2 : {};
-    take(isObj16(w.entities) ? w.entities.roads : void 0);
-    const g = isObj16(w.geography) ? w.geography : {};
+    const w = isObj17(world2) ? world2 : {};
+    take(isObj17(w.entities) ? w.entities.roads : void 0);
+    const g = isObj17(w.geography) ? w.geography : {};
     for (const s of arr3(g.settlements)) {
-      if (!isObj16(s)) continue;
+      if (!isObj17(s)) continue;
       take(s.internalRoads);
-      take(isObj16(s.streetNetwork) ? s.streetNetwork.segments : void 0);
+      take(isObj17(s.streetNetwork) ? s.streetNetwork.segments : void 0);
     }
     return out;
   }
@@ -57487,10 +57850,10 @@ Return JSON format:
   var BABYLON_LEGACY_VERTICAL_SCALE_M = 30;
   var UNREAL_SETTLEMENT_SAMPLE_DENSITY = 8;
   var BABYLON_RENDERS_FLAT_NOTE = "babylon main renders flat today: TerrainRenderer's maxHeight is 30, but tryApplyTerrainHeightmap returns before applying it and the live game uses maxHeight 0";
-  var isObj17 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj18 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   var arr4 = (v) => Array.isArray(v) ? v : [];
   var numField = (o, key, fallback) => {
-    const v = isObj17(o) ? o[key] : void 0;
+    const v = isObj18(o) ? o[key] : void 0;
     return typeof v === "number" && Number.isFinite(v) ? v : fallback;
   };
   function squareHeightmap(geography) {
@@ -57506,14 +57869,14 @@ Return JSON format:
     return { normalised, resolution };
   }
   function unrealSettlementDerivedScale(world2) {
-    const g = isObj17(world2.geography) ? world2.geography : {};
+    const g = isObj18(world2.geography) ? world2.geography : {};
     const size = numField(g, "terrainSize", 0);
     const grid2 = squareHeightmap(g);
     if (grid2 === null || !(size > 0)) return null;
     const half = size / 2;
     const ratios = [];
     for (const s of arr4(g.settlements)) {
-      if (!isObj17(s)) continue;
+      if (!isObj18(s)) continue;
       const meanM = numField(s.elevationProfile, "meanElevation", 0);
       if (meanM <= 0) continue;
       const cx = numField(s.position, "x", 0);
@@ -57540,7 +57903,7 @@ Return JSON format:
     return acc / ratios.length;
   }
   function legacyScale(engine, world2) {
-    const g = isObj17(world2.geography) ? world2.geography : {};
+    const g = isObj18(world2.geography) ? world2.geography : {};
     switch (engine) {
       case "unreal": {
         const stated2 = g.elevationScale;
@@ -57576,8 +57939,8 @@ Return JSON format:
     { kind: "ground_surface", records: (g) => arr4(g.groundSurfaces) },
     { kind: "water", records: (g) => arr4(g.waterFeatures) },
     { kind: "foliage", records: (g) => arr4(g.foliageLayers) },
-    { kind: "coast", records: (g) => arr4(isObj17(g.layers) ? g.layers.coastline : void 0) },
-    { kind: "footprint", records: (g) => arr4(isObj17(g.layers) ? g.layers.footprints : void 0) }
+    { kind: "coast", records: (g) => arr4(isObj18(g.layers) ? g.layers.coastline : void 0) },
+    { kind: "footprint", records: (g) => arr4(isObj18(g.layers) ? g.layers.footprints : void 0) }
   ];
   function projectedHeightM(n, scale2) {
     return groundHeightM(n, { verticalScaleM: scale2.value });
@@ -57593,10 +57956,10 @@ Return JSON format:
     if (!GEOGRAPHY_PROJECTION_ENGINES.includes(engine)) {
       return refuse6("unknown-engine", `no legacy vertical scale is known for engine ${JSON.stringify(engine)}`);
     }
-    const g = isObj17(worldIr.geography) ? worldIr.geography : {};
+    const g = isObj18(worldIr.geography) ? worldIr.geography : {};
     const elevationIn = g.elevation;
     const terrainSource = g.terrainSource;
-    if (elevationIn === void 0 && isObj17(terrainSource) && terrainSource.kind === "raster") {
+    if (elevationIn === void 0 && isObj18(terrainSource) && terrainSource.kind === "raster") {
       return refuse6(
         "raster-terrain-source-without-elevation",
         "a raster terrainSource carries its relief as geography.elevation; without it the world has no vertical scale, and the legacy fallback is never used for a raster world"
@@ -57624,7 +57987,7 @@ Return JSON format:
     const layers = [];
     for (const { kind, records } of LAYER_SOURCES) {
       for (const r of records(g)) {
-        if (!isObj17(r) || typeof r.sourceFeatureId !== "string" || typeof r.id !== "string") continue;
+        if (!isObj18(r) || typeof r.sourceFeatureId !== "string" || typeof r.id !== "string") continue;
         if (kind !== "water") {
           layers.push({ kind, id: r.id, sourceFeatureId: r.sourceFeatureId });
           continue;
@@ -57656,10 +58019,10 @@ Return JSON format:
   var GROUND_SURFACE_DEFAULT_ARCHETYPE = "terrain.texture.sidewalk";
   var COAST_ARCHETYPE = "terrain.coast";
   var FOOTPRINT_DEFAULT_ARCHETYPE = deriveBuildingArchetype({});
-  var isObj18 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj19 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   var arr5 = (v) => Array.isArray(v) ? v : [];
   var numField2 = (o, key, fallback) => {
-    const v = isObj18(o) ? o[key] : void 0;
+    const v = isObj19(o) ? o[key] : void 0;
     return typeof v === "number" && Number.isFinite(v) ? v : fallback;
   };
   var nonEmptyString = (v) => typeof v === "string" ? v : "";
@@ -57667,12 +58030,12 @@ Return JSON format:
     ground_surface: (g) => arr5(g.groundSurfaces),
     water: (g) => arr5(g.waterFeatures),
     foliage: (g) => arr5(g.foliageLayers),
-    coast: (g) => arr5(isObj18(g.layers) ? g.layers.coastline : void 0),
-    footprint: (g) => arr5(isObj18(g.layers) ? g.layers.footprints : void 0)
+    coast: (g) => arr5(isObj19(g.layers) ? g.layers.coastline : void 0),
+    footprint: (g) => arr5(isObj19(g.layers) ? g.layers.footprints : void 0)
   };
   function listedRecords(g, kind, layers) {
     const records = RECORDS[kind](g).filter(
-      (r) => isObj18(r) && typeof r.sourceFeatureId === "string" && typeof r.id === "string"
+      (r) => isObj19(r) && typeof r.sourceFeatureId === "string" && typeof r.id === "string"
     );
     const named = layers.filter((l) => l.kind === kind);
     if (records.length !== named.length || records.some((r, i) => r.id !== named[i].id)) {
@@ -57683,7 +58046,7 @@ Return JSON format:
   function framePoints(points3, half) {
     const out = [];
     for (const p of arr5(points3)) {
-      if (!isObj18(p)) continue;
+      if (!isObj19(p)) continue;
       out.push({ x: numField2(p, "x", 0) + half, z: numField2(p, "z", 0) + half });
     }
     return out;
@@ -57701,8 +58064,8 @@ Return JSON format:
     const out = [];
     const pathOf = (points3) => framePoints(points3, half).map((p) => [p.x, p.z]);
     const seen = /* @__PURE__ */ new Set();
-    for (const r of arr5(isObj18(world2.entities) ? world2.entities.roads : void 0)) {
-      if (!isObj18(r)) continue;
+    for (const r of arr5(isObj19(world2.entities) ? world2.entities.roads : void 0)) {
+      if (!isObj19(r)) continue;
       const from = nonEmptyString(r.fromId);
       const to = nonEmptyString(r.toId);
       if (from === "" || to === "") continue;
@@ -57714,7 +58077,7 @@ Return JSON format:
       out.push({ kind: "road", entityId: id4, path, width: numField2(r, "width", 0), closed: false });
     }
     for (const s of arr5(g.groundSurfaces)) {
-      if (!isObj18(s)) continue;
+      if (!isObj19(s)) continue;
       const id4 = nonEmptyString(s.id);
       if (id4 === "") continue;
       const path = pathOf(s.points);
@@ -57747,7 +58110,7 @@ Return JSON format:
       refused: refused2,
       message
     });
-    const g = isObj18(worldIr.geography) ? worldIr.geography : {};
+    const g = isObj19(worldIr.geography) ? worldIr.geography : {};
     const size = numField2(g, "terrainSize", 0);
     if (!(size > 0)) {
       return refuse6(
@@ -57764,7 +58127,7 @@ Return JSON format:
     const heights = grid2 === null ? [] : grid2.normalised.map((n) => n * scale2);
     const resolution = grid2 === null ? 0 : grid2.resolution;
     const groundAt = (x, z) => sampleTerrainHeight(heights, resolution, size, size, x, z);
-    const meta = isObj18(worldIr.meta) ? worldIr.meta : {};
+    const meta = isObj19(worldIr.meta) ? worldIr.meta : {};
     const binder = new WorldAssetBinder(
       resolver,
       options.pins,
@@ -57839,7 +58202,7 @@ Return JSON format:
     }
     const paving = pavingOf(worldIr, g, half);
     for (const [layer, record2] of listedRecords(g, "foliage", projection.layers)) {
-      const stated2 = arr5(record2.instances).filter(isObj18);
+      const stated2 = arr5(record2.instances).filter(isObj19);
       if (layer.id === "") {
         skipped.push({ kind: "foliage", entityId: "", reason: "no-id", points: stated2.length });
         continue;
@@ -57860,7 +58223,7 @@ Return JSON format:
       let sx = 0;
       let sz = 0;
       stated2.forEach((inst, index) => {
-        const pos = isObj18(inst.position) ? inst.position : {};
+        const pos = isObj19(inst.position) ? inst.position : {};
         const x = numField2(pos, "x", 0) + half;
         const z = numField2(pos, "z", 0) + half;
         const on = paving.find((p) => isOnPavedNode(p, x, z));
@@ -58025,9 +58388,9 @@ Return JSON format:
   var OVERLAP_SLOPE_TOLERANCE = 1e-3;
   var OVERLAP_SLOPE_SCREEN_GRADIENT = Math.tan(13 * Math.PI / 180);
   var FAN_RAYS = 7;
-  var isObj19 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var isObj20 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
   function rawGround(world2, size, scale2) {
-    const g = isObj19(world2.geography) ? world2.geography : {};
+    const g = isObj20(world2.geography) ? world2.geography : {};
     const grid2 = squareHeightmap(g);
     if (grid2 === null) return { resolution: 2, sizeX: size, sizeZ: size, heights: [0, 0, 0, 0] };
     return { resolution: grid2.resolution, sizeX: size, sizeZ: size, heights: grid2.normalised.map((n) => n * scale2) };
@@ -58050,7 +58413,7 @@ Return JSON format:
     if (!placement.ok) return placement;
     const projection = projectGeography(worldIr, { engine: options.engine });
     if (!projection.ok) return projection;
-    const g = isObj19(worldIr.geography) ? worldIr.geography : {};
+    const g = isObj20(worldIr.geography) ? worldIr.geography : {};
     const size = typeof g.terrainSize === "number" ? g.terrainSize : 0;
     const raw = rawGround(worldIr, size, placement.verticalScale.value);
     const sourceOf = /* @__PURE__ */ new Map();
@@ -59206,6 +59569,67 @@ Return JSON format:
         ground: PLAYER_GROUND
       }
     });
+  }
+  function controlTable() {
+    return plain({
+      contexts: [...CONTROL_CONTEXTS],
+      gamepad: [...GAMEPAD_CONTROLS],
+      modifiers: [...KEY_MODIFIERS],
+      chords: KEYBOARD_MAP_CHORDS,
+      bindings: CONTROL_BINDINGS,
+      departures: CONTROL_BINDING_DEPARTURES
+    });
+  }
+  function cameraModesContract() {
+    return plain({
+      "camera-modes": {
+        modes: [...CAMERA_MODES],
+        bodyViews: [...BODY_VIEW_MODES],
+        photoMode: { camera: PHOTO_MODE_CAMERA },
+        parameters: CAMERA_MODE_PARAMETERS,
+        overrideFields: [...CAMERA_OVERRIDE_FIELDS],
+        dialogueFraming: DIALOGUE_FRAMING,
+        transition: CAMERA_TRANSITION,
+        controls: controlTable()
+      }
+    });
+  }
+  var CAMERA_POLICIES = ["recipe", "world-default"];
+  var CAMERA_FRAMINGS = ["play", "dialogue", "photo"];
+  var FOV_AXES = ["vertical", "horizontal"];
+  function cameraTextOf(method, value, name) {
+    return value === void 0 || value === null ? null : needString(method, value, name);
+  }
+  function cameraLayersOf(method, args) {
+    return {
+      gameMode: cameraTextOf(method, args.gameMode, "gameMode"),
+      offered: optArrayValue(method, args.offered, "offered") ?? null,
+      playerSetting: cameraTextOf(method, args.playerSetting, "playerSetting")
+    };
+  }
+  function cameraModeListOf(method, value, name) {
+    const list3 = needArray(method, value, name);
+    list3.forEach((m, i) => oneOf(method, m, CAMERA_MODES, `${name}[${i}]`));
+    return list3;
+  }
+  function cameraSessionStateOf(method, value) {
+    const s = needObject(method, value, "state");
+    oneOf(method, s.mode, CAMERA_MODES, "state.mode");
+    cameraModeListOf(method, s.offered, "state.offered");
+    oneOf(method, s.framing, CAMERA_FRAMINGS, "state.framing");
+    if (s.resume !== null) oneOf(method, s.resume, CAMERA_MODES, "state.resume");
+    if (typeof s.talking !== "boolean") throw refuse5(method, "`state.talking` must be a boolean");
+    return { mode: s.mode, offered: s.offered, framing: s.framing, resume: s.resume, talking: s.talking };
+  }
+  function controlBindingsOf(method, value) {
+    const list3 = optArrayValue(method, value, "bindings");
+    if (list3 === void 0) return CONTROL_BINDINGS;
+    list3.forEach((b, i) => {
+      needObject(method, b, `bindings[${i}]`);
+      needString(method, b.action, `bindings[${i}].action`);
+      for (const k of ["contexts", "keys", "pointer", "gamepad"]) needArray(method, b[k], `bindings[${i}].${k}`);
+    });
+    return list3;
   }
   function groundContract() {
     return plain({
@@ -65823,6 +66247,161 @@ Return JSON format:
     "camera.movement.slopeAtRest": (args) => ({ atRest: slopeAtRest(args.slopeDeg) }),
     /** `camera.movement.step { riseM }` → `{ response }` — core's `stepResponse` (`none`, `step`, `blocked`; null unreadable). */
     "camera.movement.step": (args) => ({ response: stepResponse(args.riseM) }),
+    // ── camera modes, the running camera and the control table (P7;
+    // PL.native-camera-mode-rows, U241(2), U243(3)) ────────────────────────────
+    // One row per op of core's `conformance/camera/modes.json`, each ONE core
+    // function of `camera/camera-select`, `camera/camera-modes` or
+    // `game-engine/logic/KeyboardMap`; the corpus's `session` op is a list of
+    // events, which a host sends one at a time: `camera.session.start`, then one
+    // `camera.session.step` per event with the state the last answer carried
+    // (STATELESS: the host keeps the state, as `audio.stepFootsteps`'s does). Core
+    // keeps no camera state in a save, so neither does any row. Core's answers are
+    // VALUES — a note, a refusal, an `ignored` reason, a null action, and
+    // `selectGame`'s `{ error }` for a recipe core cannot resolve; only a field of
+    // the wrong JSON type is an ERROR coded `[invalid-input]`.
+    /**
+     * `camera.modes.contract` → `{ 'camera-modes': { modes, bodyViews, photoMode,
+     * parameters, overrideFields, dialogueFraming, transition, controls } }` — the
+     * data tables of core's camera-modes contract.
+     */
+    "camera.modes.contract": () => cameraModesContract(),
+    /**
+     * `camera.modes.select { configMode, policy, worldPerspective?, worldPlayerCamera?,
+     * gameMode?, offered?, playerSetting? }` → `{ selection: { mode, startMode,
+     * decidedBy, source, offered, canToggle, notes } }` — core's `selectCamera`, over
+     * plain values: layer 1 the recipe's `genreConfig.cameraMode` (`configMode`; under
+     * `world-default` the world's `meta.cameraPerspective`, else its `player.camera`),
+     * layer 2 the game's own pick (`gameMode`), layer 3 the player's setting (`auto`
+     * or none keeps the start mode; a mode the game offers replaces it). `offered` is
+     * the modes the player may switch to (absent: the start mode's group, so a body
+     * view offers both body views and a genre view only itself).
+     */
+    "camera.modes.select": (args) => {
+      const m = "camera.modes.select";
+      const input = coded("invalid-input", () => ({
+        configMode: args.configMode,
+        policy: oneOf(m, args.policy, CAMERA_POLICIES, "policy"),
+        worldPerspective: cameraTextOf(m, args.worldPerspective, "worldPerspective"),
+        worldPlayerCamera: cameraTextOf(m, args.worldPlayerCamera, "worldPlayerCamera"),
+        ...cameraLayersOf(m, args)
+      }));
+      return { selection: plain(selectCamera(input)) };
+    },
+    /**
+     * `camera.modes.selectGame { recipe?, world?, gameMode?, offered?, playerSetting? }`
+     * → `{ selection }` as `camera.modes.select`'s, or `{ error: <code> }` for a recipe
+     * core cannot resolve — core's `selectGameCamera`: `resolveGameGenre` decides
+     * layer 1 from the recipe and the world (its camera notes are carried), then the
+     * game's and the player's layers. Send the world's `meta` (its `genreConfig`,
+     * `cameraPerspective`) and `player.camera` only, never the whole World IR: those
+     * are all the camera reads.
+     */
+    "camera.modes.selectGame": (args) => {
+      const m = "camera.modes.selectGame";
+      const layers = coded("invalid-input", () => cameraLayersOf(m, args));
+      try {
+        return { selection: plain(selectGameCamera({ recipe: args.recipe ?? null, world: args.world ?? null, ...layers })) };
+      } catch (err) {
+        if (err instanceof GenreResolutionError) return { error: err.code };
+        throw err;
+      }
+    },
+    /**
+     * `camera.modes.parameters { mode, overrides? }` → `{ parameters, applied, refusals }`
+     * — core's `resolveCameraParameters`: the mode's numbers (rig, distance, zoom,
+     * pivot, offset, pitch, yaw rule, fixed yaw, field of view and its axis, whether
+     * the body is drawn, collision, follow lag, movement frame and plane) with a
+     * game's overrides applied; a field that breaks a rule is refused whole and the
+     * table's value stands. Core's metres and degrees, pitch + looks up, a fixed yaw
+     * in the IR's world frame.
+     */
+    "camera.modes.parameters": (args) => {
+      const m = "camera.modes.parameters";
+      const mode = coded("invalid-input", () => oneOf(m, args.mode, CAMERA_MODES, "mode"));
+      return plain(resolveCameraParameters(mode, args.overrides ?? null));
+    },
+    /**
+     * `camera.modes.fov { fov: { deg, axis }, aspect }` → `{ verticalDeg, horizontalDeg }`
+     * — core's `verticalFovDeg` and `horizontalFovDeg` on a screen `aspect` (width /
+     * height) wide: a mode states its field of view on one axis, and an engine sets
+     * the other (Godot and Babylon the vertical, Unreal the horizontal).
+     */
+    "camera.modes.fov": (args) => {
+      const m = "camera.modes.fov";
+      const [fov, aspect] = coded("invalid-input", () => {
+        const f = needObject(m, args.fov, "fov");
+        needNumber(m, f.deg, "fov.deg");
+        oneOf(m, f.axis, FOV_AXES, "fov.axis");
+        return [{ deg: f.deg, axis: f.axis }, needNumber(m, args.aspect, "aspect")];
+      });
+      return { verticalDeg: verticalFovDeg(fov, aspect), horizontalDeg: horizontalFovDeg(fov, aspect) };
+    },
+    /**
+     * `camera.session.start { mode, offered }` → `{ state: { mode, offered, framing,
+     * resume, talking } }` — core's `startCameraSession` at a selection's mode (pass
+     * `camera.modes.select`'s `selection`, whose `mode` and `offered` are read):
+     * framing `play`, no mode to resume, not talking; `offered` in canonical order.
+     */
+    "camera.session.start": (args) => {
+      const m = "camera.session.start";
+      const start = coded("invalid-input", () => ({
+        mode: oneOf(m, args.mode, CAMERA_MODES, "mode"),
+        offered: needArray(m, args.offered, "offered")
+      }));
+      return { state: plain(startCameraSession(start)) };
+    },
+    /**
+     * `camera.session.step { state, event }` → `{ state, change, transition, ignored }`
+     * — core's `stepCameraSession`: one event (`{ type: 'toggle' }`, `{ type:
+     * 'setting', value }`, `photo-enter`, `photo-exit`, `dialogue-start`,
+     * `dialogue-end`) against the running camera. `change` says what moved (`none`,
+     * `mode`, `framing`, `mode-and-framing`), `transition` how the lens gets there
+     * (`none`, `cut`, `ease` over `transition.seconds`, `blend` at the dialogue
+     * framing's rate), `ignored` why an event changed nothing (null when it did).
+     * The next step takes the answer's `state`.
+     */
+    "camera.session.step": (args) => {
+      const m = "camera.session.step";
+      const [state, event] = coded("invalid-input", () => [cameraSessionStateOf(m, args.state), needObject(m, args.event, "event")]);
+      return plain(stepCameraSession(state, event));
+    },
+    /**
+     * `camera.controls.table` → `{ contexts, gamepad, modifiers, chords, bindings,
+     * departures }` — core's control table ({@link controlTable}): each action's keys,
+     * pointer and gamepad bindings and the contexts they apply in. A game that
+     * rebinds passes its own `bindings` to `camera.controls.action` and `.conflicts`.
+     */
+    "camera.controls.table": () => controlTable(),
+    /**
+     * `camera.controls.action { device, control, context, bindings? }` → `{ action }`
+     * — core's `actionForControl`: the action a key (KeyboardEvent.code or a chord,
+     * `Shift+KeyV`), pointer or gamepad control does in a context (`play`, `photo`),
+     * or null; the first in table order where two claim it; a chord no binding holds
+     * falls to its plain key. `bindings` absent is core's table.
+     */
+    "camera.controls.action": (args) => {
+      const m = "camera.controls.action";
+      const [query, bindings] = coded("invalid-input", () => [
+        {
+          device: needString(m, args.device, "device"),
+          control: needString(m, args.control, "control"),
+          context: needString(m, args.context, "context")
+        },
+        controlBindingsOf(m, args.bindings)
+      ]);
+      return { action: actionForControl(query, bindings) };
+    },
+    /**
+     * `camera.controls.conflicts { bindings? }` → `{ conflicts: [{ context, device,
+     * control, actions }] }` — core's `controlBindingConflicts`: every control two
+     * actions claim in one context, sorted (a game's rebinding screen asks this before
+     * it keeps a binding). `bindings` absent is core's table, which has none.
+     */
+    "camera.controls.conflicts": (args) => {
+      const m = "camera.controls.conflicts";
+      const bindings = coded("invalid-input", () => controlBindingsOf(m, args.bindings));
+      return { conflicts: plain(controlBindingConflicts(bindings)) };
+    },
     // ── the place and the ground underfoot (P5; PL.native-ground-row, U97(3)) ───
     // One row per op of core's `conformance/audio/ground.json`, each ONE core
     // function of `audio/ground-from-ir`: the args are a case's `input` and the

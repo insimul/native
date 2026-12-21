@@ -1,11 +1,11 @@
 {
   "tool": "scripts/check-attribution.mjs",
   "repository": {
-    "root": "native-native-hud-strip-one-row",
-    "gitHead": "bba2f2bb62990891f3f71ee0c1b0cb6ed42f3b9a"
+    "root": "native-gpar18-native",
+    "gitHead": "d7535045ab59f44a1d038baaadf6698092cd12ce"
   },
   "coverage": {
-    "trackedFiles": 652,
+    "trackedFiles": 655,
     "components": 26,
     "registryPackages": 11,
     "firstPartyPackages": 2,
