@@ -1,5 +1,7 @@
 # Consuming libinsimul
 
+> **Status:** Current · **Updated:** 2026-11-11 · **Owner:** insimul-native
+
 This repo ships **two** libraries. Most of this document is about the first; the
 second has its own section further down.
 

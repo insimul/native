@@ -1,5 +1,7 @@
 # The conformance suite
 
+> **Status:** Current · **Updated:** 2026-12-03 · **Owner:** insimul-native
+
 This doc explains how libinsimul proves it computes the *right* answers — and, just as
 importantly, the *same* answers across every language binding. If you are changing the
 engine pin, adding a binding, or wondering why a query behaves the way it does, this is the

@@ -1,5 +1,7 @@
 # Build configuration & platforms
 
+> **Status:** Current · **Updated:** 2026-08-13 · **Owner:** insimul-native
+
 This doc covers the details behind the one-line `cmake` build: which engine features are
 compiled in and why, the thread model the whole design rests on, and which platforms are
 supported. You do not need any of this to build the library — `cmake -B build && cmake

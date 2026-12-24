@@ -1,5 +1,7 @@
 # The C ABI
 
+> **Status:** Current · **Updated:** 2026-08-12 · **Owner:** insimul-native
+
 This is the reference for `include/insimul.h` — the thirteen-function C interface every
 consumer of libinsimul talks to, whether it is a C# game plugin, a Rust crate, or a
 browser bundle. Read it to learn what each call does, the exact JSON a query hands back,

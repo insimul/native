@@ -1,5 +1,7 @@
 # The SWI-Prolog spike — building a second engine behind the same C ABI
 
+> **Status:** Current · **Updated:** 2026-08-13 · **Owner:** insimul-native
+
 Tasklist `chief/250`, phase 1 of decision **D20**. This document is US-1's and
 US-2's deliverable: **how the second engine is built and wired — on the native
 embed target (§1–§2) and on the WASM target (§4)** — and **every place the C ABI

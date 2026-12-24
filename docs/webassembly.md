@@ -1,5 +1,7 @@
 # The WebAssembly target
 
+> **Status:** Current · **Updated:** 2026-12-01 · **Owner:** insimul-native
+
 This doc teaches you how to build and use the browser/Node build of libinsimul. The
 important idea to take away first: **the browser runs the same engine as the native
 plugins**, not a lookalike. `libinsimul` compiles to `wasm32` through Emscripten from the

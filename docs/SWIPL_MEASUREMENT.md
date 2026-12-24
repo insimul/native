@@ -1,5 +1,7 @@
 # SWI-Prolog vs Trealla, measured — the D20 spike's answer
 
+> **Status:** Current · **Updated:** 2026-08-13 · **Owner:** insimul-native
+
 Tasklist `chief/250`, **US-3**. Phase 1 of decision **D20** asked one question:
 if the engine at layer zero had to be replaced, is SWI-Prolog affordable? Two
 engines were built behind the same twelve-function C ABI (US-1, US-2) so the

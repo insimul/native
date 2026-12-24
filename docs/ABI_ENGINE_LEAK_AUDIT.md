@@ -1,5 +1,7 @@
 # Engine-leak audit of the libinsimul C ABI
 
+> **Status:** Current · **Updated:** 2026-11-23 · **Owner:** insimul-native
+
 **Status:** complete, evidence-backed, 2026-08-12 · **Engine audited:** Trealla Prolog
 `v2.106.1` / `07de013677af760a8bca0594ae4b2bef158a3cde` (the pin in `CMakeLists.txt`)
 · **ABI audited:** `include/insimul.h` @ `libinsimul 0.1.0` (12 functions)

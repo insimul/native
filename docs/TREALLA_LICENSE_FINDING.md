@@ -1,5 +1,7 @@
 # Trealla Prolog — license finding
 
+> **Status:** Current · **Updated:** 2026-08-12 · **Owner:** insimul-native
+
 **Status:** resolved. **SPDX identifier: `MIT`.**
 **Resolved on:** 2026-08-12, against the pinned commit
 `07de013677af760a8bca0594ae4b2bef158a3cde` (tag `v2.106.1`).

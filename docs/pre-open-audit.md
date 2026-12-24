@@ -1,5 +1,7 @@
 # Pre-open audit — `insimul-native`
 
+> **Status:** Current · **Updated:** 2026-10-15 · **Owner:** insimul-native
+
 *Status: §1–§3 complete (history scrub audited and rewrite prepared, not
 executed; content + dependency audits clean and gated; LICENSE/NOTICE/CONTRIBUTING
 written and gated, trademark policy linked) · opened 2026-08-17 ·

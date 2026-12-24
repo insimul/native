@@ -1,5 +1,7 @@
 # Snapshot & restore
 
+> **Status:** Current · **Updated:** 2026-08-02 · **Owner:** insimul-native
+
 This doc explains how to save a knowledge base to disk and load it back — the mechanism
 behind a game's save files. The two calls `insimul_kb_snapshot` and `insimul_kb_restore`
 are the bridge between a KB's *live* dynamic state and a *persisted* copy of it: snapshot

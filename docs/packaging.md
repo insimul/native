@@ -1,5 +1,7 @@
 # Packaging & versioning
 
+> **Status:** Current · **Updated:** 2026-08-12 · **Owner:** insimul-native
+
 This doc explains how a build of libinsimul turns into a redistributable package, and how
 every artifact stays honest about exactly which engine it is. If you consume a package,
 [consuming.md](consuming.md) shows the per-engine file layout; this doc is about producing
