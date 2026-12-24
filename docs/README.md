@@ -15,9 +15,9 @@ Structured per the ecosystem documentation standard: the categories are tutorial
 reference, explanation, decisions, runbooks and archive, and a repo simply has no directory for
 a category it has nothing in. **A document not linked here does not exist.** The documents below
 sit at the top of `docs/` rather than in category directories because scripts, tests and other
-documents name their paths (`scripts/measure.sh` rewrites `SWIPL_MEASUREMENT.md`, for one). Two
-sub-directories are kept outside the categories on purpose and declared in
-[`.structure-exceptions`](.structure-exceptions).
+documents name their paths (`scripts/measure.sh` regenerates the marked tables in
+`SWIPL_MEASUREMENT.md`, for one). Two sub-directories are kept outside the categories on
+purpose and declared in [`.structure-exceptions`](.structure-exceptions).
 
 ## Guides
 

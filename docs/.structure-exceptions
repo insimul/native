@@ -1,3 +1,3 @@
 # Directories under docs/ outside the standard's seven categories, kept on purpose.
 audit      # abi_leak_probe.c, which ABI_ENGINE_LEAK_AUDIT.md quotes by path as its evidence and build command
-pre-open   # committed reports this repo's gates name by path: scripts/check-attribution.mjs reads status.json, scripts/history-scrub.sh reads history-scan.json, tests/run_open_boundary.sh reads open-boundary.json
+pre-open   # committed reports this repo's gates name by path: scripts/check-attribution.mjs reads status.json, tests/run_attribution.sh reads attribution.json and status.json, scripts/history-scrub.sh reads history-scan.json, tests/run_open_boundary.sh reads open-boundary.json
