@@ -53,7 +53,9 @@ so C and Rust restore the same image and the TypeScript parser reads it.
 `-1` and the KB left untouched), then wipes all existing dynamic user clauses and loads the
 image's clauses in order. If one of those clauses is refused, for example because it redefines a
 built-in predicate, the call returns `-1` with the old state already gone; an image this library
-wrote should not contain one. So a round-trip — `consult base → assert → snapshot → fresh KB →
+wrote should not contain one.
+
+A round-trip — `consult base → assert → snapshot → fresh KB →
 restore` — reproduces identical query results and re-snapshots to the identical image.
 
 ```sh

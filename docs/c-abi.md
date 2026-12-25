@@ -62,7 +62,7 @@ insimul_kb_destroy(kb);
 |---|---|
 | `insimul_kb_create()` | Create a KB with the standard library available and an empty user program. Returns `NULL` only on init failure. |
 | `insimul_kb_destroy(kb)` | Destroy a KB. `NULL` is a no-op; the handle is invalid afterwards. |
-| `insimul_kb_consult(kb, source)` | Load program text — one or more clauses/directives. Directives (`:- Goal`, including `:- op/3`) run as they are read. Returns `0`. It returns `-1` with no clause loaded on a syntax error or when a directive raises or fails (directives that already ran are not undone). It also returns `-1` when a clause itself is refused, such as one for a built-in predicate, but then the clauses before it **stay loaded**. |
+| `insimul_kb_consult(kb, source)` | Load program text — one or more clauses/directives. Directives (`:- Goal`, including `:- op/3`) run as they are read. Returns `0`. It returns `-1` with no clause loaded on a syntax error, on a clause that mentions a reserved `$` name, or when a directive raises or fails (directives that already ran are not undone). It also returns `-1` when a clause itself is refused, such as one for a built-in predicate, but then the clauses before it **stay loaded**. |
 | `insimul_kb_assert(kb, fact)` | Assert one clause given as term text **without** a trailing full stop. Undefined predicates auto-create as dynamic. Returns `0`/`-1`. |
 | `insimul_kb_retract(kb, fact)` | Retract the first clause unifying with `fact`. Returns `0` if removed, `1` if none matched (not an error), `-1` on error. |
 | `insimul_query_start(kb, goal)` | Start a query over `goal` (term text, no full stop). Returns a handle even for zero solutions; returns `NULL` if the goal raised an error. Release with `insimul_query_stop`. |
