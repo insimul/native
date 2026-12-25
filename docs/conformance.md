@@ -123,4 +123,3 @@ sibling submodule present. Every leg resolves the corpus the same way:
 `INSIMUL_CONFORMANCE_DIR` → the vendored `conformance/prolog` → the sibling runtime
 submodule. See [../conformance/VENDORED.md](../conformance/VENDORED.md) for how to re-copy
 it on a corpus change.
-</content>

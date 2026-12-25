@@ -1,6 +1,6 @@
 # Build configuration & platforms
 
-> **Status:** Current · **Updated:** 2026-08-13 · **Owner:** insimul-native
+> **Status:** Current · **Updated:** 2026-12-25 · **Owner:** insimul-native
 
 This doc covers the details behind the one-line `cmake` build: which engine features are
 compiled in and why, the thread model the whole design rests on, and which platforms are
@@ -10,7 +10,8 @@ debugging a build.
 
 ## Requirements
 
-- **CMake ≥ 3.24** and a C11 toolchain (the library is C11, no C++ required to build it).
+- **CMake ≥ 3.24**, a C11 toolchain and a C++ compiler. Both libraries are C11, but the default
+  configure also sets up the test suite, and some of its test programs are C++.
 - **No network access, ever.** Trealla's source is *committed* under `vendor/trealla/`
   at a pinned commit, so a clean checkout configures and builds offline. The pin lives in
   `vendor/trealla/VENDORED.json` and CMake reads it from there — one authoritative
@@ -27,7 +28,7 @@ ctest --test-dir build --output-on-failure
 
 ### Which engine (`INSIMUL_ENGINE`)
 
-The tree builds **two** Prolog engines behind the same twelve functions, chosen at
+The tree builds **two** Prolog engines behind the same thirteen functions, chosen at
 configure time. `trealla` is the default and the only one that ships; `swipl` exists for
 decision D20's measurement spike and is *located*, not vendored — so it needs a prefix
 built by `scripts/build_swipl.sh` and it is not offline-buildable:
@@ -56,13 +57,16 @@ module reports, and `scripts/measure.sh` compares the two engines on all three l
 regenerates [SWIPL_MEASUREMENT.md](SWIPL_MEASUREMENT.md) (which carries D20's verdict).
 
 Artifacts land in `build/`: `libinsimul.a` (static) and `libinsimul.dylib` / `.so` /
-`insimul.dll` (shared), plus `insimul-link.txt` — the link interface a non-CMake consumer
+`insimul.dll` (shared), the same two for `libinsimulcore`, plus `insimul-link.txt` — the link interface a non-CMake consumer
 needs, which is how `rust/insimul-sys/build.rs` links a build whose engine is a separate
 shared library rather than one compiled into the archive. `build/` is gitignored.
 
 ## The native test suite
 
-Six ctest cases run — each guards a different part of the contract:
+`ctest --test-dir build -N` lists every case: 108 on Linux on 2026-12-25. Most of them test the
+second library, `libinsimulcore`, against core's corpora, or are the repository's own audits
+([`corebridge/README.md`](../corebridge/README.md) and [`CLAUDE.md`](../CLAUDE.md) describe
+those). These six are the core of the `libinsimul` contract:
 
 - **`smoke`** (`tests/smoke.c`) — consults a 3-clause KB with a `grandparent/2` rule and
   checks that a query needing unification + backtracking succeeds while an unsatisfiable
@@ -98,14 +102,15 @@ Trealla ships a Makefile, not CMake. `CMakeLists.txt` compiles its sources direc
 
 ## Thread model
 
-**One KB instance is owned by one thread; there is no shared global mutable state across KB
-instances.** This is a hard requirement for Unity/Unreal usage and is preserved by the ABI.
-The wasm build satisfies it trivially: it is single-threaded, one module instance running N
-KBs. This is stated normatively in the [C ABI header](c-abi.md).
+**One KB instance is owned by one thread.** Running several KBs on several threads at once is
+unproven, not promised: the engine keeps process-wide state, and no test here covers it. The
+wasm build is single-threaded, one module instance running N KBs. The normative statement is in
+`include/insimul.h`; [c-abi.md](c-abi.md) repeats it.
 
 ## Target platform matrix
 
-First-class targets (build + test in CI):
+First-class targets. This repository has no CI configuration of its own, so "supported" is the
+intent of the build, not the result of a run on each platform:
 
 | Platform          | Arch        | Status |
 |-------------------|-------------|--------|
@@ -116,4 +121,3 @@ First-class targets (build + test in CI):
 
 Later: iOS (arm64) and Android (arm64-v8a), cross-compiled from the same sources; deferred
 until the desktop matrix is fully proven.
-</content>

@@ -26,7 +26,7 @@ purpose and declared in [`.structure-exceptions`](.structure-exceptions).
 - [Consuming libinsimul](consuming.md) — the two libraries, the two package shapes `scripts/package.sh` produces (native `dist/<platform>/`, wasm `dist/wasm/`), and the per-engine file layout a host takes up.
 - [Packaging & versioning](packaging.md) — turning a build into a package, the `VERSION` file as the one source of truth, and the version stamp that names the engine.
 - [The WebAssembly target](webassembly.md) — building and using the browser/Node build, ownership across the JS boundary, the wasm build profile and its tests.
-- [Snapshot & restore](snapshots.md) — saving a knowledge base and loading it back: what a snapshot contains, restore replacing state, and the `op/3` caveat.
+- [Snapshot & restore](snapshots.md) — copying a knowledge base out as text and loading it back: what a snapshot contains, why it is not a save format, restore replacing state, and the `op/3` caveat.
 
 ## Reference
 

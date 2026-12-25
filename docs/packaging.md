@@ -1,6 +1,6 @@
 # Packaging & versioning
 
-> **Status:** Current · **Updated:** 2026-08-12 · **Owner:** insimul-native
+> **Status:** Current · **Updated:** 2026-12-25 · **Owner:** insimul-native
 
 This doc explains how a build of libinsimul turns into a redistributable package, and how
 every artifact stays honest about exactly which engine it is. If you consume a package,
@@ -44,10 +44,11 @@ scripts/package.sh --target all    # -> both
 
 ### The native package — `dist/<platform>/`
 
-`<platform>` is derived from `uname` (`macos-arm64`, `macos-x64`, `linux-x64`,
-`windows-x64`). Each native package contains the **shared** library
-(`libinsimul.dylib`/`.so`/`insimul.dll`), the public header `insimul.h`, and a `VERSION`
-file:
+`<platform>` is derived from `uname`: `macos`, `linux` or `windows`, then `arm64` or `x64`
+(`macos-arm64`, `linux-x64`). Each native package contains **two** shared libraries with their
+headers, `libinsimul.dylib`/`.so` (`insimul.dll`) with `insimul.h` and
+`libinsimulcore.dylib`/`.so` (`insimulcore.dll`) with `insimulcore.h`, and a `VERSION` file. The
+two ABIs are independent, so a host that only needs Prolog ignores the second pair:
 
 ```
 insimul 0.1.0
@@ -61,7 +62,7 @@ trealla_commit 07de013677af760a8bca0594ae4b2bef158a3cde
 ```
 
 The first line's semver matches `insimul_version()`, and the `engine_*` fields match the
-pin in `CMakeLists.txt` / [../THIRD_PARTY.md](../THIRD_PARTY.md) — so a consumer can
+pin in `vendor/trealla/VENDORED.json` (see [../THIRD_PARTY.md](../THIRD_PARTY.md)) — so a consumer can
 cross-check the binary it loaded against the file it shipped.
 
 `trealla_tag` / `trealla_commit` are **deprecated aliases** of `engine_version` /
@@ -98,4 +99,3 @@ fresh stamp** — the smoke test fails first.
 It also prints the raw/gzip/brotli size table on every run; regenerate the numbers in
 [consuming.md](consuming.md) from that output after any Trealla or Emscripten bump rather
 than guessing.
-</content>

@@ -1,19 +1,24 @@
 # Snapshot & restore
 
-> **Status:** Current · **Updated:** 2026-08-02 · **Owner:** insimul-native
+> **Status:** Current · **Updated:** 2026-12-25 · **Owner:** insimul-native
 
-This doc explains how to save a knowledge base to disk and load it back — the mechanism
-behind a game's save files. The two calls `insimul_kb_snapshot` and `insimul_kb_restore`
-are the bridge between a KB's *live* dynamic state and a *persisted* copy of it: snapshot
-serializes, restore rehydrates.
+This doc explains how to copy a knowledge base's dynamic state out as text and load it back:
+`insimul_kb_snapshot` serializes, `insimul_kb_restore` rehydrates.
+
+> **The image is an interchange and debug format, not a save format.** Do not persist it in a
+> player's save file. Operator spacing and the way a float is written are the engine's, and an
+> integer too large for another engine could not be read back, so a save that held an image would
+> tie the save to this engine. A save file holds the structured fact list a host builds from query
+> results (`currentState.prologFacts`: `{predicate, args}` records of ground terms). `insimul.h`
+> states this, and [ABI_ENGINE_LEAK_AUDIT.md](ABI_ENGINE_LEAK_AUDIT.md) L-16 gives the evidence.
 
 ```c
 const char *image = insimul_kb_snapshot(kb);   // owned by kb; copy to keep
-// ... persist `image` into the save file ...
+// ... hand `image` to another KB, a test or a bug report ...
 
 insimul_kb *fresh = insimul_kb_create();
-insimul_kb_consult(fresh, world_rules);        // rules/world from the export, FIRST…
-insimul_kb_restore(fresh, image);              // …then rehydrate the saved state
+insimul_kb_consult(fresh, world_rules);        // rules and operators FIRST…
+insimul_kb_restore(fresh, image);              // …then rehydrate the state
 ```
 
 ## What a snapshot contains
@@ -40,7 +45,7 @@ within a predicate in assert order, so two equal states serialize to **byte-iden
 text (the `snapshot` test asserts this). Facts write just the head; rules write
 `Head :- Body` with variables rendered `A, B, C, …`; atoms needing quotes use single
 quotes. The format is deliberately a subset that the wrappers' Prolog fact parser accepts,
-so the same image round-trips through C, Rust, and the TypeScript-side parser alike.
+so C and Rust restore the same image and the TypeScript parser reads it.
 
 ## Restore replaces state
 
@@ -69,12 +74,11 @@ alice likes wine.        % snapshots as "alice likes wine." — the op/3 is gone
 ```
 
 Restoring that image into a bare KB fails with a `syntax_error(operator_expected)`;
-restoring it into a KB that has re-declared the operator succeeds. The rule is simple and
-matches the intended save/load shape anyway:
+restoring it into a KB that has re-declared the operator succeeds. So:
 
-**Re-consult the world's rules and operator directives into the fresh KB *before* restoring
-a save.** Rules ship with the world export; only the mutable state lives in the save file.
+**Re-consult the operator directives into the fresh KB *before* restoring an image.** Restore
+replaces every dynamic clause, consulted rules included, so what survives from that consult is
+the operators, not the rules; the rules come back from the image itself.
 Sticking to plain clauses (no custom operators) avoids the issue entirely. The Rust
 binding's `tests/snapshot.rs` pins this behavior, and
 [../rust/README.md](../rust/README.md) walks through it in idiomatic Rust.
-</content>

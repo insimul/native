@@ -417,7 +417,7 @@ trealla_commit 07de013677af760a8bca0594ae4b2bef158a3cde
 ```
 
 The first line matches the semver embedded in `insimul_version()` (the C ABI),
-and the `engine_*` fields match the pin in `CMakeLists.txt` / `THIRD_PARTY.md`
+and the `engine_*` fields match the pin in `vendor/trealla/VENDORED.json`
 (`trealla_*` are deprecated aliases of the last two, kept for one re-vendor). A
 wrapper that logs `insimul_version()` on startup gives support a single string
 identifying the exact engine build a save file was produced against.

@@ -51,9 +51,9 @@ The whole library revolves around two ideas.
 
 **A knowledge base (KB) is one Prolog world.** You create a KB, load facts and rules into
 it (`consult`), add or remove clauses at runtime (`assert` / `retract`), and ask questions
-(`query`). Each KB is completely independent — there is no shared global state — so a host
-can run many KBs, one per thread. That independence is a hard requirement for game engines
-and it is guaranteed by the interface.
+(`query`). Each KB is independent: nothing loaded into one is visible in another. One KB
+belongs to one thread. Running several KBs on several threads at once is unproven, because the
+engine keeps process-wide state; [docs/c-abi.md](docs/c-abi.md) says what is promised.
 
 **The interface is a plain C ABI, and the engine hides behind it.** `include/insimul.h`
 exposes thirteen `extern "C"` functions over two opaque handle types (`insimul_kb`,

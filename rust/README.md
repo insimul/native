@@ -102,16 +102,17 @@ cargo fmt --all --check
 ## Snapshot & restore
 
 `snapshot()` serializes a KB's dynamic state — everything consulted or asserted —
-as canonical Prolog text for a save file; `restore()` rehydrates it, parsing the
+as canonical Prolog text; `restore()` rehydrates it, parsing the
 whole image *before* discarding anything, so a malformed image leaves the KB
 untouched. Equal states produce byte-identical images, so
-snapshot → restore → snapshot is a fixed point.
+snapshot → restore → snapshot is a fixed point. The text is for interchange and
+debugging, not for a player's save file: see [../docs/snapshots.md](../docs/snapshots.md).
 
 ```rust
-let image = kb.snapshot()?;              // persist this
+let image = kb.snapshot()?;              // an owned copy
 let mut fresh = KnowledgeBase::new()?;
-fresh.consult(world_rules)?;             // rules/ops from the export, first…
-fresh.restore(&image)?;                  // …then the saved state
+fresh.consult(world_rules)?;             // operators first…
+fresh.restore(&image)?;                  // …then the state
 # Ok::<(), insimul::Error>(())
 ```
 
@@ -130,9 +131,9 @@ prepared.restore(&image)?;        // Ok
 # Ok::<(), insimul::Error>(())
 ```
 
-So: **re-consult the world's rules and operator directives into the fresh KB
-before restoring a save**, which is the intended save/load shape anyway (rules
-ship with the export, only the mutable state is in the save file). Sticking to
+So: **re-consult the operator directives into the fresh KB before restoring an
+image**. Restore replaces every dynamic clause, so the rules come back from the
+image, not from that consult. Sticking to
 plain clauses avoids the issue entirely. `tests/snapshot.rs`
 (`operator_directives_are_not_captured_by_a_snapshot`) pins this behaviour.
 

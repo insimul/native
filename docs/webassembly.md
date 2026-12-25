@@ -154,4 +154,3 @@ divergences.** See [../conformance/WASM_PARITY.md](../conformance/WASM_PARITY.md
 full parity record, the non-vacuity gates (each verified by deliberately triggering it),
 and the one documented amendment. The corpus itself is covered in
 [conformance.md](conformance.md).
-</content>
