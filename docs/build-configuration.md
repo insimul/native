@@ -4,9 +4,9 @@
 
 This doc covers the details behind the one-line `cmake` build: which engine features are
 compiled in and why, the thread model the whole design rests on, and which platforms are
-supported. You do not need any of this to build the library — `cmake -B build && cmake
---build build` just works — but it explains the choices if you are porting, packaging, or
-debugging a build.
+supported. You do not need most of this to build the library: `cmake -B build && cmake --build
+build`, with one extra flag on Linux ([below](#requirements)). It explains the choices if you are
+porting, packaging, or debugging a build.
 
 ## Requirements
 
@@ -25,6 +25,12 @@ cmake -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+On x86-64 Linux with GNU ld those commands stop at `libinsimulcore.so`: it links the static
+`libinsimul.a`, which is not compiled as position-independent code (`recompile with -fPIC`,
+measured 2026-12-25). Configure with
+`cmake -B build -DCMAKE_POSITION_INDEPENDENT_CODE=ON` and everything builds. `scripts/package.sh`
+configures without the flag, so set it in the build directory first.
 
 ### Which engine (`INSIMUL_ENGINE`)
 
@@ -115,7 +121,7 @@ intent of the build, not the result of a run on each platform:
 | Platform          | Arch        | Status |
 |-------------------|-------------|--------|
 | macOS             | arm64, x64  | supported |
-| Linux             | x64         | supported (isocline + pthreads; no system libedit needed) |
+| Linux             | x64         | builds with the flag above (isocline + pthreads; no system libedit needed) |
 | Windows           | x64         | supported (MSVC/MinGW; isocline avoids readline) |
 | Browser / Node    | wasm32      | supported via Emscripten — `scripts/build_wasm.sh`; see [webassembly.md](webassembly.md) |
 
