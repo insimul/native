@@ -88,8 +88,7 @@ specifically:
   are also static predicates) is a **printed `[AMEND]` line** in all three
   harnesses, never a silent skip.
 - **An ABI change can be a certification event.** The binding-set JSON, the
-  error classes and the snapshot format are what a save file and five wrappers
-  agree about. Flag a change to any of them in the PR.
+  error classes and the snapshot format are what five wrappers agree about. Flag a change to any of them in the PR.
 
 ## Before you open a pull request
 

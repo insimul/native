@@ -1,6 +1,6 @@
 # insimul-native documentation
 
-> **Status:** Current · **Updated:** 2026-12-24 · **Owner:** insimul-native
+> **Status:** Current · **Updated:** 2026-12-25 · **Owner:** insimul-native
 
 This repo builds two independent libraries from one CMake tree: `libinsimul`, a Prolog engine
 (vendored Trealla, under `vendor/trealla/`) behind the C ABI in

@@ -17,7 +17,7 @@ const char *image = insimul_kb_snapshot(kb);   // owned by kb; copy to keep
 // ... hand `image` to another KB, a test or a bug report ...
 
 insimul_kb *fresh = insimul_kb_create();
-insimul_kb_consult(fresh, world_rules);        // rules and operators FIRST…
+insimul_kb_consult(fresh, operators);          // operators FIRST…
 insimul_kb_restore(fresh, image);              // …then rehydrate the state
 ```
 
@@ -49,9 +49,11 @@ so C and Rust restore the same image and the TypeScript parser reads it.
 
 ## Restore replaces state
 
-`insimul_kb_restore` parses the image **first** (a malformed image is rejected with `-1`
-and the KB left untouched), then wipes all existing dynamic user clauses and loads the
-image's clauses in order. So a round-trip — `consult base → assert → snapshot → fresh KB →
+`insimul_kb_restore` parses the image **first** (an image that does not parse is rejected with
+`-1` and the KB left untouched), then wipes all existing dynamic user clauses and loads the
+image's clauses in order. If one of those clauses is refused, for example because it redefines a
+built-in predicate, the call returns `-1` with the old state already gone; an image this library
+wrote should not contain one. So a round-trip — `consult base → assert → snapshot → fresh KB →
 restore` — reproduces identical query results and re-snapshots to the identical image.
 
 ```sh
@@ -61,7 +63,7 @@ ctest --test-dir build -R 'snapshot' --output-on-failure
 If the snapshot format ever changes legitimately, regenerate the golden fixture with
 `INSIMUL_SNAPSHOT_UPDATE=1 ./build/insimul_snapshot` (run from the repo root).
 
-## The `op/3` caveat — load rules before restoring
+## The `op/3` caveat — load operators before restoring
 
 A snapshot captures the **clause set only**, never the `:- op(...)` operator directives
 that were in scope when the source was consulted. Clauses are still *written* in operator

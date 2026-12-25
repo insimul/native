@@ -14,7 +14,7 @@ rust/
 
 **`insimul-sys`** is the unsafe layer: one `extern "C"` block mirroring every
 function in `include/insimul.h`, plus `ensure_engine_keepalive()`. It has **no
-dependencies** — the ABI is 11 functions over `*const c_char`/`c_int`, so the
+dependencies** — the ABI is 13 functions over `*const c_char`/`c_int`, so the
 bindings are hand-written rather than generated (bindgen would pull in libclang
 and a large build-dep tree for very little). `build.rs` guards against drift:
 every `insimul_*` function declared in the header must appear as a binding in
@@ -111,7 +111,7 @@ debugging, not for a player's save file: see [../docs/snapshots.md](../docs/snap
 ```rust
 let image = kb.snapshot()?;              // an owned copy
 let mut fresh = KnowledgeBase::new()?;
-fresh.consult(world_rules)?;             // operators first…
+fresh.consult(operators)?;             // operators first…
 fresh.restore(&image)?;                  // …then the state
 # Ok::<(), insimul::Error>(())
 ```

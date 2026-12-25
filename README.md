@@ -197,8 +197,8 @@ The core README stops here on purpose; each topic has a focused guide:
   library keeps engine types out of the interface.
 - **[The WebAssembly target](docs/webassembly.md)** — building for the browser, the JS
   wrapper's ownership rules, and why it is the same engine as native.
-- **[Snapshot & restore](docs/snapshots.md)** — saving a KB to disk and loading it back, the
-  deterministic text format, and the one operator-declaration gotcha.
+- **[Snapshot & restore](docs/snapshots.md)** — copying a KB out as text and loading it back,
+  why that text is not a save format, and the one operator-declaration gotcha.
 - **[The conformance suite](docs/conformance.md)** — how the library proves it gives the
   *same* answers across C, Rust, and WebAssembly, byte for byte.
 - **[Packaging & versioning](docs/packaging.md)** — producing redistributable packages and
@@ -208,7 +208,7 @@ The core README stops here on purpose; each topic has a focused guide:
 - **[Build configuration & platforms](docs/build-configuration.md)** — engine feature flags,
   the thread model, and the supported-platform matrix.
 - **[The SWI-Prolog spike](docs/SWIPL_SPIKE.md)** — a *second* Prolog engine built behind
-  the same twelve functions (`-DINSIMUL_ENGINE=swipl`), on the native embed target **and
+  the same thirteen functions (`-DINSIMUL_ENGINE=swipl`), on the native embed target **and
   on wasm**, how to reproduce both builds, the browser payload each engine costs, and
   every place the ABI could not be implemented over it cleanly. Evidence for decision D20;
   it decides nothing.

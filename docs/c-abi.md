@@ -38,8 +38,7 @@ The whole API revolves around two opaque pointer types:
 **Thread model.** One KB is owned by one thread. A single KB, its queries, and its error
 string must not be touched from more than one thread at once. Running N KBs on N threads is
 **unproven, not promised**: the engine keeps process-wide state (an interned symbol table),
-and no test here runs KBs concurrently under a race detector. The Rust server runs a single
-engine thread for that reason. See L-17 in [ABI_ENGINE_LEAK_AUDIT.md](ABI_ENGINE_LEAK_AUDIT.md).
+and no test here runs KBs concurrently under a race detector. See L-17 in [ABI_ENGINE_LEAK_AUDIT.md](ABI_ENGINE_LEAK_AUDIT.md).
 
 ## The calls
 
@@ -63,7 +62,7 @@ insimul_kb_destroy(kb);
 |---|---|
 | `insimul_kb_create()` | Create a KB with the standard library available and an empty user program. Returns `NULL` only on init failure. |
 | `insimul_kb_destroy(kb)` | Destroy a KB. `NULL` is a no-op; the handle is invalid afterwards. |
-| `insimul_kb_consult(kb, source)` | Load program text — one or more clauses/directives. Directives (`:- Goal`, including `:- op/3`) run as they are read. Returns `0`. On a syntax error, or when a directive raises or fails, no clause is loaded and it returns `-1`; directives that already ran are not undone. |
+| `insimul_kb_consult(kb, source)` | Load program text — one or more clauses/directives. Directives (`:- Goal`, including `:- op/3`) run as they are read. Returns `0`. It returns `-1` with no clause loaded on a syntax error or when a directive raises or fails (directives that already ran are not undone). It also returns `-1` when a clause itself is refused, such as one for a built-in predicate, but then the clauses before it **stay loaded**. |
 | `insimul_kb_assert(kb, fact)` | Assert one clause given as term text **without** a trailing full stop. Undefined predicates auto-create as dynamic. Returns `0`/`-1`. |
 | `insimul_kb_retract(kb, fact)` | Retract the first clause unifying with `fact`. Returns `0` if removed, `1` if none matched (not an error), `-1` on error. |
 | `insimul_query_start(kb, goal)` | Start a query over `goal` (term text, no full stop). Returns a handle even for zero solutions; returns `NULL` if the goal raised an error. Release with `insimul_query_stop`. |
