@@ -40,7 +40,8 @@ scripts/package.sh --target wasm   # -> dist/wasm/         browser / bundler
 scripts/package.sh --target all    # -> both
 ```
 
-`dist/` is gitignored.
+`dist/` is gitignored. On x86-64 Linux, first configure the build directory with the flag in
+[build-configuration.md](build-configuration.md#requirements), or the native package does not link.
 
 ### The native package — `dist/<platform>/`
 

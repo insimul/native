@@ -22,7 +22,8 @@ both stamped by the same `VERSION` file:
 | Unity / Unreal / Godot / Rust (native) | `scripts/package.sh` | `dist/<platform>/` |
 | A JS bundler or Node (browser) | `scripts/package.sh --target wasm` | `dist/wasm/` |
 
-`scripts/package.sh --target all` builds both.
+`scripts/package.sh --target all` builds both. On x86-64 Linux the native one needs a build flag
+first: [build-configuration.md](build-configuration.md#requirements).
 
 ## Native — `dist/<platform>/`
 

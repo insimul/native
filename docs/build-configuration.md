@@ -5,7 +5,7 @@
 This doc covers the details behind the one-line `cmake` build: which engine features are
 compiled in and why, the thread model the whole design rests on, and which platforms are
 supported. You do not need most of this to build the library: `cmake -B build && cmake --build
-build`, with one extra flag on Linux ([below](#requirements)). It explains the choices if you are
+build`, with one extra flag on x86-64 Linux ([below](#requirements)). It explains the choices if you are
 porting, packaging, or debugging a build.
 
 ## Requirements

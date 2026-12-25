@@ -102,6 +102,9 @@ scripts/package.sh && scripts/package.sh --target wasm            # 4
 cargo test --manifest-path rust/Cargo.toml                        # 5
 ```
 
+On x86-64 Linux, run `cmake -B build -DCMAKE_POSITION_INDEPENDENT_CODE=ON` before gate 1; the
+setting stays in the build directory ([why](docs/build-configuration.md#requirements)).
+
 `CLAUDE.md` §Build is the authoritative list. What the five are for:
 
 | Gate | What it protects |

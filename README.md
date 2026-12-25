@@ -85,6 +85,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+On x86-64 Linux, configure with `cmake -B build -DCMAKE_POSITION_INDEPENDENT_CODE=ON` instead
+(why: [docs/build-configuration.md](docs/build-configuration.md#requirements)).
+
 That produces `libinsimul.a` (static) and `libinsimul.dylib` / `.so` / `.dll` (shared) in
 `build/`, and runs the test suite. The same build also produces `libinsimulcore.a` /
 `libinsimulcore.dylib` beside them — see [below](#a-second-library-libinsimulcore).
